@@ -352,6 +352,12 @@ schemas.update({
  "SafetyAppealRequest": obj({"reason":{"type":"string","minLength":10,"maxLength":2000}},["reason"],additionalProperties=False),
 })
 
+schemas['PreparationDescriptor']=obj({'available':B,'profile_id':enum(['qwen35-9b-plain-v1','flux-klein-pair-v1']),'estimated_wait_seconds':I,'max_wait_seconds':I},['available','profile_id','estimated_wait_seconds','max_wait_seconds'],additionalProperties=False)
+schemas['PreparationError']=obj({'code':S,'message':S},['code','message'],additionalProperties=False)
+schemas['ModelPreparation']=obj({'schema_version':enum(['1.0.0']),'id':S,'workspace_id':S,'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit']),'profile_id':S,'state':enum(['queued','preparing','ready','failed','uncertain','expired']),'created_at':DT,'expires_at':DT,'ready_until':nullable(DT),'error':nullable(ref('PreparationError')),'generation_calls':{'type':'integer','const':0},'credits_reserved':{'type':'integer','const':0}},['schema_version','id','workspace_id','capability_id','profile_id','state','created_at','expires_at','ready_until','error','generation_calls','credits_reserved'],additionalProperties=False)
+schemas['ModelPreparationCreate']=obj({'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit'])},['capability_id'],additionalProperties=False)
+schemas['Capability']['properties']['preparation']=ref('PreparationDescriptor')
+
 paths = {}
 def operation(path, method, name, response=None, request=None, *, scoped=True, status=200, description="", params=()):
     parameters = list(params)
@@ -375,6 +381,9 @@ operation("/v1/me", "get", "getSession", "SessionSnapshot", scoped=False)
 operation("/v1/auth/logout", "post", "logout", scoped=False, status=204)
 operation("/v1/workspaces", "get", "listWorkspaces", "WorkspaceList", scoped=False)
 operation("/v1/capabilities", "get", "listCapabilities", "Capabilities")
+operation('/v1/model-preparations','post','prepareModel','ModelPreparation','ModelPreparationCreate',status=202,params=[{'name':'Idempotency-Key','in':'header','required':True,'schema':{'type':'string','minLength':16,'maxLength':160}}],description='Authenticated bounded pre-quote readiness request. Same key/body recovers one original intent. No quote, generation, reservation or credit charge; uncertain lifecycle is never automatically replayed.')
+operation('/v1/model-preparations/{preparation_id}','get','modelPreparation','ModelPreparation',description='Read only the original workspace preparation state. Ready never submits a creation automatically.')
+
 pageparams = [{"name": "cursor", "in": "query", "schema": S}, {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}}]
 operation("/v1/projects", "get", "listProjects", "ProjectList", params=[*pageparams,{"name":"include_archived","in":"query","schema":{"type":"boolean","default":False}}])
 operation("/v1/projects", "post", "createProject", "Project", "ProjectCreate", status=201)

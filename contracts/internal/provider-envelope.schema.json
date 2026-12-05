@@ -1670,6 +1670,9 @@
           "partial_terms": {
             "type": "string"
           },
+          "preparation": {
+            "$ref": "#/components/schemas/PreparationDescriptor"
+          },
           "price_credits": {
             "minimum": 0,
             "type": "integer"
@@ -4471,6 +4474,112 @@
         ],
         "type": "object"
       },
+      "ModelPreparation": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "enum": [
+              "text-qwen35-9b",
+              "image-flux-klein-pair-edit"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credits_reserved": {
+            "const": 0,
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreparationError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "generation_calls": {
+            "const": 0,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "ready_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "enum": [
+              "1.0.0"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "preparing",
+              "ready",
+              "failed",
+              "uncertain",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "id",
+          "workspace_id",
+          "capability_id",
+          "profile_id",
+          "state",
+          "created_at",
+          "expires_at",
+          "ready_until",
+          "error",
+          "generation_calls",
+          "credits_reserved"
+        ],
+        "type": "object"
+      },
+      "ModelPreparationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "enum": [
+              "text-qwen35-9b",
+              "image-flux-klein-pair-edit"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability_id"
+        ],
+        "type": "object"
+      },
       "MultipartUpload": {
         "additionalProperties": true,
         "properties": {
@@ -4768,6 +4877,52 @@
           "reference_asset_id",
           "evidence_id",
           "accepted_at"
+        ],
+        "type": "object"
+      },
+      "PreparationDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "estimated_wait_seconds": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_wait_seconds": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile_id": {
+            "enum": [
+              "qwen35-9b-plain-v1",
+              "flux-klein-pair-v1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "profile_id",
+          "estimated_wait_seconds",
+          "max_wait_seconds"
+        ],
+        "type": "object"
+      },
+      "PreparationError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
         ],
         "type": "object"
       },

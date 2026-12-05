@@ -1,3 +1,4 @@
+import {canPrepare,mayStartPreparation,refreshPreparationReady,newPreparation,restorePreparation,acceptPreparation,preparationPending,preparationMessage,preparationKey,type PreparationDraft} from './modelPreparation';
 import SourceMetadata from './SourceMetadata';
 import {promptMaxLength,promptEnvelopeError} from './promptEnvelope';
 import {originFromDraft,readDraftOrigin,draftOriginError,type DraftOrigin} from './inputDraft';
@@ -63,9 +64,13 @@ export default function App(){
  const [lyrics,setLyrics]=useState(''),[style,setStyle]=useState(''),[conditioning,setConditioning]=useState(emptyConditioning),[projectAssets,setProjectAssets]=useState<Asset[]>([]),[safetyCaseID,setSafetyCaseID]=useState('');
  const [prompt,setPrompt]=useState(''),[parameters,setParameters]=useState<Record<string,unknown>>({}),[attachments,setAttachments]=useState<Asset[]>([]),[uploadStatus,setUploadStatus]=useState(''),[missingAttachments,setMissingAttachments]=useState<string[]>([]);
  const [quote,setQuote]=useState<Quote|null>(null),[activeJob,setActiveJob]=useState<Job|null>(null),[source,setSource]=useState<Source|null>(null);
+ const [preparationPollVersion,setPreparationPollVersion]=useState(0);
+ const [preparationInvalid,setPreparationInvalid]=useState(false),[preparationCatalogLoading,setPreparationCatalogLoading]=useState(false);
+ const [modelPreparation,setModelPreparation]=useState<PreparationDraft|null>(null);
  const [busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[connected,setConnected]=useState(true),[loginOpen,setLoginOpen]=useState(false),[workspaceOpen,setWorkspaceOpen]=useState(false),[projectName,setProjectName]=useState('');
  const [confirmDelete,setConfirmDelete]=useState(false),[cancelPending,setCancelPending]=useState(false),[routeVersion,setRouteVersion]=useState(0),[providerConsent,setProviderConsent]=useState(false);
  const promptRef=useRef<HTMLTextAreaElement>(null),fileRef=useRef<HTMLInputElement>(null),draftLoaded=useRef('');
+ const preparationOwner=useRef<object|null>(null);
  const preparedRef=useRef<PreparedCreation|null>(null),creatingRef=useRef(false),draftRevision=useRef(0);
  const scope=useRef(0);
  const workspace=session?.workspaces.find(w=>w.id===workspaceID);
@@ -79,10 +84,13 @@ export default function App(){
  const selectedOutputPreset=selected?.output_presets?.find(preset=>preset.preset_id===parameters.output_preset);
  const selectedToolPreset=selected?.tool_presets?.find(preset=>preset.preset_id===parameters.tool_preset);
  const submissionLocked=submissionPhase==='submitting'||submissionPhase==='uncertain';
- const composerLocked=!!busy||submissionLocked;
+ const preparingModel=preparationPending(modelPreparation)||preparationCatalogLoading;
+ const composerLocked=!!busy||submissionLocked||preparingModel;
  const displayedModel=quote?capabilities.find(c=>c.id===quote.capability_id&&c.model_id===quote.model_id):selected;
  const displayedCredits=quote?.max_credits??selected?.price_credits;
  const available=selected && selected.available!==false && selected.readiness!=='blocked';
+ const preparable=!preparationInvalid&&capabilityID!=='auto'&&canPrepare(selected,parameters);
+ const preparationRecovery=!!modelPreparation&&modelPreparation.body.capability_id===selected?.id&&['unknown','uncertain'].includes(modelPreparation.state);
  const selectedProject=projects.find(p=>p.id===projectID);
  const workspaceProjectsScope=session&&workspaceID?`${session.user.id}:${workspaceID}`:'';
  const projectRoute=resolveProjectRoute(window.location.hash,projects,workspaceID,!!workspaceProjectsScope&&projectsScope===workspaceProjectsScope);
@@ -92,7 +100,7 @@ export default function App(){
  const pairRecovery=pairSubmissionRecovery(preparedRef.current);
  function navigate(next:Section,resourceID?:string){setSection(next);setRouteVersion(value=>value+1);window.history.pushState({},'',`#/${next}${resourceID?'/'+encodeURIComponent(resourceID):''}`);}
  function openSource(value:Source){setSource(value);if(activeJob)window.history.replaceState({},'',`#/jobs/${encodeURIComponent(activeJob.id)}/sources/${encodeURIComponent(value.id)}`);}
- function report(error:unknown){if(error instanceof APIError&&typeof error.details?.case_id==='string')setSafetyCaseID(error.details.case_id);if(error instanceof APIError&&error.code==='workspace_access_removed'){scope.current+=1;configureWorkspace('');setWorkspaceID('');setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);api.me().then(value=>{acceptSession(value);setNotice('Workspace access was removed. Choose another workspace.');}).catch(report);setError('Workspace access was removed. Choose another workspace.');return;}if(error instanceof APIError && error.status===401){configureSession(null);scope.current+=1;setSession(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);setNotice('Your session ended. Sign in to continue. Your draft is saved in this workspace.');}setError(error instanceof Error?error.message:'Something interrupted the request. Try again.');}
+ function report(error:unknown){if(error instanceof APIError&&typeof error.details?.case_id==='string')setSafetyCaseID(error.details.case_id);if(error instanceof APIError&&error.code==='workspace_access_removed'){scope.current+=1;configureWorkspace('');setWorkspaceID('');setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);api.me().then(value=>{acceptSession(value);setNotice('Workspace access was removed. Choose another workspace.');}).catch(report);setError('Workspace access was removed. Choose another workspace.');return;}if(error instanceof APIError && error.status===401){configureSession(null);scope.current+=1;preparationOwner.current=null;setModelPreparation(null);setPreparationInvalid(false);setPreparationCatalogLoading(false);setBusy(value=>value==='prepare-model'?'':value);setSession(null);setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);setNotice('Your session ended. Sign in to continue. Your draft is saved in this workspace.');}setError(error instanceof Error?error.message:'Something interrupted the request. Try again.');}
  function invalidateQuote(){
   draftRevision.current+=1;setQuote(null);preparedRef.current=null;setSubmissionPhase(null);
   if(session&&workspaceID)sessionStorage.removeItem(`tulshe:submission:${session.user.id}:${workspaceID}`);
@@ -138,6 +146,10 @@ export default function App(){
   scope.current+=1;configureWorkspace(workspaceID);if(session.workspaces.some(item=>item.id===workspaceID))storeAccountValue(session.user.id,`tulshe:workspace:${session.user.id}`,workspaceID);draftRevision.current+=1;
   setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setProjectID('');
   setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setConditioning(emptyConditioning());setProjectAssets([]);setSafetyCaseID('');resumeFile.current=null;setProviderConsent(false);setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setError('');
+  preparationOwner.current=null;setBusy(value=>value==='prepare-model'?'':value);
+  try{const storedPreparation=sessionStorage.getItem(preparationKey(session.user.id,workspaceID)),restoredPreparation=restorePreparation(storedPreparation,session.user.id,workspaceID);
+   setModelPreparation(restoredPreparation);setPreparationInvalid(storedPreparation!==null&&restoredPreparation===null);
+  }catch{setModelPreparation(null);setPreparationInvalid(true);}setPreparationCatalogLoading(false);
   const generation=scope.current;const key=`tulshe:draft:${session.user.id}:${workspaceID}`;draftLoaded.current='';
   try{
    const draft=JSON.parse(sessionStorage.getItem(key)??'{}');
@@ -200,11 +212,54 @@ export default function App(){
  },[activeJob?.id,activeJob && terminal(activeJob.state),workspaceID]);
  useEffect(()=>{if(activeJob && terminal(activeJob.state)){const generation=scope.current;setCancelPending(false);api.job(activeJob.id).then(job=>{if(generation!==scope.current)return;setActiveJob(job);setJobs(items=>[job,...items.filter(i=>i.id!==job.id)]);}).catch(e=>{if(generation===scope.current)report(e);});api.credits().then(value=>{if(generation===scope.current)setWallet(value);}).catch(e=>{if(generation===scope.current)report(e);});}},[activeJob?.id,activeJob && terminal(activeJob.state)]);
  async function login(userID:string){setBusy('login');setError('');try{acceptSession(await api.login(userID));}catch(e){report(e);}finally{setBusy('');}}
- async function logout(){try{await api.logout();}catch(e){report(e);return;}configureSession(null);scope.current+=1;setSession(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);setNotice('Signed out.');}
+ async function logout(){try{await api.logout();}catch(e){report(e);return;}configureSession(null);scope.current+=1;preparationOwner.current=null;setModelPreparation(null);setPreparationInvalid(false);setPreparationCatalogLoading(false);setBusy(value=>value==='prepare-model'?'':value);setSession(null);setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);setNotice('Signed out.');}
  async function createProject(name=projectName){if(!name.trim())return;setBusy('project');try{const project=await api.createProject(name.trim());setProjects(items=>[project,...items]);setProjectID(project.id);setProjectName('');setNotice('Project created.');}catch(e){report(e);}finally{setBusy('');}}
+ function rememberModelPreparation(value:PreparationDraft){
+  storeAccountValue(value.user_id,preparationKey(value.user_id,value.workspace_id),JSON.stringify(value),{workspaceID:value.workspace_id,projectID:''});setModelPreparation(value);
+ }
+ async function showPreparationReady(value:PreparationDraft,generation:number,cancelled=()=>false){
+  const current=()=>!cancelled()&&generation===scope.current;setPreparationCatalogLoading(true);
+  try{await refreshPreparationReady(value,{catalog:api.capabilities,current,apply:feed=>{setCapabilities(feed.capabilities);setCatalog(feed);},pause:milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds))});}catch(error){if(current())report(error);return;}finally{if(current())setPreparationCatalogLoading(false);}
+  if(current())setNotice('Preparation finished. Click Create when the model is available.');
+ }
+ async function prepareSelectedModel(){
+  if(!session||!selected||preparingModel||busy||preparationInvalid)return;
+  if(!mayStartPreparation(modelPreparation,selected.id)){setError('An earlier model preparation is unconfirmed. Choose its model and check the original request before preparing another.');return;}
+  const generation=scope.current,user=session.user.id,workspace=workspaceID;
+  const original=preparationRecovery?modelPreparation!:newPreparation(selected,user,workspace,crypto.randomUUID());
+  try{rememberModelPreparation({...original,state:original.id?original.state:'sending'});}catch{setError('The original preparation could not be saved. No model preparation was submitted.');return;}
+  const owner={};preparationOwner.current=owner;setBusy('prepare-model');setError('');
+  try{const result=original.id?await api.modelPreparation(original.id):await api.prepareModel(original.body.capability_id,original.key);
+   if(generation!==scope.current)return;const accepted=acceptPreparation(original,result);rememberModelPreparation(accepted);setPreparationPollVersion(value=>value+1);if(accepted.state==='ready')await showPreparationReady(accepted,generation);
+  }catch(e){if(generation!==scope.current)return;rememberModelPreparation({...original,state:original.id?original.state:'unknown'});report(e);}
+  finally{if(preparationOwner.current===owner){preparationOwner.current=null;setBusy(value=>value==='prepare-model'?'':value);}}
+ }
+ useEffect(()=>{
+  const original=modelPreparation;if(!original?.id)return;
+  const generation=scope.current;let cancelled=false;const deadline=original.created_at_ms+900000;
+  if(original.state==='ready'){
+   if(preparationOwner.current===null&&Date.parse(original.result?.ready_until??'')>Date.now())void showPreparationReady(original,generation,()=>cancelled);
+   return()=>{cancelled=true;};
+  }
+  if(!['queued','preparing'].includes(original.state))return;
+  async function poll(){
+   let current=original!;
+   while(!cancelled&&generation===scope.current&&Date.now()<deadline){
+    await new Promise(resolve=>window.setTimeout(resolve,1000));if(cancelled||generation!==scope.current)return;
+    try{const value=acceptPreparation(current,await api.modelPreparation(current.id!));if(cancelled||generation!==scope.current)return;
+     rememberModelPreparation(value);current=value;
+     if(value.state==='ready'){await showPreparationReady(value,generation,()=>cancelled);return;}
+     if(!['queued','preparing'].includes(value.state))return;
+    }catch(e){if(!cancelled&&generation===scope.current){rememberModelPreparation({...current,state:'unknown'});report(e);}return;}
+   }
+   if(!cancelled&&generation===scope.current)rememberModelPreparation({...current,state:'unknown'});
+  }
+  void poll();return()=>{cancelled=true;};
+ },[modelPreparation?.id,preparationPollVersion,workspaceID,session?.user.id]);
  async function create(){
   if(!session){setLoginOpen(true);return;}
   if(creatingRef.current||!prompt.trim())return;
+  if(!preparedRef.current&&(preparable||preparationRecovery)){await prepareSelectedModel();return;}
   if(!preparedRef.current&&!selected)return;
   const quoteParameters=creationParameters(selected,parameters);
   if(!preparedRef.current||isPairImage(selected)&&preparedRef.current.phase==='ready'){const invalid=originError||promptEnvelopeError(selected,prompt)||validateCreationParameters(selected,quoteParameters)||imageError||promptFileError(selected,attachments,quoteParameters)||conditioningError(selected,conditioning,projectAssets,projectID);if(invalid){setError(invalid);return;}}
@@ -323,7 +378,7 @@ export default function App(){
      <section className="studio simple-studio" aria-label="Creation studio" onDragOver={event=>{if(!composerLocked&&canCreate(workspace?.role)&&filesAllowed&&(group!=='image'||supportsImageReferences(selected)))event.preventDefault();}} onDrop={event=>{event.preventDefault();if(composerLocked||!session||!!uploadStatus||!canCreate(workspace?.role))return;if(event.dataTransfer.files.length!==1){setError('Add one file at a time so each upload can be checked and resumed.');return;}attach(event.dataTransfer.files[0]);}}>
       <div className="studio-controls">
        <label className="studio-control"><span>Task</span><select aria-label="Creation type" value={group} disabled={composerLocked} onChange={e=>chooseGroup(e.target.value as ModeGroup)}>{groups.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-       <label className="studio-control model-control"><span>Model</span><select aria-label="Model" value={capabilityID} disabled={composerLocked||!session||!eligible.length} onChange={e=>{setCapabilityID(e.target.value);setDraftOrigin(value=>value?{...value,confirm_model:false}:null);setProviderConsent(false);setParameters({});invalidateQuote();}}><option value="auto">Auto</option>{capabilityID!=='auto'&&!eligible.some(model=>model.id===capabilityID)&&<option value={capabilityID} disabled>{capabilityID} · unavailable</option>}{eligible.map(model=><option key={model.id} value={model.id} disabled={model.available===false||model.readiness==='blocked'}>{labelFor(model)}{model.available===false||model.readiness==='blocked'?' · unavailable':''}</option>)}</select></label>
+       <label className="studio-control model-control"><span>Model</span><select aria-label="Model" value={capabilityID} disabled={composerLocked||!session||!eligible.length} onChange={e=>{setCapabilityID(e.target.value);setDraftOrigin(value=>value?{...value,confirm_model:false}:null);setProviderConsent(false);setParameters({});invalidateQuote();}}><option value="auto">Auto</option>{capabilityID!=='auto'&&!eligible.some(model=>model.id===capabilityID)&&<option value={capabilityID} disabled>{capabilityID} · unavailable</option>}{eligible.map(model=><option key={model.id} value={model.id} disabled={(model.available===false||model.readiness==='blocked')&&!canPrepare(model)}>{labelFor(model)}{canPrepare(model)?' · prepare on demand':model.available===false||model.readiness==='blocked'?' · unavailable':''}</option>)}</select></label>
        <label className="studio-control"><span>Difficulty</span><select aria-label="Task difficulty" value={difficulty} disabled={composerLocked} onChange={e=>{setDifficulty(e.target.value as Difficulty);setParameters({});invalidateQuote();}}>{(catalog?.routing?.difficulty_levels??[{id:'simple',label:'Simple'},{id:'standard',label:'Standard'},{id:'advanced',label:'Advanced'}]).map(level=><option key={level.id} value={level.id}>{level.label}</option>)}</select></label>
       </div>
       <div className="composer">
@@ -341,10 +396,12 @@ export default function App(){
        {isPairImage(selected)&&<p className="composer-message" id="pair-reference-help">Add two images in order as Reference 1 and Reference 2 to guide one new image. Originals stay unchanged. Reference matching has not been independently reviewed.</p>}
        <div className="composer-toolbar">
         <div className="composer-options" hidden={!filesAllowed||(group==='image'&&!supportsImageReferences(selected))}><input ref={fileRef} aria-label="Attach a file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined} accept={isPairImage(selected)?'image/png,image/jpeg':group==='research'?'text/plain,.txt':catalog?.uploads?.allowed_mime_types.join(',')} type="file" className="sr-only" tabIndex={-1} onChange={e=>attach(e.target.files?.[0])}/><button className="icon-button" disabled={composerLocked||!session||!!uploadStatus||!canCreate(workspace?.role)||(isPairImage(selected)&&attachments.length>=2)} onClick={()=>fileRef.current?.click()} aria-label="Attach file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined}><Icon name="paperclip"/></button><span className="attach-label">{isPairImage(selected)?'Add a reference':'Add a file'}</span></div>
-        <button className="primary-button" disabled={!!busy||!!uploadStatus||!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&(!canCreate(workspace?.role)||(!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))} onClick={create}>{busy==='create'?'Creating…':session?submissionPhase==='uncertain'?'Retry creation':'Create':'Connect to create'}<Icon name="arrow" size={18}/></button>
+        <button className="primary-button" disabled={!!busy||preparingModel||!!uploadStatus||!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&(!canCreate(workspace?.role)||(!preparedRef.current&&((!available&&!preparable&&!preparationRecovery)||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':session?(preparable?'Prepare model':preparationRecovery?'Check preparation':submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
        </div>
       </div>
       <div className="creation-details" role="region" aria-label="Creation details" aria-live="polite">
+       {preparationInvalid&&<p role="alert">The original preparation record could not be read. It has been preserved for recovery; another preparation will not be submitted.</p>}
+       {modelPreparation&&<p role="status" aria-live="polite">{capabilities.find(cap=>cap.id===modelPreparation.body.capability_id)?.name??'Original model'}: {preparationMessage(modelPreparation)}</p>}
        <p id="prompt-help">{displayedCredits!==undefined?<><strong>{credits(displayedCredits)} credits maximum</strong><span> · {selected?.external?'Purchased credits only':'Uses workspace credits'}</span></>:session?(catalog?'No compatible model is available.':'Loading the automatic model…'):'Connect your workspace to start.'}</p>
        {displayedModel&&<p>{capabilityID==='auto'?'Auto selected':'Selected model'}: <strong>{labelFor(displayedModel)}</strong>{!displayedModel.qualified&&<span className="fixture-badge">{displayedModel.route.includes('fixture')?'Local fixture':'Unqualified route'}</span>}</p>}
        {quote&&!displayedModel&&<p>Selected model: {quote.model_id}</p>}<GenerationLimit limits={quote?.limits??displayedModel?.limits}/>
@@ -383,7 +440,7 @@ export default function App(){
     {section==='account' && <><PageTitle eyebrow="YOUR CORNER OF TULSHE" title="Room for your ideas." description="Account, workspace and every credit, clearly accounted for."/>{session&&workspace?<AccountCenter key={`${session.user.id}:${workspaceID}`} session={session} workspace={workspace} wallet={wallet} onUpdated={loadWorkspace} onSession={value=>{configureSession(value);setSession(value);}} onError={report} onLogout={logout} onDelete={()=>setConfirmDelete(true)} onWorkspace={setWorkspaceID}/>:<Empty title="Make yourself at home." body="Connect your account to see your workspace and preferences." action="Connect workspace" onAction={()=>setLoginOpen(true)}/>}</>}
    </main></div>
   {source&&<Dialog title="Follow the evidence." onClose={()=>setSource(null)}>{source.source_kind==='workspace_text'?<WorkspaceSourceRecord source={source} jobID={activeJob?.id}/>:<><span className="eyebrow">SOURCE RECORD</span><h3>{source.title}</h3><blockquote>{source.passage??'No retained excerpt is available for this source.'}</blockquote><SourceMetadata source={source}/>{safeSourceURL(source.url)&&<a className="secondary-button source-link" href={safeSourceURL(source.url)!} target="_blank" rel="noopener noreferrer">Open original source <Icon name="external" size={16}/></a>}</>}</Dialog>}
-  {confirmDelete&&<Dialog title="Delete this account?" onClose={()=>setConfirmDelete(false)}><p>Private content becomes unavailable and cleanup is scheduled. Required financial audit records follow the server retention policy. Export any work you want to keep before continuing.</p><div className="dialog-actions"><button className="secondary-button" onClick={()=>setConfirmDelete(false)}>Keep account</button><button className="danger-button" onClick={async()=>{try{await api.deleteAccount();if(session)clearAccountStorage(session.user.id);configureSession(null);scope.current+=1;setSession(null);setCapabilities([]);setCatalog(null);setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setConfirmDelete(false);setNotice('Account deletion requested.');}catch(e){report(e);}}}>Delete account</button></div></Dialog>}
+  {confirmDelete&&<Dialog title="Delete this account?" onClose={()=>setConfirmDelete(false)}><p>Private content becomes unavailable and cleanup is scheduled. Required financial audit records follow the server retention policy. Export any work you want to keep before continuing.</p><div className="dialog-actions"><button className="secondary-button" onClick={()=>setConfirmDelete(false)}>Keep account</button><button className="danger-button" onClick={async()=>{try{await api.deleteAccount();if(session)clearAccountStorage(session.user.id);configureSession(null);scope.current+=1;preparationOwner.current=null;setModelPreparation(null);setPreparationInvalid(false);setPreparationCatalogLoading(false);setBusy(value=>value==='prepare-model'?'':value);setSession(null);setCapabilities([]);setCatalog(null);setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setConfirmDelete(false);setNotice('Account deletion requested.');}catch(e){report(e);}}}>Delete account</button></div></Dialog>}
  </div>;
 }
 function PageTitle({eyebrow,title,description}:{eyebrow:string;title:string;description:string}){return <section className="page-heading compact"><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></section>;}

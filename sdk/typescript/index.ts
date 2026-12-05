@@ -113,6 +113,7 @@ export interface Capability {
   output_presets?: Array<StructuredOutputPreset>;
   text_profile_sha256?: string;
   tool_presets?: Array<CalculatorToolPreset>;
+  preparation?: PreparationDescriptor;
   native_private_pins?: Record<string, unknown>;
 }
 export interface DifficultyLevel {
@@ -1219,6 +1220,33 @@ export interface SafetyRecheckRequest {
 }
 export interface SafetyAppealRequest {
   reason: string;
+}
+export interface PreparationDescriptor {
+  available: boolean;
+  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1";
+  estimated_wait_seconds: number;
+  max_wait_seconds: number;
+}
+export interface PreparationError {
+  code: string;
+  message: string;
+}
+export interface ModelPreparation {
+  schema_version: "1.0.0";
+  id: string;
+  workspace_id: string;
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit";
+  profile_id: string;
+  state: "queued" | "preparing" | "ready" | "failed" | "uncertain" | "expired";
+  created_at: string;
+  expires_at: string;
+  ready_until: string | null;
+  error: PreparationError | null;
+  generation_calls: number;
+  credits_reserved: number;
+}
+export interface ModelPreparationCreate {
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit";
 }
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;

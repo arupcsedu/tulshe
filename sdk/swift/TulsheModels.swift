@@ -329,6 +329,7 @@ public struct Capability: Codable, Sendable {
     public let `output_presets`: [StructuredOutputPreset]?
     public let `text_profile_sha256`: String?
     public let `tool_presets`: [CalculatorToolPreset]?
+    public let `preparation`: PreparationDescriptor?
     public let `native_private_pins`: [String: JSONValue]?
 }
 extension Capability {
@@ -391,6 +392,7 @@ extension Capability {
         case `output_presets`
         case `text_profile_sha256`
         case `tool_presets`
+        case `preparation`
         case `native_private_pins`
     }
     public init(from decoder: Decoder) throws {
@@ -453,6 +455,7 @@ extension Capability {
         self.`output_presets` = try c.decodeIfPresent([StructuredOutputPreset].self, forKey: .`output_presets`)
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
         self.`tool_presets` = try c.decodeIfPresent([CalculatorToolPreset].self, forKey: .`tool_presets`)
+        self.`preparation` = try c.decodeIfPresent(PreparationDescriptor.self, forKey: .`preparation`)
         self.`native_private_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`native_private_pins`)
     }
     public func encode(to encoder: Encoder) throws {
@@ -515,6 +518,7 @@ extension Capability {
         try c.encodeIfPresent(self.`output_presets`, forKey: .`output_presets`)
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
         try c.encodeIfPresent(self.`tool_presets`, forKey: .`tool_presets`)
+        try c.encodeIfPresent(self.`preparation`, forKey: .`preparation`)
         try c.encodeIfPresent(self.`native_private_pins`, forKey: .`native_private_pins`)
     }
 }
@@ -5422,6 +5426,130 @@ extension SafetyAppealRequest {
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(self.`reason`, forKey: .`reason`)
+    }
+}
+public struct PreparationDescriptor: Codable, Sendable {
+    public let `available`: Bool
+    public let `profile_id`: String
+    public let `estimated_wait_seconds`: Int64
+    public let `max_wait_seconds`: Int64
+}
+extension PreparationDescriptor {
+    private enum CodingKeys: String, CodingKey {
+        case `available`
+        case `profile_id`
+        case `estimated_wait_seconds`
+        case `max_wait_seconds`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`available` = try c.decode(Bool.self, forKey: .`available`)
+        self.`profile_id` = try c.decode(String.self, forKey: .`profile_id`)
+        self.`estimated_wait_seconds` = try c.decode(Int64.self, forKey: .`estimated_wait_seconds`)
+        self.`max_wait_seconds` = try c.decode(Int64.self, forKey: .`max_wait_seconds`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`available`, forKey: .`available`)
+        try c.encode(self.`profile_id`, forKey: .`profile_id`)
+        try c.encode(self.`estimated_wait_seconds`, forKey: .`estimated_wait_seconds`)
+        try c.encode(self.`max_wait_seconds`, forKey: .`max_wait_seconds`)
+    }
+}
+public struct PreparationError: Codable, Sendable {
+    public let `code`: String
+    public let `message`: String
+}
+extension PreparationError {
+    private enum CodingKeys: String, CodingKey {
+        case `code`
+        case `message`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`code` = try c.decode(String.self, forKey: .`code`)
+        self.`message` = try c.decode(String.self, forKey: .`message`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`code`, forKey: .`code`)
+        try c.encode(self.`message`, forKey: .`message`)
+    }
+}
+public struct ModelPreparation: Codable, Sendable {
+    public let `schema_version`: String
+    public let `id`: String
+    public let `workspace_id`: String
+    public let `capability_id`: String
+    public let `profile_id`: String
+    public let `state`: String
+    public let `created_at`: String
+    public let `expires_at`: String
+    public let `ready_until`: String?
+    public let `error`: PreparationError?
+    public let `generation_calls`: Int64
+    public let `credits_reserved`: Int64
+}
+extension ModelPreparation {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `id`
+        case `workspace_id`
+        case `capability_id`
+        case `profile_id`
+        case `state`
+        case `created_at`
+        case `expires_at`
+        case `ready_until`
+        case `error`
+        case `generation_calls`
+        case `credits_reserved`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`profile_id` = try c.decode(String.self, forKey: .`profile_id`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`ready_until` = try c.decode(String?.self, forKey: .`ready_until`)
+        self.`error` = try c.decode(PreparationError?.self, forKey: .`error`)
+        self.`generation_calls` = try c.decode(Int64.self, forKey: .`generation_calls`)
+        self.`credits_reserved` = try c.decode(Int64.self, forKey: .`credits_reserved`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`profile_id`, forKey: .`profile_id`)
+        try c.encode(self.`state`, forKey: .`state`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`ready_until`, forKey: .`ready_until`)
+        try c.encode(self.`error`, forKey: .`error`)
+        try c.encode(self.`generation_calls`, forKey: .`generation_calls`)
+        try c.encode(self.`credits_reserved`, forKey: .`credits_reserved`)
+    }
+}
+public struct ModelPreparationCreate: Codable, Sendable {
+    public let `capability_id`: String
+}
+extension ModelPreparationCreate {
+    private enum CodingKeys: String, CodingKey {
+        case `capability_id`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
     }
 }
 public struct NativeTrainingOverview: Codable, Sendable {

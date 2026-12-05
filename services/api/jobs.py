@@ -166,6 +166,8 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
     exact_text=isinstance(ident,str) and ident in PUBLIC_TEXT_IDS and body.get('selection') in {None,'explicit'}
     feed=capabilities(workspace['plan'],workspace_id=workspace['id'],**({'capability_id':ident} if exact_text else {}))
     cap,resolution=routing.resolve(filter_capabilities(conn,feed)["capabilities"],body)
+    from .model_preparation import assert_live_for_quote
+    assert_live_for_quote(conn,workspace,cap)
     try:prompt_transport(body,resolved=cap)
     except PromptEnvelopeError as error:fail(422,'input_limit_exceeded',str(error))
     assert_text_quote(cap,accepted_text_profile_sha256)

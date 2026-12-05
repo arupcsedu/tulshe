@@ -24,6 +24,7 @@ SERVICES={
     "worker-research":([str(PY),"-m","services.api.worker","--queue","research"],ROOT,{}),
     "worker-provider":([str(PY),"-m","services.api.worker","--queue","provider"],ROOT,{}),
     "worker-encoding":([str(PY),"-m","services.api.worker","--queue","encoding"],ROOT,{}),
+    "model-preparation":([str(PY),"-m","services.api.model_preparation_worker","--watch"],ROOT,{}),
     "cleanup":([str(PY),"-m","services.api.cleanup","--watch"],ROOT,{}),
     "admin-worker":([str(PY),"-m","services.api.admin"],ROOT,{}),
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
@@ -31,6 +32,18 @@ SERVICES={
     "temporal-long-media":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","long-media"],ROOT,{}),
     "temporal-native-relay":([str(PY),"-m","services.worker_control.temporal_worker","relay","--preassigned-only"],ROOT,{}),
 }
+
+def runtime_settings():
+    runtime_file=ROOT/'.data'/'runtime-env.json'
+    settings=json.loads(runtime_file.read_text()) if runtime_file.exists() else {}
+    if not isinstance(settings,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in settings.items()):raise ValueError('Runtime environment must contain string settings')
+    return settings
+
+def enabled_services(settings):
+    """Optional consumer follows the explicit current operator flag; it validates
+    main DB/inventory authority itself before accepting any lifecycle work."""
+    if not isinstance(settings,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in settings.items()):raise ValueError('Runtime environment must contain string settings')
+    return [name for name in SERVICES if name!='model-preparation' or settings.get('TULSHE_MODEL_PREPARATION_ENABLED')=='1']
 
 def record(name):
     try:return json.loads((RUN/f"{name}.json").read_text())
@@ -48,9 +61,7 @@ def start(name):
     if alive(row):return row
     RUN.mkdir(parents=True,exist_ok=True)
     cmd,cwd,extra=SERVICES[name]
-    runtime_file=ROOT/'.data'/'runtime-env.json'
-    runtime=json.loads(runtime_file.read_text()) if runtime_file.exists() else {}
-    if not isinstance(runtime,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in runtime.items()):raise ValueError('Runtime environment must contain string settings')
+    runtime=runtime_settings()
     env={**os.environ,**runtime,**extra,"PATH":str(NODE)+":"+os.environ.get("PATH",""),"PYTHONUNBUFFERED":"1"}
     log=RUN/f"{name}.log"
     with log.open("ab") as output:
@@ -73,7 +84,7 @@ def stop(name):
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=["start","stop","restart","status"]);p.add_argument("services",nargs="*",choices=list(SERVICES)+["all"])
     args=p.parse_args();names=args.services or ["api","worker","worker-media","worker-image","worker-short-media","worker-long-media","worker-research","worker-provider","worker-encoding","cleanup","admin-worker","web"]
-    if "all" in names:names=list(SERVICES)
+    if "all" in names:names=enabled_services(runtime_settings()) if args.action in {"start","restart"} else list(SERVICES)
     for name in names:
         if args.action in {"stop","restart"}:stop(name)
         if args.action in {"start","restart"}:start(name)

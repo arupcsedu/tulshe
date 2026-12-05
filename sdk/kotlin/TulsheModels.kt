@@ -141,6 +141,7 @@ data class Capability(
     val `output_presets`: List<StructuredOutputPreset>? = null,
     val `text_profile_sha256`: String? = null,
     val `tool_presets`: List<CalculatorToolPreset>? = null,
+    val `preparation`: PreparationDescriptor? = null,
     val `native_private_pins`: Map<String, JsonElement>? = null,
 )
 @Serializable
@@ -1386,6 +1387,37 @@ class SafetyRecheckRequest
 @Serializable
 data class SafetyAppealRequest(
     val `reason`: String,
+)
+@Serializable
+data class PreparationDescriptor(
+    val `available`: Boolean,
+    val `profile_id`: String,
+    val `estimated_wait_seconds`: Long,
+    val `max_wait_seconds`: Long,
+)
+@Serializable
+data class PreparationError(
+    val `code`: String,
+    val `message`: String,
+)
+@Serializable
+data class ModelPreparation(
+    val `schema_version`: String,
+    val `id`: String,
+    val `workspace_id`: String,
+    val `capability_id`: String,
+    val `profile_id`: String,
+    val `state`: String,
+    val `created_at`: String,
+    val `expires_at`: String,
+    val `ready_until`: String?,
+    val `error`: PreparationError?,
+    val `generation_calls`: Long,
+    val `credits_reserved`: Long,
+)
+@Serializable
+data class ModelPreparationCreate(
+    val `capability_id`: String,
 )
 @Serializable
 data class NativeTrainingOverview(

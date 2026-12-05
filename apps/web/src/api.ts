@@ -8,7 +8,7 @@ export function definiteAdmissionRejection(error:unknown):boolean {
   // These typed errors occur before the admission transaction creates a job.
   // An untyped server/gateway failure still requires same-key recovery.
   if(error.status===403&&['release_retired','route_suspended','private_namespace_denied'].includes(error.code))return true;
-  return error.status===503&&['route_unavailable','capacity_unavailable','tokenizer_unavailable','release_retired','route_suspended'].includes(error.code);
+  return error.status===503&&['route_unavailable','capacity_unavailable','tokenizer_unavailable','release_retired','route_suspended','model_preparation_disabled','model_preparation_unavailable'].includes(error.code);
 }
 let csrfToken='';let workspaceID='';let userID='';let contextEpoch=0;
 const archiveRequests=new Set<AbortController>();
@@ -79,6 +79,8 @@ export const api={
   login:(user_id:string)=>request<Session>('/v1/auth/dev-session',{method:'POST',body:JSON.stringify({user_id})}),
   logout:()=>{changeContext();return request<void>('/v1/auth/logout',{method:'POST'});},
   capabilities:()=>request<Capabilities>('/v1/capabilities'),
+  prepareModel:(capability_id:string,key:string)=>request<import('../../../sdk/typescript').ModelPreparation>('/v1/model-preparations',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({capability_id})}),
+  modelPreparation:(id:string)=>request<import('../../../sdk/typescript').ModelPreparation>('/v1/model-preparations/'+encodeURIComponent(id)),
   projects:()=>allPages<Project>('/v1/projects?include_archived=true'),
   createProject:(name:string)=>request<Project>('/v1/projects',{method:'POST',body:JSON.stringify({name})}),
   jobs:()=>allPages<Job>('/v1/jobs'),

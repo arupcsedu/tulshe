@@ -1,0 +1,48 @@
+import type {Capabilities,Capability,ModelPreparation} from '../../../sdk/typescript';
+export interface PreparationDraft {
+ user_id:string;workspace_id:string;key:string;body:{capability_id:string};profile_id:string;
+ created_at_ms:number;id:string|null;state:ModelPreparation['state']|'sending'|'unknown';result:ModelPreparation|null;
+}
+const profiles:Record<string,string>={'text-qwen35-9b':'qwen35-9b-plain-v1','image-flux-klein-pair-edit':'flux-klein-pair-v1'};
+const states=['queued','preparing','ready','failed','uncertain','expired'];
+export const preparationKey=(user:string,workspace:string)=>`tulshe:model-preparation:${user}:${workspace}`;
+export function canPrepare(capability:Capability|undefined,parameters:Record<string,unknown>={}):boolean {
+ if(!capability||capability.available!==false||capability.preparation?.available!==true||profiles[capability.id]!==capability.preparation.profile_id)return false;
+ if(capability.id==='text-qwen35-9b'&&Object.keys(parameters).some(key=>key!=='max_output_tokens'))return false;
+ return true;
+}
+export function preparationPending(value:PreparationDraft|null):boolean{return !!value&&['sending','queued','preparing'].includes(value.state);}
+export function mayStartPreparation(current:PreparationDraft|null,capabilityID:string):boolean {return !current||current.body.capability_id===capabilityID||['ready','failed','expired'].includes(current.state);}
+export function newPreparation(capability:Capability,user:string,workspace:string,key:string):PreparationDraft {
+ if(!canPrepare(capability)||!user||!workspace||!/^[a-zA-Z0-9_.:-]{16,160}$/.test(key))throw new Error('Preparation scope is unavailable.');
+ return {user_id:user,workspace_id:workspace,key,body:{capability_id:capability.id},profile_id:profiles[capability.id],created_at_ms:Date.now(),id:null,state:'sending',result:null};
+}
+export function restorePreparation(raw:string|null,user:string,workspace:string):PreparationDraft|null {
+ try{const value=JSON.parse(raw??'null') as PreparationDraft;
+  if(!value||!Number.isSafeInteger(value.created_at_ms)||value.created_at_ms<=0||value.created_at_ms>Date.now()+5000||value.user_id!==user||value.workspace_id!==workspace||!/^[a-zA-Z0-9_.:-]{16,160}$/.test(value.key)||!value.body||Object.keys(value.body).join(',')!=='capability_id'||profiles[value.body.capability_id]!==value.profile_id||!['sending','unknown',...states].includes(value.state)||!(value.id===null||/^prepare_[a-f0-9]{32}$/.test(value.id)))return null;
+  return {...value,state:value.state==='sending'?'unknown':value.state};
+ }catch{return null;}
+}
+export function acceptPreparation(original:PreparationDraft,value:ModelPreparation):PreparationDraft {
+ if(value.schema_version!=='1.0.0'||value.workspace_id!==original.workspace_id||value.capability_id!==original.body.capability_id||value.profile_id!==original.profile_id||!states.includes(value.state)||!/^prepare_[a-f0-9]{32}$/.test(value.id)||(original.id!==null&&original.id!==value.id)||value.generation_calls!==0||value.credits_reserved!==0)throw new Error('The original model preparation changed. Keep the original request for recovery.');
+ return {...original,id:value.id,state:value.state,result:value};
+}
+export function preparationMessage(value:PreparationDraft|null):string {
+ if(!value)return '';
+ if(value.state==='queued')return 'Waiting to prepare the requested model. No credits are reserved.';
+ if(value.state==='preparing'||value.state==='sending')return 'Preparing the requested model. No credits are reserved.';
+ if(value.state==='ready')return 'Preparation finished. Create when the requested model is available.';
+ if(value.state==='unknown')return 'The original preparation was not confirmed. Check it using the same request.';
+ if(value.state==='uncertain')return 'The original preparation needs operator reconciliation. No credits were reserved.';
+ return value.result?.error?.message??'Model preparation ended. Your draft is saved and no credits were reserved.';
+}
+
+export async function refreshPreparationReady(value:PreparationDraft,deps:{catalog:()=>Promise<Capabilities>;current:()=>boolean;apply:(feed:Capabilities)=>void;pause:(milliseconds:number)=>Promise<unknown>}):Promise<boolean>{
+ if(value.state!=='ready')return false;
+ for(let attempt=0;attempt<4&&deps.current();attempt++){
+  const feed=await deps.catalog();if(!deps.current())return false;deps.apply(feed);
+  if(feed.capabilities.find(cap=>cap.id===value.body.capability_id)?.available===true)return true;
+  if(attempt<3)await deps.pause(750);
+ }
+ return false;
+}
