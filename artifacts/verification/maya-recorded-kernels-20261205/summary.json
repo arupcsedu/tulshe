@@ -1,0 +1,105 @@
+{
+  "schema_version": "maya-recorded-kernel-web-summary-v1",
+  "source_head": "4c06021e3ea24c32a62500aa9de981a1192f2d35",
+  "runtime_image": "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+  "source_digest": "beb39ec042211ee69f1eb83ee39e90e6e8262c70aecf5c1c795d623f15d87490",
+  "physical_devices_allowed": [
+    0,
+    4
+  ],
+  "measured_physical_device": 4,
+  "profiled_web_requests": 1,
+  "ordinary_web_requests": 1,
+  "profiled_wav": {
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "duration_ms": 6800,
+    "mime_type": "audio/wav",
+    "sample_rate": 24000,
+    "sha256": "ddf09b5a2e96333425cb90691bb329994d0601c965ae717e4800498835a21ad8",
+    "size_bytes": 326444
+  },
+  "ordinary_wav": {
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "duration_ms": 5840,
+    "mime_type": "audio/wav",
+    "sample_rate": 24000,
+    "sha256": "94afbcc7bcac1869321f1fd591a3a0cbc552ff338f7eecf54c82670e5f0f31f9",
+    "size_bytes": 280364
+  },
+  "measurement": {
+    "child_scope_sha256": "03d59844f7ea8105ce238c13c2c1fd38290b5d515803c70aa82c81b477287fbd",
+    "claim_sha256": "bdf4406066eb3f9b9efc1eedab3d01c1301844d460193b40e73ccccf9145a28f",
+    "coverage": "recorded_observations_only",
+    "cuda_drained": true,
+    "expected_status": "CAPTURED",
+    "independent_phase_union_recomputed": true,
+    "intent_sha256": "ad0a2d23132777b39ffdef97a4ca1c8c470174c52489f13fefded7cfe4380068",
+    "kernel_events": 245194,
+    "lossless_capture_verified": false,
+    "measured_span_seconds": 48.117912673,
+    "measurement_passed": true,
+    "measurement_sha256": "98f5e5af3ef08ad9df19b60b10b947773c4a186cb0ab63e77f74c86e4f525c66",
+    "measurement_status": "CAPTURED",
+    "phases": {
+      "generation": {
+        "kernel_events": 174861,
+        "recorded_kernel_duration_sum_seconds": 1.189726009,
+        "recorded_kernel_union_seconds": 1.189141189
+      },
+      "load": {
+        "kernel_events": 975,
+        "recorded_kernel_duration_sum_seconds": 0.016038362,
+        "recorded_kernel_union_seconds": 0.016038362
+      },
+      "teardown": {
+        "kernel_events": 0,
+        "recorded_kernel_duration_sum_seconds": 0.0,
+        "recorded_kernel_union_seconds": 0.0
+      },
+      "warmup": {
+        "kernel_events": 69358,
+        "recorded_kernel_duration_sum_seconds": 2.336575817,
+        "recorded_kernel_union_seconds": 2.336527058
+      }
+    },
+    "profile_sha256": "3fdb1d1161a39fd37598897cd671f00cb8e071a1eb898438910c8b0f6c0d1766",
+    "profiler_drained": true,
+    "projected_sha256": "371f1dbd5c351a21627febd4fc706d6d8290ec59d75a1c1edb7ae39f0ae29b9f",
+    "recorded_kernel_duration_sum_seconds": 3.542340188,
+    "recorded_kernel_union_seconds": 3.541706609,
+    "selected_event_count": 245199
+  },
+  "profile_proof_sha256": "7d5d05da1c0a5984d0af3e10cf6efdd8b6d2f932a22a1a299593f2b9f9978d42",
+  "ordinary_proof_sha256": "7798f0e987fe3a995a1f7e857836b56f7e9cad04e13abc14da0c95decf88a9a8",
+  "ordinary_original_child_kernel_profile_absent": true,
+  "ordinary_original_two_field_child_scope_verified": true,
+  "own_fixture_credits_charged": 120,
+  "main_credits_changed": 0,
+  "original_jobs_replayed": 0,
+  "all_own_holds_leases_purges_closed": true,
+  "both_owned_databases_encrypted_exports_authenticated": true,
+  "both_test_stacks_closed": true,
+  "final_active_profiles": {
+    "0": "text",
+    "4": "video-native720"
+  },
+  "canonical_ordinary_maya_stopped": true,
+  "main_maya_enabled": false,
+  "raw_child_hash_is_source_provenance_only": true,
+  "independent_raw_child_reconstruction_verified": false,
+  "raw_trace_persisted": false,
+  "lossless_capture_verified": false,
+  "batch_attribution_verified": false,
+  "actual_operating_cost_verified": false,
+  "human_quality_qualified": false,
+  "production_qualified": false,
+  "history": {
+    "first_capture": "Audio completed; REQUEST_MEMFD_UNAVAILABLE; no metric",
+    "second_capture": "Audio completed; REQUEST_EXPORT_SIZE; no metric",
+    "third_capture": "Generation failed; CHILD_CUDA_DRAIN_UNCONFIRMED; charged0/released60; remains unqualified",
+    "third_exact_device_reconciliation_sha256": "8f2d0ff5c84008e4a8e944f6a231ffca16d1fe3888f00faa5231655a2dedb410",
+    "ordinary_initial_readonly_proof": "Arrived before normal payload purge; unchanged original passed after purge"
+  }
+}
