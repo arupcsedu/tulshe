@@ -1223,7 +1223,7 @@ export interface SafetyAppealRequest {
 }
 export interface PreparationDescriptor {
   available: boolean;
-  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1";
+  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1" | "qwen38-27b-64k-bf16-v1";
   estimated_wait_seconds: number;
   max_wait_seconds: number;
 }
@@ -1235,7 +1235,7 @@ export interface ModelPreparation {
   schema_version: "1.0.0";
   id: string;
   workspace_id: string;
-  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit";
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16";
   profile_id: string;
   state: "queued" | "preparing" | "ready" | "failed" | "uncertain" | "expired";
   created_at: string;
@@ -1246,7 +1246,7 @@ export interface ModelPreparation {
   credits_reserved: number;
 }
 export interface ModelPreparationCreate {
-  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit";
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16";
 }
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;

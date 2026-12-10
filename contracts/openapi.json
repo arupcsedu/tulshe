@@ -4440,7 +4440,8 @@
           "capability_id": {
             "enum": [
               "text-qwen35-9b",
-              "image-flux-klein-pair-edit"
+              "image-flux-klein-pair-edit",
+              "text-qwen38-27b-64k-bf16"
             ],
             "type": "string"
           },
@@ -4530,7 +4531,8 @@
           "capability_id": {
             "enum": [
               "text-qwen35-9b",
-              "image-flux-klein-pair-edit"
+              "image-flux-klein-pair-edit",
+              "text-qwen38-27b-64k-bf16"
             ],
             "type": "string"
           }
@@ -4857,7 +4859,8 @@
           "profile_id": {
             "enum": [
               "qwen35-9b-plain-v1",
-              "flux-klein-pair-v1"
+              "flux-klein-pair-v1",
+              "qwen38-27b-64k-bf16-v1"
             ],
             "type": "string"
           }

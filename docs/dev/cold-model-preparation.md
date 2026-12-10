@@ -1,8 +1,11 @@
 # Main-app model preparation
 
-This feature is default off. Its first scope is public Qwen3.5 9B plain text and
-FLUX.2 Klein two-reference image only, both on physical A100 0. Other profiles,
-Maya speech and unavailable LTX are excluded. It does not change qualification,
+This feature is default off. Its original scope is public Qwen3.5 9B plain text
+and FLUX.2 Klein two-reference image, both on physical A100 0. An optional explicit
+BF16 Qwen3.8 27B 64K plaintext profile adds its own installed cell, tokenizer and
+validated authority. Its third inventory entry is required only while that
+profile is explicitly enabled; disabled 64K does not prevent either original
+preparation path. Other profiles, Maya speech and unavailable LTX are excluded. It does not change qualification,
 Auto routing, prices, quotes, job dispatch, credit holds or source access rules.
 
 The catalog stays read-only and keeps cold models unavailable. Eligible cold
@@ -12,7 +15,7 @@ clicks **Create** separately. A ready response/reload never creates a quote or
 job. Existing prompt/files remain in the composer; no prompt/assets are sent to
 the preparation endpoint. Quotes and admission still validate every input,
 source right, retention bound, model pin and balance and now use a fresh exact
-health probe for these two profiles while this feature is enabled.
+health probe for these registered profiles while this feature is enabled.
 
 POST `/v1/model-preparations` accepts only `{capability_id}` and an original
 Idempotency-Key. Ordinary session/CSRF/workspace writer authentication applies.
@@ -32,7 +35,7 @@ The dedicated `model-preparation` service uses the trusted main deployment env,
 DATA_ROOT=`/raid/arup/tulshe/.data`, PostgreSQL127.0.0.1:55432 database/user`tulshe`
 and a pinned live system_identifier. Tenant requests cannot supply a DSN, data
 root, controller key, image, cell or arbitrary model. Isolated stage databases
-are deliberately rejected for real activation: all GPU0 admissions must belong
+are deliberately rejected for real activation: all GPU 0 admissions must belong
 to the authoritative main DB. CPU/fake/owned-PG controls do not qualify activation.
 
 API and consumer lock workspace before the preparation queue and writer fence,
@@ -93,10 +96,20 @@ qualification pass; do not treat these controls as actual hardware evidence.
    persistent fault/maintenance refusal. No existing active work may be evicted.
    Use only existing funded fixtures if an additional inference is separately
    needed; loading/readiness qualification itself needs no generation.
-6. Preserve receipts/SQL/controller/actual GPU0 evidence and rollback readiness
+6. Preserve receipts/SQL/controller/actual GPU 0 evidence and rollback readiness
    to the expected text0/video4 layout through existing root-owned operations.
    Keep default off until this real main-app qualification is complete.
 
 No preparation intent authorizes a quote, reserves capacity/credits, licenses an
 unavailable model or changes source rights. Production quality, actual operating
 costs, human accessibility and external integration acceptance remain separate.
+
+The optional 64K path uses `text-qwen38-27b-64k-bf16`, profile
+`qwen38-27b-64k-bf16-v1`, controller key `research64k-bf16`, and the separate
+`TULSHE_RESEARCH64K_BF16_RUNTIME_FILE`/token selectors. Both operator and process
+flags must enable it, and its public authority must already validate. Preparation
+never qualifies a model. The inventory also binds the exact public profile digest.
+Readiness checks its real model health and the independent tokenizer's 65536
+context. Standard 32768 tokenizers, schema/tool/cache variants and FP8 aliases
+cannot substitute. Existing accepted body/key recovery and unknown-activation
+rules are unchanged. See [installation and acceptance](public64k-main.md).

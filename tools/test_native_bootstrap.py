@@ -64,7 +64,8 @@ class BootstrapTests(unittest.TestCase):
           'networks':{'private':{'Driver':'bridge','Internal':True}},'cells':{},
           'runtime_environment':{'TULSHE_GPU_PROFILE':'two-a100','TULSHE_TEXT_ENABLED':'0','TULSHE_MODEL_PREPARATION_ENABLED':'0','TULSHE_TEXT_RUNTIME_FILE':'${FILE:client}'}}
         image='sha256:'+'a'*64
-        for key,cell in ctl.CELLS.items():
+        for key in sorted(ctl.REBUILD_V1_CELLS):
+            cell=ctl.CELLS[key]
             self.template['cells'][key]={'body':{'Image':image,'User':'1006:1006','Entrypoint':['python'],'Cmd':['-m','example'],
               'Env':[f'NVIDIA_VISIBLE_DEVICES={cell.device}','CUDA_VISIBLE_DEVICES=0','SERVICE_TOKEN=${TOKEN:service}'],
               'Labels':{},'HostConfig':{'ReadonlyRootfs':True,'Privileged':False,'CapDrop':['ALL'],'CapAdd':None,
@@ -243,6 +244,14 @@ class BootstrapTests(unittest.TestCase):
     def test_traversal_and_unknown_placeholders_refused(self):
         with self.assertRaises(nb.Error):nb.relative('.data/../foreign',data=True)
         with self.assertRaises(nb.Error):nb.expand('${SECRET:old}',{})
+
+    def test_exact_explicit_v2_registry_creates_22_stopped_cells(self):
+        self.template['cells']['research64k-bf16']=deepcopy(self.template['cells']['research'])
+        installer=self.prepared();result=installer.execute()
+        self.assertEqual(result['created_stopped_cells'],22)
+        self.assertTrue(all(row['State']['Running']is False for row in self.docker.rows.values()))
+        applied=nb.read_json(self.root/'.data/two-a100/applied.json',private=True)
+        self.assertEqual(set(applied['cells']),ctl.REBUILD_V2_CELLS)
 
 
 if __name__=='__main__':unittest.main()

@@ -139,7 +139,11 @@ def validate(template, ctl):
             and all(type(v) is str and HEX.fullmatch(v) for v in template['source_files'].values()),'SOURCE_PINS_REQUIRED')
     for category in ('directories','files','weights','networks','cells','runtime_environment'):
         require(type(template[category]) is dict,'TEMPLATE_MAP_REQUIRED')
-    require(set(template['cells'])==set(ctl.CELLS) and len(template['cells'])==21,'EXACT_21_CELL_REGISTRY_REQUIRED')
+    # The published V1 template remains the exact original 21-cell closure.
+    # Later optional profiles have their own stopped-only installers; merely
+    # adding a controller key must not silently expand this immutable release.
+    require(set(template['cells'])in(ctl.REBUILD_V1_CELLS,ctl.REBUILD_V2_CELLS),
+            'EXACT_PUBLISHED_CELL_REGISTRY_REQUIRED')
     require(template['networks'] and len(template['networks'])<=32,'INTERNAL_NETWORKS_REQUIRED')
     paths=[]
     for category in ('directories','files'):

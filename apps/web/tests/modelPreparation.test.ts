@@ -24,3 +24,16 @@ test('direct original-key recovery returning ready refreshes catalog without cre
 test('ready catalog refresh never publishes into a switched scope',async()=>{const value=m.acceptPreparation(make(),status('ready'));let current=true,applied=0;await m.refreshPreparationReady(value,{catalog:async()=>{current=false;return{capabilities:[{...cap,available:true}]};},current:()=>current,apply:()=>applied++,pause:async()=>{}});assert.equal(applied,0);});
 test('readiness refresh is bounded while cold and does not mutate original key',async()=>{const value=m.acceptPreparation(make(),status('ready'));let gets=0,pauses=0;assert.equal(await m.refreshPreparationReady(value,{catalog:async()=>{gets++;return{capabilities:[cap]};},current:()=>true,apply:()=>{},pause:async()=>pauses++}),false);assert.equal(gets,4);assert.equal(pauses,3);assert.equal(value.key,key);});
 test('queued state performs no catalog refresh or creation',async()=>{await m.refreshPreparationReady(m.acceptPreparation(make(),status()),{catalog:async()=>{throw Error('no GET');},current:()=>true,apply:()=>assert.fail(),pause:async()=>{}});});
+
+// Engineering readiness remains explicit and accepts only this plain-text64K ID.
+test('64K preparation retains original receipt and rejects cache tools and FP8 aliases',()=>{
+ const long={...cap,id:'text-qwen38-27b-64k-bf16',preparation:{available:true,profile_id:'qwen38-27b-64k-bf16-v1'}};
+ assert.equal(m.canPrepare(long,{max_output_tokens:2048}),true);
+ for(const parameters of [{output_preset:'x'},{tool_preset:'x'},{cache_profile_id:'x'}])assert.equal(m.canPrepare(long,parameters),false);
+ assert.equal(m.canPrepare({...long,id:'text-qwen38-27b-64k-fp8'}),false);
+ const draft=m.newPreparation(long,'alice','alpha',key);
+ assert.deepEqual(draft.body,{capability_id:long.id});
+ const recovered=m.restorePreparation(JSON.stringify(draft),'alice','alpha');
+ assert.equal(recovered.key,key);assert.equal(recovered.state,'unknown');
+ assert.equal(recovered.profile_id,'qwen38-27b-64k-bf16-v1');
+});

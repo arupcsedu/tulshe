@@ -257,7 +257,7 @@ def install_optional_fixture(world,keys):
 
 @pytest.mark.parametrize('declare_all_optionals',[False,True])
 def test_optional_registry_does_not_require_install_or_create_optional_rows_during_base_apply(world,declare_all_optionals):
-    docker=world['docker'];assert len(deploy.BASE_CELLS)==12 and set(deploy.OPTIONAL_CELLS)=={'image-pair','image-reference','zimage','video-native720','video-native1080','native-qwen-adapter','native-ace-adapter','native-flux-adapter','speech-bengali'}
+    docker=world['docker'];assert len(deploy.BASE_CELLS)==12 and set(deploy.OPTIONAL_CELLS)=={'image-pair','image-reference','zimage','video-native720','video-native1080','native-qwen-adapter','native-ace-adapter','native-flux-adapter','speech-bengali','research64k-bf16'}
     assert set(deploy.CELLS)==set(deploy.BASE_CELLS)|set(deploy.OPTIONAL_CELLS)
     if declare_all_optionals:
         definition=json.loads(deploy.LAYOUT.read_text())
@@ -282,7 +282,8 @@ def test_layout_and_applied_accept_only_installed_optional_subset_with_exact_cus
     for key in keys:
         cell=deploy.CELLS[key];row=docker.inspect(deployment['cells'][key]['id'])
         assert deploy.device_ids(row)==[cell.device] and cell.device in {0,4}
-        assert row['Config']['Cmd'][-1]==str(cell.upstream)==str(cell.port)
+        assert row['Config']['Cmd'][-1]==str(cell.upstream)
+        assert cell.text or cell.upstream==cell.port
         assert not row['State']['Running']
 
 

@@ -3,12 +3,12 @@ export interface PreparationDraft {
  user_id:string;workspace_id:string;key:string;body:{capability_id:string};profile_id:string;
  created_at_ms:number;id:string|null;state:ModelPreparation['state']|'sending'|'unknown';result:ModelPreparation|null;
 }
-const profiles:Record<string,string>={'text-qwen35-9b':'qwen35-9b-plain-v1','image-flux-klein-pair-edit':'flux-klein-pair-v1'};
+const profiles:Record<string,string>={'text-qwen35-9b':'qwen35-9b-plain-v1','image-flux-klein-pair-edit':'flux-klein-pair-v1','text-qwen38-27b-64k-bf16':'qwen38-27b-64k-bf16-v1'};
 const states=['queued','preparing','ready','failed','uncertain','expired'];
 export const preparationKey=(user:string,workspace:string)=>`tulshe:model-preparation:${user}:${workspace}`;
 export function canPrepare(capability:Capability|undefined,parameters:Record<string,unknown>={}):boolean {
  if(!capability||capability.available!==false||capability.preparation?.available!==true||profiles[capability.id]!==capability.preparation.profile_id)return false;
- if(capability.id==='text-qwen35-9b'&&Object.keys(parameters).some(key=>key!=='max_output_tokens'))return false;
+ if(['text-qwen35-9b','text-qwen38-27b-64k-bf16'].includes(capability.id)&&Object.keys(parameters).some(key=>key!=='max_output_tokens'))return false;
  return true;
 }
 export function preparationPending(value:PreparationDraft|null):boolean{return !!value&&['sending','queued','preparing'].includes(value.state);}

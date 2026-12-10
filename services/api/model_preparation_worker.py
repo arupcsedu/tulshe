@@ -1,4 +1,4 @@
-"""Operator-only consumer for exactly two closed cold profiles, default off.
+"""Operator-only consumer for explicitly registered cold profiles, default off.
 
 No API worker thread owns lifecycle. An original activation intent precedes every
 controller handoff; uncertain handoffs are observed, never replayed.
@@ -190,7 +190,7 @@ def write_inventory(path):
     try:
         with ctl.exclusive():
             deployment=ctl.applied(docker);profiles={}
-            for capability_id in prep.PROFILES:
+            for capability_id in sorted(prep.configured_profiles()):
                 profile=prep.runtime_profile(capability_id);record=deployment['cells'].get(profile['controller_key'])
                 if not record:raise ValueError('installed_cell_missing')
                 row=docker.inspect(record['id']);ctl.attest_clone(profile['controller_key'],row,record)

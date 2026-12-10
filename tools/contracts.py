@@ -352,10 +352,10 @@ schemas.update({
  "SafetyAppealRequest": obj({"reason":{"type":"string","minLength":10,"maxLength":2000}},["reason"],additionalProperties=False),
 })
 
-schemas['PreparationDescriptor']=obj({'available':B,'profile_id':enum(['qwen35-9b-plain-v1','flux-klein-pair-v1']),'estimated_wait_seconds':I,'max_wait_seconds':I},['available','profile_id','estimated_wait_seconds','max_wait_seconds'],additionalProperties=False)
+schemas['PreparationDescriptor']=obj({'available':B,'profile_id':enum(['qwen35-9b-plain-v1','flux-klein-pair-v1','qwen38-27b-64k-bf16-v1']),'estimated_wait_seconds':I,'max_wait_seconds':I},['available','profile_id','estimated_wait_seconds','max_wait_seconds'],additionalProperties=False)
 schemas['PreparationError']=obj({'code':S,'message':S},['code','message'],additionalProperties=False)
-schemas['ModelPreparation']=obj({'schema_version':enum(['1.0.0']),'id':S,'workspace_id':S,'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit']),'profile_id':S,'state':enum(['queued','preparing','ready','failed','uncertain','expired']),'created_at':DT,'expires_at':DT,'ready_until':nullable(DT),'error':nullable(ref('PreparationError')),'generation_calls':{'type':'integer','const':0},'credits_reserved':{'type':'integer','const':0}},['schema_version','id','workspace_id','capability_id','profile_id','state','created_at','expires_at','ready_until','error','generation_calls','credits_reserved'],additionalProperties=False)
-schemas['ModelPreparationCreate']=obj({'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit'])},['capability_id'],additionalProperties=False)
+schemas['ModelPreparation']=obj({'schema_version':enum(['1.0.0']),'id':S,'workspace_id':S,'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16']),'profile_id':S,'state':enum(['queued','preparing','ready','failed','uncertain','expired']),'created_at':DT,'expires_at':DT,'ready_until':nullable(DT),'error':nullable(ref('PreparationError')),'generation_calls':{'type':'integer','const':0},'credits_reserved':{'type':'integer','const':0}},['schema_version','id','workspace_id','capability_id','profile_id','state','created_at','expires_at','ready_until','error','generation_calls','credits_reserved'],additionalProperties=False)
+schemas['ModelPreparationCreate']=obj({'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16'])},['capability_id'],additionalProperties=False)
 schemas['Capability']['properties']['preparation']=ref('PreparationDescriptor')
 
 paths = {}

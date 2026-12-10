@@ -1,6 +1,6 @@
 # Fresh native development host: physical A100s0 and4
 
-This workflow creates a new controller and **21 stopped native cells**. It does
+This workflow creates a new controller and **22 stopped native cells** (the explicit V2 source template). It does
 not import historical container IDs, runtime directories, tokens, app data,
 training approvals or qualification receipts. The existing controller retains
 its physical0/4 policy and exclusive cold-profile switching rules.
@@ -80,11 +80,23 @@ new owner-private `.data/decode-runtime.json`. Native bootstrap reads and
 validates that public constructor result and its loaded CPU image; it never
 overwrites an old decoder configuration or imports a server's decoder receipt.
 
-Set the absolute model-root path, then install:
+The V2 template uses the same released immutable image set and approved model
+snapshots as V1, plus a separate stopped BF1664K GPU 0 cell, independent service key
+and disabled runtime configuration. The historical `rebuild-20261205` tag retains
+its exact 21-cell V1 template and source/layout pins. Current source uses V2.
+The deterministic, file-only check proves the V2 source/layout hashes:
 
 ```bash
-TULSHE_NATIVE_TEMPLATE="$(pwd)/infra/gpu/rebuild/native-template-v1.json"
-TULSHE_NATIVE_TEMPLATE_SHA=60cc15fb36aad6cc2e9d511ec98767163b199f48318665a42f3f427cd689e316
+.venv/bin/python tools/native_template.py --check
+```
+
+This check creates no resource or model authority. A changed source seal requires
+a separately reviewed newly generated template; no existing bootstrap plan is
+rewritten. Set the absolute model-root path, then install:
+
+```bash
+TULSHE_NATIVE_TEMPLATE="$(pwd)/infra/gpu/rebuild/native-template-v2.json"
+TULSHE_NATIVE_TEMPLATE_SHA=41e5a3eb477017fed3ab7290231e46bc5b1689831456677f931ee84e46fa42f3
 .venv/bin/python tools/native_bootstrap.py prepare --template "$TULSHE_NATIVE_TEMPLATE" --template-sha256 "$TULSHE_NATIVE_TEMPLATE_SHA" --weights-root "$TULSHE_WEIGHTS_ROOT"
 .venv/bin/python tools/native_bootstrap.py create --template "$TULSHE_NATIVE_TEMPLATE" --template-sha256 "$TULSHE_NATIVE_TEMPLATE_SHA" --weights-root "$TULSHE_WEIGHTS_ROOT"
 ```
@@ -97,7 +109,7 @@ configurations. The training key grants no old approval or signed history.
 
 Create journals each original request before creating an internal network or
 stopped cell, then checks exact ownership/body/image/mount/device and current
-filesystem custody. After all21 exact cells are still stopped, it publishes a
+filesystem custody. After all 22 exact cells are still stopped, it publishes a
 new `.data/two-a100/applied.json`. Its fresh origin markers identify this new
 deployment; they do not pretend that historical containers exist.
 
@@ -106,6 +118,28 @@ arguments with `resume`. It observes only the exact owned pending request before
 continuing unattempted work. An unconfirmed missing resource is not recreated.
 Foreign resources, altered source/weights/keys and unexpected running cells
 cause refusal. There is no automatic rollback, delete, rename, force or reset.
+
+## Optional fresh V2 CPU tokenizer
+
+The V2 GPU cell is already installed and stopped. Before activating any GPU cell,
+stage its separate CPU-only 64K tokenizer companion:
+
+```bash
+.venv/bin/python -m infra.gpu.research64k fresh-tokenizer-plan
+.venv/bin/python -m infra.gpu.research64k stage-fresh-tokenizer
+```
+
+This path requires the exact original V2 plan, controller nonce, source/model and
+file custody. It creates one stopped `runc` container with no GPU requests,
+using the installed64K cell's readonly model/key mounts. It does not adopt the
+main-server installer journal, start a process, publish a port or enable 64K.
+The companion journal keeps its original create/body/token/authority identity;
+an unknown missing create is observed and refused rather than replayed.
+
+Explicit CPU start/proxy setup and fresh native64K qualification are described
+in [the 64K operator runbook](dev/public64k-main.md). The standard fresh plaintext
+host workflow below remains usable with the optional companion stopped and 64K
+disabled.
 
 ## Fresh app database and broker
 
@@ -158,7 +192,7 @@ controller, then enable only the text engineering flag:
 
 The controller uses this fresh DB's admission/drain guards and refuses foreign
 GPU allocations. `enable-text` checks the exact owned running image/profile,
-exclusive GPU0, current loopback proxy process,200 health and exact9B model ID;
+exclusive GPU 0, current loopback proxy process,200 health and exact9B model ID;
 it changes only `TULSHE_TEXT_ENABLED`. It sends no generation request and grants
 no production/quality/cache/structured-output qualification. Use the normal web
 UI to submit a separate short plaintext canary and inspect its actual result.

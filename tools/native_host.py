@@ -25,6 +25,12 @@ def store():return ROOT/'.data/native-bootstrap/control'
 def runtime():return ROOT/'.data/runtime-env.json'
 
 
+def no_postgres_environment():
+    # libpq combines explicit connection strings with ambient PGHOSTADDR,
+    # PGSERVICE and other PG* defaults. Refuse them before any SQL or launch.
+    nb.require(not any(key.startswith('PG')for key in os.environ),'AMBIENT_POSTGRES_SELECTORS_REFUSED')
+
+
 def native_authority(docker,ctl,*,stopped):
     plan=private(store()/'plan.json');seal=private(store()/'plan-seal.json')
     nb.require(plan['root']==str(ROOT)and seal=={'plan_sha256':nb.digest(store()/'plan.json'),
@@ -39,7 +45,8 @@ def native_authority(docker,ctl,*,stopped):
         # directory identities and every prepared file remain unchanged.
         nb.require(nb.pin(Path(path),private=Path(path)not in(ROOT,ROOT/'.data'),contents='sha256'in expected)==expected,'FRESH_NATIVE_PATH_CHANGED')
     applied=ctl.applied(docker)
-    nb.require(applied.get('fresh_deployment_nonce')==plan['nonce']and set(applied['cells'])==set(ctl.CELLS)
+    nb.require(set(plan['cells'])in(set(ctl.REBUILD_V1_CELLS),set(ctl.REBUILD_V2_CELLS))and set(plan['cells'])<=set(ctl.CELLS)
+               and applied.get('fresh_deployment_nonce')==plan['nonce']and set(applied['cells'])==set(plan['cells'])
                and applied['layout_sha256']==nb.digest(ROOT/'infra/gpu/two-a100.json'),'FRESH_NATIVE_CONTROLLER_REQUIRED')
     for key,record in applied['cells'].items():
         row=docker.inspect(record['id'])
@@ -54,8 +61,10 @@ def pg_scope(docker,record,*,running=False):
     nb.require(type(rows)is list and len(rows)<=1,'CPU_PROJECT_APP_HISTORY_REFUSED')
     row=None
     for summary in rows:
-        row=docker.inspect(summary['Id']);labels=row['Config'].get('Labels')or{}
-        nb.require(labels.get(cpu.LABEL)==record['owner']and labels.get('com.docker.compose.service')=='postgres'
+        row=docker.inspect(summary['Id']);nb.require(type(row)is dict,'OWNED_POSTGRES_CONTAINER_UNAVAILABLE')
+        labels=row['Config'].get('Labels')or{}
+        nb.require(labels.get(cpu.LABEL)==record['owner']and labels.get('com.docker.compose.project')==record['project']
+                   and labels.get('com.docker.compose.service')=='postgres'
                    and row['Config'].get('Image')==cpu.POSTGRES and not row['HostConfig'].get('DeviceRequests')
                    and not row['HostConfig'].get('Devices')and row['HostConfig'].get('Runtime')=='runc','CPU_APP_OR_FOREIGN_CONTAINER_REFUSED')
     volumes=docker.call('GET','/volumes',params={'filters':filters}).get('Volumes')or[]
@@ -71,19 +80,62 @@ def pg_scope(docker,record,*,running=False):
 
 
 def empty_database(url):
+    no_postgres_environment()
     import psycopg
     from psycopg.rows import dict_row
-    with psycopg.connect(url,autocommit=True,row_factory=dict_row)as connection:
-        with connection.transaction():
-            connection.execute('SET TRANSACTION READ ONLY')
-            identity=connection.execute("SELECT current_database() AS database,current_user AS role,(SELECT system_identifier::text FROM pg_control_system()) AS system_id").fetchone()
-            count=connection.execute("SELECT count(*) AS count FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_%' AND c.relkind IN ('r','p','v','m','S','f')").fetchone()['count']
-            nb.require(identity['database']=='tulshe'and identity['role']=='tulshe'and re.fullmatch('[0-9]{1,30}',identity['system_id'])
-                       and count==0,'NEW_EMPTY_APPLICATION_DATABASE_REQUIRED')
-            return dict(identity)
+    try:
+        with psycopg.connect(url,autocommit=True,row_factory=dict_row,connect_timeout=5,
+                             options='-c statement_timeout=5000 -c default_transaction_read_only=on')as connection:
+            with connection.transaction():
+                connection.execute('SET TRANSACTION READ ONLY')
+                identity=connection.execute("SELECT current_database() AS database,current_user AS role,(SELECT system_identifier::text FROM pg_control_system()) AS system_id").fetchone()
+                count=connection.execute("SELECT count(*) AS count FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_%' AND c.relkind IN ('r','p','v','m','S','f')").fetchone()['count']
+                nb.require(identity['database']=='tulshe'and identity['role']=='tulshe'and re.fullmatch('[0-9]{1,30}',identity['system_id'])
+                           and count==0,'NEW_EMPTY_APPLICATION_DATABASE_REQUIRED')
+                return dict(identity)
+    except psycopg.Error:
+        raise nb.Error('NEW_EMPTY_APPLICATION_DATABASE_UNAVAILABLE')from None
+
+
+def database_identity(url):
+    """Observe cluster identity without migrating or otherwise writing the DB."""
+    no_postgres_environment()
+    import psycopg
+    from psycopg.rows import dict_row
+    try:
+        with psycopg.connect(url,autocommit=True,row_factory=dict_row,connect_timeout=5,
+                             options='-c statement_timeout=5000 -c default_transaction_read_only=on')as connection:
+            with connection.transaction():
+                connection.execute('SET TRANSACTION READ ONLY')
+                return dict(connection.execute("SELECT current_database() AS database,current_user AS role,(SELECT system_identifier::text FROM pg_control_system()) AS system_id").fetchone())
+    except psycopg.Error:
+        raise nb.Error('OWNED_POSTGRES_IDENTITY_UNAVAILABLE')from None
+
+
+def attest_database(docker,record,receipt,url,*,check_database=None):
+    expected=receipt['database_identity']
+    nb.require(type(expected)is dict and set(expected)=={'database','role','system_id'}
+               and expected['database']=='tulshe'and expected['role']=='tulshe'
+               and type(expected['system_id'])is str and re.fullmatch('[0-9]{1,30}',expected['system_id'])
+               and type(receipt['postgres_id'])is str and bool(receipt['postgres_id']),'ORIGINAL_POSTGRES_RECEIPT_REQUIRED')
+    def observe():
+        row=pg_scope(docker,record,running=True)
+        nb.require(row['Id']==receipt['postgres_id'],'ORIGINAL_POSTGRES_CONTAINER_REQUIRED')
+        state=row['State']
+        nb.require(type(state.get('StartedAt'))is str and bool(state['StartedAt'])
+                   and type(state.get('Pid'))is int and state['Pid']>0
+                   and type(row.get('RestartCount'))is int and row['RestartCount']>=0,'POSTGRES_RUNNING_IDENTITY_REQUIRED')
+        return row['Id'],state['StartedAt'],state['Pid'],row['RestartCount']
+    before=observe()
+    try:identity=(check_database or database_identity)(url)
+    except nb.Error:raise
+    except Exception:raise nb.Error('OWNED_POSTGRES_IDENTITY_UNAVAILABLE')from None
+    nb.require(observe()==before,'POSTGRES_CHANGED_DURING_IDENTITY_QUERY')
+    nb.require(type(identity)is dict and identity==expected,'ORIGINAL_POSTGRES_DATABASE_IDENTITY_REQUIRED')
 
 
 def init_app(name,docker,ctl,*,check_database=empty_database):
+    no_postgres_environment()
     nb.require(name=='native'or name.startswith('native-'),'SEPARATE_NEW_NATIVE_CPU_PROJECT_REQUIRED')
     nb.require(not runtime().exists()and not runtime().is_symlink(),'EXISTING_MAIN_RUNTIME_REFUSED')
     plan,_=native_authority(docker,ctl,stopped=True)
@@ -116,23 +168,36 @@ def init_app(name,docker,ctl,*,check_database=empty_database):
     return {'initialized':True,'profile':'cpu-dev','native_flags_enabled':False,'generation_calls':0}
 
 
-def environment():
-    receipt=private(store()/'app-setup-receipt.json');path,record=cpu.load(receipt['cpu_name'])
+def environment(docker,*,check_database=None):
+    no_postgres_environment()
+    receipt_path=store()/'app-setup-receipt.json'
+    observed={receipt_path:nb.pin(receipt_path,private=True,contents=True)}
+    receipt=private(receipt_path);path,record=cpu.load(receipt['cpu_name']);record_bytes=nb.packed(record)
     nb.require(record['project']==receipt['cpu_project']and record['owner']==receipt['cpu_owner']
                and record['compose_sha256']==receipt['compose_sha256'],'FRESH_APP_PROJECT_CHANGED')
-    initial=receipt['runtime_sha256'];current=nb.digest(runtime())
+    observed[runtime()]=nb.pin(runtime(),private=True,contents=True)
+    initial=receipt['runtime_sha256'];current=observed[runtime()]['sha256']
     enabled=store()/'text-engineering-enabled.json'
     if enabled.exists():
+        observed[enabled]=nb.pin(enabled,private=True,contents=True)
         evidence=private(enabled)
         nb.require(evidence['original_runtime_sha256']==initial and evidence['runtime_sha256']==current,'ENGINEERING_RUNTIME_CHANGED')
     else:nb.require(current==initial,'FRESH_APP_RUNTIME_CHANGED')
     env=private(runtime());keys=ROOT/'.data/native-bootstrap/app-keys'
+    for target in(path/'compose.json',keys/'session.key',keys/'objects.json'):
+        observed[target]=nb.pin(target,private=True,contents=True)
     spec=private(path/'compose.json');password=spec['services']['postgres']['environment']['POSTGRES_PASSWORD']
     expected=f'postgresql://tulshe:{password}@127.0.0.1:{record["ports"]["postgres"]}/tulshe'
     nb.require(env.get('DATABASE_URL')==expected and env.get('TULSHE_PROFILE')=='cpu-dev'
                and env.get('TULSHE_DATA_ROOT')==str(ROOT/'.data')and env.get('TULSHE_OBJECT_ENCRYPTION')=='1'
                and nb.digest(keys/'session.key')==receipt['session_sha256']and nb.digest(keys/'objects.json')==receipt['objects_sha256'], 'FRESH_APP_KEYS_OR_DATABASE_CHANGED')
     nb.require(all(v=='0'or(k=='TULSHE_TEXT_ENABLED'and enabled.exists()and v=='1')for k,v in env.items()if k.endswith('_ENABLED')),'UNAPPROVED_NATIVE_FLAG_CHANGE')
+    attest_database(docker,record,receipt,expected,check_database=check_database)
+    final_path,final_record=cpu.load(receipt['cpu_name'])
+    nb.require(final_path==path and nb.packed(final_record)==record_bytes
+               and enabled.exists()==(enabled in observed)
+               and all(nb.pin(target,private=True,contents=True)==pin for target,pin in observed.items()),
+               'FRESH_APP_STATE_CHANGED_DURING_DATABASE_ATTESTATION')
     return {**cpu.clean_env(),**env},receipt
 
 
@@ -177,8 +242,10 @@ def text_ready(env,docker,ctl):
             'scope':'local plaintext engineering readiness only; no production or historical qualification'}
 
 
-def enable_text(docker,ctl,*,ready=text_ready):
-    env,receipt=environment();evidence=ready(env,docker,ctl)
+def enable_text(docker,ctl,*,ready=text_ready,check_database=None):
+    env,receipt=environment(docker,check_database=check_database);evidence=ready(env,docker,ctl)
+    final_env,final_receipt=environment(docker,check_database=check_database)
+    nb.require(final_env==env and final_receipt==receipt,'APP_ENV_CHANGED_DURING_TEXT_READINESS')
     target=runtime();before=nb.pin(target,private=True,contents=True);old=private(target)
     nb.require(before['sha256']==receipt['runtime_sha256']and nb.sha(nb.packed(old)+b'\n')==receipt['runtime_sha256']
                and old.get('TULSHE_TEXT_ENABLED')=='0','TEXT_ALREADY_ENABLED_OR_CHANGED')
@@ -206,6 +273,7 @@ def main():
     args=parser.parse_args()
     try:
         # Strip ambient DSNs/flags/secret selectors before importing app crypto.
+        no_postgres_environment()
         clean=cpu.clean_env();os.environ.clear();os.environ.update(clean)
         if args.command in('init-app','enable-text'):
             from infra.gpu import two_a100 as ctl
@@ -213,7 +281,10 @@ def main():
             try:result=init_app(args.cpu_name,docker,ctl)if args.command=='init-app'else enable_text(docker,ctl)
             finally:docker.client.close()
             print(json.dumps(result,sort_keys=True));return
-        env,_=environment()
+        from infra.gpu import two_a100 as ctl
+        docker=ctl.Docker()
+        try:env,_=environment(docker)
+        finally:docker.client.close()
         if args.command=='broker':
             target=Path(env['TULSHE_DECODE_BROKER_SOCKET'])
             nb.require(not target.exists()and not target.is_symlink(),'EXISTING_BROKER_SOCKET_REFUSED')

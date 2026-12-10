@@ -14,12 +14,15 @@ ROOT=config.ROOT
 QUEUE_LOCK=7092141
 MAX_PENDING=16
 PROFILES={'text-qwen35-9b':('qwen35-9b-plain-v1','text','native-vllm-text'),
-          'image-flux-klein-pair-edit':('flux-klein-pair-v1','image-pair','native-diffusers-pair-image')}
+          'image-flux-klein-pair-edit':('flux-klein-pair-v1','image-pair','native-diffusers-pair-image'),
+          'text-qwen38-27b-64k-bf16':('qwen38-27b-64k-bf16-v1','research64k-bf16','native-sglang-text-64k-bf16')}
+LONG_CAPABILITY='text-qwen38-27b-64k-bf16'
+BASE_PROFILES=frozenset(PROFILES)-{LONG_CAPABILITY}
 TERMINAL={'ready','failed','expired'}
 router=APIRouter()
 class PreparationCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    capability_id:Literal['text-qwen35-9b','image-flux-klein-pair-edit']
+    capability_id:Literal['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16']
 
 def operator_settings():
     value=strict(private_bytes(ROOT/'.data/runtime-env.json'))
@@ -34,8 +37,14 @@ def enabled():
 
 def operator_binding():
     settings=operator_settings()
-    keys=('TULSHE_TEXT_ENABLED','TULSHE_IMAGE_PAIR_ENABLED','TULSHE_TEXT_RUNTIME_FILE','TULSHE_IMAGE_PAIR_RUNTIME_FILE')
+    keys=('TULSHE_TEXT_ENABLED','TULSHE_IMAGE_PAIR_ENABLED','TULSHE_TEXT_RUNTIME_FILE','TULSHE_IMAGE_PAIR_RUNTIME_FILE',
+          'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED','TULSHE_RESEARCH64K_BF16_RUNTIME_FILE','TULSHE_RESEARCH64K_BF16_TOKEN_FILE')
     return digest({'database_url_sha256':hashlib.sha256(config.DATABASE_URL.encode()).hexdigest(),'data_root':str(config.DATA_ROOT),'gpu_profile':'two-a100',**{key:settings.get(key)for key in keys}})
+
+def configured_profiles():
+    # An optional, default-off profile never becomes a prerequisite of the two
+    # original preparation paths. Its own exact authority is checked separately.
+    return BASE_PROFILES|({LONG_CAPABILITY}if operator_settings().get('TULSHE_SGLANG_TEXT_64K_BF16_ENABLED')=='1'else set())
 
 def inventory_path():return Path(os.getenv('TULSHE_MODEL_PREPARATION_INVENTORY_FILE',str(ROOT/'.data/model-preparation/inventory.json')))
 def private_bytes(path,maximum=262144):
@@ -81,6 +90,13 @@ def runtime_profile(capability_id):
         cfg=registry.configuration();RuntimeConfig(**{k:v for k,v in cfg.items()if k in RuntimeConfig.__dataclass_fields__})
         if cfg.get('model_id')!=registry.MODEL_ID or cfg.get('release_id')!=registry.RELEASE_ID or len(registry.token())<32:raise ValueError('text_profile_unavailable')
         pins={k:cfg[source]for k,source in {'model_id':'model_id','release_id':'release_id','checkpoint_digest':'checkpoint_digest','runtime_image_digest':'image_digest','tokenizer_digest':'tokenizer_digest','template_digest':'template_digest','upstream_revision':'upstream_revision'}.items()}
+    elif capability_id=='text-qwen38-27b-64k-bf16':
+        from services.workers import sglang64k_text as long,text_registry
+        if settings.get(long.ENABLE_FLAG)!='1':raise ValueError('model_disabled')
+        cfg=long.configuration()
+        if len(text_registry.token(long.RUNTIME_PROFILE))<32:raise ValueError('text_profile_unavailable')
+        pins={k:cfg[source]for k,source in {'model_id':'model_id','release_id':'release_id','checkpoint_digest':'checkpoint_digest','runtime_image_digest':'image_digest','tokenizer_digest':'tokenizer_digest','template_digest':'template_digest','upstream_revision':'upstream_revision'}.items()}
+        pins['text_profile_sha256']=cfg['text_profile_sha256']
     else:
         from services.workers.image import pair_client
         if os.getenv('TULSHE_IMAGE_PAIR_ENABLED')!='1'or settings.get('TULSHE_IMAGE_PAIR_ENABLED')!='1':raise ValueError('model_disabled')
@@ -94,7 +110,7 @@ def inventory(conn):
     raw=private_bytes(path);value=strict(raw)
     if set(value)!={'schema_version','database','controller_state','control_sources_sha256','operator_binding_sha256','profiles'}or value['schema_version']!='model-preparation-inventory-v1':raise ValueError('inventory_schema')
     if value['database']!=main_identity(conn)or value['controller_state']!={'directory':str(ROOT/'.data/two-a100'),'layout':str(ROOT/'infra/gpu/two-a100.json')}or value['control_sources_sha256']!=control_sources()or value['operator_binding_sha256']!=operator_binding():raise ValueError('operator_inventory_changed')
-    if set(value['profiles'])!=set(PROFILES):raise ValueError('closed_preparation_inventory')
+    if set(value['profiles'])!=configured_profiles():raise ValueError('closed_preparation_inventory')
     return value,hashlib.sha256(raw).hexdigest()
 
 def assert_installed(profile):
@@ -137,9 +153,16 @@ def live(profile,*,transport=None):
     import httpx
     from services.workers import text_registry as registry
     try:
-        cfg=registry.configuration();headers={'Authorization':'Bearer '+registry.token()}
+        long=profile['controller_key']=='research64k-bf16'
+        cfg=registry.configuration('research64k_bf16')if long else registry.configuration()
+        headers={'Authorization':'Bearer '+(registry.token('research64k_bf16')if long else registry.token())}
         with httpx.Client(base_url=cfg['base_url'],headers=headers,timeout=.75,trust_env=False,follow_redirects=False,transport=transport)as client:
             health=client.get('/health');models=client.get('/v1/models')
+            if long:
+                tokenizer=client.post(cfg['tokenizer_base_url']+'/tokenize',json={'model':profile['pins']['model_id'],
+                    'messages':[{'role':'user','content':'Ready'}],'add_generation_prompt':True,'add_special_tokens':False,'chat_template_kwargs':{'enable_thinking':False}})
+                tokenized=tokenizer.json()
+                if tokenizer.status_code!=200 or tokenized.get('max_model_len')!=65536 or type(tokenized.get('count'))is not int or not 0<tokenized['count']<128:return False
         rows=models.json().get('data',[])
         return health.status_code==models.status_code==200 and type(rows)is list and any(type(row)is dict and row.get('id')==profile['pins']['model_id']for row in rows)
     except (httpx.HTTPError,OSError,ValueError,KeyError,TypeError):return False

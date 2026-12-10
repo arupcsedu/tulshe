@@ -65,6 +65,7 @@ BASE_CELLS={
 # Optional profiles are installed explicitly. Their absence does not invalidate
 # the preserved twelve-cell deployment or create/start any model automatically.
 OPTIONAL_CELLS={
+ 'research64k-bf16':Cell('tulshe-research64k-bf16-gpu0',0,18011,8000,75776,600,True),
  'speech-bengali':Cell('tulshe-speech-maya-bn-gpu4',4,18117,18117,32768,120),
  'image-reference':Cell('tulshe-image-reference-gpu0',0,18101,18101,32768),
  'image-pair':Cell('tulshe-image-pair-gpu0',0,18118,18118,32768),
@@ -76,6 +77,11 @@ OPTIONAL_CELLS={
  'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
 }
 CELLS={**BASE_CELLS,**OPTIONAL_CELLS}
+# Immutable profile closure of the published rebuild-20261205 V1 template.
+# New optional installers do not revise that historical release implicitly.
+REBUILD_V1_CELLS=frozenset(BASE_CELLS)|frozenset({'speech-bengali','image-reference','image-pair','zimage',
+    'video-native720','video-native1080','native-qwen-adapter','native-ace-adapter','native-flux-adapter'})
+REBUILD_V2_CELLS=REBUILD_V1_CELLS|frozenset({'research64k-bf16'})
 
 
 def require(value,message):
