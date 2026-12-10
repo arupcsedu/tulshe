@@ -262,3 +262,45 @@ models retain their separate definitions. Root packages actual original evidence
 and runs this offline check after the native proof; no replacement inference is
 needed or authorized. Public/API presentation would require separately scoped
 real-job persisted authority and is outside this offline extension.
+
+## Native CUPTI control calibration — December 10, 2026
+
+The [independent seven-control proof](../artifacts/verification/local-completion-20261210/cupti-controls.json)
+passed on physical A100 **4**, using the Maya image's exact CUDA/CUPTI **12.8.90**
+libraries and `CUpti_ActivityKernel9`. Physical A100 **0** retained its original
+warm text process. This qualifies the bounded controls' own captures; it does
+not qualify a Maya request, another engine, shared-batch attribution or costs.
+
+| Control | Device completion count | Recorded kernel events | Result |
+| --- | ---: | ---: | --- |
+| Eager driver launches | 16 | 16 | Complete, zero drops |
+| Four concurrent streams | 32 | 32 | Complete, zero drops; overlapping intervals unioned |
+| Explicit graph: three nodes, four replays | 12 | 12 | Complete, zero drops; original capture reconciled read-only |
+| Captured graph: three nodes, four replays | 12 | 12 | Complete, zero drops |
+| Last buffered kernel | 1 | 1 | Complete; explicit flush delivered the final record |
+| Deliberately denied buffers | 32 | 0 | 83 dropped activity records observed; complete capture refused, time null |
+| Conflicting second subscriber | 0 | 0 | Status 39 observed; complete capture refused, time null |
+
+Five positive controls contain 73 kernel events; the two expected negative
+controls pass by refusing an unjustified timing result. The loss counter was
+83 on its first read and zero on later reads: the verifier preserves the total
+of 83. Completion callbacks, final drop reads, native synchronization, flush,
+source/build/SDK pins and root exit/drain receipts are independently joined.
+The multistream duration sum is 3,307,069 ns and its interval union is 868,735 ns;
+adding overlapping durations would overstate busy time.
+
+These are separate native cases. The original first create was rejected before
+CUDA because its selected runtime was unavailable; its exact resource was
+observed absent and the original video service restored. A subsequent case
+completed three controls, then its checker rejected legitimate ordered CREATED
+and CLONED notifications for the same graph node. A separate narrow parser
+reconciled that original graph capture without rerunning it. Four remaining
+controls ran in a fresh bounded case. Original failure outcomes, raw captures
+and sources remain unchanged; no single uninterrupted campaign is claimed.
+
+The video cell was restored after each case, GPU 0's epoch remained unchanged,
+and all seven exited owned control containers were subsequently removed while
+retaining their private evidence. Root custody is unsigned technical evidence,
+not remote hardware attestation. Whole-request startup/teardown, runtime/Torch
+launch paths, actual economics and human quality remain separate gates.
+The existing 245,194-event Kineto observation retains its recorded-only status.
