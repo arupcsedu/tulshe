@@ -1,5 +1,15 @@
 # Local implementation and acceptance — December 5, 2026
 
+**December 10 follow-up:** [main-app 64K acceptance](public64k-main.md#main-server-acceptance-on-december-10-2026)
+has passed on A100s 0/4, with the ordinary text model restored and 64K now
+explicitly cold/preparable. The retired research capture was
+[removed before expiry](../../artifacts/verification/local-completion-20261210/research-retention.json);
+its earlier administrator-context blocker is resolved. Main now has 901 jobs,
+40 migration rows and 655 available/0 held test credits. The dated results below
+retain their original scope and outcomes; they are not a current deployment
+snapshot. Complete kernel attribution, actual economics and the external
+acceptances listed below remain unqualified.
+
 This record separates completed local engineering from remaining external
 acceptance. Physical A100s **0 and 4** are the only permitted GPUs.
 The original 193-requirement brief remains incomplete; these bounded results do

@@ -1,0 +1,73 @@
+{
+  "actual_retention_expiry": "2026-12-11T13:44:52.812719+00:00",
+  "buffer_seconds": 86400,
+  "bytes": 38355921,
+  "capture_root_absent": true,
+  "clock_override_or_force_used": false,
+  "date": "2026-12-10",
+  "deleted_files": 8697,
+  "earlier_preflight_passed": false,
+  "early_cleanup_due_at": "2026-12-10T13:44:52+00:00",
+  "execute_state_sha256": "d5986e56a1edd116f0e0b8e48224c54c61cfdbacd286283d86989ca3985c24bd",
+  "frozen_entries": 12118,
+  "gpu_calls": 0,
+  "helper_sha256": "6c2d4029bc97c8c82e7e92060a9df19fdb99a17edd9059974d228e3e8d4c35ab",
+  "journal_and_receipts_outside_deleted_scope": true,
+  "journal_sha256": "735e115994f33b27ab80dadc92eda7fa8e60e35f86873c2ce49e58cf9ea0f291",
+  "manifest_sha256": "a4a0a3f5ee2f77c8992eb21d322ea42268f9a225191d029d6defe70ecf4a5ee1",
+  "owned_exited_cpu_resources_closed": 3,
+  "passed": true,
+  "post_expiry_proof_sha256": "c5dfb420f5ea3d48ab4dc5a422985966354074079aa7b3ca3381820dd66b9a76",
+  "preservation": {
+    "active_profiles": {
+      "0": [
+        "text"
+      ],
+      "4": [
+        "video-native720"
+      ]
+    },
+    "all_work_and_ledger_checks_zero": true,
+    "main_job_quote_ledger_fiat_counts": {
+      "fiat_events": 252,
+      "jobs": 901,
+      "journals": 3928,
+      "postings": 8026,
+      "quotes": 1267
+    },
+    "main_services_running": 17,
+    "old_helper_and_original_failed_preflight_bytes": true,
+    "runtime_and_inventory_bytes": true,
+    "sanitized_summary_bytes": true,
+    "schema_migrations": 40,
+    "wallet": {
+      "available": 655,
+      "held": 0
+    }
+  },
+  "process_context": {
+    "cpu_only": true,
+    "effective_uid": 1006,
+    "existing_service_security_profiles_changed": false,
+    "network": "none",
+    "new_context_apparmor_unconfined": true,
+    "read_capabilities": [
+      "SYS_PTRACE",
+      "DAC_READ_SEARCH"
+    ],
+    "rootfs_read_only": true,
+    "setup_dropped_root_identity": true
+  },
+  "qualification_limits": {
+    "external_backups_or_copies_deleted": false,
+    "physical_secure_erase": false,
+    "production_qualified": false,
+    "semantic_research_quality": false
+  },
+  "removed_directories_including_root": 3422,
+  "resource_close_receipt_sha256": "bc410c915c83f3af240924b3b791f6b60cb2ca1460276e5005483ffd2b101267",
+  "schema_version": "tulshe-owned-research-retention-v1",
+  "scope": "Owned retired NASA/NWS QA raw-capture filesystem unlink/removal; no physical overwrite or external-copy claim.",
+  "source_commit": "a34a577",
+  "timer_installed": false
+}

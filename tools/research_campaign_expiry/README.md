@@ -2,6 +2,26 @@
 
 The helper defaults to a full preflight dry run. A real run requires an immutable helper/control directory outside the campaign, an honest closed-resource handoff and an exact frozen inventory. The focused December4 completion report records the actual campaign schedule; these templates alone perform no scheduling. Tests mutate synthetic temporary directories only.
 
+**December 10 update:** the retired campaign described below has now been
+removed through a separately frozen, reviewed early-cleanup manifest, using the
+maximum permitted 86,400-second buffer. Freeze, immediate dry-run and actual
+deletion passed without a force or clock override. The helper removed 8,697 files
+and 3,422 inventoried directories including the campaign root; the temporary
+quarantine was also removed. The root is independently absent, all 17 main
+services remain running, and main runtime/inventory, sanitized summary and ledger
+remain preserved. All three exited owned CPU cleanup containers were closed.
+The earlier failed preflight and old helper remain unchanged. No timer was
+installed. See [the actual public proof](../../artifacts/verification/local-completion-20261210/research-retention.json).
+The schedule below remains historical context, not an outstanding deadline.
+
+The execution context retained UID 1006 and only the process-read capabilities
+`SYS_PTRACE` and `DAC_READ_SEARCH` after dropping setup privileges. It used a new
+CPU-only, network-disabled, read-only-rootfs context with host process visibility;
+its AppArmor exception did not alter existing services. These controls apply to
+this explicitly reviewed cleanup, rather than a general application deployment.
+The published initial `/proc` owner-stat race fix has 37 synthetic passing cases;
+an already-exited PID is skipped while protected or live references still block.
+
 The exact reference-capture.json currently declares earliest_expires_at **2026-12-11T13:44:52.812719+00:00**. Its first page/reference source agrees; other pages are later and profile approval expires 2027-01-02. The helper derives the minimum of the receipt's explicit page/source/capture expiries, per-source retrieved_at+retention_days (at most7), outer earliest expiry and profile approval expiry. Nothing is inferred from article dates.
 
 With the default 3600s buffer, due_at floors to **2026-12-11T12:44:52+00:00**, safely before expiry. The timer template uses that exact UTC value; root must compare it with the FINAL frozen manifest before installation.
