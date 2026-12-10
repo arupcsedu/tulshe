@@ -312,3 +312,21 @@ fork passed 218 CPU tests, an actual stopped-image SDK extraction and a CPU
 rebuild. These rebuild checks ran no CUDA output and confer no historical GPU
 authority on a newly built binary. SDK libraries, binaries, private lifecycle
 records and raw traces are excluded from Git.
+
+Three additional [native runtime and AutoFree controls](../artifacts/verification/local-completion-20261210/cupti-runtime-autofree.json)
+also passed on physical 4: driver captured AutoFree12, runtime eager16 and runtime
+captured AutoFree12. All 40 kernel records matched device counters, with zero
+drops/outstanding buffers; AutoFree used the exact CUDA12.8 named flag value1.
+The actual runtime paths used 16 eager and seven graph logical enqueues with
+nested driver callbacks sharing the same correlation IDs. Runtime-only and
+different-correlation variants remain CPU-tested rather than native-qualified.
+The original seven controls were not replayed. GPU 0 stayed unchanged, video720
+was restored and the three exited test containers were closed. These results
+still do not qualify the stock Torch path, Python/native-finalizer tail, a Maya
+request or actual cost.
+
+The [portable profile extension](../tools/cupti_control/PROFILES.md) ships these
+exact C variants with public-source/private-evidence readers and fresh-build
+qualification boundaries. Its combined 318 CPU tests and
+[two CPU rebuilds from authenticated SDK files](../artifacts/verification/local-completion-20261210/cupti-runtime-tools-rebuild.json)
+passed. Neither rebuilt binary was executed or assigned historical GPU authority.

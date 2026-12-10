@@ -1,0 +1,32 @@
+{
+  "SDK_binaries_credentials_raw_traces_in_git": false,
+  "actual_cpu_rebuilds": {
+    "autofree": {
+      "binary_sha256": "c09092c59da35026e6988e1e7915d7000d779ecb7b5784e3f9a79951277ddf18",
+      "build_id": "e981f75c583c3258e74abfacd8a59907499f0039de29cb86c9253ecf4e6e51ea",
+      "compiled_outputs_executed": false,
+      "compiler_sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+      "fresh_native_qualification_required": true,
+      "source_sha256": "0c2e7ff71f761d412397f3f884d63690fc9d89047d976ec943164c6f108ef745"
+    },
+    "runtime": {
+      "binary_sha256": "41083888d641e2ea52cce409463a2863f3a06d05e2e48cf38faddaa4fa9217f7",
+      "build_id": "3f6cfbd3da37c4899f6e5ad399f22348e80f36f1db7196c8cdb316e764deb584",
+      "compiled_outputs_executed": false,
+      "compiler_sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+      "fresh_native_qualification_required": true,
+      "source_sha256": "55dffda6af33f4e2e1dbd20ce703223f8258ddc7c1e024729ab9b81c53b4a908"
+    }
+  },
+  "combined_cpu_tests_passed": 318,
+  "cuda_outputs_executed_during_rebuild": false,
+  "date": "2026-12-10",
+  "historical_authority_adopted": false,
+  "model_request_or_cost_qualified": false,
+  "new_source_files": 15,
+  "passed": true,
+  "public_base_verifiers_unchanged": true,
+  "schema_version": "tulshe-portable-runtime-autofree-rebuild-v1",
+  "sdk_verification_sha256": "287a3276d97b1e8fa8db90847758854b0fb1432ca42c43a5aa625721c15fce3e",
+  "source_c_header_calibrator_files_byte_identical_to_native_controls": 6
+}
