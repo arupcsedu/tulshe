@@ -304,3 +304,11 @@ retaining their private evidence. Root custody is unsigned technical evidence,
 not remote hardware attestation. Whole-request startup/teardown, runtime/Torch
 launch paths, actual economics and human quality remain separate gates.
 The existing 245,194-event Kineto observation retains its recorded-only status.
+
+The [portable control tools](../tools/cupti_control/README.md) include the exact
+calibrated C sources, a build tool, strict independent parsers and authenticated
+read-only SDK extraction from the pinned runtime image. Their source/permission
+fork passed 218 CPU tests, an actual stopped-image SDK extraction and a CPU
+rebuild. These rebuild checks ran no CUDA output and confer no historical GPU
+authority on a newly built binary. SDK libraries, binaries, private lifecycle
+records and raw traces are excluded from Git.
