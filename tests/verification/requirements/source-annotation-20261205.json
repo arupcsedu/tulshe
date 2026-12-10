@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "source": "docs/tulshe-dev.md",
+  "original_sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6",
+  "current_sha256": "dfcf1b8a7c697082a5cb0e5d961aa58c8793854603d77c5cc673c2ab4b3b5d6e",
+  "byte_offset": 34,
+  "inserted_byte_count": 272,
+  "inserted_utf8": "Latest local follow-up: [implementation and acceptance](dev/local-completion-20261205.md). Separate bounded native/web results from outstanding external acceptance; the original 193-requirement brief remains incomplete. Physical A100s **0 and 4 only** remain authorized.\n\n",
+  "annotation_commit": "7c33028c3ae770e1f7847b67c67b88092a0828f0",
+  "scope": "Exact versioned December 5 operational follow-up link only. Removing these 272 UTF-8 bytes at offset 34 must recover the separately pinned December 3 annotated source; removing that original annotation then recovers the historical 193-requirement brief. This annotation adds no normative requirement, completion claim or production authority."
+}

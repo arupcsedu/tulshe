@@ -6,7 +6,7 @@ The full 193-row brief remains visible. iOS/Android-dependent acceptance is excl
 
 The original audit remains unchanged at [remaining-requirements.json](remaining-requirements.json). Its 147 implemented / 45 partial / one superseded classification is historical; use the dimensions below for the reconciled state.
 
-The original 193-requirement source bytes remain pinned. The separately versioned December 3 operational checkpoint annotation records existing A100 0/4 authority and development-safety scope; it grants no requirement or production pass. The JSON records both the current raw brief hash and the verified historical source hash, plus the exact annotation manifest hash and byte-removal proof.
+The original 193-requirement source bytes remain pinned. Separately versioned December 3 and December 5 operational annotations record existing A100 0/4 authority, development-safety scope and the later local follow-up link; they grant no requirement or production pass. The JSON records current and historical brief hashes, both exact manifest hashes and ordered byte-removal proofs. The dated row classifications below remain unchanged; see [the December 5 local follow-up](../../../docs/dev/local-completion-20261205.md) for later bounded results and outstanding acceptance.
 
 ## Derived counts
 

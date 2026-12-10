@@ -18,8 +18,13 @@ OUT = "artifacts/verification/requirements"
 HISTORICAL = f"{OUT}/remaining-requirements.json"
 BASELINE = f"{DIRECTORY}/current-baseline.json"
 REVIEWS = [f"{DIRECTORY}/reconciliation-platform.json", f"{DIRECTORY}/reconciliation-acceptance.json"]
-SOURCE_ANNOTATION = f"{DIRECTORY}/source-annotation-20261203.json"
-SOURCE_ANNOTATION_SHA256 = "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca"
+SOURCE_ANNOTATIONS = (
+    (f"{DIRECTORY}/source-annotation-20261203.json",
+     "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca"),
+    (f"{DIRECTORY}/source-annotation-20261205.json",
+     "aa52f70a6814a9a48e7a5b1f3dc00c69901d669a95b328fd946962d49c4ca13d"),
+)
+SOURCE_ANNOTATION, SOURCE_ANNOTATION_SHA256 = SOURCE_ANNOTATIONS[-1]
 IMPLEMENTATION_STATES = {"implemented", "partial", "superseded"}
 VERIFICATION_STATES = {"local_pass", "bounded_pass", "not_run", "blocked"}
 REMAINING_KINDS = {
@@ -53,35 +58,60 @@ def evidence_file(root: Path, name: str) -> Path:
 
 
 def source_identity(root: Path, baseline: dict) -> dict:
-    """Verify original source bytes or the one separately reviewed annotation.
+    """Verify original source bytes or exact reviewed operational annotations.
 
     No Git history or duplicate full brief is needed. Any unrecognized source
     or annotation-manifest change remains a hard failure.
     """
-    manifest_path = evidence_file(root, SOURCE_ANNOTATION)
-    if digest(manifest_path) != SOURCE_ANNOTATION_SHA256:
-        raise ValueError("Versioned source annotation manifest changed")
-    annotation = read_json(root, SOURCE_ANNOTATION)
-    if (annotation["schema_version"] != "1.0.0" or annotation["source"] != baseline["source"]
-            or annotation["original_sha256"] != baseline["source_sha256"]):
-        raise ValueError("Versioned source annotation does not bind the pinned source")
+    annotations = []
+    stage_hashes = [baseline["source_sha256"]]
+    for name, expected in SOURCE_ANNOTATIONS:
+        if digest(evidence_file(root, name)) != expected:
+            raise ValueError("Versioned source annotation manifest changed")
+        annotation = read_json(root, name)
+        if (annotation["schema_version"] != "1.0.0" or annotation["source"] != baseline["source"]
+                or annotation["original_sha256"] != stage_hashes[-1]):
+            raise ValueError("Versioned source annotation does not bind the pinned source")
+        inserted = annotation["inserted_utf8"].encode("utf-8")
+        offset = annotation["byte_offset"]
+        if (type(offset) is not int or offset < 0 or not inserted
+                or len(inserted) != annotation["inserted_byte_count"]
+                or annotation["current_sha256"] in stage_hashes):
+            raise ValueError("Versioned source annotation geometry changed")
+        annotations.append((name, expected, annotation, inserted))
+        stage_hashes.append(annotation["current_sha256"])
     raw = evidence_file(root, baseline["source"]).read_bytes()
     current_sha = hashlib.sha256(raw).hexdigest()
-    applied = current_sha != baseline["source_sha256"]
-    inserted = annotation["inserted_utf8"].encode("utf-8")
-    offset = annotation["byte_offset"]
-    if type(offset) is not int or offset < 0 or len(inserted) != annotation["inserted_byte_count"]:
-        raise ValueError("Versioned source annotation geometry changed")
-    if applied:
-        if (current_sha != annotation["current_sha256"] or raw[offset:offset + len(inserted)] != inserted
-                or hashlib.sha256(raw[:offset] + raw[offset + len(inserted):]).hexdigest() != baseline["source_sha256"]):
+    if current_sha not in stage_hashes:
+        raise ValueError(f"Pinned historical/source input changed: {baseline['source']}")
+    applied_count = stage_hashes.index(current_sha)
+    original = raw
+    for _, _, annotation, inserted in reversed(annotations[:applied_count]):
+        offset = annotation["byte_offset"]
+        if original[offset:offset + len(inserted)] != inserted:
             raise ValueError(f"Pinned historical/source input changed: {baseline['source']}")
+        original = original[:offset] + original[offset + len(inserted):]
+        if hashlib.sha256(original).hexdigest() != annotation["original_sha256"]:
+            raise ValueError(f"Pinned historical/source input changed: {baseline['source']}")
+    if hashlib.sha256(original).hexdigest() != baseline["source_sha256"]:
+        raise ValueError(f"Pinned historical/source input changed: {baseline['source']}")
+    latest = annotations[-1][2]
     return {
         "manifest": SOURCE_ANNOTATION, "manifest_sha256": SOURCE_ANNOTATION_SHA256,
         "pinned_historical_source_sha256": baseline["source_sha256"], "current_raw_source_sha256": current_sha,
-        "operational_annotation_applied": applied, "annotation_commit": annotation["annotation_commit"],
-        "byte_offset": offset, "inserted_byte_count": len(inserted),
-        "original_requirement_bytes_verified": True, "scope": annotation["scope"],
+        "operational_annotation_applied": applied_count > 0, "annotation_commit": latest["annotation_commit"],
+        "byte_offset": latest["byte_offset"], "inserted_byte_count": latest["inserted_byte_count"],
+        "applied_annotation_count": applied_count,
+        "removed_annotation_byte_count": sum(len(item[3]) for item in annotations[:applied_count]),
+        "annotations": [
+            {"manifest": name, "manifest_sha256": expected, "annotation_commit": annotation["annotation_commit"],
+             "previous_raw_source_sha256": annotation["original_sha256"],
+             "current_raw_source_sha256": annotation["current_sha256"],
+             "byte_offset": annotation["byte_offset"], "inserted_byte_count": len(inserted),
+             "applied": index < applied_count, "scope": annotation["scope"]}
+            for index, (name, expected, annotation, inserted) in enumerate(annotations)
+        ],
+        "original_requirement_bytes_verified": True, "scope": latest["scope"],
     }
 
 
@@ -166,7 +196,7 @@ def scope_of(original: dict, review: dict) -> str:
 
 
 def input_names(baseline: dict) -> list[str]:
-    return sorted({BASELINE, HISTORICAL, SOURCE_ANNOTATION, baseline["source"], *baseline["preserved_inputs"], *REVIEWS, f"{DIRECTORY}/current_matrix.py"})
+    return sorted({BASELINE, HISTORICAL, *(name for name, _ in SOURCE_ANNOTATIONS), baseline["source"], *baseline["preserved_inputs"], *REVIEWS, f"{DIRECTORY}/current_matrix.py"})
 
 
 def queue_for(rows: list[dict], runtime: dict | None = None) -> list[dict]:
@@ -342,7 +372,7 @@ def render_markdown(report: dict) -> str:
         f"As of {report['as_of']}; product source `{report['audited_commit']}`. This is an offline review of preserved test evidence, not a new execution campaign.", "",
         "The full 193-row brief remains visible. iOS/Android-dependent acceptance is excluded from active backend/web work, not marked passed. Source implementation, bounded verification, runtime availability and production qualification are separate dimensions.", "",
         "The original audit remains unchanged at [remaining-requirements.json](remaining-requirements.json). Its 147 implemented / 45 partial / one superseded classification is historical; use the dimensions below for the reconciled state.", "",
-        "The original 193-requirement source bytes remain pinned. The separately versioned December 3 operational checkpoint annotation records existing A100 0/4 authority and development-safety scope; it grants no requirement or production pass. The JSON records both the current raw brief hash and the verified historical source hash, plus the exact annotation manifest hash and byte-removal proof.", "",
+        "The original 193-requirement source bytes remain pinned. Separately versioned December 3 and December 5 operational annotations record existing A100 0/4 authority, development-safety scope and the later local follow-up link; they grant no requirement or production pass. The JSON records current and historical brief hashes, both exact manifest hashes and ordered byte-removal proofs. The dated row classifications below remain unchanged; see [the December 5 local follow-up](../../../docs/dev/local-completion-20261205.md) for later bounded results and outstanding acceptance.", "",
         "## Derived counts", "", "| Dimension | Count |", "| --- | ---: |",
         f"| Requirements | {summary['requirements']} |",
     ]

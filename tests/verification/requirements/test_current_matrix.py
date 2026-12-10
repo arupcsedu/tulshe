@@ -236,7 +236,7 @@ def report_fixture(audit, inputs):
     baseline = json.loads((ROOT / audit.BASELINE).read_text())
     paths = {
         audit.BASELINE,
-        audit.SOURCE_ANNOTATION,
+        *(name for name, _ in audit.SOURCE_ANNOTATIONS),
         baseline["source"],
         *baseline["preserved_inputs"],
         "tests/verification/requirements/current_matrix.py",
@@ -351,7 +351,13 @@ def test_exact_operational_annotation_verifies_original_requirement_bytes_offlin
     root, report = report_fixture
     identity = report['source_identity']
     assert identity['operational_annotation_applied'] is True
-    assert identity['inserted_byte_count'] == 423 and identity['byte_offset'] == 34
+    assert identity['inserted_byte_count'] == 272 and identity['byte_offset'] == 34
+    assert identity['applied_annotation_count'] == 2
+    assert identity['removed_annotation_byte_count'] == 423 + 272
+    assert [item['inserted_byte_count'] for item in identity['annotations']] == [423, 272]
+    assert all(item['applied'] for item in identity['annotations'])
+    assert all(item['manifest_sha256'] == hashlib.sha256((root / item['manifest']).read_bytes()).hexdigest()
+               for item in identity['annotations'])
     assert identity['pinned_historical_source_sha256'] == report['source_sha256']
     assert identity['current_raw_source_sha256'] == hashlib.sha256((root / report['source']).read_bytes()).hexdigest()
     assert identity['manifest_sha256'] == hashlib.sha256((root / audit.SOURCE_ANNOTATION).read_bytes()).hexdigest()
@@ -361,13 +367,46 @@ def test_exact_operational_annotation_verifies_original_requirement_bytes_offlin
 
 def test_original_exact_brief_still_verifies_without_annotation(audit, report_fixture):
     root, report = report_fixture
-    annotation = json.loads((root / audit.SOURCE_ANNOTATION).read_text())
-    path = root / report['source']; raw = path.read_bytes(); offset = annotation['byte_offset']; size = annotation['inserted_byte_count']
-    path.write_bytes(raw[:offset] + raw[offset + size:])
+    path = root / report['source']; raw = path.read_bytes()
+    for item in reversed(report['source_identity']['annotations']):
+        offset, size = item['byte_offset'], item['inserted_byte_count']
+        raw = raw[:offset] + raw[offset + size:]
+    path.write_bytes(raw)
     original = audit.build_report(root)
     assert original['source_identity']['operational_annotation_applied'] is False
+    assert original['source_identity']['applied_annotation_count'] == 0
+    assert original['source_identity']['removed_annotation_byte_count'] == 0
     assert original['source_identity']['current_raw_source_sha256'] == original['source_sha256']
     assert [row['id'] for row in original['requirements']] == [row['id'] for row in report['requirements']]
+    assert original['requirements'] == report['requirements']
+    assert original['summary'] == report['summary']
+
+
+def test_previous_december3_annotated_brief_still_verifies_without_new_followup(audit, report_fixture):
+    root, report = report_fixture
+    newest = report['source_identity']['annotations'][-1]
+    path = root / report['source']; raw = path.read_bytes()
+    offset, size = newest['byte_offset'], newest['inserted_byte_count']
+    path.write_bytes(raw[:offset] + raw[offset + size:])
+    previous = audit.build_report(root)
+    identity = previous['source_identity']
+    assert identity['operational_annotation_applied'] is True
+    assert identity['applied_annotation_count'] == 1
+    assert identity['removed_annotation_byte_count'] == 423
+    assert [item['applied'] for item in identity['annotations']] == [True, False]
+    assert identity['current_raw_source_sha256'] == newest['previous_raw_source_sha256']
+    assert previous['requirements'] == report['requirements']
+    assert previous['summary'] == report['summary']
+
+
+def test_new_followup_cannot_skip_the_previous_pinned_annotation(audit, report_fixture):
+    root, report = report_fixture
+    first, newest = report['source_identity']['annotations']
+    path = root / report['source']; raw = path.read_bytes()
+    offset = first['byte_offset'] + newest['inserted_byte_count']
+    path.write_bytes(raw[:offset] + raw[offset + first['inserted_byte_count']:])
+    with pytest.raises(ValueError, match='Pinned historical/source input changed'):
+        audit.build_report(root)
 
 
 @pytest.mark.parametrize('change', ['altered', 'incomplete', 'moved', 'arbitrary_edit'])
@@ -384,14 +423,16 @@ def test_unrecognized_annotation_or_normative_brief_edits_fail_closed(audit, rep
         audit.build_report(root)
 
 
-@pytest.mark.parametrize('change', ['missing_manifest', 'missing_annotation', 'offset', 'current_hash'])
-def test_annotation_manifest_cannot_be_missing_or_rebound(audit, report_fixture, change):
-    root, _ = report_fixture; path = root / audit.SOURCE_ANNOTATION
+@pytest.mark.parametrize('annotation_index', [0, 1])
+@pytest.mark.parametrize('change', ['missing_manifest', 'missing_annotation', 'offset', 'current_hash', 'previous_hash'])
+def test_annotation_manifest_cannot_be_missing_or_rebound(audit, report_fixture, change, annotation_index):
+    root, _ = report_fixture; path = root / audit.SOURCE_ANNOTATIONS[annotation_index][0]
     if change == 'missing_manifest': path.unlink()
     else:
         value = json.loads(path.read_text())
         if change == 'missing_annotation': value.pop('inserted_utf8')
         elif change == 'offset': value['byte_offset'] += 1
+        elif change == 'previous_hash': value['original_sha256'] = '0' * 64
         else: value['current_sha256'] = '0' * 64
         path.write_text(json.dumps(value))
     with pytest.raises(ValueError): audit.build_report(root)
@@ -400,6 +441,18 @@ def test_annotation_manifest_cannot_be_missing_or_rebound(audit, report_fixture,
 def test_report_cannot_hide_current_brief_or_annotation_identity(audit, report_fixture):
     root, report = report_fixture
     report['source_identity']['current_raw_source_sha256'] = report['source_sha256']
+    with pytest.raises(ValueError, match='Versioned source identity'):
+        audit.validate_report(root, report)
+
+
+@pytest.mark.parametrize('change', ['drop_previous', 'reorder', 'hide_applied', 'inflate_removal'])
+def test_report_cannot_hide_or_rewrite_annotation_chain(audit, report_fixture, change):
+    root, report = report_fixture
+    identity = report['source_identity']
+    if change == 'drop_previous': identity['annotations'].pop(0)
+    elif change == 'reorder': identity['annotations'].reverse()
+    elif change == 'hide_applied': identity['annotations'][0]['applied'] = False
+    else: identity['removed_annotation_byte_count'] += 1
     with pytest.raises(ValueError, match='Versioned source identity'):
         audit.validate_report(root, report)
 

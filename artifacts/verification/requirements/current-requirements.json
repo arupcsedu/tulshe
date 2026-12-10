@@ -5,16 +5,42 @@
   "source": "docs/tulshe-dev.md",
   "source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
   "source_identity": {
-    "manifest": "tests/verification/requirements/source-annotation-20261203.json",
-    "manifest_sha256": "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca",
+    "manifest": "tests/verification/requirements/source-annotation-20261205.json",
+    "manifest_sha256": "aa52f70a6814a9a48e7a5b1f3dc00c69901d669a95b328fd946962d49c4ca13d",
     "pinned_historical_source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
-    "current_raw_source_sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6",
+    "current_raw_source_sha256": "dfcf1b8a7c697082a5cb0e5d961aa58c8793854603d77c5cc673c2ab4b3b5d6e",
     "operational_annotation_applied": true,
-    "annotation_commit": "e01f180fab797e26aa2327847f543e17c6a309ec",
+    "annotation_commit": "7c33028c3ae770e1f7847b67c67b88092a0828f0",
     "byte_offset": 34,
-    "inserted_byte_count": 423,
+    "inserted_byte_count": 272,
+    "applied_annotation_count": 2,
+    "removed_annotation_byte_count": 695,
+    "annotations": [
+      {
+        "manifest": "tests/verification/requirements/source-annotation-20261203.json",
+        "manifest_sha256": "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca",
+        "annotation_commit": "e01f180fab797e26aa2327847f543e17c6a309ec",
+        "previous_raw_source_sha256": "347817344b5961641e4ebbafe5595a1de2f1d4e749734e5cea261b986c6bafa9",
+        "current_raw_source_sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6",
+        "byte_offset": 34,
+        "inserted_byte_count": 423,
+        "applied": true,
+        "scope": "Exact versioned operational checkpoint annotation only. Removing these 423 UTF-8 bytes at offset 34 must recover the original pinned 193-requirement brief. The annotation records the existing user-authorized physical A100 0/4 allowance and development-safety scope; it does not add a normative requirement, satisfy a requirement or grant production qualification."
+      },
+      {
+        "manifest": "tests/verification/requirements/source-annotation-20261205.json",
+        "manifest_sha256": "aa52f70a6814a9a48e7a5b1f3dc00c69901d669a95b328fd946962d49c4ca13d",
+        "annotation_commit": "7c33028c3ae770e1f7847b67c67b88092a0828f0",
+        "previous_raw_source_sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6",
+        "current_raw_source_sha256": "dfcf1b8a7c697082a5cb0e5d961aa58c8793854603d77c5cc673c2ab4b3b5d6e",
+        "byte_offset": 34,
+        "inserted_byte_count": 272,
+        "applied": true,
+        "scope": "Exact versioned December 5 operational follow-up link only. Removing these 272 UTF-8 bytes at offset 34 must recover the separately pinned December 3 annotated source; removing that original annotation then recovers the historical 193-requirement brief. This annotation adds no normative requirement, completion claim or production authority."
+      }
+    ],
     "original_requirement_bytes_verified": true,
-    "scope": "Exact versioned operational checkpoint annotation only. Removing these 423 UTF-8 bytes at offset 34 must recover the original pinned 193-requirement brief. The annotation records the existing user-authorized physical A100 0/4 allowance and development-safety scope; it does not add a normative requirement, satisfy a requirement or grant production qualification."
+    "scope": "Exact versioned December 5 operational follow-up link only. Removing these 272 UTF-8 bytes at offset 34 must recover the separately pinned December 3 annotated source; removing that original annotation then recovers the historical 193-requirement brief. This annotation adds no normative requirement, completion claim or production authority."
   },
   "scope": "Complete 193-row brief reconciled against bounded local evidence. Native-client acceptance is retained but excluded from active backend/web work.",
   "method": "Offline source/evidence reconciliation, not a fresh test run, model execution or production qualification. Row classifications are explicit reviews; counts and file digests are derived.",
@@ -232,7 +258,7 @@
     },
     {
       "path": "docs/tulshe-dev.md",
-      "sha256": "6dd4e31193f3da7f89e276b25afda6c307b7c2cab39a3abcb90f1474ea3129d6"
+      "sha256": "dfcf1b8a7c697082a5cb0e5d961aa58c8793854603d77c5cc673c2ab4b3b5d6e"
     },
     {
       "path": "tests/verification/requirements/accepted.json",
@@ -244,7 +270,7 @@
     },
     {
       "path": "tests/verification/requirements/current_matrix.py",
-      "sha256": "27910f37a842a8ecd59caf3dd8b2b12c2086f3a78829a54d749023b208ef05be"
+      "sha256": "f29f56dc799134786a091e4c2e51b9a36c4ffe60b93f46fe4d589832eaf477b6"
     },
     {
       "path": "tests/verification/requirements/reconciliation-acceptance.json",
@@ -257,6 +283,10 @@
     {
       "path": "tests/verification/requirements/source-annotation-20261203.json",
       "sha256": "aa853b5b80a4399b3be234eab555536ab1423966730684577d865fcc726ffeca"
+    },
+    {
+      "path": "tests/verification/requirements/source-annotation-20261205.json",
+      "sha256": "aa52f70a6814a9a48e7a5b1f3dc00c69901d669a95b328fd946962d49c4ca13d"
     }
   ],
   "evidence_inventory": [
@@ -287,8 +317,8 @@
     },
     {
       "path": "apps/web/src/App.tsx",
-      "sha256": "8eaf76a50c6e7b2a2fcf0ce95d87ae5202ad57c201f97d858761e356d79f3540",
-      "size_bytes": 72790
+      "sha256": "efa497bca44240815035ea28af4c331aed5bd4e9f4edf09bb7a14b490ee96852",
+      "size_bytes": 83169
     },
     {
       "path": "apps/web/src/StructuredOutput.tsx",
@@ -302,8 +332,8 @@
     },
     {
       "path": "apps/web/src/composer.ts",
-      "sha256": "e1786fff4b26c04245009562234849438854227d5586f0c9c1649a4e3fd259dc",
-      "size_bytes": 11544
+      "sha256": "a0dc58df2a4e4a133f13e06f8198df4adda0c01593e3dab916b97c35b0d73438",
+      "size_bytes": 18097
     },
     {
       "path": "apps/web/src/project/assets.ts",
@@ -1782,23 +1812,23 @@
     },
     {
       "path": "contracts/fixtures/contract-vectors.json",
-      "sha256": "b4c38014de3fca87aa831f8ce833ea6a63f81ff08b31191e287a68472f2f07d2",
-      "size_bytes": 829954
+      "sha256": "cada34829c205545f9d285cc7797536f08061a1ce0bca9291d708cb320b1ae36",
+      "size_bytes": 837842
     },
     {
       "path": "contracts/internal/model-release.schema.json",
-      "sha256": "6eec0b349afa2b5a6d0a75e290ac76d382231cf9952e45cbf6448231266ad3bd",
-      "size_bytes": 180026
+      "sha256": "d168fa9a82bb645062141ebe60292045765ec818855adcb075dd11ba2b8e760f",
+      "size_bytes": 185948
     },
     {
       "path": "contracts/internal/worker-envelope.schema.json",
-      "sha256": "068490208792312471fd02a096412018f2d51cbecf6a764e555d4aa1aaea2cba",
-      "size_bytes": 180535
+      "sha256": "d09d0b49934ce52b95bd725eaa023c2db6eb52d370526882ec22a449e3bf8c5a",
+      "size_bytes": 186457
     },
     {
       "path": "contracts/openapi.json",
-      "sha256": "366ae0645c808d39eb57cd9b9a4325591e572fc1b073b9d30a185eeef960f1a8",
-      "size_bytes": 406606
+      "sha256": "5c9f8eaa39a2b230692d7249202151cad8e748fac3e35de045f21a7e1e088f72",
+      "size_bytes": 420786
     },
     {
       "path": "docs/dev/calculator-ci-repair-20261124.md",
@@ -1852,8 +1882,8 @@
     },
     {
       "path": "docs/dev/execution-queue.md",
-      "sha256": "7020d375d8f68ec38daa5704fd15f7e4f61f24b028335210566cb55b94cfc841",
-      "size_bytes": 35435
+      "sha256": "f46db1ed4852d3e643381412f5f161416be4c020a53e71de4bd6e1a8c4aabe23",
+      "size_bytes": 36018
     },
     {
       "path": "docs/dev/fixed-json-20261124.md",
@@ -1877,8 +1907,8 @@
     },
     {
       "path": "docs/dev/implementation-status.md",
-      "sha256": "3da88abe131f94457b131cb36639cd8100a96409c633da9cebd957e82729fe7c",
-      "size_bytes": 54609
+      "sha256": "f741e75b56ddd4c25dc5da160fbd620e5a338bdce6c03ab558beda80515a35a5",
+      "size_bytes": 56526
     },
     {
       "path": "docs/dev/mcp-sessions-20261124.md",
@@ -1977,8 +2007,8 @@
     },
     {
       "path": "infra/ENCRYPTED_POSTGRES_DRILL.md",
-      "sha256": "7082ced9b643e760f620753b0098732a5221c7326d7967234f9e8f2ff4a747b4",
-      "size_bytes": 9017
+      "sha256": "b5d2e58534f6b086d4b2c711d2f5acd0b955e069d93ec89e7ee1055badfef191",
+      "size_bytes": 14123
     },
     {
       "path": "infra/NATIVE_REGISTRY_RECOVERY.md",
@@ -2082,18 +2112,18 @@
     },
     {
       "path": "infra/gpu/test_two_a100.py",
-      "sha256": "645863cf161dd22940a2dd46eedeabf26bf5184e8f97f5ca8ddce265d64f07c8",
-      "size_bytes": 32016
+      "sha256": "0dad2912847ae39d09b77cdc2aecda4068d7f3d035fa08073e203d7d73f2fb5b",
+      "size_bytes": 36157
     },
     {
       "path": "infra/gpu/two-a100.json",
-      "sha256": "99290f315436b08c010e2a696955475d237d91e3364f146192470ad08a409efa",
-      "size_bytes": 543
+      "sha256": "8d2ae18388ed50861b1e24335db3c1d038e88961531b10c944f2969dbf2355ff",
+      "size_bytes": 573
     },
     {
       "path": "infra/gpu/two_a100.py",
-      "sha256": "13ce8e2fcb6b9a50eb15ef7ab776e1191a5bcbb9d82d756ce646b52cf8305906",
-      "size_bytes": 34299
+      "sha256": "2ac928059b77460118a5442d0427b73f1496a91df92954bdfdbf47ca37363ab8",
+      "size_bytes": 36719
     },
     {
       "path": "infra/native_registry_backup.py",
@@ -2102,8 +2132,8 @@
     },
     {
       "path": "infra/performance_report.py",
-      "sha256": "66cf1a6f8d11e6fdf10a7ec60819d1cb62f39951891349196a66b971a53b8944",
-      "size_bytes": 36850
+      "sha256": "e202907990772fc9c6e2e76e4a477750c1c27e8b9d32b192311d766f1eb5d789",
+      "size_bytes": 38166
     },
     {
       "path": "ml/evidence/cold-recovery.json",
@@ -2112,13 +2142,13 @@
     },
     {
       "path": "ml/quality_review.py",
-      "sha256": "7a2b55c42f211d46c5f8b8cf97601647a7d8d871197d1070db580becfb5b25e6",
-      "size_bytes": 23474
+      "sha256": "521acd233dd1f18a708be1d0b655d584a03edbf3d4ba75fe3726e419f32cc30d",
+      "size_bytes": 26908
     },
     {
       "path": "sdk/typescript/index.ts",
-      "sha256": "d52f4ca1517c1596e7c1c3b2754b3083e26d535805e709035aea7a7a97fb5c9f",
-      "size_bytes": 37576
+      "sha256": "6047236bdafe5668e501ff2d4cf1b73c858446b51163f06f934116f79c54f761",
+      "size_bytes": 38717
     },
     {
       "path": "services/api/KMS_KEYRING.md",
@@ -2132,13 +2162,13 @@
     },
     {
       "path": "services/api/capacity.py",
-      "sha256": "dad7d1104f4f0723caf4bd06fc5a2a74ee8796c6d35e701d02395b85a4299324",
-      "size_bytes": 16173
+      "sha256": "7cf16b94701b4ab6c3414129aaa511324a506f8a6fe030d602901f1408ce9c6f",
+      "size_bytes": 16530
     },
     {
       "path": "services/api/catalog.py",
-      "sha256": "292768e71b36187741968f6d192a0cdb06b520f27783dcf13b47d28054edc546",
-      "size_bytes": 12364
+      "sha256": "51423819b4ffde8a07c2475805c4b33355acab5c1ad68194e29317e6e510c065",
+      "size_bytes": 13290
     },
     {
       "path": "services/api/database_security.py",
@@ -2152,8 +2182,8 @@
     },
     {
       "path": "services/api/jobs.py",
-      "sha256": "d68a5ed718ca2edd87b6d6b2507760e5ce9eacd9f278ebba4b7fdbc1e02f3a27",
-      "size_bytes": 47782
+      "sha256": "8569276f27f98dc6dbf5a4eb97e94448803285132006a9e85a8203d006368aac",
+      "size_bytes": 50108
     },
     {
       "path": "services/api/kms_keyring.py",
@@ -2162,8 +2192,8 @@
     },
     {
       "path": "services/api/main.py",
-      "sha256": "8c0fec2b461bd617d5319a8459a07bcba9cd41188b403799cf77f8f0c31574b4",
-      "size_bytes": 42634
+      "sha256": "5fa47233a7f01f89c0b12a406b5c70d2112da89336991cd03f6819596279b666",
+      "size_bytes": 42902
     },
     {
       "path": "services/api/migrations/034_project_asset_pagination.sql",
@@ -2207,8 +2237,8 @@
     },
     {
       "path": "services/api/worker.py",
-      "sha256": "6b848765d4063d03838c003df1be0296f74908dc24538a3f33a5de2665ce9518",
-      "size_bytes": 66609
+      "sha256": "1a747bb8ac1db6e36cb0b976221e3a19ddc6d9fe6ebbf328e6450023674864b6",
+      "size_bytes": 72924
     },
     {
       "path": "services/research/WEB_PROFILES.md",
@@ -2222,8 +2252,8 @@
     },
     {
       "path": "services/research/curated.py",
-      "sha256": "cdcdaae95adaa80a837f97a7312bb80f851ddf2e42eb7e16589c69dc1f30dda8",
-      "size_bytes": 10007
+      "sha256": "9497a493221c9533f463eec9622c5672954a30adbc130b2404a67fcfb9af9363",
+      "size_bytes": 19415
     },
     {
       "path": "services/research/evidence/approved-web-offline.json",
@@ -2232,8 +2262,8 @@
     },
     {
       "path": "services/research/web.py",
-      "sha256": "e4373fdfa6a5a7a9798a50617f3dee578e71f27f6944ad5e474d01c73d2efb3c",
-      "size_bytes": 32895
+      "sha256": "66bcdee90baa36ff267e38e65f7f3b66aef015d83ab8e7ffd9a54114cacca7a9",
+      "size_bytes": 32914
     },
     {
       "path": "services/workers/fixed_json.py",
@@ -2242,8 +2272,8 @@
     },
     {
       "path": "services/workers/gpu_policy.py",
-      "sha256": "5178270869909e5dc79e5c5b0480e7ed7526dd8368b61955f8274a7f8c94e8b2",
-      "size_bytes": 3424
+      "sha256": "fc73a9667e2abb465e0536f66622e5f5c036767b3142e2bc72f3d3849bb7a7c9",
+      "size_bytes": 3510
     },
     {
       "path": "services/workers/gpu_snapshot.py",
@@ -2377,13 +2407,13 @@
     },
     {
       "path": "tools/contracts.py",
-      "sha256": "9e57e1c6b44bb428d021ec9f904f928dd21865d536a99898526cac4f6bdf6e4e",
-      "size_bytes": 101962
+      "sha256": "6f197cd00a968019af235a35d4221dcc7fd0272cfd3006f1daf0ddb37ca30bbc",
+      "size_bytes": 106451
     },
     {
       "path": "tools/performance_web.mjs",
-      "sha256": "a90c5a860d8d96538041c08bed04d5ecd0b1f1cdd4df6c833151965e4b1a42e8",
-      "size_bytes": 31802
+      "sha256": "093093128ce8cb21fe870e9a6463eeb2240555de60bc7ca5b60b2c4a0f7b98e5",
+      "size_bytes": 36520
     }
   ],
   "summary": {
