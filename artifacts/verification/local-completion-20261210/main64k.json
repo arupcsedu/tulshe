@@ -1,0 +1,205 @@
+{
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "date": "2026-12-10",
+  "independent_sql": {
+    "checks": {
+      "active_admin_actions": 0,
+      "active_preparations": 0,
+      "active_training": 0,
+      "held_credits": 0,
+      "nonterminal_jobs": 0,
+      "open_execution_leases": 0,
+      "quarantined_results": 0,
+      "reserved_jobs": 0,
+      "runtime_purge_pending": 0,
+      "terminal_unsettled": 0,
+      "unbalanced_journals": 0,
+      "unfinished_outbox": 0,
+      "unreleased_capacity": 0,
+      "wallet_projection_drift": 0
+    },
+    "counts": {
+      "fiat_events": 252,
+      "jobs": 901,
+      "journals": 3928,
+      "postings": 8026,
+      "quotes": 1267
+    },
+    "ledger": {
+      "all_original_lot_deltas_reconciled": true,
+      "charged_credits": 245,
+      "funding_lots_created": 0,
+      "new_journals": 4,
+      "new_postings": 8,
+      "released_credits": 0
+    },
+    "original_stable_rows_preserved": true,
+    "queries_read_only": true,
+    "report_sha256": "f89125e6817bb89a7033f0e4db3fbee9ba2a8c8f3ab235a6852131442b83a6ce",
+    "schema_migrations": [
+      "001_control_plane.sql",
+      "002_role_normalization.sql",
+      "003_empty_journal_guard.sql",
+      "004_purchase_lifecycle.sql",
+      "005_workflow_dispatch.sql",
+      "006_external_identity.sql",
+      "007_identity_allowance.sql",
+      "008_workspace_controls.sql",
+      "009_resumable_uploads.sql",
+      "010_project_timeline.sql",
+      "011_oidc_stepup.sql",
+      "012_upload_transport_cleanup.sql",
+      "013_worker_fencing.sql",
+      "014_scheduler_lanes.sql",
+      "015_project_archive.sql",
+      "016_inference_intents.sql",
+      "017_channel_verification.sql",
+      "018_web_identity_link.sql",
+      "019_checkout_attempts.sql",
+      "020_operations.sql",
+      "021_quarantined_results.sql",
+      "022_writer_fence.sql",
+      "023_runtime_purges.sql",
+      "024_research_stages.sql",
+      "025_research_tool_budgets.sql",
+      "026_quote_content_erasure.sql",
+      "027_project_branches.sql",
+      "028_rights_withdrawals.sql",
+      "030_push.sql",
+      "031_resource_admission.sql",
+      "032_admin_actions.sql",
+      "033_long_native_capacity.sql",
+      "034_project_asset_pagination.sql",
+      "035_execution_leases.sql",
+      "036_public64k_capacity.sql",
+      "037_native_training.sql",
+      "038_payment_canary_intents.sql",
+      "039_model_preparations.sql",
+      "040_asset_key_cutovers.sql",
+      "041_model_preparations_public64k.sql"
+    ],
+    "wallet": {
+      "available": 655,
+      "held": 0
+    }
+  },
+  "main_browser": {
+    "actual_gpu0_peer_stops": 0,
+    "actual_gpu0_starts": 1,
+    "continuation_additional_generation_or_money_mutations": 0,
+    "continuation_report_sha256": "857e7b657c579785ad9175464616beb03bd85bd0d6d6520a20b6969f97c4faf5",
+    "history_copy_reload_and_video_play_seek_download": true,
+    "original_campaign_passed": false,
+    "original_evidence_preserved": true,
+    "original_failure": "FINAL_ENGINE_USAGE: harness incorrectly required optional total_tokens after both jobs completed",
+    "original_report_sha256": "6dc26b486b4ffb4e034feb2b55b19d7890bbe17b73d4b03399b7de6b7eb4f219",
+    "overflow_rejected_before_job_or_hold": true,
+    "preparation_same_key_body_operation_recovered": true,
+    "read_only_continuation_passed": true
+  },
+  "media": {
+    "aes_gcm_complete_authentication": true,
+    "audio_channels": 2,
+    "audio_sample_rate": 44100,
+    "fps": 24,
+    "frames": 121,
+    "full_decode": true,
+    "height": 720,
+    "new_model_calls_for_decode": 0,
+    "plaintext_sha256": "d1541de6c0826715327c7e7c3f0e5ad0058cdf1bb0ec552cb87218d99dbdcbde",
+    "report_sha256": "4b9a746556fdf4ec95ae60d5cac9211c018d862aa051cd44db04a56e58981769",
+    "size_bytes": 3114704,
+    "width": 1280
+  },
+  "native_jobs": {
+    "text": {
+      "authoritative_usage": {
+        "authoritative": true,
+        "cached_tokens": 0,
+        "input_tokens": 63486,
+        "output_tokens": 17
+      },
+      "charged_credits": 20,
+      "inference_intents": 1,
+      "inference_state": "completed",
+      "job_admission_request_sha256": "64c364b182d0d535f8d8bd51c48c16cb4c09ab01e5220b942e7991322778838d",
+      "job_sha256": "2b6c52c3548bdd351f4ddc609a9514f45a7a923b7ce806c23abb01849f14b365",
+      "quote_sha256": "8f02a55c84e58c5aea13e817619793b61405881f5cb37f91195fec4740950f35"
+    },
+    "video": {
+      "authoritative_usage": null,
+      "charged_credits": 225,
+      "inference_intents": 1,
+      "inference_state": "completed",
+      "job_admission_request_sha256": "c09b2c5e95c400bb8a3e6802d37e7775dddcf03653d9eeb6e0b17f0d0a456d12",
+      "job_sha256": "30b838b20ad826ae508273fa5043a00faa07c12188d5332495eecb7b02ca6ae6",
+      "quote_sha256": "c29345982b7ce763b6987bdd7bcb14f0398f5631ae827961584bbc8dcfaeb602"
+    }
+  },
+  "passed": true,
+  "private_evidence_not_distributed": true,
+  "qualification_limits": {
+    "actual_fiat_cost": null,
+    "automatic_model_selection": false,
+    "fleet_acceptance": false,
+    "full_request_gpu_time": null,
+    "production_moderation": false,
+    "qualified_human_quality": false,
+    "simultaneous_kernels_verified": false
+  },
+  "raw_qualification": {
+    "limits": {
+      "context_window": 65536,
+      "max_execution_seconds": 600,
+      "max_input_tokens": 63486,
+      "max_output_tokens": 2048,
+      "max_prompt_utf16_units": 262144,
+      "max_prompt_utf8_bytes": 262144,
+      "reserved_context_tokens": 2
+    },
+    "native_posts": 2,
+    "near_boundary": {
+      "cached_tokens": 0,
+      "forced_ignore_eos": true,
+      "input_tokens": 63486,
+      "native_done": true,
+      "output_tokens": 2048
+    },
+    "pins": {
+      "checkpoint_digest": "08178da8ece36df9cdc65e6de0535788cf6b205ed1a61020bde3b2910c607566",
+      "engine": "sglang",
+      "image_digest": "sha256:2e2a89d9ceaba3acea105e3d095fefa4eb175e780351dfb64f541b4e15a9840d",
+      "model_id": "Qwen/Qwen3.8-27B",
+      "release_id": "qwen38-27b-37561816-sglang-0519-bf16-64k-v1",
+      "template_digest": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+      "tokenizer_digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+      "upstream_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+    },
+    "proof_sha256": "97d90599ba9227f5f0166a2efdc44cac3f149f4c4ae3efd079d44eab007fe4a1"
+  },
+  "restoration": {
+    "earlier_ui_false_pin_assertion_preserved": true,
+    "earlier_ui_preparation_attempted": false,
+    "long64k_cold_preparable": true,
+    "new_generation_posts": 0,
+    "old_long_history_copy_passed": true,
+    "ordinary9b_ready": true,
+    "report_sha256": "e6a951946c960d379591f753e47ff690f525c8acb9ce7bda3144ee8a1556f03e",
+    "video4_available": true,
+    "wallet": {
+      "available": 655,
+      "held": 0
+    }
+  },
+  "schema_version": "tulshe-main64k-acceptance-v1",
+  "scope": "Fresh canonical BF16 64K installation, main web preparation and two original native jobs; independent read-only SQL/AES and full codec decode.",
+  "source_commits": [
+    "ca8e84e",
+    "6f55c02",
+    "72e46c8",
+    "a34a577"
+  ]
+}

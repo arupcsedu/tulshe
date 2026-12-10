@@ -133,3 +133,47 @@ leases, valid once-only settlements and an exact reviewed restoration or durable
 approved cold-profile state. Current development safety does not establish a
 qualified production moderation service, semantic quality, latency SLOs, measured
 request kernel coverage or actual fiat cost.
+
+## Main-server acceptance on December 10, 2026
+
+The canonical installation and main-app activation passed on physical A100s
+**0 and 4**. See the [sanitized acceptance record](../../artifacts/verification/local-completion-20261210/main64k.json).
+Source `6f55c02` supplies the optional cell, independent CPU tokenizer and V2
+bootstrap; `72e46c8` adds migration 041's third closed preparation capability.
+All 17 existing services restarted successfully and existing business rows were
+preserved. The original V1 bootstrap remains unchanged; V2 has 22 cells, with
+optional capabilities disabled and no historical qualification authority.
+
+Two fresh raw native requests qualified the actual installation. The boundary
+request completed with **63,486 input / 2,048 output tokens**, a length finish,
+native DONE and independently checked output IDs. Its forced ignore-EOS setting
+belongs only to this bounded raw control. The ordinary main composer subsequently
+completed **63,486 input / 17 output tokens**, with authoritative usage and a
+normal stop. The selected 64-token output cap reserved 63,552 context tokens;
+the capability's maximum envelope remains 65,536.
+
+The browser withheld the first preparation acknowledgment and recovered the
+same original key, body and operation. Docker observations joined exactly one
+cold GPU 0 start, with no peer stop because that GPU was initially empty.
+Preparation admitted no generation or credit hold. A separate one-token-overflow
+attempt failed before a job or hold. The two original main generation jobs were
+the 64K text on GPU 0 and a native 720p video on GPU 4. Each has one inference
+intent and one settlement; total charge was 245 test credits, leaving 655
+available and zero held, with no funding or fiat changes.
+
+The original browser campaign remains **failed**: after both jobs completed its
+harness incorrectly required the optional `total_tokens` field. A separately
+reviewed read-only continuation checked the original jobs, derived the total
+from authoritative input/output values, and passed history/copy/reload and video
+play/seek/download. It submitted no generation or money operation. Independent
+SQL and AES-GCM authentication passed, followed by a full CPU decode of all
+121 H.264 frames at 1280×720/24 fps and the AAC 44.1 kHz stereo stream. Earlier
+private harness assertions and their original evidence remain preserved.
+
+The ordinary 9B cell was restored through the canonical controller. A final
+read-only browser check confirmed ordinary text ready, 64K cold/preparable,
+native720p available, and the original 64K history still copyable. Only the
+separately qualified 64K installation on this machine is enabled; a fresh machine
+must perform its own installation and acceptance. These results do not qualify
+human output quality, production safety, simultaneous kernels, full request GPU
+time, actual operating cost or fleet capacity.
