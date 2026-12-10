@@ -158,7 +158,9 @@ def processes_clear(root,handoff,proc=Path('/proc')):
  for path in proc.iterdir():
   if not path.name.isdigit() or int(path.name)==os.getpid():continue
   try:
-   if path.stat().st_uid!=os.getuid():continue
+   try:owner=path.stat().st_uid
+   except FileNotFoundError:continue
+   if owner!=os.getuid():continue
    before=process_identity(int(path.name),proc)
    if before is None:continue
    if before[0]!=os.getuid():continue

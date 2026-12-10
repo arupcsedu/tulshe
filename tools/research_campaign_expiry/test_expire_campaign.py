@@ -144,4 +144,40 @@ class ExpiryTests(unittest.TestCase):
   with patch.object(e.os,'unlink',side_effect=unlink),patch.object(e.os,'fsync',side_effect=fsync):result=self.sweep(execute=True,now=self.due())
   self.assertEqual(result['status'],'partially_deleted',result);self.assertEqual(result['deleted_entries'],1);self.assertTrue(result['outcome_uncertain'])
 
+ def test_process_exit_before_initial_owner_stat_is_skipped_without_later_metadata_access(self):
+  process=self.fake_process(12345,900);original=Path.stat;calls=[]
+  def race(path,*args,**kwargs):
+   if path==process:calls.append('initial-owner-stat');raise FileNotFoundError('synthetic exited PID')
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'stat',race),patch.object(e,'process_identity',side_effect=AssertionError('exited process metadata must not be inspected')):
+   e.processes_clear(self.root,{'known_processes':[]},proc=self.proc)
+  self.assertEqual(calls,['initial-owner-stat']);self.assertTrue(process.exists())
+
+ def test_exited_enumeration_does_not_skip_later_live_campaign_reference(self):
+  gone=self.fake_process(12345,900);self.fake_process(23456,901,reference=True);original=Path.stat
+  def race(path,*args,**kwargs):
+   if path==gone:raise FileNotFoundError('synthetic exited PID')
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'stat',race):
+   with self.assertRaises(e.Blocked)as found:e.processes_clear(self.root,{'known_processes':[]},proc=self.proc)
+  self.assertEqual(found.exception.code,'CAMPAIGN_IN_USE')
+
+ def test_initial_owner_stat_permission_denial_still_blocks(self):
+  protected=self.fake_process(12345,900);original=Path.stat
+  def denied(path,*args,**kwargs):
+   if path==protected:raise PermissionError('synthetic protected PID')
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'stat',denied):
+   with self.assertRaises(e.Blocked)as found:e.processes_clear(self.root,{'known_processes':[]},proc=self.proc)
+  self.assertEqual(found.exception.code,'PROCESS_OBSERVATION_UNAVAILABLE')
+
+ def test_exited_enumeration_does_not_hide_later_pid_identity_change(self):
+  gone=self.fake_process(12345,900);self.fake_process(23456,901);original=Path.stat
+  def race(path,*args,**kwargs):
+   if path==gone:raise FileNotFoundError('synthetic exited PID')
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'stat',race),patch.object(e,'process_identity',side_effect=[(os.getuid(),901),(os.getuid(),902)]):
+   with self.assertRaises(e.Blocked)as found:e.processes_clear(self.root,{'known_processes':[]},proc=self.proc)
+  self.assertEqual(found.exception.code,'PROCESS_CHANGED_DURING_INSPECTION')
+
 if __name__=='__main__':unittest.main()
