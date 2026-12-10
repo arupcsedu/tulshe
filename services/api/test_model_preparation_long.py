@@ -48,3 +48,17 @@ def test_live_readiness_requires_independent_64k_tokenizer(authority,context,rea
         return httpx.Response(200,json={'count':5,'max_model_len':context})
     assert prep.live(accepted,transport=httpx.MockTransport(response))is ready
     assert calls==[('GET','/health'),('GET','/v1/models'),('POST','/tokenize')]
+
+
+def test_additive041_database_allowlist_matches_closed_api_profiles():
+    import re
+    path=prep.ROOT/'services/api/migrations/041_model_preparations_public64k.sql'
+    raw=path.read_text()
+    assert set(re.findall("'([^']+)'",raw))==set(prep.PROFILES)
+    statements=' '.join(line for line in raw.splitlines()if not line.startswith('--'))
+    assert statements.count('ALTER TABLE model_preparations')==1
+    assert statements.count('DROP CONSTRAINT model_preparations_capability_id_check')==1
+    assert statements.count('ADD CONSTRAINT model_preparations_capability_id_check')==1
+    assert statements.count(';')==1
+    for forbidden in ('INSERT','UPDATE','DELETE','CREATE TABLE','physical_device','activation_token'):
+        assert forbidden not in statements

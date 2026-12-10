@@ -83,8 +83,8 @@ def profile(capability='text-qwen35-9b'):
         'physical_device': 0, 'route': route,
         'pins': {'model_id': 'synthetic-' + key, 'release_id': 'synthetic-v1',
             'runtime_image_digest': 'sha256:' + SHA},
-        'cell': {'id': ('a' if key == 'text' else 'b') * 64,
-            'image': 'sha256:' + SHA, 'fingerprint': ('c' if key == 'text' else 'd') * 64}}
+        'cell': {'id': {'text':'a','image-pair':'b','research64k-bf16':'e'}[key] * 64,
+            'image': 'sha256:' + SHA, 'fingerprint': {'text':'c','image-pair':'d','research64k-bf16':'f'}[key] * 64}}
 
 
 def zero_generation_snapshot():
@@ -147,7 +147,7 @@ def cold(owned_custody, environment, monkeypatch):
 
     class FakeController:
         DEFAULT_PROFILE = 'two-a100'
-        CELLS = {'text': SimpleNamespace(device=0), 'image-pair': SimpleNamespace(device=0)}
+        CELLS = {key:SimpleNamespace(device=0) for key in ('text','image-pair','research64k-bf16')}
         def status(self, docker): return None
         def applied(self, docker): return {'cells': {profile(c)['controller_key']: profile(c)['cell'] for c in prep.PROFILES}}
         def attest_clone(self, key, inspected, record):
@@ -283,6 +283,25 @@ def test_owned_same_original_http_retry_is_one_receipt_and_audit(cold):
     with db.transaction() as conn:
         assert conn.execute("SELECT count(*) n FROM audit WHERE action='model.preparation_requested'").fetchone()['n'] == 1
     assert len(rows()) == 1
+
+
+def test_owned_public64k_closed_database_allowlist_and_original_activation(cold):
+    capability='text-qwen38-27b-64k-bf16';key=str(uuid4())
+    first=cold.post(key,capability=capability)
+    assert first.status_code==202 and first.json()['capability_id']==capability
+    again=cold.post(key,capability=capability)
+    assert again.status_code==202 and again.json()==first.json()
+    assert cold.worker.locked_once()is True
+    final=cold.get(first.json()['id']).json()
+    assert final['state']=='ready'and final['generation_calls']==final['credits_reserved']==0
+    assert cold.activations==['research64k-bf16']and len(cold.observed_intents)==1
+    with db.transaction()as conn:
+        definition=conn.execute("SELECT pg_get_constraintdef(oid) definition,convalidated FROM pg_constraint WHERE conrelid='model_preparations'::regclass AND conname='model_preparations_capability_id_check'").fetchone()
+        assert definition['convalidated']is True and capability in definition['definition']
+        for unsupported in ('text-qwen38-27b-64k-fp8','speech-maya-bn','video-ltx'):
+            with pytest.raises(errors.CheckViolation),conn.transaction():
+                conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,'workspaceB','owner',%s,%s,%s,'unqualified',0,%s,'{}','queued')",('prepare_'+uuid4().hex,str(uuid4()),SHA,unsupported,SHA))
+    assert len(rows())==1
 
 
 def test_owned_parallel_original_http_requests_commit_one_receipt(cold):
