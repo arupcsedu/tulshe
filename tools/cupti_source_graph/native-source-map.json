@@ -1,0 +1,120 @@
+{
+  "algorithm_files": {
+    "calibrate.c": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "f37f366818cb002fcfa67027c59893a62201b45ee5dce711968f7de7f0e482ab",
+      "public_sha256": "f37f366818cb002fcfa67027c59893a62201b45ee5dce711968f7de7f0e482ab"
+    },
+    "collector.c": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "43eae51fa85b98a6a3326228cb3b8e802600970345e7881de308c69120564402",
+      "public_sha256": "43eae51fa85b98a6a3326228cb3b8e802600970345e7881de308c69120564402"
+    },
+    "collector.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "8b500efa0e148ecdc5b30789f75465b5af3f1ecaf348572c2db9ad46484156b4",
+      "public_sha256": "8b500efa0e148ecdc5b30789f75465b5af3f1ecaf348572c2db9ad46484156b4"
+    },
+    "creator_provenance.c": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "cf41b435075e6a319e74a590355c8960e5bff1e29652d80afe33c5fc10cc00b3",
+      "public_sha256": "cf41b435075e6a319e74a590355c8960e5bff1e29652d80afe33c5fc10cc00b3"
+    },
+    "creator_provenance.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "7e939d85c4cd69294e28f5d2262328da4bee7c6fd382776050df9835e744ee18",
+      "public_sha256": "7e939d85c4cd69294e28f5d2262328da4bee7c6fd382776050df9835e744ee18"
+    },
+    "diagnostic.c": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "f592e1f53bbae4002126ae44c79f359c9f4a2ad4e13e8829e511185818cd3fae",
+      "public_sha256": "f592e1f53bbae4002126ae44c79f359c9f4a2ad4e13e8829e511185818cd3fae"
+    },
+    "diagnostic.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "bb7f3b0a1122781c32fb599f32ef4efe11d2590eafdc5540c289694b42411a05",
+      "public_sha256": "bb7f3b0a1122781c32fb599f32ef4efe11d2590eafdc5540c289694b42411a05"
+    },
+    "numeric_map.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "87cc13dc64dd8d04840734f9a6e5af96e899b3a952bde24404ab7d56a81d4775",
+      "public_sha256": "87cc13dc64dd8d04840734f9a6e5af96e899b3a952bde24404ab7d56a81d4775"
+    },
+    "request_capture.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "df9a828e7b4c8e6ad9c5ae4c791c2639552c1d914f3af17da6fc61a853543df5",
+      "public_sha256": "df9a828e7b4c8e6ad9c5ae4c791c2639552c1d914f3af17da6fc61a853543df5"
+    },
+    "request_index.c": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "250c33ca004afc4eb70f8b99a72cc3c5d187341e2c98e2fdcddf8859d977b74c",
+      "public_sha256": "250c33ca004afc4eb70f8b99a72cc3c5d187341e2c98e2fdcddf8859d977b74c"
+    },
+    "request_index.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "3366c39a659ca6da3ca08c78dbefe803460d2e15dfa8622113b7f855c20a1b29",
+      "public_sha256": "3366c39a659ca6da3ca08c78dbefe803460d2e15dfa8622113b7f855c20a1b29"
+    },
+    "resource_nodes.c": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "38857c9f30bff30e0137cac924506fc638782326d99942ecfe82261e2daf6d23",
+      "public_sha256": "38857c9f30bff30e0137cac924506fc638782326d99942ecfe82261e2daf6d23"
+    },
+    "resource_nodes.h": {
+      "changed_lines": 0,
+      "horizontal_whitespace_bytes_removed": 0,
+      "original_sha256": "ea56d33b2f148f53a7811b31d538b3e80b23553c8a2a196193187172744309ce",
+      "public_sha256": "ea56d33b2f148f53a7811b31d538b3e80b23553c8a2a196193187172744309ce"
+    }
+  },
+  "all_calibrated_c_header_algorithm_bytes_unchanged": true,
+  "native_qualification_inherited": false,
+  "original_source_sha256": "2984426a58e8de5bb6eabb9e7d0d6a88a606abab481192907bf3c2d88a8a9bc9",
+  "public_source_sha256": "e0b25c10d1a282c81d2e156b2217b2c44a1461dcbceb29be5f5ac90b506eda6d",
+  "public_source_test_files": {
+    "tools/cupti_source_graph/build.py": "ab511220f57f1ffa923a234a2c6d9aca15bcc49ae5279b2f44c05778a6fa9e0e",
+    "tools/cupti_source_graph/calibrate.c": "f37f366818cb002fcfa67027c59893a62201b45ee5dce711968f7de7f0e482ab",
+    "tools/cupti_source_graph/calibrator-cpu-tests/fake_driver.c": "87d981ffee81238f2568bc6b8616a9535ed98c18dc239946a43926d3636da9a5",
+    "tools/cupti_source_graph/calibrator-cpu-tests/test_calibrator.py": "33e2c2c9563366ebf348ce4a09923a1597de9342422db1cfe3a79d69c20cad57",
+    "tools/cupti_source_graph/collector.c": "43eae51fa85b98a6a3326228cb3b8e802600970345e7881de308c69120564402",
+    "tools/cupti_source_graph/collector.h": "8b500efa0e148ecdc5b30789f75465b5af3f1ecaf348572c2db9ad46484156b4",
+    "tools/cupti_source_graph/creator_provenance.c": "cf41b435075e6a319e74a590355c8960e5bff1e29652d80afe33c5fc10cc00b3",
+    "tools/cupti_source_graph/creator_provenance.h": "7e939d85c4cd69294e28f5d2262328da4bee7c6fd382776050df9835e744ee18",
+    "tools/cupti_source_graph/diagnostic.c": "f592e1f53bbae4002126ae44c79f359c9f4a2ad4e13e8829e511185818cd3fae",
+    "tools/cupti_source_graph/diagnostic.h": "bb7f3b0a1122781c32fb599f32ef4efe11d2590eafdc5540c289694b42411a05",
+    "tools/cupti_source_graph/independent/_synthetic_mixed.py": "fbd437573dd4a949e5a17b511f7e1ba49961be8aaaefc6fb4da4c5ed721a2698",
+    "tools/cupti_source_graph/independent/mixed_numeric.py": "6613aed43395b344d4d93aca176f3dd5e3d6b383a91c0efa324f5abd016ff3a4",
+    "tools/cupti_source_graph/independent/mixed_verification.py": "4c665141ad648387eb2ea1a64e6e1160a8fe12e658ccc8e2a166575bd3d0f784",
+    "tools/cupti_source_graph/independent/test_mixed_verification.py": "6b747a364dbad5322280b7202f2240fdc4cf32e8e308381cb7b9f55642940650",
+    "tools/cupti_source_graph/mock_mixed.c": "4038ffb2a91b6289384e91959de154fc664ad3f1cc889d3508df81faa59c120b",
+    "tools/cupti_source_graph/numeric_map.h": "87cc13dc64dd8d04840734f9a6e5af96e899b3a952bde24404ab7d56a81d4775",
+    "tools/cupti_source_graph/request_capture.h": "df9a828e7b4c8e6ad9c5ae4c791c2639552c1d914f3af17da6fc61a853543df5",
+    "tools/cupti_source_graph/request_index.c": "250c33ca004afc4eb70f8b99a72cc3c5d187341e2c98e2fdcddf8859d977b74c",
+    "tools/cupti_source_graph/request_index.h": "3366c39a659ca6da3ca08c78dbefe803460d2e15dfa8622113b7f855c20a1b29",
+    "tools/cupti_source_graph/resource_nodes.c": "38857c9f30bff30e0137cac924506fc638782326d99942ecfe82261e2daf6d23",
+    "tools/cupti_source_graph/resource_nodes.h": "ea56d33b2f148f53a7811b31d538b3e80b23553c8a2a196193187172744309ce",
+    "tools/cupti_source_graph/test_collector_cpu.py": "8f3c4d8589332151655f89daa8c6e45cd0eb97877d712558558e45bfec1955a3",
+    "tools/cupti_source_graph/test_creator_provenance.c": "c93d32a4f13bb66344e7fd6ad0be731a3cde957ce0e8354ee91f9e6267f83d74",
+    "tools/cupti_source_graph/test_creator_provenance.py": "289febb0129c88338e975a28b92cb3a33216801cb872627772a01f33f457bfd5",
+    "tools/cupti_source_graph/test_portability.py": "ca62ac828a07e9e7016682d0148af9f8b813dbd2d73a6d28b7d3bba444ad5e43"
+  },
+  "schema_version": "portable-cupti-source-graph-source-map-v1",
+  "verifier_eof_normalization": {
+    "bytes_removed": 1,
+    "description": "One extra EOF newline removed; affected232semantic+4portability tests rerun passed.",
+    "new_public_sha256": "4c665141ad648387eb2ea1a64e6e1160a8fe12e658ccc8e2a166575bd3d0f784",
+    "old_public_sha256": "9e9d61a2ffc94eb714bc766dc28a1184252ff870d2e43c05d31438ab424d7d70"
+  }
+}

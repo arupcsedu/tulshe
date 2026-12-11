@@ -66,8 +66,26 @@ after observing status 4. GPU 0 was preserved and video was restored. The
 [portable Torch successor](../../tools/cupti_request/README.md) passed 317 CPU
 tests and a fresh compile-only rebuild. See
 [the scoped evidence](../../artifacts/verification/local-completion-20261210/cupti-torch-shutdown.json).
-The prior failed ELF-finalizer attempt remains preserved. Whole Maya request
-coverage is still pending separate graph-copy and native model verification.
+The prior failed ELF-finalizer attempt remains preserved. This lifecycle result
+has the fixed TinyTorch scope; the subsequent graph-copy result follows below.
+
+The mixed kernel/copy graph gate subsequently passed on A100 0: **eight kernels
+and eight memory copies**, with zero drops. The 986,906 ns kernel interval union
+excludes the separate 20,064 ns copy union. Fifteen source-node Driver queries
+crosschecked three captured creator bindings across four replay snapshots;
+historical clone identities remained valid after host-handle destruction. Two
+unassigned resource observations remained untyped and supplied no execution
+budget. The earlier raw-type and extra-handle failures remain preserved. The
+original text container was restored with its expected new process epoch;
+video and foreign GPU services retained their epochs and configurations, and
+the financial bookend was unchanged. See the
+[scoped graph evidence](../../artifacts/verification/local-completion-20261210/cupti-source-graph.json).
+The [portable source tools](../../tools/cupti_source_graph/README.md) preserve all
+13 calibrated C/header files byte-for-byte; 363 CPU tests and a fresh compile-only
+rebuild passed. The new build requires its own native qualification.
+This closes the fixed source-graph gate; full Maya request verification remains
+pending. A foreign workload currently occupies A100 4, so new tests use the
+separately qualified physical GPU 0 profile.
 
 Native-host database/preparation checks and the canonical 64K controller profile
 also passed. Main has 901 jobs, 40 migration rows and 17 healthy services after

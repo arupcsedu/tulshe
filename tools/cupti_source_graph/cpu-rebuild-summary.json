@@ -1,0 +1,37 @@
+{
+  "actual_fiat_cost": null,
+  "approved_helpers": {
+    "tools/cupti_control/build.py": "99416c51a39200453324a0400b6ec124874fffca404013adcaad5cc90038ebf8",
+    "tools/cupti_control/extract_sdk.py": "7f878b8152bda3144c2a4140c202063bd78c01417971f7b55de711388aa49db9",
+    "tools/cupti_control/receipt.py": "a8439230f76f754ee037ab7719fa8676bcee6c013fc97a0ec6d9439514578048"
+  },
+  "authenticated_sdk_payloads": 315,
+  "build_id": "81e7523fd91167ad09490b2963be9bf7ba25980a5927bb82ce84eefe28342241",
+  "compiled_outputs_executed": false,
+  "cpu_test_groups": {
+    "independent_semantics": 232,
+    "portable_custody_and_privacy": 4,
+    "producer_and_fake_driver": 127
+  },
+  "cpu_test_methods_passed": 363,
+  "full_request_kernel_time_established": false,
+  "gpu_calls": 0,
+  "host_historical_sdk_receipt_required": false,
+  "manifest_sha256": "ac2905d82e1af67f3ea056fa779a3ab7d604b60e376385c0de9c17e97ed5c792",
+  "maximum_glibc_requirement": "2.34",
+  "model_request_qualified": false,
+  "native_qualified": false,
+  "outputs": {
+    "mixed_graph_control": {
+      "dynamic_sha256": "8909952351ec04131a46e599dc80869a2af9bf26b49d33a5dbf4e22dbacdab72",
+      "mode_octal": "0700",
+      "sha256": "2f169ff8f4f7df6044512b05c8e04bce1af2fe7530ff6c50bf145cc489e6bd0e",
+      "size_bytes": 107080,
+      "version_info_sha256": "36b801b5c65a54c323aa8197ae8828451d081bc55d2cb3d4cc12b9f6ff3ed550"
+    }
+  },
+  "root_full_suite_passed": true,
+  "schema_version": "portable-cupti-source-graph-cpu-rebuild-v1",
+  "sdk_files_redistributed": false,
+  "source_sha256": "e0b25c10d1a282c81d2e156b2217b2c44a1461dcbceb29be5f5ac90b506eda6d"
+}
