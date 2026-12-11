@@ -32,6 +32,7 @@ class RoutingTests(unittest.TestCase):
                     "native-sglang-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
                     "native-sglang-text-64k-bf16":routing.NATIVE_TEXT_PARTIAL_TERMS+' The separate long-context execution is bounded to ten minutes; queue time is separate.',
                     "native-dedicated-text":routing.NATIVE_TEXT_PARTIAL_TERMS,
+                    "native-diffusers-pair-image":'One complete accepted PNG is charged. Cancellation or source withdrawal releases the hold; no automatic inference replay.',
                     "wikipedia-qwen38-research":MODEL_RESEARCH_PARTIAL_TERMS,
                     "approved-web-readonly":WEB_RESEARCH_PARTIAL_TERMS,
                     "approved-web-qwen38-research":WEB_REASONING_PARTIAL_TERMS,

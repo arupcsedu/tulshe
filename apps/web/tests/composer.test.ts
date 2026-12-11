@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,creationParameters,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
+import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,creationParameters,preparationParameterTerms,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
 import type {Capabilities,Quote} from '../src/types';
 import feed from '../../../contracts/fixtures/capabilities.json';
 import quoteFixture from '../../../contracts/fixtures/quote.json';
@@ -22,6 +22,27 @@ describe('task-based creation',()=>{
  });
  it('does not guess Auto policy if the server has not supplied it',()=>{
   expect(composerModel({...catalog,routing:undefined},'text','standard','auto').capability).toBeUndefined();
+ });
+ it('retains only the advertised compatible cold Auto model for preparation',()=>{
+  const base=catalog.capabilities[0];
+  const cold={...base,id:'text-qwen35-9b',available:false,readiness:'blocked',environment_profile:'gpu-staging',route:'native-vllm-text',inputs:['text'],outputs:['text'],preparation:{available:true,profile_id:'qwen35-9b-plain-v1'}};
+  const route={mode_group:'text',task_type:'text',difficulty:'standard',capability_id:cold.id,available:false,reason:'Load first',limitation:null};
+  const feed={...catalog,capabilities:[cold],routing:{...catalog.routing!,auto_routes:[route]}} as Capabilities;
+  expect(composerModel(feed,'text','standard','auto').capability?.id).toBe(cold.id);
+  for(const change of [{preparation:undefined},{preparation:{available:true,profile_id:'wrong-profile'}},{outputs:['audio']},{external:true},{auto_eligible:false},{mode:'unrecognized'}]){
+   expect(composerModel({...feed,capabilities:[{...cold,...change}]} as Capabilities,'text','standard','auto').capability).toBeUndefined();
+  }
+ });
+ it('uses active native720 supplied by policy and refuses a song-to-speech substitution',()=>{
+  const base=catalog.capabilities[0];
+  const video={...base,id:'video-kandinsky-native720',mode:'video',outputs:['video'],inputs:['text'],auto_eligible:true};
+  const route={mode_group:'video',task_type:'video',difficulty:'standard',capability_id:video.id,available:true,reason:'Native720',limitation:null};
+  const feed={...catalog,capabilities:[video],routing:{...catalog.routing!,auto_routes:[route]}} as Capabilities;
+  expect(composerModel(feed,'video','standard','auto').capability?.id).toBe(video.id);
+  const speech={...base,id:'speech-qwen3-06b',mode:'speech',outputs:['audio']};
+  const bad={...feed,capabilities:[speech],routing:{...feed.routing!,auto_routes:[{...route,mode_group:'music',task_type:'song',capability_id:speech.id}]}} as Capabilities;
+  expect(composerModel(bad,'music','standard','auto').capability).toBeUndefined();
+  expect(composerModel(bad,'music','standard',speech.id).capability?.id).toBe(speech.id);
  });
  it('stops before admission when visible model or credit terms change',()=>{
   const cap=catalog.capabilities.find(item=>item.id==='text-standard')!;
@@ -102,7 +123,7 @@ describe('task-based creation',()=>{
 });
 
 describe('image creation controls',()=>{
- const image={...catalog.capabilities[0],id:'image-flux-klein',model_id:'FLUX.2-klein-4B',mode:'image',supports_reference_images:false,inputs:['text'],parameters:{width:{type:'integer',title:'Width',minimum:256,maximum:1024,multipleOf:32,default:512},seed:{type:'integer',title:'Seed',minimum:0,maximum:2147483647,default:0}}} as Capabilities['capabilities'][number];
+ const image={...catalog.capabilities[0],id:'image-flux-klein',model_id:'FLUX.2-klein-4B',mode:'image',supports_reference_images:false,inputs:['text'],outputs:['image'],parameters:{width:{type:'integer',title:'Width',minimum:256,maximum:1024,multipleOf:32,default:512},seed:{type:'integer',title:'Seed',minimum:0,maximum:2147483647,default:0}}} as Capabilities['capabilities'][number];
  const feed={...catalog,capabilities:[...catalog.capabilities.filter(c=>c.id!==image.id),image],routing:{...catalog.routing!,auto_routes:[...catalog.routing!.auto_routes.filter(r=>r.mode_group!=='image'),{mode_group:'image',task_type:'image',difficulty:'standard',capability_id:image.id,available:true,reason:'Declared image route',limitation:null}]}} as Capabilities;
  it('finds a compatible image model using server Auto policy and explicit selection',()=>{
   expect(composerModel(feed,'image','standard','auto').capability?.id).toBe(image.id);
@@ -129,6 +150,19 @@ describe('displayed creation parameters',()=>{
   seed:{type:'integer',minimum:0,maximum:2147483647,default:0},
   language:{type:'string',enum:['en','bn']},
  }} as Capabilities['capabilities'][number];
+ it('allows newly advertised unused formats/tools while binding the effective request and its parameter bounds',()=>{
+  const cold={...native,parameters:{max_output_tokens:{type:'integer',minimum:1,maximum:2000,default:512}}};
+  const ready={...cold,parameters:{...cold.parameters,output_preset:{type:'string',enum:['json-object-v1']},tool_preset:{type:'string',enum:['calculator-v1']}},output_presets:[{preset_id:'json-object-v1',label:'JSON'}],tool_presets:[{preset_id:'calculator-v1',label:'Calculator'}]} as typeof native;
+  expect(preparationParameterTerms(cold,{})).toEqual(preparationParameterTerms(ready,{}));
+  expect(preparationParameterTerms(cold,{max_output_tokens:32})).toEqual(preparationParameterTerms(ready,{max_output_tokens:32}));
+  for(const change of [{default:1024},{maximum:1000},{minimum:64}]){
+   const changed={...ready,parameters:{...ready.parameters,max_output_tokens:{...cold.parameters.max_output_tokens,...change}}};
+   expect(preparationParameterTerms(cold,{})).not.toEqual(preparationParameterTerms(changed,{}));
+  }
+  expect(preparationParameterTerms(ready,{})).not.toEqual(preparationParameterTerms(ready,{output_preset:'json-object-v1'}));
+  const altered={...ready,output_presets:[{...ready.output_presets![0],label:'Changed selected format'}]};
+  expect(preparationParameterTerms(ready,{output_preset:'json-object-v1'})).not.toEqual(preparationParameterTerms(altered,{output_preset:'json-object-v1'}));
+ });
  it('binds untouched visible defaults into a fresh quote without changing the draft',()=>{
   const draft={};
   const parameters=creationParameters(native,draft);

@@ -3,7 +3,8 @@ export interface PreparationDraft {
  user_id:string;workspace_id:string;key:string;body:{capability_id:string};profile_id:string;
  created_at_ms:number;id:string|null;state:ModelPreparation['state']|'sending'|'unknown';result:ModelPreparation|null;
 }
-const profiles:Record<string,string>={'text-qwen35-9b':'qwen35-9b-plain-v1','image-flux-klein-pair-edit':'flux-klein-pair-v1','text-qwen38-27b-64k-bf16':'qwen38-27b-64k-bf16-v1'};
+const profiles:Record<string,string>={'text-qwen35-9b':'qwen35-9b-plain-v1','image-flux-klein-pair-edit':'flux-klein-pair-v1','text-qwen38-27b-64k-bf16':'qwen38-27b-64k-bf16-v1',
+ 'image-flux-klein':'flux-klein-base-v1','song-acestep15':'acestep15-song-v1','video-kandinsky6-lite':'kandinsky6-lite-video-v1','video-kandinsky-native720':'kandinsky6-native720-v1'};
 const states=['queued','preparing','ready','failed','uncertain','expired'];
 export const preparationKey=(user:string,workspace:string)=>`tulshe:model-preparation:${user}:${workspace}`;
 export function canPrepare(capability:Capability|undefined,parameters:Record<string,unknown>={}):boolean {
@@ -35,6 +36,15 @@ export function preparationMessage(value:PreparationDraft|null):string {
  if(value.state==='unknown')return 'The original preparation was not confirmed. Check it using the same request.';
  if(value.state==='uncertain')return 'The original preparation needs operator reconciliation. No credits were reserved.';
  return value.result?.error?.message??'Model preparation ended. Your draft is saved and no credits were reserved.';
+}
+
+// Kept in memory only: restoring a preparation never restores permission to
+// create. Scope/revision include every draft edit, ordered uploads and project.
+export interface AutoPreparationIntent {generation:number;revision:number;draft:string;key:string;capability_id:string;profile_id:string;}
+export function autoPreparationCurrent(intent:AutoPreparationIntent,context:{generation:number;revision:number;draft:string;choice:string;capability?:Capability;preparation:PreparationDraft|null;creating:boolean}):boolean {
+ return context.creating&&context.choice==='auto'&&intent.generation===context.generation&&intent.revision===context.revision
+  &&context.draft===intent.draft&&context.capability?.id===intent.capability_id
+  &&context.preparation?.key===intent.key&&context.preparation.body.capability_id===intent.capability_id&&context.preparation.profile_id===intent.profile_id;
 }
 
 export async function refreshPreparationReady(value:PreparationDraft,deps:{catalog:()=>Promise<Capabilities>;current:()=>boolean;apply:(feed:Capabilities)=>void;pause:(milliseconds:number)=>Promise<unknown>}):Promise<boolean>{

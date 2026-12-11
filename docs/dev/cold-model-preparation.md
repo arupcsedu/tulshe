@@ -1,21 +1,37 @@
 # Main-app model preparation
 
-This feature is default off. Its original scope is public Qwen3.5 9B plain text
-and FLUX.2 Klein two-reference image, both on physical A100 0. An optional explicit
-BF16 Qwen3.8 27B 64K plaintext profile adds its own installed cell, tokenizer and
-validated authority. Its third inventory entry is required only while that
-profile is explicitly enabled; disabled 64K does not prevent either original
-preparation path. Other profiles, Maya speech and unavailable LTX are excluded. It does not change qualification,
-Auto routing, prices, quotes, job dispatch, credit holds or source access rules.
+The [December 11 native Auto report](composer-auto-native-20261211.md) records the completed expanded 0/4 canaries and current limits.
+
+This feature is default off. The configured two-A100 installation supports these
+exact cold preparation targets:
+
+| Physical A100 | Capability |
+| --- | --- |
+| 0 | Public Qwen3.5 9B text, FLUX.2 Klein text-to-image, FLUX two-reference edit |
+| 0 | Optional explicitly enabled BF16 Qwen3.8 27B 64K plaintext |
+| 4 | ACE-Step song, Kandinsky SD video, Kandinsky native 720p video |
+
+Optional entries are required only while their exact operator flags are enabled.
+Other profiles, Maya speech and unavailable LTX are excluded. Preparation does
+not qualify models or change prices, credit holds or source access rules. The
+original GPU0-only scope remains recorded in earlier verification reports.
 
 The catalog stays read-only and keeps cold models unavailable. Eligible cold
-options expose a separate preparation descriptor and can be selected explicitly.
-The primary action becomes **Prepare model**. The user waits for readiness, then
-clicks **Create** separately. A ready response/reload never creates a quote or
-job. Existing prompt/files remain in the composer; no prompt/assets are sent to
-the preparation endpoint. Quotes and admission still validate every input,
-source right, retention bound, model pin and balance and now use a fresh exact
-health probe for these registered profiles while this feature is enabled.
+options expose a separate preparation descriptor. Auto selects a compatible
+ready native model first, or a registered cold native model. Clicking **Create**
+in Auto loads that model, then continues the original request only if its draft,
+task, ordered inputs, model identity and displayed terms remain unchanged. This
+continuation stays in memory and is consumed before quoting; reloads and unknown
+outcomes cannot start a new generation. Changed terms require another deliberate
+Create. Native Auto for Texts, Music, Images and Videos never substitutes
+synthetic generation fixtures.
+Research retains its existing disclosed corpus and separate explicit live-source
+policy.
+
+Explicit cold model selections retain **Prepare model**, followed by a separate
+**Create**. Preparation sends no prompt/assets and reserves no credits. Quotes
+and admission still validate every input, source right, retention bound, model
+pin and balance, using a fresh exact health probe for these registered profiles.
 
 POST `/v1/model-preparations` accepts only `{capability_id}` and an original
 Idempotency-Key. Ordinary session/CSRF/workspace writer authentication applies.
@@ -25,18 +41,33 @@ A preparation reserves/spends0 credits and calls no inference endpoint.
 
 039_model_preparations.sql stores immutable request/profile/inventory identity
 and a once-only activation token/intent. Bounds are one live request/workspace,
-16 globally,8 accepted requests/workspace/hour, FIFO,5minute queued expiry,
+16 globally, a default of8 accepted requests/workspace/hour, FIFO,5minute queued expiry,
 15minute client waiting limit and30second readiness grace before a different
 preparation may switch the profile. Existing controller startup/Docker/drain
 bounds remain authoritative. A slow/unknown hardware outcome is never killed or
 replayed to meet a UI timer: status becomes uncertain and keeps the original key.
 
+Production retains8 requests/workspace/hour. Only `cpu-dev` permits the private
+`TULSHE_MODEL_PREPARATION_REQUESTS_PER_HOUR` override: canonical integers8–64
+must match the loaded process and validated operator file. This testing host
+uses64; invalid or mismatched settings refuse new requests. The policy is bound
+to the inventory. Global pending, per-workspace pending, device and credit limits
+remain unchanged.
+
+Before switching away from a profile, the consumer waits for acknowledgement of
+private runtime payload deletion on that device, including completed jobs, and
+rechecks inside maintenance before recording activation intent. An exact pinned
+original endpoint can still be restored to complete an older deletion.
+
 The dedicated `model-preparation` service uses the trusted main deployment env,
 DATA_ROOT=`/raid/arup/tulshe/.data`, PostgreSQL127.0.0.1:55432 database/user`tulshe`
 and a pinned live system_identifier. Tenant requests cannot supply a DSN, data
 root, controller key, image, cell or arbitrary model. Isolated stage databases
-are deliberately rejected for real activation: all GPU 0 admissions must belong
-to the authoritative main DB. CPU/fake/owned-PG controls do not qualify activation.
+are deliberately rejected for real activation: all GPU 0/4 admissions must belong
+to the authoritative main DB. Both allowed devices have separate readiness grace
+records, busy/lease/training checks and fault fences. Work on the other device
+does not authorize eviction or change its protection record. CPU/fake/owned-PG
+controls do not qualify activation.
 
 API and consumer lock workspace before the preparation queue and writer fence,
 then recheck original request identity under the queue lock. Completion audits
@@ -70,7 +101,8 @@ qualification pass; do not treat these controls as actual hardware evidence.
    default. Existing financial rows, grants and fixtures remain unchanged.
 2. Establish coherent main runtime settings in private `.data/runtime-env.json`:
    the approved two-A100 profile, existing main DB/data root, enabled exact text
-   and pair configs, and `TULSHE_MODEL_PREPARATION_ENABLED="0"` initially.
+   and pair configs, optional image/music/video flags and their existing private
+   runtime settings, and `TULSHE_MODEL_PREPARATION_ENABLED="0"` initially.
    Existing Maya flag remains0. No gated weights/download or external call is
    part of this feature.
 3. With `TULSHE_MODEL_PREPARATION_OPERATOR=1`, run:
@@ -90,7 +122,9 @@ qualification pass; do not treat these controls as actual hardware evidence.
 5. Through the normal Alice web composer, select cold pair, click Prepare model,
    observe queued/preparing/ready and only then Create availability. Verify no
    quote, job, inference, reservation/journal or wallet change from preparation.
-   Repeat for cold Qwen9B. Verify original-key recovery after lost preparation ACK,
+   Repeat for cold Qwen9B. For Auto, verify a single Create loads and creates only
+   the original task; exercise the configured image/song/video targets on 0/4.
+   Verify original-key recovery after lost preparation ACK,
    queued expiry, a racing admitted job, worker loss/observe-only recovery,
    controls/rights/flag withdrawal, source/cell/config mismatch, foreign work and
    persistent fault/maintenance refusal. No existing active work may be evicted.

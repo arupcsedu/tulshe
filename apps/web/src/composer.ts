@@ -2,9 +2,15 @@ import type {Asset, Capabilities, Capability, Quote} from '../../../sdk/typescri
 import {DOCUMENT_ROUTE,documentAttachmentError} from './workspaceDocuments';
 import {retentionDays,availabilityInstant,quotedDocumentDeadline} from './availability';
 import {quoteExpired} from './state';
+import {canPrepare} from './modelPreparation';
 
 export type CreationType = 'text' | 'music' | 'image' | 'video' | 'research';
 export type Difficulty = 'simple' | 'standard' | 'advanced';
+export function creationTask(mode:string) {
+ if(['research_brief','deep_research'].includes(mode))return 'research' as const;
+ return ['text','image','song','speech','effects','video'].includes(mode)?mode as 'text'|'image'|'song'|'speech'|'effects'|'video':undefined;
+}
+export const defaultTask=(type:CreationType)=>type==='music'?'song' as const:type;
 
 export function creationType(mode: string): CreationType {
   if (['song', 'speech', 'effects'].includes(mode)) return 'music';
@@ -13,12 +19,17 @@ export function creationType(mode: string): CreationType {
 }
 
 export function composerModel(feed: Capabilities | null, type: CreationType, difficulty: Difficulty, choice: string,hasResearchFiles=false) {
-  const task = type === 'music' ? 'song' : type;
+  const task = defaultTask(type);
   const routes=type==='research'&&hasResearchFiles?feed?.routing?.document_auto_routes:feed?.routing?.auto_routes;
   const route = routes?.find(item => item.mode_group === type && item.task_type === task && item.difficulty === difficulty);
   const id = choice === 'auto' ? route?.capability_id : choice;
-  const candidate = feed?.capabilities.find(item => item.id === id && creationType(item.mode) === type);
-  const capability = choice === 'auto' && (route?.available !== true || candidate?.external === true || candidate?.available === false || candidate?.readiness === 'blocked') ? undefined : candidate;
+  const candidate = feed?.capabilities.find(item => item.id === id && creationTask(item.mode)!==undefined && creationType(item.mode) === type);
+  const output={text:'text',image:'image',song:'audio',speech:'audio',effects:'audio',video:'video',research:'report'}[task];
+  const compatible=candidate&&creationTask(candidate.mode)===task&&(candidate.outputs?.includes(output)||candidate.outputs===undefined&&candidate.environment_profile==='cpu-dev')
+    &&candidate.external!==true&&candidate.auto_eligible!==false&&!candidate.conditioning&&!candidate.supports_reference_images;
+  const ready=route?.available===true&&candidate?.available===true&&['dev_ready','staging_qualified','production_eligible'].includes(candidate.readiness??'');
+  const cold=route?.available===false&&canPrepare(candidate);
+  const capability = choice === 'auto' && (!compatible||!ready&&!cold) ? undefined : candidate;
   return {capability, route: choice === 'auto' ? route : undefined};
 }
 
@@ -173,6 +184,15 @@ export function creationParameters(capability:Capability|undefined,parameters:Re
     if(displayed!==undefined&&displayed!==null)resolved[key]=displayed;
   }
   return resolved;
+}
+export function preparationParameterTerms(capability:Capability|undefined,parameters:Record<string,unknown>):unknown {
+ const values=creationParameters(capability,parameters);
+ // A cold plain-text model can advertise optional formats/tools only after
+ // loading. Their appearance does not alter a request that keeps them off.
+ // Defaults, bounds and metadata for every parameter actually sent do bind.
+ return canonicalValue({values,specifications:Object.fromEntries(Object.keys(values).map(key=>[key,capability?.parameters?.[key]])),
+  output_preset:values.output_preset===undefined?undefined:capability?.output_presets?.find(preset=>preset.preset_id===values.output_preset),
+  tool_preset:values.tool_preset===undefined?undefined:capability?.tool_presets?.find(preset=>preset.preset_id===values.tool_preset)});
 }
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';

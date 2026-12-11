@@ -1,5 +1,7 @@
 # Tulshe
 
+The [December 11 composer fix](docs/dev/composer-auto-native-20261211.md) verifies real Auto text, song, image and video creation on A100s 0 and 4, including cold model loading, original-request recovery and cleanup before switching profiles. The configured development account is funded for testing.
+
 Build a fresh Linux x86_64 development copy with the [portable setup guide](docs/REBUILD.md).
 The repository contains the application source, migrations, locked dependency inputs,
 model metadata and setup/restore tools. Native runtime image archives are distributed

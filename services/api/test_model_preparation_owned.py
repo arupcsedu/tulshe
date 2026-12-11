@@ -80,11 +80,11 @@ def owned_custody():
 def profile(capability='text-qwen35-9b'):
     name, key, route = prep.PROFILES[capability]
     return {'profile_id': name, 'capability_id': capability, 'controller_key': key,
-        'physical_device': 0, 'route': route,
+        'physical_device': prep.DEVICES[capability], 'route': route,
         'pins': {'model_id': 'synthetic-' + key, 'release_id': 'synthetic-v1',
             'runtime_image_digest': 'sha256:' + SHA},
-        'cell': {'id': {'text':'a','image-pair':'b','research64k-bf16':'e'}[key] * 64,
-            'image': 'sha256:' + SHA, 'fingerprint': {'text':'c','image-pair':'d','research64k-bf16':'f'}[key] * 64}}
+        'cell': {'id': {'text':'a','image-pair':'b','research64k-bf16':'e','image':'1','music':'2','video':'3','video-native720':'4'}[key] * 64,
+            'image': 'sha256:' + SHA, 'fingerprint': {'text':'c','image-pair':'d','research64k-bf16':'f','image':'5','music':'6','video':'7','video-native720':'8'}[key] * 64}}
 
 
 def zero_generation_snapshot():
@@ -108,10 +108,13 @@ def cold(owned_custody, environment, monkeypatch):
     monkeypatch.setattr(consumer, 'transaction', bounded)
     state = SimpleNamespace(enabled=True, live=False, activation_error=None,
         activations=[], observed_intents=[], gate_error=None, on_activate=None,
-        on_health=None, faults=False, busy=False, env=environment)
+        on_health=None, on_gate=None, faults=False, busy=False, env=environment,
+        synthetic_cleanup_seeds=0)
     # Explicit synthetic deployment boundary. Production main_identity/inventory
     # are neither called with ownPG nor changed to accept it.
     monkeypatch.setattr(prep, 'enabled', lambda: state.enabled)
+    monkeypatch.setattr(prep, 'operator_settings', lambda: {})
+    monkeypatch.delenv(prep.RATE_KEY, raising=False)
     def resolve(_conn, _workspace, capability):
         if not state.enabled:
             prep.fail(503, 'model_preparation_disabled', 'Synthetic closed profile withdrawn.')
@@ -147,22 +150,23 @@ def cold(owned_custody, environment, monkeypatch):
 
     class FakeController:
         DEFAULT_PROFILE = 'two-a100'
-        CELLS = {key:SimpleNamespace(device=0) for key in ('text','image-pair','research64k-bf16')}
+        CELLS = {values[1]:SimpleNamespace(device=prep.DEVICES[ident]) for ident,values in prep.PROFILES.items()}
         def status(self, docker): return None
         def applied(self, docker): return {'cells': {profile(c)['controller_key']: profile(c)['cell'] for c in prep.PROFILES}}
         def attest_clone(self, key, inspected, record):
             assert inspected['Id'] == record['id'] and inspected['Image'] == record['image']
         def require(self, value, message):
             if not value: raise ValueError(message)
-        def require_device(self, device, selected): assert device == 0 and selected == 'two-a100'
+        def require_device(self, device, selected): assert type(device)is int and device in {0,4} and selected == 'two-a100'
         def foreign_allocations(self, *args): return []
         def assert_activation_faults_clear(self, device):
-            assert device == 0
+            assert type(device)is int and device in {0,4}
             if state.faults: raise ValueError('synthetic_fault')
         @contextmanager
         def admission_maintenance(self, device):
-            assert device == 0
+            assert type(device)is int and device in {0,4}
             if state.gate_error: raise state.gate_error
+            if state.on_gate: state.on_gate()
             yield
         @contextmanager
         def exclusive(self): yield
@@ -196,7 +200,11 @@ def cold(owned_custody, environment, monkeypatch):
         yield state
     finally:
         try:
-            assert zero_generation_snapshot() == baseline, 'Readiness must not create jobs, native intents or money movements'
+            expected = dict(baseline)
+            # Only the explicit cleanup regressions seed terminal synthetic SQL
+            # rows. No generation, admission or billing path creates these.
+            for name in ('quotes', 'jobs'): expected[name] += state.synthetic_cleanup_seeds
+            assert zero_generation_snapshot() == expected, 'Readiness must not create jobs, native intents or money movements'
         finally:
             state.client.close()
 
@@ -216,9 +224,9 @@ def seed(workspace='workspaceA', user='owner', state='queued', *, capability='te
         return conn.execute('INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,'
             'request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state,'
             'created_at,queued_until,started_at,activation_token,activation_intent,ready_until,finished_at) '
-            'VALUES(%s,%s,%s,%s,%s,%s,%s,0,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *',
+            'VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *',
             (ident, workspace, user, key or str(uuid4()), db.digest({'capability_id': capability}),
-             capability, p['profile_id'], SHA, db.jsonb(p), state, created or now,
+             capability, p['profile_id'], p['physical_device'], SHA, db.jsonb(p), state, created or now,
              queued_until or now + timedelta(minutes=5), now if token else None, token,
              db.jsonb(intent) if intent else None, now + timedelta(seconds=30) if state == 'ready' else None,
              now if state in {'ready', 'failed', 'expired'} else None)).fetchone()
@@ -244,15 +252,101 @@ def assert_one_ready_audit(original):
             'detail': {'profile_id': original['profile_id'], 'generation_calls': 0}}]
 
 
-def test_owned_migration039_rerun_and_single_device(cold):
+def seed_cleanup_job(cold, capability):
+    """Own-schema terminal synthetic row only; no model, assets or money calls."""
+    p = profile(capability); project_id = 'cleanup_project_' + uuid4().hex
+    quote_id = 'quote_' + uuid4().hex; job_id = 'job_' + uuid4().hex
+    payload = {'capability_id': capability, 'route': p['route'], **prep.public_pins(p['pins']),
+        'input': {'prompt': 'Synthetic cleanup SQL control; never dispatched.'}}
+    with db.transaction() as conn:
+        conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES(%s,'workspaceA','Synthetic cleanup SQL control')", (project_id,))
+        conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) "
+            "VALUES(%s,'workspaceA','owner',%s,%s,now()+interval '5 minutes')",
+            (quote_id, project_id, db.jsonb(payload)))
+        conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,"
+            "request_hash,payload,state,charge_state,max_credits) "
+            "VALUES(%s,'workspaceA','owner',%s,%s,%s,%s,%s,'completed','released',0)",
+            (job_id, project_id, quote_id, str(uuid4()), db.digest({'quote_id': quote_id}), db.jsonb(payload)))
+        conn.execute("INSERT INTO runtime_purges(job_id,workspace_id,route) VALUES(%s,'workspaceA',%s)",
+            (job_id, p['route']))
+    cold.synthetic_cleanup_seeds += 1
+    return job_id, payload
+
+
+@pytest.mark.parametrize('pending,target',[
+    ('image-flux-klein','text-qwen35-9b'),
+    ('video-kandinsky-native720','song-acestep15')])
+def test_owned_completed_runtime_payload_requires_real_cleanup_ack_before_switch(cold, monkeypatch, pending, target):
+    from . import runtime_cleanup, video_hd
+    from services.workers.image import client as image_client
+    ack = {'value': False}; calls = []
+    def purge(*args, **kwargs):
+        calls.append((args, kwargs)); return ack['value']
+    if pending == 'image-flux-klein': monkeypatch.setattr(image_client, 'purge_image', purge)
+    else: monkeypatch.setattr(video_hd, 'purge', purge)
+    job_id, payload = seed_cleanup_job(cold, pending)
+    original = cold.post(capability=target); assert original.status_code == 202
+    before = zero_generation_snapshot()
+    assert cold.worker.once() is False
+    assert rows()[0]['state'] == 'queued' and rows()[0]['activation_token'] is None
+    assert cold.activations == [] and runtime_cleanup.cleanup() == 0
+    assert cold.worker.once() is False and cold.activations == []
+    with db.transaction() as conn:
+        purge_row = conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s', (job_id,)).fetchone()
+        assert purge_row['state'] == 'pending' and purge_row['attempts'] == 1
+        assert conn.execute('SELECT payload FROM jobs WHERE id=%s', (job_id,)).fetchone()['payload'] == payload
+    ack['value'] = True
+    assert runtime_cleanup.cleanup() == 1 and len(calls) == 2
+    assert cold.worker.once() is True and rows()[0]['state'] == 'ready'
+    assert cold.activations == [prep.PROFILES[target][1]]
+    assert zero_generation_snapshot() == before
+
+
+@pytest.mark.parametrize('pending,target',[
+    ('image-flux-klein','song-acestep15'),
+    ('video-kandinsky-native720','text-qwen35-9b')])
+def test_owned_other_device_pending_payload_does_not_block_or_change_cleanup(cold, pending, target):
+    job_id, payload = seed_cleanup_job(cold, pending)
+    assert cold.post(capability=target).status_code == 202
+    assert cold.worker.once() is True and cold.activations == [prep.PROFILES[target][1]]
+    with db.transaction() as conn:
+        row = conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s', (job_id,)).fetchone()
+        assert row['state'] == 'pending' and row['attempts'] == 0
+        assert conn.execute('SELECT payload FROM jobs WHERE id=%s', (job_id,)).fetchone()['payload'] == payload
+
+
+@pytest.mark.parametrize('capability',['image-flux-klein','video-kandinsky-native720'])
+def test_owned_exact_original_cleanup_endpoint_can_be_restored_without_deadlock(cold, capability):
+    job_id, _ = seed_cleanup_job(cold, capability)
+    assert cold.post(capability=capability).status_code == 202
+    assert cold.worker.once() is True and cold.activations == [prep.PROFILES[capability][1]]
+    with db.transaction() as conn:
+        row = conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s', (job_id,)).fetchone()
+        assert row['state'] == 'pending' and row['attempts'] == 0
+
+
+def test_owned_cleanup_intent_committed_inside_maintenance_blocks_before_activation_token(cold):
+    assert cold.post().status_code == 202
+    cold.on_gate = lambda: seed_cleanup_job(cold, 'image-flux-klein')
+    assert cold.worker.once() is False
+    row = rows()[0]
+    assert row['state'] == 'queued' and row['activation_token'] is None
+    assert row['activation_intent'] is None and cold.activations == []
+    assert cold.synthetic_cleanup_seeds == 1
+    with db.transaction() as conn:
+        assert conn.execute("SELECT count(*) n FROM runtime_purges WHERE state='pending'").fetchone()['n'] == 1
+
+
+def test_owned_migration042_rerun_and_only_two_devices(cold):
     db.migrate(); db.migrate()
     with db.transaction() as conn:
         assert conn.execute("SELECT count(*) n FROM schema_migrations WHERE version='039_model_preparations.sql'").fetchone()['n'] == 1
-        assert conn.execute('SELECT * FROM model_preparation_device').fetchall() == [
-            {'physical_device': 0, 'profile_id': None, 'protected_until': None}]
+        assert conn.execute('SELECT * FROM model_preparation_device ORDER BY physical_device').fetchall() == [
+            {'physical_device': 0, 'profile_id': None, 'protected_until': None},
+            {'physical_device': 4, 'profile_id': None, 'protected_until': None}]
     with pytest.raises(errors.CheckViolation):
         with db.transaction() as conn:
-            conn.execute('INSERT INTO model_preparation_device(physical_device) VALUES(4)')
+            conn.execute('INSERT INTO model_preparation_device(physical_device) VALUES(1)')
 
 
 def test_owned_http_authentication_role_and_closed_input(cold):
@@ -302,6 +396,28 @@ def test_owned_public64k_closed_database_allowlist_and_original_activation(cold)
             with pytest.raises(errors.CheckViolation),conn.transaction():
                 conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,'workspaceB','owner',%s,%s,%s,'unqualified',0,%s,'{}','queued')",('prepare_'+uuid4().hex,str(uuid4()),SHA,unsupported,SHA))
     assert len(rows())==1
+
+
+@pytest.mark.parametrize('capability,device',[
+    ('image-flux-klein',0),('song-acestep15',4),
+    ('video-kandinsky6-lite',4),('video-kandinsky-native720',4)])
+def test_owned_media_http_receipt_activation_and_device_specific_protection(cold,capability,device):
+    original=cold.post(capability=capability)
+    assert original.status_code==202
+    assert rows()[0]['physical_device']==device
+    assert cold.worker.locked_once()is True
+    current=rows()[0]
+    assert current['state']=='ready'and current['activation_intent']['physical_device']==device
+    assert cold.get(current['id']).json()['generation_calls']==0
+    assert cold.get(current['id']).json()['credits_reserved']==0
+    assert cold.activations==[prep.PROFILES[capability][1]]
+    with db.transaction()as conn:
+        protection=conn.execute('SELECT * FROM model_preparation_device WHERE physical_device=%s',(device,)).fetchone()
+        other=conn.execute('SELECT * FROM model_preparation_device WHERE physical_device=%s',(4 if device==0 else 0,)).fetchone()
+        assert protection['profile_id']==current['profile_id']and protection['protected_until']==current['ready_until']
+        assert other['profile_id']is None and other['protected_until']is None
+        with pytest.raises(errors.CheckViolation),conn.transaction():
+            conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,'workspaceB','owner',%s,%s,%s,'wrong-device',%s,%s,'{}','queued')",('prepare_'+uuid4().hex,str(uuid4()),SHA,capability,4 if device==0 else 0,SHA))
 
 
 def test_owned_parallel_original_http_requests_commit_one_receipt(cold):
@@ -427,7 +543,7 @@ def test_owned_activation_sees_original_intent_committed_before_fake_controller(
     assert current['activation_token'] == cold.observed_intents[0]['activation_token']
     assert cold.worker.once() is False and cold.activations == ['text']
     with db.transaction() as conn:
-        device = conn.execute('SELECT * FROM model_preparation_device').fetchone()
+        device = conn.execute('SELECT * FROM model_preparation_device WHERE physical_device=0').fetchone()
         assert device['profile_id'] == current['profile_id'] and device['protected_until'] == current['ready_until']
         assert conn.execute("SELECT count(*) n FROM audit WHERE action='model.preparation_ready'").fetchone()['n'] == 1
 

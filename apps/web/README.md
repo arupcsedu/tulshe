@@ -2,6 +2,8 @@
 
 The composer has one Create action, five task types, automatic or explicit model selection, and task difficulty. It displays the server's maximum charge inline. Changed quote terms stop admission for another deliberate Create attempt; uncertain requests retain their original quote and idempotency key.
 
+On the configured two-A100 server, Auto uses a compatible real native model. Create loads an approved cold model and continues only the original unchanged request; a reload restores no automatic generation permission. Explicit cold model selections retain Prepare model followed by Create. The [native Auto report](../../docs/dev/composer-auto-native-20261211.md) records actual text/song/image/video cases.
+
 Projects contain resumable source uploads, metadata-only upload/scanning/rejection status, immutable source previews, a versioned timeline, captions, source-preserving copies and priced media or report exports. Pending sources cannot be previewed or added to a timeline. Safety case links live in upload/result status. Downloads request fresh permission, enforce the accepted size/MIME/SHA256 and stop across account/workspace changes. Signed file receipts can be verified and downloaded separately. A receipt does not assess model quality.
 
 Account includes identity linking, recent verification, sessions, workspace invitations and policy, canonical purchases, temporary support grants, export and deletion. Account/project deletion erases the corresponding local draft and retry metadata; late callbacks cannot recreate erased content. Logout preserves workspace drafts. Reading preferences are local to the browser.
@@ -38,3 +40,9 @@ Physical or credential fixture tests require explicit opt-in and resource coordi
 | `TULSHE_WEB_CACHE=1` | Exactly two prompts in a registered dedicated cell, measured reuse, then source-triggered retirement and purge. |
 
 Physical results are bounded integration evidence. They do not establish broad human quality, fleet SLOs, native-device qualification or production approval. The backend-to-web inventory and per-campaign evidence are under `artifacts/verification/web-backend/`.
+
+The isolated Auto UI regressions intercept every API request and start their own loopback server on5198; they perform no native or database calls:
+
+```sh
+npm --prefix apps/web run test:e2e -- --config tests/auto-selection.config.ts
+```

@@ -1,0 +1,378 @@
+{
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "baseline_commit": "394b0bbaa8ecb28af2b2017050bf302e0cc61be2",
+  "checks": {
+    "backend_preparation_methods_passed": 79,
+    "canonical_contract_fixtures": 14,
+    "counts_are_separate_overlapping_suites": true,
+    "focused_python_cases_passed": 46,
+    "focused_python_existing_live_scope_skips": 3,
+    "frontend_helper_cases_passed": 60,
+    "generated_contract_check_passed": true,
+    "intercepted_app_browser_cases_passed": 11,
+    "owned_cpu_database_container_volume_network_removed": true,
+    "owned_final_result_sha256": "55e2a5f8ac7d5c90e1a468639fb11d6e1647ee79124eae054807af9356bad8b8",
+    "owned_postgresql_sql_http_cases_passed": 48,
+    "owned_suite_scope": "Real disposable PostgreSQL and HTTP with fake controller; no GPU or main-database calls.",
+    "schemas": 129,
+    "shared_snapshots": 157,
+    "web_build_passed": true
+  },
+  "cleanup": {
+    "cleanup_acknowledged_before_activation_started": true,
+    "download_reuse_sha256": "13b1def7b525cc4fae38a33b50cdfed1604ad3c63feea01062745902ffd31af4",
+    "final_pending_runtime_purges": 0,
+    "guard_blocked_samples": 5,
+    "guard_left_activation_token_and_intent_null_while_pending": true,
+    "native_guard_proof_sha256": "c3b40424722ed7ffbf98b3e93d853a73240a637e90be017f6b984ed8ffd75862",
+    "original_recovery_sha256": "b82432f477435da19a8e579548a6dd21175829bee47b582f72ff0c2def65d74c",
+    "original_two_pending_payloads_recovered": true,
+    "recovery_generation_or_credit_calls": 0,
+    "reuse_job_or_preparation_posts": 0,
+    "saved_user_assets_deleted": false,
+    "text_preparation_job_posts": 0,
+    "text_preparation_quote_posts": 0,
+    "text_preparation_reached_ready": true,
+    "three_original_downloads_reused_after_purge": true
+  },
+  "credits": {
+    "account": "Alice / Alpha development workspace",
+    "actual_payments_or_fiat_events_created_by_grant": 0,
+    "additional_test_credit_grant": 60000,
+    "available_after_grant": 60025,
+    "available_at_final_postflight": 59395,
+    "available_before_grant": 25,
+    "grant_sha256": "9206111caa2be0ce338935332dccab31c322ec33c05cd8be370c70f319410745",
+    "held_at_final_postflight": 0,
+    "other_client_charged": 275,
+    "other_client_jobs": [
+      {
+        "capability_id": "song-acestep15",
+        "credits": 50,
+        "jobs": 1
+      },
+      {
+        "capability_id": "video-kandinsky6-lite",
+        "credits": 225,
+        "jobs": 1
+      }
+    ],
+    "our_six_jobs_charged": 355,
+    "production_prices_and_spend_limits_changed": false
+  },
+  "date": "2026-12-11",
+  "development_preparation_policy": {
+    "accepted_range_cpu_dev": [
+      8,
+      64
+    ],
+    "configured_cpu_dev_requests_per_workspace_hour": 64,
+    "default": 8,
+    "global_pending_limit": 16,
+    "original_request_recovery_preserved": true,
+    "per_workspace_pending_limit": 1,
+    "policy_bound_to_inventory": true,
+    "production_limit": 8,
+    "requires_matching_process_and_private_operator_values": true,
+    "variable": "TULSHE_MODEL_PREPARATION_REQUESTS_PER_HOUR"
+  },
+  "excluded_from_git": [
+    "private requests/lyrics/style and browser/session evidence",
+    "runtime configuration, inventories, credentials and SQL contents",
+    "generated media, inference payloads, weights and binary tool caches"
+  ],
+  "final_postflight": {
+    "actual_owned_device_selectors_verified": [
+      0,
+      4
+    ],
+    "healthy_host_services": 17,
+    "http_endpoints_returning_200": 3,
+    "invariants": {
+      "active_admin_actions": 0,
+      "active_preparations": 0,
+      "active_training": 0,
+      "held_credits": 0,
+      "nonterminal_jobs": 0,
+      "open_execution_leases": 0,
+      "quarantined_results": 0,
+      "reserved_jobs": 0,
+      "runtime_purge_pending": 0,
+      "terminal_unsettled": 0,
+      "unbalanced_journals": 0,
+      "unfinished_outbox": 0,
+      "unreleased_capacity": 0,
+      "wallet_projection_drift": 0
+    },
+    "inventory_sha256": "25d5386338429a0c0e1267e817386541beca334bdd1db1739ffe845a38ef4163",
+    "main_counts": {
+      "fiat_events": 252,
+      "jobs": 917,
+      "journals": 3961,
+      "postings": 8096,
+      "quotes": 1286
+    },
+    "maintenance_poison_fault_markers_absent": true,
+    "migration042_applied": true,
+    "migrations": 41,
+    "only_private_runtime_changes": [
+      "TULSHE_MODEL_PREPARATION_INVENTORY_FILE",
+      "TULSHE_MODEL_PREPARATION_REQUESTS_PER_HOUR"
+    ],
+    "owned_canonical_cells_inspected": 22,
+    "passed": true,
+    "postflight_sha256": "2fc8ff2f9f4555981368980afc419d3beef6665ca59c4adfe4ebe09d0e45edc1",
+    "ready_profiles": {
+      "0": "text",
+      "4": "music"
+    },
+    "runtime_sha256": "9f5f8aaa8152a2574a40de1b56d6092e1e893aafcf99204675fb36a2c2c1e1ff"
+  },
+  "functional_cohort_source": {
+    "note": "The additive purge guard and development rate policy were verified separately; native adapter/controller and working UI source remained unchanged.",
+    "preparation_sha256": "fee4d52d14fddf4e364cadb7bc02147105d15a241ede91bcc19143ea185f4fba",
+    "worker_sha256": "4c817471aeef6b3e319ad793ce639d48115b70cf863ab9d21628d048288876e0"
+  },
+  "original_functional_canaries": [
+    {
+      "allocation_receipt_closed": true,
+      "canonical_sha256": "57e21ed740a1cb5dde45d506106ba4ea5a285853080dd5661ac6d363192bd668",
+      "capability_id": "video-kandinsky-native720",
+      "charge_state": "settled",
+      "charged_credits": 225,
+      "job_posts": 1,
+      "kind": "video",
+      "max_credits": 225,
+      "media": {
+        "browser_render_or_playback": true,
+        "download_matched_canonical_sha256": true,
+        "full_cpu_decode": true,
+        "mime_type": "video/mp4",
+        "sha256": "f54c8c771c6f55f7fa0912ca80ae7c6a226b7caec32a6bc341a7394138b29a07",
+        "size_bytes": 468253,
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "5.041667",
+            "height": 720,
+            "nb_frames": "121",
+            "r_frame_rate": "24/1",
+            "width": 1280
+          },
+          {
+            "channels": 2,
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "5.061995",
+            "nb_frames": "219",
+            "r_frame_rate": "0/0",
+            "sample_fmt": "fltp",
+            "sample_rate": "44100"
+          }
+        ],
+        "synthetic": false
+      },
+      "mode": "video",
+      "model_id": "kandinskylab/Kandinsky-6.0-Lite-distill-5s-Diffusers",
+      "physical_device": 4,
+      "preparation_posts": 0,
+      "quote_posts": 1,
+      "release_id": "kandinsky6-lite-native720-4c487e8b-v1",
+      "released_credits": 0,
+      "result_sha256": "7aac001c3dd0690083c7a42d35c29acd4858d4f97a6e0970a43e0ec78e9f07ed",
+      "route": "native-kandinsky-video-hd",
+      "state": "completed"
+    },
+    {
+      "allocation_receipt_closed": true,
+      "canonical_sha256": "124987b8d3f2f76799bf3114d5f2133605acde9efe287ec2baa073a8eece4f4f",
+      "capability_id": "text-qwen35-9b",
+      "charge_state": "settled",
+      "charged_credits": 20,
+      "job_posts": 1,
+      "kind": "text",
+      "max_credits": 20,
+      "mode": "text",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "physical_device": 0,
+      "preparation_posts": 1,
+      "quote_posts": 1,
+      "release_id": "qwen35-9b-c2022362-vllm-0191",
+      "released_credits": 0,
+      "result_sha256": "2363bd7586737e71609d9d7b429e07542aef2c4866d4408e11f0ffe69ffbaafa",
+      "route": "native-vllm-text",
+      "state": "completed",
+      "text": {
+        "browser_text_rendered": true,
+        "correct_answer_check_passed": true,
+        "derived_total_tokens": 31,
+        "length_characters": 31,
+        "sha256": "060882aa7bac3eb9b2e4c9caee72fabd699f297e2c807e03885d34fadf855ce7",
+        "synthetic": false,
+        "usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 24,
+          "output_tokens": 7
+        }
+      }
+    },
+    {
+      "allocation_receipt_closed": true,
+      "canonical_sha256": "5f414fddf57215b0d83ec9c0bc4b6600c583303fca03028e95c31c68ddd26e15",
+      "capability_id": "image-flux-klein",
+      "charge_state": "settled",
+      "charged_credits": 20,
+      "job_posts": 1,
+      "kind": "image",
+      "max_credits": 20,
+      "media": {
+        "browser_render_or_playback": true,
+        "download_matched_canonical_sha256": true,
+        "full_cpu_decode": true,
+        "mime_type": "image/png",
+        "sha256": "e4c68851104cf3c814f0aff4e873aa9cd0f93ea7eb9aa961df5c6b469408f755",
+        "size_bytes": 49650,
+        "streams": [
+          {
+            "codec_name": "png",
+            "codec_type": "video",
+            "height": 256,
+            "r_frame_rate": "25/1",
+            "width": 256
+          }
+        ],
+        "synthetic": false
+      },
+      "mode": "image",
+      "model_id": "black-forest-labs/FLUX.2-klein-4B",
+      "physical_device": 0,
+      "preparation_posts": 1,
+      "quote_posts": 1,
+      "release_id": "flux2-klein-e7b7dc27-d037-v1",
+      "released_credits": 0,
+      "result_sha256": "ee9f1b4614f8fcbddc37bca7f9061ba665c3d3480fe3b0fdcb48b0dd7804e0df",
+      "route": "native-diffusers-image",
+      "state": "completed"
+    },
+    {
+      "allocation_receipt_closed": true,
+      "canonical_sha256": "27edd5baae3ff139ab0b0915d0db11ded78e3bab7d8eeaae904a3691046a6e3b",
+      "capability_id": "song-acestep15",
+      "charge_state": "settled",
+      "charged_credits": 50,
+      "job_posts": 1,
+      "kind": "song",
+      "max_credits": 50,
+      "media": {
+        "browser_render_or_playback": true,
+        "download_matched_canonical_sha256": true,
+        "full_cpu_decode": true,
+        "mime_type": "audio/wav",
+        "sha256": "ed8ed81ddb7b75a8afeeaf73d1202ffdff03e03666ae540ee67513deef5604fd",
+        "size_bytes": 1920044,
+        "streams": [
+          {
+            "channels": 2,
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "duration": "10.000000",
+            "r_frame_rate": "0/0",
+            "sample_fmt": "s16",
+            "sample_rate": "48000"
+          }
+        ],
+        "synthetic": false
+      },
+      "mode": "song",
+      "model_id": "ACE-Step/Ace-Step1.5",
+      "physical_device": 4,
+      "preparation_posts": 1,
+      "quote_posts": 1,
+      "release_id": "acestep15-turbo-19671f40-native-v1",
+      "released_credits": 0,
+      "result_sha256": "60596b4741280251871cb994b47a12f8d321e22d4156e025188c46cab0011d05",
+      "route": "native-acestep-music",
+      "state": "completed"
+    }
+  ],
+  "original_functional_charged_credits": 315,
+  "original_functional_denominator": 4,
+  "preserved_original_outcomes": [
+    {
+      "case": "initial cold text",
+      "charged_credits": 0,
+      "job_posts": 0,
+      "preparation_reached_ready": true,
+      "quote_posts": 0,
+      "reason": "Unused optional JSON/tool controls appeared after readiness. Request-relevant snapshot fix was then verified by a new cold text case."
+    },
+    {
+      "accepted_preparations": 0,
+      "case": "initial image",
+      "charged_credits": 0,
+      "job_posts": 0,
+      "quote_posts": 0,
+      "reason": "Another client already held the workspace preparation slot; original attempt retained."
+    },
+    {
+      "accepted_preparations": 0,
+      "case": "first guard text preparation",
+      "charged_credits": 0,
+      "http_status": 429,
+      "job_posts": 0,
+      "quote_posts": 0,
+      "reason": "Existing hourly preparation quota exhausted; the preceding distinct image job is charged and listed separately."
+    },
+    {
+      "case": "initial guard owned-PG fixture",
+      "failures": 6,
+      "main_database_touched": false,
+      "reason": "Missing fixture project FK; fixed fixture and strengthened race assertion. Final full owned suite passed.",
+      "resources_closed": true,
+      "tests": 48
+    }
+  ],
+  "qualification_limits": {
+    "actual_operating_cost_verified": false,
+    "independent_human_quality_qualified": false,
+    "large_fleet_acceptance": false,
+    "native_mobile_acceptance": false,
+    "production_qualified": false,
+    "total_physical_gpu_work_measured": false
+  },
+  "schema_version": "tulshe-native-auto-repair-public-v1",
+  "scope": "Technical main-web Auto creation on physical A100s0/4, with original-request recovery, cold readiness, accounting and private runtime-payload cleanup. Human model quality and production acceptance remain separate.",
+  "separate_additional_image_cases": [
+    {
+      "capability_id": "image-flux-klein",
+      "charged_credits": 20,
+      "job_posts": 1,
+      "media_matches_previously_decoded_image": true,
+      "media_sha256": "e4c68851104cf3c814f0aff4e873aa9cd0f93ea7eb9aa961df5c6b469408f755",
+      "physical_device": 0,
+      "purpose": "Image completed; subsequent separate text preparation was rate-refused without acceptance or charge.",
+      "quote_posts": 1,
+      "result_sha256": "bb90e2677138f852dd389f5952c740c8f6b8eb9ca4845cfeb9c74f0692656a78",
+      "state": "completed"
+    },
+    {
+      "capability_id": "image-flux-klein",
+      "charged_credits": 20,
+      "job_posts": 1,
+      "media_matches_previously_decoded_image": true,
+      "media_sha256": "e4c68851104cf3c814f0aff4e873aa9cd0f93ea7eb9aa961df5c6b469408f755",
+      "physical_device": 0,
+      "purpose": "Image completed; exact subsequent text preparation remained queued until private deletion ACK, then reached ready without generation.",
+      "quote_posts": 1,
+      "result_sha256": "eb79552f821013d2ab54f4069d44ad70ffe64069029cd824a61c900522fde5fc",
+      "state": "completed"
+    }
+  ],
+  "separate_additional_image_charged_credits": 40,
+  "source_map": "source-map.json"
+}

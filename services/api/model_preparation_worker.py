@@ -18,19 +18,19 @@ def exact_installed(ctl,docker,profile):
     deployment=ctl.applied(docker);record=deployment['cells'].get(profile['controller_key'])
     if not record or {k:record[k]for k in('id','image','fingerprint')}!=profile['cell']:raise ValueError('installed_cell_changed')
     row=docker.inspect(record['id']);ctl.attest_clone(profile['controller_key'],row,record)
-    if ctl.CELLS[profile['controller_key']].device!=0:raise ValueError('preparation_gpu_outside_scope')
+    if ctl.CELLS[profile['controller_key']].device!=prep.profile_device(profile):raise ValueError('preparation_gpu_outside_scope')
     return record,row
 
 def activation_identity(row,profile,token):
     return {'schema_version':'model-preparation-activation-v1','profile_id':profile['profile_id'],'controller_key':profile['controller_key'],
-        'physical_device':0,'cell':dict(profile['cell']),'inventory_sha256':row['inventory_sha256'],'activation_token_sha256':hashlib.sha256(token.encode()).hexdigest()}
+        'physical_device':prep.profile_device(profile),'cell':dict(profile['cell']),'inventory_sha256':row['inventory_sha256'],'activation_token_sha256':hashlib.sha256(token.encode()).hexdigest()}
 
 def current_profile(conn,row):
     user=conn.execute('SELECT id FROM users WHERE id=%s AND deleted_at IS NULL',(row['user_id'],)).fetchone()
     workspace=conn.execute("SELECT w.*,m.role FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=%s AND m.user_id=%s AND m.role IN ('owner','admin','editor')",(row['workspace_id'],row['user_id'])).fetchone()
     if not user or not workspace:raise ValueError('preparation_access_removed')
     profile,inventory_sha=prep.resolve(conn,workspace,row['capability_id'])
-    if profile!=row['profile']or inventory_sha!=row['inventory_sha256']:raise ValueError('original_preparation_changed')
+    if profile!=row['profile']or inventory_sha!=row['inventory_sha256']or type(row['physical_device'])is not int or row['physical_device']!=prep.profile_device(profile):raise ValueError('original_preparation_changed')
     if row['state']in{'preparing','uncertain'}and(not row['activation_token']or row['started_at']is None or row['activation_intent']!=activation_identity(row,profile,row['activation_token'])):raise ValueError('original_activation_intent_changed')
     from .operations import assert_writer
     assert_writer(conn)
@@ -39,19 +39,43 @@ def current_profile(conn,row):
 def finish(conn,row,state,problem=None):
     ready_until=now()+timedelta(seconds=30)if state=='ready'else None
     conn.execute('UPDATE model_preparations SET state=%s,error=%s,ready_until=%s,finished_at=now() WHERE id=%s AND state=%s AND activation_token IS NOT DISTINCT FROM %s',(state,jsonb(problem)if problem else None,ready_until,row['id'],row['state'],row['activation_token']))
-    if state=='ready':conn.execute('UPDATE model_preparation_device SET profile_id=%s,protected_until=%s WHERE physical_device=0',(row['profile_id'],ready_until))
+    if state=='ready':conn.execute('UPDATE model_preparation_device SET profile_id=%s,protected_until=%s WHERE physical_device=%s',(row['profile_id'],ready_until,prep.profile_device(row['profile'])))
 
-def busy(conn):
+def runtime_purge_busy(conn,device,profile=None):
+    """Do not stop an endpoint before its private payload deletion is acknowledged.
+
+    A stopped original endpoint may be restored only for an exact pinned target;
+    pending deletion for any peer on this device still blocks that activation.
+    """
+    if type(device)is not int or device not in {0,4}:raise ValueError('preparation_gpu_outside_scope')
+    if profile is not None and prep.profile_device(profile)!=device:raise ValueError('preparation_gpu_outside_scope')
+    from services.workers.gpu_policy import physical_device
+    rows=conn.execute("SELECT p.route,j.payload FROM runtime_purges p JOIN jobs j ON j.id=p.job_id WHERE p.state='pending' LIMIT 10001").fetchall()
+    if len(rows)>10000:return True
+    try:
+        for row in rows:
+            payload=row['payload']
+            if row['route']!=payload.get('route'):return True
+            if physical_device(payload,'two-a100')!=device:continue
+            if (profile is None or payload.get('capability_id')!=profile['capability_id']or row['route']!=profile['route']
+                or any(payload.get(key)!=value for key,value in prep.public_pins(profile['pins']).items())):return True
+    except (AttributeError,KeyError,TypeError,ValueError):return True
+    return False
+
+def busy(conn,device=0,profile=None):
+    if type(device)is not int or device not in {0,4}:raise ValueError('preparation_gpu_outside_scope')
     from services.workers.gpu_policy import physical_device
     rows=conn.execute("SELECT payload FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled') LIMIT 10001").fetchall()
     if len(rows)>10000:return True
     try:
-        if any(physical_device(row['payload'],'two-a100')==0 for row in rows):return True
+        if any(physical_device(row['payload'],'two-a100')==device for row in rows):return True
     except ValueError:return True
+    if runtime_purge_busy(conn,device,profile):return True
+    if conn.execute('SELECT 1 FROM execution_leases WHERE physical_device=%s AND closed_at IS NULL LIMIT 1',(device,)).fetchone():return True
     if conn.execute("SELECT 1 FROM admin_actions WHERE kind='training.music_verify' AND state IN ('queued','running') LIMIT 1").fetchone():return True
-    if conn.execute("SELECT 1 FROM native_training_actions WHERE device=0 AND execution_state IN ('preparing','running','uncertain') LIMIT 1").fetchone():return True
+    if conn.execute("SELECT 1 FROM native_training_actions WHERE device=%s AND execution_state IN ('preparing','running','uncertain') LIMIT 1",(device,)).fetchone():return True
     from .capacity import device_unavailable
-    return device_unavailable(0)
+    return device_unavailable(device)
 
 @contextmanager
 def controller_gate(ctl,docker,key):
@@ -90,12 +114,13 @@ class Consumer:
             finally:session.execute('SELECT pg_advisory_unlock(%s)',(SESSION_LOCK,))
     def ready(self,profile,container):
         from .capacity import device_unavailable
-        if not container['State']['Running']or device_unavailable(0):return False
-        try:self.ctl.assert_activation_faults_clear(0)
+        device=prep.profile_device(profile)
+        if not container['State']['Running']or device_unavailable(device):return False
+        try:self.ctl.assert_activation_faults_clear(device)
         except Exception:return False
         if not prep.live(profile):return False
-        if device_unavailable(0):return False
-        try:self.ctl.assert_activation_faults_clear(0)
+        if device_unavailable(device):return False
+        try:self.ctl.assert_activation_faults_clear(device)
         except Exception:return False
         return True
     def locked_once(self):
@@ -120,9 +145,11 @@ class Consumer:
             if row['state']=='uncertain':return False
             if row['state']=='preparing':
                 finish(conn,row,'uncertain',error('preparation_reconciliation_required','The original preparation outcome is unknown. An operator must reconcile it; do not submit another preparation.'));return True
-            protection=conn.execute('SELECT * FROM model_preparation_device WHERE physical_device=0 FOR UPDATE').fetchone()
+            device=prep.profile_device(profile)
+            protection=conn.execute('SELECT * FROM model_preparation_device WHERE physical_device=%s FOR UPDATE',(device,)).fetchone()
+            if protection is None:raise ValueError('preparation_device_unregistered')
             if protection['protected_until']and protection['protected_until']>now()and protection['profile_id']!=profile['profile_id']:return False
-            if busy(conn):return False
+            if busy(conn,device,profile):return False
             selected=row
         if selected is None:return False
         try:
@@ -134,6 +161,10 @@ class Consumer:
                     if row['queued_until']<=now():finish(conn,row,'expired',error('preparation_expired','The model preparation waiting limit expired. No credits were reserved.'));return True
                     profile=current_profile(conn,row);record,container=exact_installed(self.ctl,self.docker,profile)
                     if deployment['cells'].get(profile['controller_key'])!=record:raise ValueError('controller_changed_inside_gate')
+                    # The authoritative idle check may observe a job becoming
+                    # terminal after the first eligibility transaction. Its
+                    # purge intent commits with that terminal transition.
+                    if runtime_purge_busy(conn,prep.profile_device(profile),profile):return False
                     token=secrets.token_hex(24);intent=activation_identity(row,profile,token)
                     chosen=conn.execute("UPDATE model_preparations SET state='preparing',started_at=now(),activation_token=%s,activation_intent=%s,error=NULL WHERE id=%s AND state='queued' RETURNING *",(token,jsonb(intent),row['id'])).fetchone()
                 if chosen is None:return False
@@ -194,7 +225,7 @@ def write_inventory(path):
                 profile=prep.runtime_profile(capability_id);record=deployment['cells'].get(profile['controller_key'])
                 if not record:raise ValueError('installed_cell_missing')
                 row=docker.inspect(record['id']);ctl.attest_clone(profile['controller_key'],row,record)
-                if record['image']!=profile['pins']['runtime_image_digest']or ctl.CELLS[profile['controller_key']].device!=0:raise ValueError('installed_cell_pins_changed')
+                if record['image']!=profile['pins']['runtime_image_digest']or ctl.CELLS[profile['controller_key']].device!=prep.profile_device(profile):raise ValueError('installed_cell_pins_changed')
                 profiles[capability_id]={**profile,'cell':{k:record[k]for k in('id','image','fingerprint')}}
             value={'schema_version':'model-preparation-inventory-v1','database':database,'controller_state':{'directory':str(prep.ROOT/'.data/two-a100'),'layout':str(prep.ROOT/'infra/gpu/two-a100.json')},'control_sources_sha256':prep.control_sources(),'operator_binding_sha256':prep.operator_binding(),'profiles':profiles}
             target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)

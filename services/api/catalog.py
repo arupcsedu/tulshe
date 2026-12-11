@@ -127,6 +127,9 @@ def capabilities(plan,workspace_id=None,*,capability_id=None):
     from ml.pretrained_registry import capabilities as trained_capabilities
     from services.workers.media.native.video_hd import capabilities as video_hd_capabilities
     for cap in video_hd_capabilities(plan,config.PLANS[plan]['retention_days']):
+        # The plain-text 720p profile can satisfy the ordinary Videos task.
+        # Keep the larger 1080p and reference-conditioned profiles explicit.
+        if cap['id']=='video-kandinsky-native720':cap['auto_eligible']=True
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
         result.append(cap)

@@ -1,4 +1,4 @@
-import {canPrepare,mayStartPreparation,refreshPreparationReady,newPreparation,restorePreparation,acceptPreparation,preparationPending,preparationMessage,preparationKey,type PreparationDraft} from './modelPreparation';
+import {canPrepare,mayStartPreparation,refreshPreparationReady,newPreparation,restorePreparation,acceptPreparation,preparationPending,preparationMessage,preparationKey,autoPreparationCurrent,type AutoPreparationIntent,type PreparationDraft} from './modelPreparation';
 import SourceMetadata from './SourceMetadata';
 import {promptMaxLength,promptEnvelopeError} from './promptEnvelope';
 import {originFromDraft,readDraftOrigin,draftOriginError,type DraftOrigin} from './inputDraft';
@@ -28,7 +28,7 @@ import {api,request,apiURL,APIError,definiteAdmissionRejection,setSession as con
 import {uploadFile,pendingUploads,synchronizePendingUploads,abortUpload,pauseUpload,activeUploadIDs,type PendingLocalUpload} from './uploads';
 import {applyEvent,quoteExpired,safeSourceURL,stateCopy,terminal} from './state';
 import {Icon} from './icons';
-import {composerModel,creationType,restoreCreation,sameDisplayedTerms,preparedAvailabilityValid,preparedNeedsRefresh,supportsImageReferences,creationParameters,validateCreationParameters,imageInputError,supportsPromptFiles,promptFileError,isPairImage,imageReferenceLabel,pairUploadError,samePairInputs,pairSubmissionRecovery,restoredPairAssetIDs} from './composer';
+import {composerModel,creationType,creationTask,defaultTask,restoreCreation,sameDisplayedTerms,preparedAvailabilityValid,preparedNeedsRefresh,supportsImageReferences,creationParameters,preparationParameterTerms,validateCreationParameters,imageInputError,supportsPromptFiles,promptFileError,isPairImage,imageReferenceLabel,pairUploadError,samePairInputs,pairSubmissionRecovery,restoredPairAssetIDs} from './composer';
 import type {CreationType,Difficulty,PreparedCreation} from './composer';
 import type {ArtifactManifest,Asset,Capabilities,Capability,CreditWallet,Job,Mode,Project,Quote,Session,Source} from './types';
 
@@ -71,6 +71,7 @@ export default function App(){
  const [confirmDelete,setConfirmDelete]=useState(false),[cancelPending,setCancelPending]=useState(false),[routeVersion,setRouteVersion]=useState(0),[providerConsent,setProviderConsent]=useState(false);
  const promptRef=useRef<HTMLTextAreaElement>(null),fileRef=useRef<HTMLInputElement>(null),draftLoaded=useRef('');
  const preparationOwner=useRef<object|null>(null);
+ const autoPreparationIntent=useRef<AutoPreparationIntent|null>(null);
  const preparedRef=useRef<PreparedCreation|null>(null),creatingRef=useRef(false),draftRevision=useRef(0);
  const scope=useRef(0);
  const workspace=session?.workspaces.find(w=>w.id===workspaceID);
@@ -89,7 +90,7 @@ export default function App(){
  const displayedModel=quote?capabilities.find(c=>c.id===quote.capability_id&&c.model_id===quote.model_id):selected;
  const displayedCredits=quote?.max_credits??selected?.price_credits;
  const available=selected && selected.available!==false && selected.readiness!=='blocked';
- const preparable=!preparationInvalid&&capabilityID!=='auto'&&canPrepare(selected,parameters);
+ const preparable=!preparationInvalid&&canPrepare(selected,parameters);
  const preparationRecovery=!!modelPreparation&&modelPreparation.body.capability_id===selected?.id&&['unknown','uncertain'].includes(modelPreparation.state);
  const preparationAction=!preparedRef.current&&(preparable||preparationRecovery);
  const selectedProject=projects.find(p=>p.id===projectID);
@@ -99,10 +100,23 @@ export default function App(){
  const originError=draftOriginError(draftOrigin,projectID,group,selected);
  const imageError=group==='image'?imageInputError(selected,attachments,{projectID,workspaceID}):null;
  const pairRecovery=pairSubmissionRecovery(preparedRef.current);
+ const freshInputError=originError??promptEnvelopeError(selected,prompt)??validateCreationParameters(selected,creationParameters(selected,parameters))??imageError??promptFileError(selected,attachments,parameters)??conditioningError(selected,conditioning,projectAssets,projectID)
+  ??(missingAttachments.length||attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID)?'Finish or remove unavailable attachments before creating.':null)
+  ??(selectedProject?.is_archived?'Choose an active project before creating.':null);
+ function preparationDraft(){
+  // Readiness itself changes while loading; all generation inputs and shown
+  // model/credit/source terms remain bound to the original explicit click.
+  const cap=selected;
+  return JSON.stringify({projectID,group,difficulty,prompt,parameters,lyrics,style,conditioning,attachments,missingAttachments,draftOrigin,providerConsent,
+   priceVersion:catalog?.price_version,model:cap&&{id:cap.id,model_id:cap.model_id,release_id:cap.release_id,route:cap.route,price_credits:cap.price_credits,
+    limits:cap.limits,parameters:preparationParameterTerms(cap,parameters),retention_days:cap.retention_days,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,data_handling_terms:cap.data_handling_terms,
+    checkpoint_digest:cap.checkpoint_digest,runtime_image_digest:cap.runtime_image_digest}});
+ }
  function navigate(next:Section,resourceID?:string){setSection(next);setRouteVersion(value=>value+1);window.history.pushState({},'',`#/${next}${resourceID?'/'+encodeURIComponent(resourceID):''}`);}
  function openSource(value:Source){setSource(value);if(activeJob)window.history.replaceState({},'',`#/jobs/${encodeURIComponent(activeJob.id)}/sources/${encodeURIComponent(value.id)}`);}
  function report(error:unknown){if(error instanceof APIError&&typeof error.details?.case_id==='string')setSafetyCaseID(error.details.case_id);if(error instanceof APIError&&error.code==='workspace_access_removed'){scope.current+=1;configureWorkspace('');setWorkspaceID('');setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);api.me().then(value=>{acceptSession(value);setNotice('Workspace access was removed. Choose another workspace.');}).catch(report);setError('Workspace access was removed. Choose another workspace.');return;}if(error instanceof APIError && error.status===401){configureSession(null);scope.current+=1;preparationOwner.current=null;setModelPreparation(null);setPreparationInvalid(false);setPreparationCatalogLoading(false);setBusy(value=>value==='prepare-model'?'':value);setSession(null);setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);setNotice('Your session ended. Sign in to continue. Your draft is saved in this workspace.');}setError(error instanceof Error?error.message:'Something interrupted the request. Try again.');}
  function invalidateQuote(){
+  autoPreparationIntent.current=null;
   draftRevision.current+=1;setQuote(null);preparedRef.current=null;setSubmissionPhase(null);
   if(session&&workspaceID)sessionStorage.removeItem(`tulshe:submission:${session.user.id}:${workspaceID}`);
  }
@@ -220,15 +234,20 @@ export default function App(){
  }
  async function showPreparationReady(value:PreparationDraft,generation:number,cancelled=()=>false){
   const current=()=>!cancelled()&&generation===scope.current;setPreparationCatalogLoading(true);
-  try{await refreshPreparationReady(value,{catalog:api.capabilities,current,apply:feed=>{setCapabilities(feed.capabilities);setCatalog(feed);},pause:milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds))});}catch(error){if(current())report(error);return;}finally{if(current())setPreparationCatalogLoading(false);}
-  if(current())setNotice('Preparation finished. Click Create when the model is available.');
+  let ready=false;
+  try{ready=await refreshPreparationReady(value,{catalog:api.capabilities,current,apply:feed=>{setCapabilities(feed.capabilities);setCatalog(feed);},pause:milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds))});}catch(error){if(current()){autoPreparationIntent.current=null;report(error);}return;}finally{if(current())setPreparationCatalogLoading(false);}
+  if(current()){
+   if(!ready)autoPreparationIntent.current=null;
+   setNotice(ready&&autoPreparationIntent.current?'Model loaded. Checking your creation…':'Preparation finished. Click Create when the model is available.');
+  }
  }
- async function prepareSelectedModel(){
+ async function prepareSelectedModel(continueAuto=false){
   if(!session||!selected||preparingModel||busy||preparationInvalid||submissionLocked||creatingRef.current||preparationOwner.current!==null||!canCreate(workspace?.role))return;
   if(!mayStartPreparation(modelPreparation,selected.id)){setError('An earlier model preparation is unconfirmed. Choose its model and check the original request before preparing another.');return;}
   const generation=scope.current,user=session.user.id,targetWorkspace=workspaceID;
   const original=preparationRecovery?modelPreparation!:newPreparation(selected,user,targetWorkspace,crypto.randomUUID());
   try{rememberModelPreparation({...original,state:original.id?original.state:'sending'});}catch{setError('The original preparation could not be saved. No model preparation was submitted.');return;}
+  if(continueAuto)autoPreparationIntent.current={generation,revision:draftRevision.current,draft:preparationDraft(),key:original.key,capability_id:selected.id,profile_id:original.profile_id};
   const owner={};preparationOwner.current=owner;setBusy('prepare-model');setError('');
   try{const result=original.id?await api.modelPreparation(original.id):await api.prepareModel(original.body.capability_id,original.key);
    if(generation!==scope.current)return;const accepted=acceptPreparation(original,result);rememberModelPreparation(accepted);setPreparationPollVersion(value=>value+1);if(accepted.state==='ready')await showPreparationReady(accepted,generation);
@@ -260,7 +279,10 @@ export default function App(){
  async function create(){
   if(!session){setLoginOpen(true);return;}
   if(creatingRef.current)return;
-  if(preparationAction){await prepareSelectedModel();return;}
+  if(preparationAction){
+   if(capabilityID==='auto'&&(!prompt.trim()||freshInputError)){setError(freshInputError??'Enter a prompt before creating.');return;}
+   await prepareSelectedModel(capabilityID==='auto');return;
+  }
   if(!prompt.trim())return;
   if(!preparedRef.current&&!selected)return;
   const quoteParameters=creationParameters(selected,parameters);
@@ -282,8 +304,10 @@ export default function App(){
     let id=projectID;
     if(!id){const project=await api.createProject(prompt.trim().split(/\s+/).slice(0,5).join(' '));if(!isCurrent())return;setProjects(items=>[project,...items]);setProjectID(project.id);id=project.id;}
     const consent=selected!.external?{accepted:providerConsent,provider:selected!.provider??'',region:String(selected!.provider_details?.region??''),policy_version:String(selected!.provider_details?.policy_version??''),retention_policy:String(selected!.provider_details?.retention??''),accepted_at:new Date().toISOString()}:undefined;
-    const fresh=await api.quote(id,capabilityID,prompt,quoteParameters,selected?.conditioning?[]:attachments.map(asset=>asset.id),consent,{mode_group:group,difficulty,selection:capabilityID==='auto'?'auto':'explicit'},{...(selected?.inputs?.includes('lyrics')?{lyrics}:{}),...(selected?.inputs?.includes('style')?{style}:{}),...conditioningInput(selected,conditioning)},draftOrigin?.parent_job_id);
+    const task=capabilityID==='auto'?defaultTask(group):creationTask(selected!.mode);
+    const fresh=await api.quote(id,capabilityID,prompt,quoteParameters,selected?.conditioning?[]:attachments.map(asset=>asset.id),consent,{mode_group:group,task_type:task,difficulty,selection:capabilityID==='auto'?'auto':'explicit'},{...(selected?.inputs?.includes('lyrics')?{lyrics}:{}),...(selected?.inputs?.includes('style')?{style}:{}),...conditioningInput(selected,conditioning)},draftOrigin?.parent_job_id);
     if(!isCurrent())return;
+    if(creationTask(fresh.mode)!==task||fresh.routing?.task_type!==undefined&&fresh.routing.task_type!==task)throw new APIError(409,'task_changed','The quoted model does not support this task. Refresh models before creating. Your draft is saved.');
     if((fresh.parent_job_id??null)!==(draftOrigin?.parent_job_id??null))throw new APIError(409,'draft_lineage_changed','The source of this draft changed. Return to the source creation and restore it again.');
     if(!sameDocumentInputs(fresh,attachments))throw new APIError(409,'document_sources_changed','The selected workspace files changed. Refresh them before creating.');
     if(!samePairInputs(fresh,attachments))throw new APIError(409,'image_sources_changed','The two reference images or their order changed. Refresh the attachments before creating.');
@@ -324,6 +348,18 @@ export default function App(){
    else report(error);
   }finally{creatingRef.current=false;if(generation===scope.current)setBusy('');else setBusy(value=>value==='create'?'':value);}
  }
+ useEffect(()=>{
+  const intent=autoPreparationIntent.current;if(!intent)return;
+  if(!autoPreparationCurrent(intent,{generation:scope.current,revision:draftRevision.current,draft:preparationDraft(),choice:capabilityID,capability:selected,preparation:modelPreparation,creating:section==='create'})){
+   autoPreparationIntent.current=null;setNotice('Your draft or model details changed while loading. Click Create to use the current details.');return;
+  }
+  if(modelPreparation&&['unknown','uncertain','failed','expired'].includes(modelPreparation.state)){autoPreparationIntent.current=null;return;}
+  if(modelPreparation?.state==='ready'&&available&&!preparingModel&&!busy){
+   // Consume before quoting. A rerender, reload, uncertain ACK or status poll
+   // cannot repeat admission; accepted quotes retain their original key.
+   autoPreparationIntent.current=null;void create();
+  }
+ },[modelPreparation,catalog,selected,preparingModel,busy,capabilityID,section,group,difficulty,prompt,parameters,lyrics,style,conditioning,attachments,missingAttachments,draftOrigin,providerConsent,projectID,workspaceID,session?.user.id]);
  async function cancel(stop=false){if(!activeJob)return;setCancelPending(true);try{setActiveJob(await (stop?api.stop(activeJob.id):api.cancel(activeJob.id)));setNotice(stop?'Stop requested. Saving the available text.':'Cancellation requested. Waiting for the server.');}catch(e){report(e);setCancelPending(false);}}
  function attachProjectText(asset:Asset):string|null{
   if(composerLocked||creatingRef.current||!!uploadStatus||!session||!canCreate(workspace?.role)||selectedProject?.is_archived)return 'Finish the current action before changing project files.';
@@ -398,7 +434,7 @@ export default function App(){
        {isPairImage(selected)&&<p className="composer-message" id="pair-reference-help">Add two images in order as Reference 1 and Reference 2 to guide one new image. Originals stay unchanged. Reference matching has not been independently reviewed.</p>}
        <div className="composer-toolbar">
         <div className="composer-options" hidden={!filesAllowed||(group==='image'&&!supportsImageReferences(selected))}><input ref={fileRef} aria-label="Attach a file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined} accept={isPairImage(selected)?'image/png,image/jpeg':group==='research'?'text/plain,.txt':catalog?.uploads?.allowed_mime_types.join(',')} type="file" className="sr-only" tabIndex={-1} onChange={e=>attach(e.target.files?.[0])}/><button className="icon-button" disabled={composerLocked||!session||!!uploadStatus||!canCreate(workspace?.role)||(isPairImage(selected)&&attachments.length>=2)} onClick={()=>fileRef.current?.click()} aria-label="Attach file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined}><Icon name="paperclip"/></button><span className="attach-label">{isPairImage(selected)?'Add a reference':'Add a file'}</span></div>
-        <button className="primary-button" disabled={!!busy||preparingModel||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?submissionLocked:(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':session?(preparationAction?(preparable?'Prepare model':'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
+        <button className="primary-button" disabled={!!busy||preparingModel||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?(submissionLocked||capabilityID==='auto'&&(!prompt.trim()||!!freshInputError)):(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':session?(preparationAction?(preparable?(capabilityID==='auto'?'Create':'Prepare model'):'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
        </div>
       </div>
       <div className="creation-details" role="region" aria-label="Creation details" aria-live="polite">

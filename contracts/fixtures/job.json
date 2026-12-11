@@ -33,7 +33,7 @@
     "reason": "Using your explicitly selected model.",
     "selection": "explicit",
     "task_type": "text",
-    "version": "routing_2026_11_v3"
+    "version": "routing_2026_12_v4"
   },
   "state": "completed",
   "updated_at": "2026-11-14T20:00:00Z",

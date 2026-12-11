@@ -4,7 +4,7 @@ const cap={id:'text-qwen35-9b',available:false,preparation:{available:true,profi
 const key='00000000-1111-2222-3333-444444444444';
 const make=()=>m.newPreparation(cap,'alice','alpha',key);
 const status=(state='queued')=>({schema_version:'1.0.0',id:'prepare_'+'a'.repeat(32),workspace_id:'alpha',capability_id:cap.id,profile_id:'qwen35-9b-plain-v1',state,generation_calls:0,credits_reserved:0,created_at:new Date().toISOString(),expires_at:new Date(Date.now()+900000).toISOString(),ready_until:null,error:null});
-test('only explicit cold eligible profiles offer preparation',()=>{assert.equal(m.canPrepare(cap),true);assert.equal(m.canPrepare({...cap,available:true}),false);assert.equal(m.canPrepare({...cap,id:'speech-maya-bn'}),false);assert.equal(m.canPrepare({...cap,id:'video-ltx'}),false);assert.equal(m.canPrepare({...cap,preparation:undefined}),false);});
+test('only advertised cold eligible profiles offer preparation',()=>{assert.equal(m.canPrepare(cap),true);assert.equal(m.canPrepare({...cap,available:true}),false);assert.equal(m.canPrepare({...cap,id:'speech-maya-bn'}),false);assert.equal(m.canPrepare({...cap,id:'video-ltx'}),false);assert.equal(m.canPrepare({...cap,preparation:undefined}),false);});
 test('text JSON tools and cache controls do not expand warmup scope',()=>{for(const parameters of [{output_preset:'x'},{tool_preset:'x'},{cache_profile_id:'x'}])assert.equal(m.canPrepare(cap,parameters),false);assert.equal(m.canPrepare(cap,{max_output_tokens:32}),true);});
 test('first request has only capability body no prompt assets quote or credits',()=>{const v=make();assert.deepEqual(v.body,{capability_id:cap.id});assert.equal(v.key,key);assert.equal(v.state,'sending');assert.equal(v.id,null);});
 test('reload after lost POST ACK preserves exact original key body and unknown state',()=>{const v=make();const restored=m.restorePreparation(JSON.stringify(v),'alice','alpha');assert.equal(restored.state,'unknown');assert.equal(restored.key,key);assert.deepEqual(restored.body,v.body);});
@@ -36,4 +36,21 @@ test('64K preparation retains original receipt and rejects cache tools and FP8 a
  const recovered=m.restorePreparation(JSON.stringify(draft),'alice','alpha');
  assert.equal(recovered.key,key);assert.equal(recovered.state,'unknown');
  assert.equal(recovered.profile_id,'qwen38-27b-64k-bf16-v1');
+});
+
+for(const [id,profile] of [['image-flux-klein','flux-klein-base-v1'],['song-acestep15','acestep15-song-v1'],['video-kandinsky6-lite','kandinsky6-lite-video-v1'],['video-kandinsky-native720','kandinsky6-native720-v1']])test('approved media preparation preserves exact scope and original key: '+id,()=>{
+ const cold={...cap,id,preparation:{available:true,profile_id:profile}};
+ assert.equal(m.canPrepare(cold),true);assert.equal(m.canPrepare({...cold,preparation:{available:true,profile_id:'foreign-profile'}}),false);
+ const draft=m.newPreparation(cold,'alice','alpha',key),restored=m.restorePreparation(JSON.stringify(draft),'alice','alpha');
+ assert.equal(restored.key,key);assert.equal(restored.profile_id,profile);assert.deepEqual(restored.body,{capability_id:id});
+});
+test('Auto continuation survives readiness descriptor removal but binds the original key/profile and full draft',()=>{
+ const preparation=m.acceptPreparation(make(),status('ready'));
+ const intent={generation:4,revision:8,draft:'project/task/difficulty/prompt/parameters/ordered-assets/model-terms',key,capability_id:cap.id,profile_id:'qwen35-9b-plain-v1'};
+ const context={generation:4,revision:8,draft:intent.draft,choice:'auto',capability:{...cap,available:true,preparation:undefined},preparation,creating:true};
+ assert.equal(m.autoPreparationCurrent(intent,context),true);
+ for(const change of [{generation:5},{revision:9},{draft:'changed project or prompt or ordered references or price'},{choice:cap.id},{capability:{...cap,id:'text-standard'}},{preparation:{...preparation,key:'different-preparation-key'}},{preparation:{...preparation,profile_id:'foreign'}},{creating:false}])assert.equal(m.autoPreparationCurrent(intent,{...context,...change}),false);
+ // Intents have no storage/restore API: a recovered readiness receipt alone
+ // cannot authorize a quote or a job after a page reload.
+ assert.deepEqual(Object.keys(preparation.body),['capability_id']);
 });

@@ -3,12 +3,14 @@
 Only catalogued eligible first-party routes participate in Auto. Resolution
 runs at quote time and is frozen in the accepted quote; job retries never reroute.
 """
+import os
+
 def fail(*args, **kwargs):
     # Keep catalog preview/generation dependency-free; HTTP errors are API-only.
     from .errors import fail as api_fail
     return api_fail(*args, **kwargs)
 
-VERSION = "routing_2026_11_v3"
+VERSION = "routing_2026_12_v4"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
 NATIVE_TEXT_PARTIAL_TERMS = "Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable."
@@ -36,6 +38,42 @@ def _external(cap):
 def _eligible(cap):
     return cap.get("available") is True and cap.get("readiness") in {"dev_ready", "staging_qualified", "production_eligible"}
 
+TASK_OUTPUTS = {"text": "text", "image": "image", "song": "audio", "speech": "audio", "effects": "audio", "video": "video", "research": "report"}
+
+def _compatible(cap, task, difficulty):
+    """Auto covers plain public tasks; reference, private and opt-in lanes stay explicit."""
+    return (not _external(cap) and cap.get("auto_eligible") is not False
+            and MODE_TASKS.get(cap.get("mode")) == task
+            and TASK_OUTPUTS[task] in cap.get("outputs", [TASK_OUTPUTS[task]] if _fixture(cap) else [])
+            and "text" in cap.get("inputs", ["text"] if _fixture(cap) else [])
+            and not cap.get("conditioning") and not cap.get("supports_reference_images")
+            and not cap.get("route", "").startswith(("trained-", "fixture-provider"))
+            and cap.get("route") != "workspace-documents-readonly"
+            and (task != "research" or difficulty == "advanced" or cap.get("mode") == "research_brief"))
+
+def _fixture(cap):
+    return cap.get("environment_profile") == "cpu-dev" or "fixture" in cap.get("route", "")
+
+def _preparable(cap):
+    preparation = cap.get("preparation") or {}
+    return (cap.get("available") is False and preparation.get("available") is True
+            and isinstance(preparation.get("profile_id"), str) and bool(preparation["profile_id"]))
+
+def _auto_candidates(catalog, task, difficulty):
+    preferred = ROUTES[task][difficulty]
+    # Ordinary Research Auto retains its disclosed private corpus. Live source
+    # egress is an explicit selection; attached workspace files use their own
+    # separate policy below. Media routing must not change that destination.
+    compatible = [cap for cap in catalog if _compatible(cap, task, difficulty)
+                  and (task != "research" or cap["id"] in preferred)]
+    # Keep the published preferences, while allowing a ready compatible public
+    # alternative such as native 720p. Brief never silently upgrades to Deep.
+    return sorted(compatible, key=lambda cap: (
+        0 if task == "research" and difficulty == "advanced" and cap.get("mode") == "deep_research" else 1,
+        preferred.index(cap["id"]) if cap["id"] in preferred else len(preferred),
+        cap["id"],
+    ))
+
 def _request_options(body):
     difficulty = body.get("difficulty", "standard")
     if not isinstance(difficulty, str) or difficulty not in ROUTES["text"]:
@@ -52,12 +90,25 @@ def _request_options(body):
 def _auto_option(catalog, group, task, difficulty):
     preferred = ROUTES[task][difficulty]
     by_id = {cap["id"]: cap for cap in catalog}
-    chosen = next((by_id[ident] for ident in preferred if ident in by_id and not _external(by_id[ident]) and MODE_TASKS.get(by_id[ident].get("mode")) == task and _eligible(by_id[ident])), None)
+    compatible = _auto_candidates(catalog, task, difficulty)
+    real = [cap for cap in compatible if not _fixture(cap)]
+    chosen = next((cap for cap in real if _eligible(cap)), None)
+    if chosen is None:
+        chosen = next((cap for cap in real if _preparable(cap)), None)
+    # CPU-only development retains its explicitly disclosed codec fixtures.
+    # The two-A100 deployment must load a real model or report unavailable.
+    native_only = os.getenv("TULSHE_GPU_PROFILE") == "two-a100" and task != "research"
+    if chosen is None and not native_only:
+        chosen = next((by_id[ident] for ident in preferred if ident in by_id
+                       and by_id[ident] in compatible and _eligible(by_id[ident])), None)
     limitation = None
     if chosen is None:
-        known = [by_id[ident] for ident in preferred if ident in by_id]
+        known = real if native_only else compatible
         reason = next((cap.get("unavailable_reason") for cap in known if cap.get("unavailable_reason")), "No compatible route is currently available for this task.")
-    elif task == "text" and chosen["id"] != preferred[0]:
+    elif not _eligible(chosen):
+        reason = "The compatible model needs to load before creating."
+        limitation = "Create loads this model first, then checks its availability and quoted terms. Loading reserves no credits and generates no output."
+    elif task == "text" and _fixture(chosen):
         reason = "The local model is unavailable; using the disclosed CPU text fixture."
         limitation = "This is a deterministic local fixture; difficulty does not change its model."
     elif task == "text" and chosen.get("environment_profile")=="gpu-staging":
@@ -102,7 +153,7 @@ def _auto_option(catalog, group, task, difficulty):
     if chosen is not None:
         profile_note = "Research uses a frozen synthetic corpus; no live web search is enabled." if task == "research" and chosen.get("environment_profile")=="cpu-dev" else "Video output is a synthetic codec test; real video generation remains unqualified." if task == "video" and chosen.get("environment_profile")=="cpu-dev" else None
         if profile_note: limitation = " ".join(value for value in (limitation, profile_note) if value)
-    return {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": chosen["id"] if chosen else None, "available": chosen is not None, "reason": reason, "limitation": limitation}
+    return {"mode_group": group, "task_type": task, "difficulty": difficulty, "capability_id": chosen["id"] if chosen else None, "available": chosen is not None and _eligible(chosen), "reason": reason, "limitation": limitation}
 
 def _document_option(catalog,difficulty):
     preferred=['research-documents-deep','research-documents-brief'] if difficulty=='advanced' else ['research-documents-brief']
@@ -136,8 +187,13 @@ def resolve(catalog, body):
         option = _document_option(catalog,difficulty) if document_request else _auto_option(catalog, group, task, difficulty)
         if not option["available"]:
             ids=['research-documents-brief','research-documents-deep'] if document_request else ROUTES[task][difficulty]
-            matched = [cap for cap in catalog if cap.get("id") in ids]
-            unavailable = "route_unavailable" if not matched or any(cap.get("unavailable_code")=="route_unavailable" for cap in matched) else "entitlement_required"
+            if option["capability_id"]:
+                matched = [cap for cap in catalog if cap.get("id") == option["capability_id"]]
+            elif not document_request and task != "research" and os.getenv("TULSHE_GPU_PROFILE") == "two-a100":
+                matched = [cap for cap in _auto_candidates(catalog, task, difficulty) if not _fixture(cap)]
+            else:
+                matched = [cap for cap in catalog if cap.get("id") in ids]
+            unavailable = "route_unavailable" if not matched or any(_preparable(cap) or cap.get("unavailable_code")=="route_unavailable" for cap in matched) else "entitlement_required"
             fail(503 if unavailable=="route_unavailable" else 403, unavailable, option["reason"])
         cap = next(cap for cap in catalog if cap["id"] == option["capability_id"])
     else:

@@ -13,16 +13,26 @@ from .errors import fail
 ROOT=config.ROOT
 QUEUE_LOCK=7092141
 MAX_PENDING=16
+RATE_KEY='TULSHE_MODEL_PREPARATION_REQUESTS_PER_HOUR'
 PROFILES={'text-qwen35-9b':('qwen35-9b-plain-v1','text','native-vllm-text'),
           'image-flux-klein-pair-edit':('flux-klein-pair-v1','image-pair','native-diffusers-pair-image'),
-          'text-qwen38-27b-64k-bf16':('qwen38-27b-64k-bf16-v1','research64k-bf16','native-sglang-text-64k-bf16')}
+          'text-qwen38-27b-64k-bf16':('qwen38-27b-64k-bf16-v1','research64k-bf16','native-sglang-text-64k-bf16'),
+          'image-flux-klein':('flux-klein-base-v1','image','native-diffusers-image'),
+          'song-acestep15':('acestep15-song-v1','music','native-acestep-music'),
+          'video-kandinsky6-lite':('kandinsky6-lite-video-v1','video','native-kandinsky6-video'),
+          'video-kandinsky-native720':('kandinsky6-native720-v1','video-native720','native-kandinsky-video-hd')}
 LONG_CAPABILITY='text-qwen38-27b-64k-bf16'
-BASE_PROFILES=frozenset(PROFILES)-{LONG_CAPABILITY}
+BASE_PROFILES=frozenset({'text-qwen35-9b','image-flux-klein-pair-edit'})
+OPTIONAL_FLAGS={LONG_CAPABILITY:'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED',
+                'image-flux-klein':'TULSHE_IMAGE_ENABLED','song-acestep15':'TULSHE_MUSIC_ENABLED',
+                'video-kandinsky6-lite':'TULSHE_VIDEO_ENABLED','video-kandinsky-native720':'TULSHE_VIDEO_HD_720_ENABLED'}
+DEVICES={ident:4 if key in {'music','video','video-native720'} else 0 for ident,(_,key,_)in PROFILES.items()}
 TERMINAL={'ready','failed','expired'}
 router=APIRouter()
 class PreparationCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    capability_id:Literal['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16']
+    capability_id:Literal['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16',
+                          'image-flux-klein','song-acestep15','video-kandinsky6-lite','video-kandinsky-native720']
 
 def operator_settings():
     value=strict(private_bytes(ROOT/'.data/runtime-env.json'))
@@ -38,13 +48,28 @@ def enabled():
 def operator_binding():
     settings=operator_settings()
     keys=('TULSHE_TEXT_ENABLED','TULSHE_IMAGE_PAIR_ENABLED','TULSHE_TEXT_RUNTIME_FILE','TULSHE_IMAGE_PAIR_RUNTIME_FILE',
-          'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED','TULSHE_RESEARCH64K_BF16_RUNTIME_FILE','TULSHE_RESEARCH64K_BF16_TOKEN_FILE')
+          'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED','TULSHE_RESEARCH64K_BF16_RUNTIME_FILE','TULSHE_RESEARCH64K_BF16_TOKEN_FILE',
+          'TULSHE_IMAGE_ENABLED','TULSHE_IMAGE_URL','TULSHE_IMAGE_TOKEN_FILE','TULSHE_MUSIC_ENABLED','TULSHE_MUSIC_URL',
+          'TULSHE_VIDEO_ENABLED','TULSHE_VIDEO_URL','TULSHE_MEDIA_TOKEN_FILE','TULSHE_VIDEO_HD_720_ENABLED',
+          'TULSHE_VIDEO_HD_720_RUNTIME_FILE',RATE_KEY)
     return digest({'database_url_sha256':hashlib.sha256(config.DATABASE_URL.encode()).hexdigest(),'data_root':str(config.DATA_ROOT),'gpu_profile':'two-a100',**{key:settings.get(key)for key in keys}})
+
+def requests_per_hour():
+    """Production stays at eight; a private development override is bounded."""
+    if config.PROFILE!='cpu-dev':return 8
+    try:
+        current=operator_settings().get(RATE_KEY,'8');loaded=os.getenv(RATE_KEY,'8')
+        if loaded!=current or re.fullmatch(r'(?:[89]|[1-5][0-9]|6[0-4])',loaded)is None:
+            raise ValueError('development_preparation_rate_changed')
+        return int(loaded)
+    except (OSError,ValueError,TypeError):
+        fail(503,'model_preparation_policy_unavailable','The private development preparation policy needs an operator refresh. No credits were reserved.')
 
 def configured_profiles():
     # An optional, default-off profile never becomes a prerequisite of the two
     # original preparation paths. Its own exact authority is checked separately.
-    return BASE_PROFILES|({LONG_CAPABILITY}if operator_settings().get('TULSHE_SGLANG_TEXT_64K_BF16_ENABLED')=='1'else set())
+    settings=operator_settings()
+    return BASE_PROFILES|{ident for ident,flag in OPTIONAL_FLAGS.items()if settings.get(flag)=='1'}
 
 def inventory_path():return Path(os.getenv('TULSHE_MODEL_PREPARATION_INVENTORY_FILE',str(ROOT/'.data/model-preparation/inventory.json')))
 def private_bytes(path,maximum=262144):
@@ -79,6 +104,36 @@ def control_sources():
     files=('infra/gpu/two_a100.py','services/api/model_preparation.py','services/api/model_preparation_worker.py')
     return digest({name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest()for name in files})
 
+def profile_device(profile):
+    device=profile.get('physical_device')
+    if type(device)is not int or device not in {0,4} or DEVICES.get(profile.get('capability_id'))!=device:
+        raise ValueError('preparation_gpu_outside_scope')
+    return device
+
+def installed_record(key,device):
+    deployment=strict(private_bytes(ROOT/'.data/two-a100/applied.json'))
+    record=deployment.get('cells',{}).get(key)
+    if (deployment.get('profile')!='two-a100' or type(record)is not dict or
+        type(record.get('assigned_device'))is not int or record['assigned_device']!=device or
+        not re.fullmatch('sha256:[a-f0-9]{64}',str(record.get('image')))):
+        raise ValueError('installed_cell_changed')
+    return record
+
+def private_service(settings,kind):
+    """Canonical configured origin/identity for health only; never inference."""
+    image=kind=='image'
+    url_key={'image':'TULSHE_IMAGE_URL','music':'TULSHE_MUSIC_URL','video':'TULSHE_VIDEO_URL'}[kind]
+    endpoint='http://127.0.0.1:'+{'image':'18101','music':'18105','video':'18106'}[kind]
+    token_key='TULSHE_IMAGE_TOKEN_FILE'if image else'TULSHE_MEDIA_TOKEN_FILE'
+    default=str(ROOT/('.data/image-runtime.token'if image else'.data/media-runtime.token'))
+    if os.getenv(url_key,endpoint)!=endpoint or settings.get(url_key,endpoint)!=endpoint:
+        raise ValueError('preparation_service_origin_changed')
+    path=os.getenv(token_key,default)
+    if settings.get(token_key,default)!=path:raise ValueError('preparation_service_identity_changed')
+    secret=private_bytes(Path(path),4096).decode('ascii').strip()
+    if not 32<=len(secret)<=4096 or any(not 33<=ord(c)<=126 for c in secret):raise ValueError('private_service_identity_unavailable')
+    return endpoint,secret
+
 def runtime_profile(capability_id):
     """Cold configuration eligibility; never substitutes for live health."""
     if capability_id not in PROFILES:raise ValueError('unsupported_preparation')
@@ -97,12 +152,32 @@ def runtime_profile(capability_id):
         if len(text_registry.token(long.RUNTIME_PROFILE))<32:raise ValueError('text_profile_unavailable')
         pins={k:cfg[source]for k,source in {'model_id':'model_id','release_id':'release_id','checkpoint_digest':'checkpoint_digest','runtime_image_digest':'image_digest','tokenizer_digest':'tokenizer_digest','template_digest':'template_digest','upstream_revision':'upstream_revision'}.items()}
         pins['text_profile_sha256']=cfg['text_profile_sha256']
-    else:
+    elif capability_id=='image-flux-klein-pair-edit':
         from services.workers.image import pair_client
         if os.getenv('TULSHE_IMAGE_PAIR_ENABLED')!='1'or settings.get('TULSHE_IMAGE_PAIR_ENABLED')!='1':raise ValueError('model_disabled')
         cfg,_=pair_client.configuration();pins={k:cfg[k]for k in pair_client.PINS}
+    elif capability_id=='video-kandinsky-native720':
+        from services.workers.media.native import video_hd
+        flag=OPTIONAL_FLAGS[capability_id]
+        if os.getenv(flag)!='1'or settings.get(flag)!='1':raise ValueError('model_disabled')
+        cfg,_=video_hd.configuration(capability_id)
+        pins={k:cfg[k]for k in ('model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest','upstream_revision')}
+    else:
+        flag=OPTIONAL_FLAGS[capability_id]
+        if os.getenv(flag)!='1'or settings.get(flag)!='1':raise ValueError('model_disabled')
+        if capability_id=='image-flux-klein':
+            from services.workers.image.registry import MODELS
+            model=MODELS[capability_id];private_service(settings,'image')
+            pins={'model_id':model['model_id'],'release_id':model['release_id'],
+                  'checkpoint_digest':model['checkpoint_digest'],'upstream_revision':model['revision']}
+        else:
+            from services.workers.media.native import music,video
+            model=music if capability_id=='song-acestep15'else video
+            private_service(settings,key)
+            pins={'model_id':model.MODEL,'release_id':model.RELEASE,'checkpoint_digest':model.CHECKPOINT,'upstream_revision':model.REVISION}
+        pins['runtime_image_digest']=installed_record(key,DEVICES[capability_id])['image']
     if not re.fullmatch('sha256:[a-f0-9]{64}',str(pins['runtime_image_digest'])):raise ValueError('model_image_unpinned')
-    return {'profile_id':profile,'capability_id':capability_id,'controller_key':key,'physical_device':0,'route':route,'pins':pins}
+    return {'profile_id':profile,'capability_id':capability_id,'controller_key':key,'physical_device':DEVICES[capability_id],'route':route,'pins':pins}
 
 def inventory(conn):
     path=inventory_path()
@@ -114,12 +189,18 @@ def inventory(conn):
     return value,hashlib.sha256(raw).hexdigest()
 
 def assert_installed(profile):
-    deployment=strict(private_bytes(ROOT/'.data/two-a100/applied.json'))
-    record=deployment.get('cells',{}).get(profile['controller_key'])
-    if deployment.get('profile')!='two-a100'or type(record)is not dict or type(record.get('assigned_device'))is not int or record['assigned_device']!=0 or any(record.get(k)!=v for k,v in profile['cell'].items()):raise ValueError('installed_cell_changed')
+    record=installed_record(profile['controller_key'],profile_device(profile))
+    if any(record.get(k)!=v for k,v in profile['cell'].items()):raise ValueError('installed_cell_changed')
+
+def public_pins(pins):
+    # Runtime health/config calls this upstream_revision; catalog capabilities
+    # consistently publish the checkpoint revision under this public name.
+    return {('checkpoint_revision'if key=='upstream_revision'else key):value for key,value in pins.items()}
 
 def resolve(conn,workspace,capability_id):
     if not enabled():fail(503,'model_preparation_disabled','Model preparation is unavailable. No credits were reserved.')
+    if capability_id in {'video-kandinsky6-lite','video-kandinsky-native720'}and workspace.get('plan')not in {'creator','pro','team','enterprise'}:
+        fail(403,'entitlement_required','A paid plan is required for this video model. No credits were reserved.')
     try:
         expected=runtime_profile(capability_id);value,inventory_sha=inventory(conn);profile=value['profiles'][capability_id]
         if set(profile)!={'profile_id','capability_id','controller_key','physical_device','route','pins','cell'}or any(profile.get(k)!=v for k,v in expected.items()):raise ValueError('preparation_profile_changed')
@@ -138,7 +219,14 @@ def decorate(conn,workspace,feed):
         if cap['id']not in PROFILES or cap.get('available')is not False or cap.get('unavailable_code')not in{None,'route_unavailable'}:continue
         try:profile,_=resolve(conn,workspace,cap['id'])
         except Exception:continue
+        # Cold health does not provide an image pin. Only the operator's exact
+        # installed inventory may fill it; a conflicting release never changes.
+        fields=public_pins(profile['pins'])
+        if any(cap.get(k)is not None and cap[k]!=v for k,v in fields.items()):continue
+        cap.update(fields)
         cap['preparation']={'available':True,'profile_id':profile['profile_id'],'estimated_wait_seconds':600,'max_wait_seconds':900}
+    from . import routing
+    result['routing']=routing.preview(result['capabilities'])
     return result
 
 def live(profile,*,transport=None):
@@ -149,7 +237,26 @@ def live(profile,*,transport=None):
     if profile['controller_key']=='image-pair':
         from services.workers.image import pair_client,pair_catalog
         info=pair_client.status(_transport=transport);cap=pair_catalog.capability(1,health=info)
-        return cap.get('available')is True and all(cap.get(k)==v for k,v in profile['pins'].items())
+        return cap.get('available')is True and all(cap.get(k)==v for k,v in public_pins(profile['pins']).items())
+    if profile['controller_key'] in {'image','music','video','video-native720'}:
+        try:
+            import httpx
+            key=profile['controller_key']
+            if key=='video-native720':
+                from services.workers.media.native import video_hd
+                cfg,secret=video_hd.configuration(profile['capability_id']);endpoint=cfg['base_url']
+            else:endpoint,secret=private_service(operator_settings(),key)
+            with httpx.Client(timeout=.75,trust_env=False,follow_redirects=False,transport=transport)as client:
+                response=client.get(endpoint+'/healthz',headers={'Authorization':'Bearer '+secret})
+            health=response.json()
+            if (response.status_code!=200 or type(health)is not dict or health.get('ready')is not True or
+                health.get('qualified')is not False or health.get('capability_id')!=profile['capability_id'] or
+                any(health.get(k)!=v for k,v in profile['pins'].items())):return False
+            if key=='video-native720':
+                return (health.get('resident_model_loads')==0 and health.get('max_duration_seconds')==5 and health.get('max_execution_seconds')==video_hd.profile(profile['capability_id'])['execution_seconds']
+                        and health.get('resource_pool_id')=='gpu-media'and all(health.get(k)==v for k,v in video_hd.geometry(profile['capability_id']).items()))
+            return True
+        except (OSError,ValueError,TypeError,KeyError,httpx.HTTPError):return False
     import httpx
     from services.workers import text_registry as registry
     try:
@@ -171,7 +278,7 @@ def assert_live_for_quote(conn,workspace,cap):
     if not enabled()or cap.get('id')not in PROFILES:return
     profile,_=resolve(conn,workspace,cap['id'])
     if not live(profile):fail(503,'route_unavailable','The exact model is no longer ready. Prepare it before creating. No credits were reserved.')
-    if any(cap.get(k)!=v for k,v in profile['pins'].items()):fail(503,'release_retired','The selected model identity changed. Refresh models before creating.')
+    if any(cap.get(k)!=v for k,v in public_pins(profile['pins']).items()):fail(503,'release_retired','The selected model identity changed. Refresh models before creating.')
 
 def public(row):
     state=row['state'];error=row['error']
@@ -198,8 +305,8 @@ def accept(conn,workspace,user,body,key):
     conn.execute("UPDATE model_preparations SET state='expired',finished_at=now(),error=%s WHERE state='queued' AND queued_until<=now()",(jsonb({'code':'preparation_expired','message':'The model preparation waiting limit expired. No credits were reserved.'}),))
     if conn.execute("SELECT 1 FROM model_preparations WHERE workspace_id=%s AND state IN ('queued','preparing','uncertain') LIMIT 1",(workspace['id'],)).fetchone():fail(409,'model_preparation_pending','Recover the original model preparation before starting another.')
     if conn.execute("SELECT count(*) n FROM model_preparations WHERE state IN ('queued','preparing','uncertain')").fetchone()['n']>=MAX_PENDING:fail(429,'model_preparation_overloaded','Model preparation is busy. Retry later with this same key.',retry_after_seconds=5)
-    if conn.execute("SELECT count(*) n FROM model_preparations WHERE workspace_id=%s AND created_at>now()-interval '1 hour'",(workspace['id'],)).fetchone()['n']>=8:fail(429,'model_preparation_rate_limited','The model preparation limit was reached. Try later.',retry_after_seconds=300)
-    row=conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,%s,%s,%s,%s,%s,%s,0,%s,%s,'queued') RETURNING *",(uid('prepare'),workspace['id'],user['user_id'],key,request_hash,body['capability_id'],profile['profile_id'],inventory_sha,jsonb(profile))).fetchone()
+    if conn.execute("SELECT count(*) n FROM model_preparations WHERE workspace_id=%s AND created_at>now()-interval '1 hour'",(workspace['id'],)).fetchone()['n']>=requests_per_hour():fail(429,'model_preparation_rate_limited','The model preparation limit was reached. Try later.',retry_after_seconds=300)
+    row=conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'queued') RETURNING *",(uid('prepare'),workspace['id'],user['user_id'],key,request_hash,body['capability_id'],profile['profile_id'],profile_device(profile),inventory_sha,jsonb(profile))).fetchone()
     audit(conn,workspace['id'],user['user_id'],'model.preparation_requested',row['id'],{'capability_id':profile['capability_id'],'inventory_sha256':inventory_sha})
     return public(row)
 

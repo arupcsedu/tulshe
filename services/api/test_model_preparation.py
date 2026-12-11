@@ -13,7 +13,7 @@ class Cursor:
  def fetchone(self):return self.rows[0]if self.rows else None
  def fetchall(self):return self.rows
 class DB:
- def __init__(self):self.rows=[];self.events=[];self.protect={'profile_id':None,'protected_until':None};self.busy=False
+ def __init__(self):self.rows=[];self.events=[];self.protect={'profile_id':None,'protected_until':None};self.protects={0:self.protect,4:{'profile_id':None,'protected_until':None}};self.busy=False
  def execute(self,q,p=()):
   self.events.append(q)
   if q.startswith('SELECT pg_'):return Cursor([{'owned':True}])
@@ -33,10 +33,10 @@ class DB:
   if q.startswith('SELECT count(*) n FROM model_preparations'):
    rows=[r for r in self.rows if(r['workspace_id']==p[0]if p else r['state']in{'queued','preparing','uncertain'})];return Cursor([{'n':len(rows)}])
   if q.startswith('INSERT INTO model_preparations'):
-   ident,workspace,user,key,rhash,cap,pid,inventory,profile=p;t=prep.now();r={'id':ident,'workspace_id':workspace,'user_id':user,'idempotency_key':key,'request_hash':rhash,'capability_id':cap,'profile_id':pid,'physical_device':0,'inventory_sha256':inventory,'profile':plain(profile),'state':'queued','created_at':t,'queued_until':t+timedelta(minutes=5),'expires_at':t+timedelta(minutes=15),'started_at':None,'activation_token':None,'activation_intent':None,'ready_until':None,'finished_at':None,'error':None};self.rows.append(copy.deepcopy(r));return Cursor([r])
+   ident,workspace,user,key,rhash,cap,pid,device,inventory,profile=p;t=prep.now();r={'id':ident,'workspace_id':workspace,'user_id':user,'idempotency_key':key,'request_hash':rhash,'capability_id':cap,'profile_id':pid,'physical_device':device,'inventory_sha256':inventory,'profile':plain(profile),'state':'queued','created_at':t,'queued_until':t+timedelta(minutes=5),'expires_at':t+timedelta(minutes=15),'started_at':None,'activation_token':None,'activation_intent':None,'ready_until':None,'finished_at':None,'error':None};self.rows.append(copy.deepcopy(r));return Cursor([r])
   if q.startswith("SELECT * FROM model_preparations WHERE state IN"):
    return Cursor(sorted([r for r in self.rows if r['state']in{'queued','preparing','uncertain'}],key=lambda r:(0 if r['state']in{'preparing','uncertain'}else 1,r['created_at'],r['id'])))
-  if q.startswith('SELECT * FROM model_preparation_device'):return Cursor([self.protect])
+  if q.startswith('SELECT * FROM model_preparation_device'):return Cursor([self.protect if p[0]==0 else self.protects[p[0]]])
   if q.startswith("UPDATE model_preparations SET state='preparing'"):
    for r in self.rows:
     if r['id']==p[2]and r['state']=='queued':r.update(state='preparing',started_at=prep.now(),activation_token=p[0],activation_intent=plain(p[1]),error=None);return Cursor([r])
@@ -46,26 +46,26 @@ class DB:
    for r in self.rows:
     if r['id']==ident and r['state']==old and r['activation_token']==token:r.update(state=state,error=plain(problem),ready_until=ready,finished_at=prep.now())
    return Cursor()
-  if q.startswith('UPDATE model_preparation_device'):self.protect.update(profile_id=p[0],protected_until=p[1]);return Cursor()
+  if q.startswith('UPDATE model_preparation_device'):(self.protect if p[2]==0 else self.protects[p[2]]).update(profile_id=p[0],protected_until=p[1]);return Cursor()
   raise AssertionError('UNPLANNED_FAKE_SQL:'+q)
 class Cases(unittest.TestCase):
  def setUp(self):
-  self.db=DB();self.patches=[patch.object(prep,'resolve',return_value=(copy.deepcopy(PROFILE),SHA)),patch.object(operations,'assert_writer')]
+  self.db=DB();self.patches=[patch.object(prep,'resolve',return_value=(copy.deepcopy(PROFILE),SHA)),patch.object(operations,'assert_writer'),patch.object(prep,'operator_settings',return_value={}),patch.dict(os.environ,{prep.RATE_KEY:'8'})]
   for p in self.patches:p.start()
  def tearDown(self):
   for p in reversed(self.patches):p.stop()
  def accept(self,key='unit-original-key-0001',body=None):return prep.accept(self.db,W,U,body or {'capability_id':'text-qwen35-9b'},key)
  def consumer(self,ready=False,activation_error=None):
-  db=self.db;events=[];live={'value':ready}
+  db=self.db;events=[];live={'value':ready};selected=db.rows[0]['profile']if db.rows else PROFILE;device=selected['physical_device'];key=selected['controller_key']
   class CTL:
-   DEFAULT_PROFILE='two-a100';CELLS={'text':types.SimpleNamespace(device=0)}
+   DEFAULT_PROFILE='two-a100';CELLS={key:types.SimpleNamespace(device=device)}
    def status(self,docker):events.append('status')
-   def applied(self,docker):events.append('applied');return {'cells':{'text':PROFILE['cell']}}
+   def applied(self,docker):events.append('applied');return {'cells':{key:selected['cell']}}
    def require(self,value,message):
     if not value:raise ValueError(message)
-   def require_device(self,device,profile):self_outer.assertEqual(device,0);self_outer.assertEqual(profile,'two-a100')
+   def require_device(self,actual,profile):self_outer.assertEqual(actual,device);self_outer.assertEqual(profile,'two-a100')
    def foreign_allocations(self,*args):events.append('foreign-check');return []
-   def assert_activation_faults_clear(self,device):events.append('fault-check');self_outer.assertEqual(device,0)
+   def assert_activation_faults_clear(self,actual):events.append('fault-check');self_outer.assertEqual(actual,device)
    @contextlib.contextmanager
    def admission_maintenance(self,device):events.append('authoritative-idle');yield;events.append('maintenance-released')
    def activate_owned(self,docker,key,deployment):
@@ -76,7 +76,7 @@ class Cases(unittest.TestCase):
   @contextlib.contextmanager
   def tx():
    events.append('begin');yield db;events.append('commit-preparing'if db.rows and db.rows[0]['state']=='preparing'else 'commit')
-  patches=[patch.object(worker,'transaction',tx),patch.object(worker,'current_profile',side_effect=lambda c,r:copy.deepcopy(r['profile'])),patch.object(worker,'exact_installed',side_effect=lambda *a:(PROFILE['cell'], {'State':{'Running':live['value']}})),patch.object(prep,'live',side_effect=lambda *a:live['value']),patch.object(worker,'busy',side_effect=lambda conn:db.busy),patch.object(capacity,'device_unavailable',return_value=False)]
+  patches=[patch.object(worker,'transaction',tx),patch.object(worker,'current_profile',side_effect=lambda c,r:copy.deepcopy(r['profile'])),patch.object(worker,'exact_installed',side_effect=lambda *a:(selected['cell'], {'State':{'Running':live['value']}})),patch.object(prep,'live',side_effect=lambda *a:live['value']),patch.object(worker,'busy',side_effect=lambda conn,device=0,profile=None:db.busy),patch.object(worker,'runtime_purge_busy',return_value=False),patch.object(capacity,'device_unavailable',return_value=False)]
   return obj,events,live,contextlib.ExitStack(),patches
  def run_consumer(self,**kw):
   obj,events,live,stack,patches=self.consumer(**kw)
@@ -156,7 +156,9 @@ class Cases(unittest.TestCase):
  def test_catalog_never_claims_cold_model_available(self):
   feed={'capabilities':[{'id':'text-qwen35-9b','available':False,'readiness':'blocked','unavailable_code':'route_unavailable'}],'routing':{'unit':'unchanged'}}
   with patch.object(prep,'enabled',return_value=True):out=prep.decorate(None,W,feed)
-  self.assertFalse(out['capabilities'][0]['available']);self.assertEqual(out['capabilities'][0]['readiness'],'blocked');self.assertTrue(out['capabilities'][0]['preparation']['available']);self.assertEqual(out['routing'],feed['routing'])
+  self.assertFalse(out['capabilities'][0]['available']);self.assertEqual(out['capabilities'][0]['readiness'],'blocked');self.assertTrue(out['capabilities'][0]['preparation']['available'])
+  from . import routing
+  self.assertEqual(out['routing'],routing.preview(out['capabilities']))
  def test_paused_or_retired_catalog_is_not_preparable(self):
   for code in ('route_suspended','release_retired','fixture_profile_disabled'):
    with patch.object(prep,'enabled',return_value=True):out=prep.decorate(None,W,{'capabilities':[{'id':'text-qwen35-9b','available':False,'unavailable_code':code}]})
@@ -376,7 +378,7 @@ class FaultDuringHealthTests(unittest.TestCase):
      for patcher in patches:stack.enter_context(patcher)
      stack.enter_context(patch.object(prep,'live',side_effect=health))
      if kind=='maintenance':
-      stack.enter_context(patch.object(capacity,'device_unavailable',side_effect=lambda device:fault['active']));stack.enter_context(patch.object(worker,'busy',side_effect=lambda conn:fault['active']))
+      stack.enter_context(patch.object(capacity,'device_unavailable',side_effect=lambda device:fault['active']));stack.enter_context(patch.object(worker,'busy',side_effect=lambda conn,device=0,profile=None:fault['active']))
      result=obj.locked_once()
     self.assertEqual(result,state=='preparing');self.assertEqual(calls,['health']);self.assertEqual(self.db.rows[0]['state'],'queued'if state=='queued'else'uncertain');self.assertEqual(self.db.rows[0]['activation_token'],original_token);self.assertFalse(any(type(x)is tuple for x in events))
  def test_maintenance_appearing_during_live_health_cannot_promote_or_start(self):self.check_fault_during_health('maintenance')

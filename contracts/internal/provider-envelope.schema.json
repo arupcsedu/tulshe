@@ -4481,7 +4481,11 @@
             "enum": [
               "text-qwen35-9b",
               "image-flux-klein-pair-edit",
-              "text-qwen38-27b-64k-bf16"
+              "text-qwen38-27b-64k-bf16",
+              "image-flux-klein",
+              "song-acestep15",
+              "video-kandinsky6-lite",
+              "video-kandinsky-native720"
             ],
             "type": "string"
           },
@@ -4572,7 +4576,11 @@
             "enum": [
               "text-qwen35-9b",
               "image-flux-klein-pair-edit",
-              "text-qwen38-27b-64k-bf16"
+              "text-qwen38-27b-64k-bf16",
+              "image-flux-klein",
+              "song-acestep15",
+              "video-kandinsky6-lite",
+              "video-kandinsky-native720"
             ],
             "type": "string"
           }
@@ -4900,7 +4908,11 @@
             "enum": [
               "qwen35-9b-plain-v1",
               "flux-klein-pair-v1",
-              "qwen38-27b-64k-bf16-v1"
+              "qwen38-27b-64k-bf16-v1",
+              "flux-klein-base-v1",
+              "acestep15-song-v1",
+              "kandinsky6-lite-video-v1",
+              "kandinsky6-native720-v1"
             ],
             "type": "string"
           }

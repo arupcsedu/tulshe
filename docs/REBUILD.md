@@ -15,7 +15,7 @@ Internet access is needed for pinned dependencies and container bases.
 
 ```bash
 umask 077
-git clone --branch rebuild-20261205 https://github.com/arupcsedu/tulshe.git
+git clone --branch main https://github.com/arupcsedu/tulshe.git
 cd tulshe
 python3.12 tools/cpu_dev.py bootstrap
 .venv/bin/python tools/cpu_dev.py init --name local
