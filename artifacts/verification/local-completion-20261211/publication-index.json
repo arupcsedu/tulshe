@@ -1,0 +1,208 @@
+{
+  "CPU_checks_passed": {
+    "additional_Maya_option": 32,
+    "browser_javascript": 31,
+    "fake_NVML_python": 5,
+    "portable_verification_memory_only": 38
+  },
+  "Maya_portable_rebuild_executed": false,
+  "Maya_portable_rebuild_native_qualification_inherited": false,
+  "date": "2026-12-11",
+  "files": {
+    "artifacts/verification/local-completion-20261211/concurrent-native-0-4.json": {
+      "bytes": 12782,
+      "sha256": "9b2c350444dedfabec997957f10a93857494ad432b22fa8be7d115f8857f75e8"
+    },
+    "artifacts/verification/local-completion-20261211/maya-toolmetadata-native.json": {
+      "bytes": 4008,
+      "sha256": "11a3fcb12b45d06314107bd6ce2d2fa5efea3f4431a77953089c294bf5a8291c"
+    },
+    "docs/dev/implementation-status.md": {
+      "bytes": 57179,
+      "sha256": "04dbc4d20d95169ea74dcb45800416e44df6f9866e80e8827ccf3a47f085e57f"
+    },
+    "docs/dev/local-completion-20261211.md": {
+      "bytes": 9515,
+      "sha256": "a527bcccf86bb3315f26ab26e6f1cf49ef6473097d9899d5ca689dd1c41df4bb"
+    },
+    "tools/concurrent_native/README.md": {
+      "bytes": 6638,
+      "sha256": "99963f11192f19aea9ba5a1f3ef72d331ec6d0d1fa4102a13f6028f4ee412730"
+    },
+    "tools/concurrent_native/continuation/concurrency_policy.mjs": {
+      "bytes": 10860,
+      "sha256": "64b7972f51b1477a9a71c2f2b0295e5b94cf8d64f26d99efa45c8d9eaa281a0e"
+    },
+    "tools/concurrent_native/continuation/performance_web_main.mjs": {
+      "bytes": 41415,
+      "sha256": "a316745545bf036a2f7181be0c1d6c455d92f9d4acb45837cbd53a2252d7b254"
+    },
+    "tools/concurrent_native/continuation/plan.json": {
+      "bytes": 16936,
+      "sha256": "3d06923f98a10eae960b214df503b6499071ca73c75e453fb9b63d58b8f3a3f1"
+    },
+    "tools/concurrent_native/continuation/test_continuation_policy.mjs": {
+      "bytes": 6885,
+      "sha256": "cfd7ccc703b25cfc04c55c7d99cf074e115b98b3ea5af6c0f9829caf80fff713"
+    },
+    "tools/concurrent_native/device-config.template.json": {
+      "bytes": 356,
+      "sha256": "c26794f4ff5e45893044cb05cca969f7593879025f2b7bdae02b9a439b730efb"
+    },
+    "tools/concurrent_native/nvml_activity.py": {
+      "bytes": 11717,
+      "sha256": "e9e7477870b86b83af12defb84e706703ca391e65345a64aefc8237213c2f49c"
+    },
+    "tools/concurrent_native/original_attempt/concurrency_policy.mjs": {
+      "bytes": 8309,
+      "sha256": "12c12ecb3aee9b92d6dd2d3bc0778c839b7fb6a3887cf17120a8f00f69a51470"
+    },
+    "tools/concurrent_native/original_attempt/performance_web_main.mjs": {
+      "bytes": 40116,
+      "sha256": "f2fe625ece5a7edb25a86bdacab92bd3f94265161bd908dfdb59683985c50913"
+    },
+    "tools/concurrent_native/original_attempt/plan.json": {
+      "bytes": 32739,
+      "sha256": "1785e1e28286918f25c0688d752e5caceb58d195cb4d5c7d5abf1ce640210f4e"
+    },
+    "tools/concurrent_native/original_attempt/test_concurrency_policy.mjs": {
+      "bytes": 10631,
+      "sha256": "f1cca3db7913c432d23e52715e78d7c3fb6b1a69500fd2506e247d76163f8508"
+    },
+    "tools/concurrent_native/source-manifest.json": {
+      "bytes": 2648,
+      "sha256": "ca2e1b1145fd20880305e56cf7223e039f105aa59cc36435ed2b766ff8a2bb86"
+    },
+    "tools/concurrent_native/test_nvml_source.py": {
+      "bytes": 2765,
+      "sha256": "02aa32aae7b4c69c70ae30d329f4d0762aba2c8b5bf52108dac896dadac385e0"
+    },
+    "tools/concurrent_native_verification/README.md": {
+      "bytes": 5182,
+      "sha256": "b8d3598bc459701e44e89ffb09921e079686cf81ddbd01450f7735040aa918f0"
+    },
+    "tools/concurrent_native_verification/decode_combined.py": {
+      "bytes": 7771,
+      "sha256": "b7bc033cf2d0d6c0ab54f504223d1e6e8ad3017d8928be06e9f626fe63cf11c8"
+    },
+    "tools/concurrent_native_verification/qualified-source-refs.json": {
+      "bytes": 555,
+      "sha256": "da340f57b5383705866033598c962f97658ea3f33028f11e91ceccaebaa65521"
+    },
+    "tools/concurrent_native_verification/read_only_helpers.py": {
+      "bytes": 12297,
+      "sha256": "d6420600bbcd68f9c1026baa38bce10da009f0b1e0e1c13afbec02cab075ad0f"
+    },
+    "tools/concurrent_native_verification/source-manifest.json": {
+      "bytes": 3238,
+      "sha256": "39f6f2705952236258485c709404e0528d1b5ab9cd7071a50f863a8da4422408"
+    },
+    "tools/concurrent_native_verification/summarize_combined.py": {
+      "bytes": 11749,
+      "sha256": "355be39d7215537f1d1dc6dbd62570dd739e295acf2364ac441ee98278fe9d3a"
+    },
+    "tools/concurrent_native_verification/summary_helpers.py": {
+      "bytes": 19132,
+      "sha256": "4b402f9895b3cae83573e6b90460c511c30babb2a595e0a5e81931bf39d6420c"
+    },
+    "tools/concurrent_native_verification/test_summarize_combined.py": {
+      "bytes": 1993,
+      "sha256": "bfb206812c9c984bd45a342bc1977f04c78ccf5a087a9c10bcec49111e85f490"
+    },
+    "tools/concurrent_native_verification/test_summary_helpers.py": {
+      "bytes": 5362,
+      "sha256": "48c4d7c1ac8ffe6e505326245961197cab8a79ed6e1c6cefa267ce88d3edb545"
+    },
+    "tools/concurrent_native_verification/test_verify_combined.py": {
+      "bytes": 10664,
+      "sha256": "50c3d5dee04d6aa4df9bd86e22ecca7504b7a2862854f6528a579c50e3011eff"
+    },
+    "tools/concurrent_native_verification/test_verify_main.py": {
+      "bytes": 10014,
+      "sha256": "573feae19b4dc5f599f31a1554dce0d304696e4b0e1a8071abd3892b49e84468"
+    },
+    "tools/concurrent_native_verification/verify_combined.py": {
+      "bytes": 44444,
+      "sha256": "d6546bdf51c75cbe16eae20591c01d6cfa4a007e9c3d15a85ea94be97a75947c"
+    },
+    "tools/concurrent_native_verification/verify_main.py": {
+      "bytes": 36159,
+      "sha256": "e7bbd841fd51306781fa5ef0aa817b48ef71e0de2d47a22c866c781da56dc37a"
+    },
+    "tools/cupti_maya/toolmetadata-option/README.md": {
+      "bytes": 5704,
+      "sha256": "c3830a495c77a5c2769f019db961341dfae77a1e6d24f49f2e61312b90353b22"
+    },
+    "tools/cupti_maya/toolmetadata-option/authentic-tool-fact-v1.json": {
+      "bytes": 1409,
+      "sha256": "72d802a577bf51888a2d2f7a89c263ac30f97714e2f19f16e527e70802ce39e8"
+    },
+    "tools/cupti_maya/toolmetadata-option/build.py": {
+      "bytes": 2168,
+      "sha256": "a544cfd487e5a1df097453e6862fb19216e33a6278a0324677ef30e060dedc74"
+    },
+    "tools/cupti_maya/toolmetadata-option/cpu-rebuild-summary.json": {
+      "bytes": 3475,
+      "sha256": "0acc5e55ecc922449b062d1af85dba61237ed3c144fd590b9afbfa6dd7940e9f"
+    },
+    "tools/cupti_maya/toolmetadata-option/prepare_toolmetadata_overlay.py": {
+      "bytes": 9929,
+      "sha256": "dc03bbf4f37026fa771b214838cb4455967fcb69c696dc603f994903e0296ed2"
+    },
+    "tools/cupti_maya/toolmetadata-option/probe.py": {
+      "bytes": 5064,
+      "sha256": "9e3466dabbf837aa573d6f81f55f384eaf563e61b7772b345d41ca393e0f9dd1"
+    },
+    "tools/cupti_maya/toolmetadata-option/test_build.py": {
+      "bytes": 2048,
+      "sha256": "3d98317367870f3309a13f25ae304d39db69ef341db7760d0d693c3077ef2368"
+    },
+    "tools/cupti_maya/toolmetadata-option/test_probe.py": {
+      "bytes": 6473,
+      "sha256": "561d7cbaff5fec479302fabde1c1393a22cc576dc7a9d3e5088e210ee3c6a7ae"
+    },
+    "tools/cupti_maya/toolmetadata-option/test_tool_version_facade.py": {
+      "bytes": 6168,
+      "sha256": "b2a53b6616db88fb34d21519a3d2f046f954bcfdd1af344d8e33f77fe7ad1bd3"
+    },
+    "tools/cupti_maya/toolmetadata-option/test_toolmetadata_overlay.py": {
+      "bytes": 7133,
+      "sha256": "042e640d8eb23c8ec47b56641d2e13bb4acf58a243982888c6ca2244d3394ebd"
+    },
+    "tools/cupti_maya/toolmetadata-option/tool_version_facade.py": {
+      "bytes": 6347,
+      "sha256": "7262e9f5fcddf9b7ff32fd78eec1194f808fa7f14b01c3f4015162a58b3eb2ce"
+    }
+  },
+  "native_result_scope": {
+    "Maya_observer_capture_accepted": false,
+    "Maya_stock_audio_on_gpu0": "completed_and_fully_decoded",
+    "actual_operating_cost": null,
+    "exact_simultaneous_kernels_verified": false,
+    "ordinary_web_concurrent_pairs_completed": 1,
+    "ordinary_web_jobs_completed": 3,
+    "original_client_guard_refusal_preserved": true,
+    "per_request_GPU_time": null
+  },
+  "new_source_or_result_payloads_contain_private_credentials_device_identities_database_rows_Docker_environments_SDKs_models_binaries_media_or_traces": false,
+  "physical_gpus": [
+    0,
+    4
+  ],
+  "privacy_scan_scope": "Complete new source/result files and added lines of existing documentation; historical documentation retained",
+  "private_proof_sha256": {
+    "Maya_independent_outcome": "698b17da4fdb9d60a33731f0c6b93adef25dedb23084e49310b6ce3a910e96cf",
+    "Maya_public_source_audit": "499dfb04106bd9a4238da7ecc913abead53ce9bbd5ee3a20d049f95036830e62",
+    "Maya_root_audio": "1f115ecf2e2fb59037654c23b46982cc3059028e4ea02bc20d70b599c6dac330",
+    "concurrency_SQL": "eef6fa2abbe941e2a828c5e41dcda6a98a0035212e0770a25cb67053a1a0c449",
+    "concurrency_independent_63_check_audit": "f51d9c777d8f790323dde4ae9cda33e8bcc6b0b5c6182710cd88f8a8e5442f9b",
+    "concurrency_summary": "b73387594890df90c908b765425ac16295c2b35786bc1b9a7c78dd93bfad5ba7",
+    "concurrency_two_CPU_decodes": "e4290b4b0750b55947de8a16f205942e14bcaf7c33031699f31b39f998f6ef15"
+  },
+  "schema_version": "tulshe-maya-concurrency-publication-v1",
+  "source_manifest_sha256": {
+    "browser": "ca2e1b1145fd20880305e56cf7223e039f105aa59cc36435ed2b766ff8a2bb86",
+    "portable_verification": "39f6f2705952236258485c709404e0528d1b5ab9cd7071a50f863a8da4422408"
+  },
+  "verified_run_parent_head": "f5ac7fc510a9860f0dd0172b3f2d1ea2937b24e4"
+}

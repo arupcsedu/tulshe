@@ -1,0 +1,12 @@
+{
+  "schema_version": "tulshe-concurrent-device-config-v1",
+  "owner": "ROOT_NEW_32_HEX_SAMPLER_OWNER",
+  "clock_id": "ROOT_CURRENT_HOST_BOOT_ID",
+  "expected_devices": {
+    "0": "ROOT_APPROVED_FULL_PHYSICAL_GPU0_UUID",
+    "4": "ROOT_APPROVED_FULL_PHYSICAL_GPU4_UUID"
+  },
+  "maximum_seconds": 1800,
+  "interval_seconds": 0.25,
+  "gate_ttl_seconds": 2
+}

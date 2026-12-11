@@ -1,0 +1,72 @@
+{
+  "actual_native_GPU_model_SQL_Docker_decode_sampler_network_or_admission_calls_for_portability": 0,
+  "actual_operating_cost": null,
+  "exact_simultaneous_kernel_claim": false,
+  "files": {
+    "README.md": {
+      "bytes": 5182,
+      "sha256": "b8d3598bc459701e44e89ffb09921e079686cf81ddbd01450f7735040aa918f0"
+    },
+    "decode_combined.py": {
+      "bytes": 7771,
+      "sha256": "b7bc033cf2d0d6c0ab54f504223d1e6e8ad3017d8928be06e9f626fe63cf11c8"
+    },
+    "qualified-source-refs.json": {
+      "bytes": 555,
+      "sha256": "da340f57b5383705866033598c962f97658ea3f33028f11e91ceccaebaa65521"
+    },
+    "read_only_helpers.py": {
+      "bytes": 12297,
+      "sha256": "d6420600bbcd68f9c1026baa38bce10da009f0b1e0e1c13afbec02cab075ad0f"
+    },
+    "summarize_combined.py": {
+      "bytes": 11749,
+      "sha256": "355be39d7215537f1d1dc6dbd62570dd739e295acf2364ac441ee98278fe9d3a"
+    },
+    "summary_helpers.py": {
+      "bytes": 19132,
+      "sha256": "4b402f9895b3cae83573e6b90460c511c30babb2a595e0a5e81931bf39d6420c"
+    },
+    "test_summarize_combined.py": {
+      "bytes": 1993,
+      "sha256": "bfb206812c9c984bd45a342bc1977f04c78ccf5a087a9c10bcec49111e85f490"
+    },
+    "test_summary_helpers.py": {
+      "bytes": 5362,
+      "sha256": "48c4d7c1ac8ffe6e505326245961197cab8a79ed6e1c6cefa267ce88d3edb545"
+    },
+    "test_verify_combined.py": {
+      "bytes": 10664,
+      "sha256": "50c3d5dee04d6aa4df9bd86e22ecca7504b7a2862854f6528a579c50e3011eff"
+    },
+    "test_verify_main.py": {
+      "bytes": 10014,
+      "sha256": "573feae19b4dc5f599f31a1554dce0d304696e4b0e1a8071abd3892b49e84468"
+    },
+    "verify_combined.py": {
+      "bytes": 44444,
+      "sha256": "d6546bdf51c75cbe16eae20591c01d6cfa4a007e9c3d15a85ea94be97a75947c"
+    },
+    "verify_main.py": {
+      "bytes": 36159,
+      "sha256": "e7bbd841fd51306781fa5ef0aa817b48ef71e0de2d47a22c866c781da56dc37a"
+    }
+  },
+  "original_qualified_proofs_unchanged": true,
+  "per_request_GPU_time": null,
+  "portability_changes": {
+    "bookends": "Qualified exactone full hash match up to at most six Mounts ordering; rawGET/actualhash retained separately.",
+    "database_identity": "Explicit expected system identifier; same loopback role/database/port and read-only transaction.",
+    "decoder": "Explicit pinned local runtime and image identity; unchanged offline bounded CPU behavior.",
+    "initial_wallet": "Explicit actual baseline balance, minimum500; no grants. Final charge/delta checks preserved.",
+    "original_partial_evidence": "Explicit original closed raw/input/journal/source/plan SHA pins; no embedded host-specific artifact paths.",
+    "project_evidence_runtime_paths": "Explicit CLI arguments; scoped canonical private paths.",
+    "source_helpers": "Only required frozen read-only functions extracted; historical capture/verify/main commands excluded."
+  },
+  "portable_source_changes_native_requalified": false,
+  "private_configs_credentials_evidence_or_original_media_included": false,
+  "private_path_runtime_secret_database_system_id_host_boot_GPU_UUID_scan_passed": true,
+  "qualified_sources": "qualified-source-refs.json",
+  "schema_version": "tulshe-concurrent-native-portable-verification-sources-v1",
+  "synthetic_CPU_tests_passed": 38
+}

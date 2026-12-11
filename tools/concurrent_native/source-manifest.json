@@ -1,0 +1,72 @@
+{
+  "actual_cost": null,
+  "continuation_runtime_source_packet_sha256": "2fee52d5a606343dc7f8938297d3e06bc0e1591d9d519dd930f1e68f63df2cf0",
+  "cpu_tests": {
+    "browser_or_sampler_started": false,
+    "javascript_passed": 31,
+    "python_fake_passed": 5
+  },
+  "exact_runtime_source_copies": true,
+  "exact_simultaneous_kernels_proven": false,
+  "files": {
+    "README.md": {
+      "sha256": "99963f11192f19aea9ba5a1f3ef72d331ec6d0d1fa4102a13f6028f4ee412730",
+      "size_bytes": 6638
+    },
+    "continuation/concurrency_policy.mjs": {
+      "sha256": "64b7972f51b1477a9a71c2f2b0295e5b94cf8d64f26d99efa45c8d9eaa281a0e",
+      "size_bytes": 10860
+    },
+    "continuation/performance_web_main.mjs": {
+      "sha256": "a316745545bf036a2f7181be0c1d6c455d92f9d4acb45837cbd53a2252d7b254",
+      "size_bytes": 41415
+    },
+    "continuation/plan.json": {
+      "sha256": "3d06923f98a10eae960b214df503b6499071ca73c75e453fb9b63d58b8f3a3f1",
+      "size_bytes": 16936
+    },
+    "continuation/test_continuation_policy.mjs": {
+      "sha256": "cfd7ccc703b25cfc04c55c7d99cf074e115b98b3ea5af6c0f9829caf80fff713",
+      "size_bytes": 6885
+    },
+    "device-config.template.json": {
+      "sha256": "c26794f4ff5e45893044cb05cca969f7593879025f2b7bdae02b9a439b730efb",
+      "size_bytes": 356
+    },
+    "nvml_activity.py": {
+      "sha256": "e9e7477870b86b83af12defb84e706703ca391e65345a64aefc8237213c2f49c",
+      "size_bytes": 11717
+    },
+    "original_attempt/concurrency_policy.mjs": {
+      "sha256": "12c12ecb3aee9b92d6dd2d3bc0778c839b7fb6a3887cf17120a8f00f69a51470",
+      "size_bytes": 8309
+    },
+    "original_attempt/performance_web_main.mjs": {
+      "sha256": "f2fe625ece5a7edb25a86bdacab92bd3f94265161bd908dfdb59683985c50913",
+      "size_bytes": 40116
+    },
+    "original_attempt/plan.json": {
+      "sha256": "1785e1e28286918f25c0688d752e5caceb58d195cb4d5c7d5abf1ce640210f4e",
+      "size_bytes": 32739
+    },
+    "original_attempt/test_concurrency_policy.mjs": {
+      "sha256": "f1cca3db7913c432d23e52715e78d7c3fb6b1a69500fd2506e247d76163f8508",
+      "size_bytes": 10631
+    },
+    "test_nvml_source.py": {
+      "sha256": "02aa32aae7b4c69c70ae30d329f4d0762aba2c8b5bf52108dac896dadac385e0",
+      "size_bytes": 2765
+    }
+  },
+  "original_runtime_source_packet_sha256": "75ec257ff95d6b92ce3be8da4637724a3acc9369392126bf975f678505403439",
+  "privacy_scan": {
+    "binary_files": 0,
+    "credentials_or_keys": 0,
+    "finite_source_whitelist": true,
+    "machine_absolute_paths": 0,
+    "private_runtime_evidence": 0,
+    "real_device_UUIDs": 0
+  },
+  "schema_version": "tulshe-concurrent-native-portable-source-v1",
+  "source_only": true
+}

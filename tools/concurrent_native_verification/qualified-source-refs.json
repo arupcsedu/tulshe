@@ -1,0 +1,8 @@
+{
+  "frozen_SQL_helper_sha256": "a275f5c2d39d5dea2a1fd68f994d57239956506172dd1facc49bf0468f866423",
+  "portable_helper_sha256": "d6420600bbcd68f9c1026baa38bce10da009f0b1e0e1c13afbec02cab075ad0f",
+  "qualified_decoder_sha256": "cf5a76b8aff978d1f08441e21fdb9865b26ef6bb1c393329add012bb4ca4e5a5",
+  "qualified_summary_sha256": "3fa024bb342d4c9691c5100d7b628b3b098e879bedf6f6f65d5d744147fde2df",
+  "qualified_verifier_sha256": "29d9b20d2894fafc88fdc3fc553675961734dcfd3f787cd987afd91289a87d82",
+  "source_only_portability_changes_native_requalified": false
+}
