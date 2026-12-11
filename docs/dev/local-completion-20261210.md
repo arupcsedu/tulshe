@@ -49,6 +49,14 @@ tools and independent parsers. Their combined 318 CPU tests and actual CPU
 rebuilds passed. SDKs, generated binaries, credentials and private raw captures
 are excluded from Git. A rebuild must earn its own native qualification.
 
+A separate two-kernel Driver shutdown control also passed on A100 4. Its
+ordinary `atexit` readback advanced from one to two, and CUPTI closed the capture
+after observing Driver shutdown, with zero drops. Video was restored and GPU 0
+was preserved. The [portable shutdown source](../../tools/cupti_shutdown/README.md)
+passed 146 CPU tests and a fresh compile-only rebuild. See the
+[scoped source and control evidence](../../artifacts/verification/local-completion-20261210/cupti-shutdown-source-rebuild.json).
+This fixed control establishes no whole-model request or cost measurement.
+
 Native-host database/preparation checks and the canonical 64K controller profile
 also passed. Main has 901 jobs, 40 migration rows and 17 healthy services after
 these completed campaigns, with no held credits or financial invariant errors.

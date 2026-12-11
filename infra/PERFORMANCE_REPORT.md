@@ -345,3 +345,19 @@ when an ELF-finalizer Driver call returned `CUDA_ERROR_DEINITIALIZED` (4).
 This source publication does not qualify full-request GPU time, a model request
 or actual operating cost. The separate shutdown-control work remains distinct.
 The running application and native deployment were not changed.
+
+## Driver shutdown control source
+
+The [portable shutdown control](../tools/cupti_shutdown/README.md) tests two
+known Driver kernels, including an ordinary `atexit` witness. The original
+native control on A100 4 passed both readbacks and zero-loss collection; its
+214,432 ns kernel union was closed with CUPTI after observing Driver status 4.
+GPU 0 was preserved and video was restored. This is a fixed control rather than
+a stock-model request measurement.
+
+The published source passed 146 CPU tests and a fresh compile-only rebuild.
+The [publication evidence](../artifacts/verification/local-completion-20261210/cupti-shutdown-source-rebuild.json)
+records the original native scope separately from that new build. Twelve
+calibrated C/H files are unchanged; one public copy removes 27 blank-line spaces,
+with exact hashes recorded. No rebuilt output was executed or native-qualified.
+Actual costs and full model-request timing remain unqualified.

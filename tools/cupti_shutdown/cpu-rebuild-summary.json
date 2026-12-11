@@ -1,0 +1,55 @@
+{
+  "actual_fiat_cost": null,
+  "application_deployment_changed": false,
+  "compile_only": {
+    "build_id": "b132771ce40f5a43e4c519e721a6e1d2d5d6295a27fa5baa7f6ce6c1da0f9ce7",
+    "build_manifest_sha256": "32db038630af30e1bf0268432c6539bd95b692c9609b327a8cfea5fe83b2b006",
+    "cuda_library_loads": 0,
+    "gpu_calls": 0,
+    "outputs": {
+      "libtulshe_shutdown_capture.so": {
+        "maximum_glibc": "2.33",
+        "mode_octal": "0600",
+        "sha256": "38f7c0786d6908cc4a924aa515e7c43ea81ae555aeb6059b57606eeb2f705361"
+      },
+      "shutdown_control": {
+        "maximum_glibc": "2.34",
+        "mode_octal": "0700",
+        "sha256": "455faa1b0d8963bdef3ce4271eca3f48236aec2a323928dd54f44a52d53ff941"
+      }
+    },
+    "outputs_executed": false,
+    "source_sha256": "a06a9a515b6add69a13c3e5821ea9b7d2e879350ebbab43ca54674f23dcaa0db"
+  },
+  "cpu_test_methods": 146,
+  "fresh_public_build_native_qualified": false,
+  "full_request_kernel_time_established": false,
+  "model_request_qualified": false,
+  "passed": true,
+  "private_original_calibrated_source_unchanged": true,
+  "public_c_h_files_byte_exact": 12,
+  "public_c_h_files_only_blankline_whitespace_changed": 1,
+  "public_normalization_map_sha256": "147bbc0c1342e9464827f085649b1e8672eece989349c188a2cb34b8fb5cdd97",
+  "public_normalization_removed_bytes": 27,
+  "schema_version": "portable-driver-shutdown-cpu-rebuild-v1",
+  "suites": [
+    {
+      "log_sha256": "10cb97305f892f738df37917db981659ef55c9ec7e4749360402501b8fa4d94d",
+      "methods": 101,
+      "passed": true,
+      "suite": "independent"
+    },
+    {
+      "log_sha256": "48a6c2d4dcc5ba6efb440081fd7868396ba31b75811404371ad4ce8dbd73454c",
+      "methods": 34,
+      "passed": true,
+      "suite": "calibrator"
+    },
+    {
+      "log_sha256": "ca7638bae9a4744e19c5dee6b7fcabe859ee05543da54bf09e45095a4ab6b35d",
+      "methods": 11,
+      "passed": true,
+      "suite": "collector-portability"
+    }
+  ]
+}

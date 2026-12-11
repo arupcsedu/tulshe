@@ -1,0 +1,46 @@
+{
+  "schema_version": "portable-cupti-shutdown-source-publication-v1",
+  "source_directory": "tools/cupti_shutdown",
+  "source_files_added": 29,
+  "cpu_test_methods_passed": 146,
+  "cpu_test_groups": {
+    "independent_numeric_and_full_verifier": 101,
+    "fake_driver_actual_elf_lifecycle": 34,
+    "collector_and_portability": 11
+  },
+  "fresh_cpu_build": {
+    "build_id": "b132771ce40f5a43e4c519e721a6e1d2d5d6295a27fa5baa7f6ce6c1da0f9ce7",
+    "source_sha256": "a06a9a515b6add69a13c3e5821ea9b7d2e879350ebbab43ca54674f23dcaa0db",
+    "manifest_sha256": "8c8f911e4133371470b9812485ebfc8e3e908b4b037102142dd2b6db1c8b937b",
+    "maximum_glibc_requirement": "2.34",
+    "gpu_calls": 0,
+    "outputs_executed": false,
+    "native_qualified": false
+  },
+  "original_native_control": {
+    "physical_gpu": 4,
+    "preserved_gpu": 0,
+    "kernel_events": 2,
+    "kernel_interval_union_ns": 214432,
+    "main_readback": 1,
+    "ordinary_atexit_readback": 2,
+    "driver_shutdown_status": 4,
+    "dropped_records": 0,
+    "independent_reconciliation_sha256": "5dabcaee99223a870cfd196f3a2331692847d3c585e24c80367a5705c678fb75",
+    "video_restored": true,
+    "full_request_kernel_time_established": false
+  },
+  "source_normalization": {
+    "calibrated_files_unchanged": 12,
+    "public_early_source_blankline_spaces_removed": 27,
+    "public_verifier_final_blank_lines_removed": 1,
+    "public_verifier_before_sha256": "8eff293d739a618b8a1aaad24a66595d5911b3010b48732b04e86cf55147185a",
+    "public_verifier_after_sha256": "1696066e10cdd7db9ba31f5fce44cb45799e00d19d3c858f1e0c00d9fde15af7",
+    "private_originals_preserved": true,
+    "mapping_file": "tools/cupti_shutdown/calibrated-source.json"
+  },
+  "application_deployment_changed": false,
+  "model_request_qualified": false,
+  "actual_fiat_cost": null,
+  "scope": "Source-only rebuild and fixed two-kernel native shutdown control. No SDK, binaries, credentials, private captures or resource operator are published. A new build requires its own native qualification."
+}

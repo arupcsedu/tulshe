@@ -1,0 +1,57 @@
+{
+  "actual_fiat_cost": null,
+  "atexit_readback": 2,
+  "buffer_completions": 1,
+  "contains_private_material": false,
+  "contexts_created": 1,
+  "contexts_destroyed": 1,
+  "driver_enqueue_calls": 2,
+  "driver_probe": {
+    "api": "cuCtxGetCurrent",
+    "dead_driver_cuda_sync_or_reset_attempted": false,
+    "expected_status": 4,
+    "observed_status": 4
+  },
+  "dropped_total": 0,
+  "evidence_hashes": {
+    "capture_sha256": "39c912c1b7713564d28dd453fe419e1347da59c00ff4d7d4e97d15b11c460967",
+    "restoration_sha256": "b10d86d502e24e749672939f58a1a6b91879fade9956b07d69f094900352e569",
+    "root_outcome_sha256": "150e6f63164726149496031cd83551ae48f08cbe4ecf295b2ed1d9bf14c037b5",
+    "saved_verification_sha256": "142a2db27da163e9f14c3fa8f228f605678b2287682719b786de11da01401af3",
+    "source_sha256": "bee2ba4bf6373c5da554ada4772c61fa8b158365fb633e2f802042bc7649c2d1"
+  },
+  "executions": 1,
+  "final_drop_reads": 3,
+  "fresh_public_build_native_qualified": false,
+  "full_request_kernel_time_established": false,
+  "graphs": 0,
+  "hardware_family": "NVIDIA A100",
+  "independent_reconciliation_sha256": "5dabcaee99223a870cfd196f3a2331692847d3c585e24c80367a5705c678fb75",
+  "kernel_duration_sum_ns": 214432,
+  "kernel_events": 2,
+  "main_readback": 1,
+  "model_request_qualified": false,
+  "passed": true,
+  "physical_gpu0_preserved": true,
+  "physical_gpu_used": 4,
+  "qualified_control_kernel_union_ns": 214432,
+  "restoration": {
+    "gpu0_unchanged": true,
+    "owned_fences_retired": true,
+    "video_gpu4_ready": true
+  },
+  "root_outcome": {
+    "drained": true,
+    "exit_code": 0,
+    "oom_killed": false,
+    "timed_out": false
+  },
+  "runtime_enqueues": 0,
+  "schema_version": "sanitized-driver-shutdown-control-acceptance-v1",
+  "scope": "One fixed Driver-only main-plus-ordinary-atexit lifecycle control. No Torch, Maya, application model or full stock-request qualification.",
+  "sdk": {
+    "cupti": "12.8.90",
+    "driver_api_version_observed": 13000,
+    "header_api_version": 26
+  }
+}
