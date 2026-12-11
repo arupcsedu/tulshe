@@ -34,8 +34,26 @@ and no audio. Its separate 993-kernel trace had zero drops and a 16,205,160 ns
 interval union. It did not resolve the model failure. Both actual attempts remain
 failed; the interrupted preparation contributed no inference. The text service,
 then-current foreign services and financial bookends were reconciled after each
-restoration. A distinct diagnostic derivative is being prepared to record bounded
-errno and hashed frame metadata without messages, locals or prompt content.
+restoration.
+
+A third, separate diagnostic attempt recorded errno 1 and 24 hashed frames,
+with no audio. Joining those frames to the authenticated installed source
+identified PTXAS version discovery: Triton resolves its tool descriptor, invokes
+`subprocess.check_output([path, '--version'])`, and CPython's `_fork_exec` raises
+`PermissionError` under the retained process restriction. This establishes the
+third attempt's fault location; it does not retrospectively establish the first
+two failures' causes or prove a compiler-cache miss. Its 993-kernel partial trace
+has a 16,231,202 ns union and zero drops. The original text service was restored;
+the video and foreign service configurations and epochs, financial counts and
+wallet remained unchanged. See the
+[diagnostic outcome](../../artifacts/verification/local-completion-20261211/maya-diagnostic-failure.json).
+
+The [optional diagnostic source](../../tools/cupti_maya/diagnostic-option/README.md)
+is rebuildable separately. Its 54 additional CPU tests and fresh compile-only
+rebuild passed. It emits bounded errno and hashed code metadata without exception
+messages, arguments, locals, paths or prompt content. The 430-test baseline remains
+unchanged. Authentic tool metadata must be obtained before testing a version-query
+cache; subprocess and compiler restrictions remain in force.
 
 Completed model output and kernel timing remain pending their own native
 result. Actual costs, independent human evaluations, broader approved training

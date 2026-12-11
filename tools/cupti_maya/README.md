@@ -70,6 +70,11 @@ The synthetic numeric fixture is generated inside Python source. It has a fake a
 
 ## Native boundary
 
+The [optional failure diagnostic](diagnostic-option/README.md) adds bounded errno
+and hashed traceback metadata to the existing child-error result. Its 54 CPU
+tests are separate from the unchanged 430-method baseline. Its source generator
+and compile-only builder retain fresh identities and no inherited native pass.
+
 A new native campaign requires separate review of source calibration, actual hardware identity, exclusive physical-device custody, canonical admission/controller/poison handoff, immutable code/input/assets, approved read-only weights, a private writable cache clone, finite resource limits and original one-shot acknowledgements. The child acquires its own canonical GPU 0 lock after the parent releases its OFD; the parent retains controller/admission/poison custody and may reacquire only after a known terminal state and GPU drain. Preserve GPU 4 and unrelated workloads throughout. No resource-lifecycle operator is included in this public package.
 
 The model-associated union includes initialization and cleanup enqueues and separately identifies the diagnostic witness. It does not establish whole-process or total physical GPU work. A valid numeric receipt alone does not establish audio quality, deployment acceptance, invoices, PUE or actual cost. Model-native outcome acceptance remains separate from this CPU rebuild summary. The first actual private model attempt failed with `PermissionError` and produced no audio; its clean partial kernel trace does not qualify a completed model request. See the [preserved failure evidence](../../artifacts/verification/local-completion-20261211/maya-permission-failure.json).

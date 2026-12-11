@@ -419,3 +419,14 @@ configuration experiments retain separate outcomes and denominators.
 The later explicit-driver-path configuration also failed without audio; its
 separate 993-kernel trace had a 16,205,160 ns union and zero drops. Both actual
 model starts remain failed, with two restored financial/resource bookends.
+
+The subsequent [diagnostic attempt](../artifacts/verification/local-completion-20261211/maya-diagnostic-failure.json)
+also failed without audio. Its 993-kernel partial trace had a 16,231,202 ns union
+and zero drops. Bounded errno/hashed-frame metadata joined to authenticated
+installed source identifies PTXAS version discovery calling `_fork_exec` under
+the process restriction. This establishes this attempt's fault location, with
+no retrospective claim about the first two failures or a compiler-cache miss.
+The original text service was restored, video and foreign services retained their
+epochs/configurations, and financial bookends matched. The additive diagnostic
+source passed 54 CPU tests and a compile-only rebuild; it establishes no completed
+model result, completed-request timing or actual operating cost.
