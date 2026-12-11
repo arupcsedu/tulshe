@@ -1,0 +1,181 @@
+{
+  "compilation_source_files": {
+    "build.py": {
+      "repository_path": "tools/cupti_maya/build.py",
+      "sha256": "b70e0d5bc1f80b44cb91ec889c975d3523aedc3391b1b3a7a43ed6c287a926fa"
+    },
+    "collector.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/collector_v5.c",
+      "sha256": "3a77adbd904fe607a5b5eb30b47792c085857370f53f892d0cb8655e2e3364eb"
+    },
+    "collector.h": {
+      "repository_path": "tools/cupti_maya/collector.h",
+      "sha256": "5d208504ba4b2499155661b730f567baabeb6b296a243bf099e47f0037494e99"
+    },
+    "creator_provenance.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/creator_provenance_v5.c",
+      "sha256": "18d6838980dd695e1aef2cd284404d749efc037a2899a8c86b6cdbf2e81725a9"
+    },
+    "creator_provenance.h": {
+      "repository_path": "tools/cupti_maya/creator_provenance.h",
+      "sha256": "7e939d85c4cd69294e28f5d2262328da4bee7c6fd382776050df9835e744ee18"
+    },
+    "diagnostic-option/build.py": {
+      "repository_path": "tools/cupti_maya/diagnostic-option/build.py",
+      "sha256": "31b1aa61fe99f5cc6afc71ad8e389de45a1b0e813ba8a08baaea604534bf4085"
+    },
+    "diagnostic-option/failure_diagnostic.py": {
+      "repository_path": "tools/cupti_maya/diagnostic-option/failure_diagnostic.py",
+      "sha256": "73efe126aecf2b8ebb5eb66b4104a176dd13cb4a9e84b44ae2ae0d8c4dc0df0d"
+    },
+    "diagnostic-option/prepare_diagnostic_overlay.py": {
+      "repository_path": "tools/cupti_maya/diagnostic-option/prepare_diagnostic_overlay.py",
+      "sha256": "66848dfe325dbcbfc430aba61b9acb45913072c6d3df675a6dcfbc2a28108c16"
+    },
+    "diagnostic.c": {
+      "repository_path": "tools/cupti_maya/diagnostic.c",
+      "sha256": "f592e1f53bbae4002126ae44c79f359c9f4a2ad4e13e8829e511185818cd3fae"
+    },
+    "diagnostic.h": {
+      "repository_path": "tools/cupti_maya/diagnostic.h",
+      "sha256": "bb7f3b0a1122781c32fb599f32ef4efe11d2590eafdc5540c289694b42411a05"
+    },
+    "early_capture.c": {
+      "repository_path": "tools/cupti_maya/early_capture.c",
+      "sha256": "a5e9e981b4780eead2ccebf59b3fc5accdbec2a5f4770d9f1bcfb77929e8a5f8"
+    },
+    "extended-launch-option/build_v5.py": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/build_v5.py",
+      "sha256": "2cca3371f9507de87d1ffedce4f299192dec67f947c38b5970973941de2aed28"
+    },
+    "extended-launch-option/collector_v5.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/collector_v5.c",
+      "sha256": "3a77adbd904fe607a5b5eb30b47792c085857370f53f892d0cb8655e2e3364eb"
+    },
+    "extended-launch-option/creator_provenance_v5.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/creator_provenance_v5.c",
+      "sha256": "18d6838980dd695e1aef2cd284404d749efc037a2899a8c86b6cdbf2e81725a9"
+    },
+    "extended-launch-option/native_control_v5.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/native_control_v5.c",
+      "sha256": "e3734679a0b52bbfd6a5906a45bcfabb39b7ccd0cb723e94fbd3f885d20ed7f7"
+    },
+    "extended-launch-option/source_authority_v5.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/source_authority_v5.c",
+      "sha256": "b2b1475ec6d6ea72b5e06ff9541e7c6bec8bf7910d6f67fb7de8ef691c998496"
+    },
+    "extended-launch-option/source_authority_v5.h": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/source_authority_v5.h",
+      "sha256": "0210c470d05c31c5b034d07d47fd29ea4685d3cb59fed64ef21d547bb064f099"
+    },
+    "fixtures/late_witness.c": {
+      "repository_path": "tools/cupti_maya/fixtures/late_witness.c",
+      "sha256": "08213ae78b23bf93d25b22fbf995c83f639a725f4103532ab651611a979858bc"
+    },
+    "fixtures/late_witness.h": {
+      "repository_path": "tools/cupti_maya/fixtures/late_witness.h",
+      "sha256": "9f50f41bdfd4a536901dee36f3dc417aa9c34ca5063fc2f9e2a9437013a22ce7"
+    },
+    "input-cpu/input_custody.c": {
+      "repository_path": "tools/cupti_maya/input-cpu/input_custody.c",
+      "sha256": "2e6e097a6e3de81985016c059c4ecea49d7f864a3b96d4593210f5cc838c2091"
+    },
+    "input-cpu/input_custody.h": {
+      "repository_path": "tools/cupti_maya/input-cpu/input_custody.h",
+      "sha256": "a5d62012b159bcf2768dd25c3ea604c096823db2e8f955441be975543874cf43"
+    },
+    "native_entry.c": {
+      "repository_path": "tools/cupti_maya/native_entry.c",
+      "sha256": "82675cb11b77ba3f453a7e8039abf6636003e77186e3d854a677b175f49a57af"
+    },
+    "numeric_map.h": {
+      "repository_path": "tools/cupti_maya/numeric_map.h",
+      "sha256": "87cc13dc64dd8d04840734f9a6e5af96e899b3a952bde24404ab7d56a81d4775"
+    },
+    "prepare_overlay.py": {
+      "repository_path": "tools/cupti_maya/prepare_overlay.py",
+      "sha256": "41bd29e989efe7ad62f4e3441b0b5935af1e991de84c470e71b00a2025b91627"
+    },
+    "process_scope.c": {
+      "repository_path": "tools/cupti_maya/process_scope.c",
+      "sha256": "5deb9729721d316b6da1e64f4041c4d6aa9c0d9e2d9773c96f4f24b23e6e4bc4"
+    },
+    "process_scope.h": {
+      "repository_path": "tools/cupti_maya/process_scope.h",
+      "sha256": "3d3dbb1f20eacb8c686be8862fa9ae6aba5c38824cde0ecd71f3ee5568457f0d"
+    },
+    "request_capture.h": {
+      "repository_path": "tools/cupti_maya/request_capture.h",
+      "sha256": "bdb53a40f0c1cf532c74b2e6174661709b93a2e3a7aa2cfb90260ffb9b57a104"
+    },
+    "request_index.c": {
+      "repository_path": "tools/cupti_maya/request_index.c",
+      "sha256": "250c33ca004afc4eb70f8b99a72cc3c5d187341e2c98e2fdcddf8859d977b74c"
+    },
+    "request_index.h": {
+      "repository_path": "tools/cupti_maya/request_index.h",
+      "sha256": "3366c39a659ca6da3ca08c78dbefe803460d2e15dfa8622113b7f855c20a1b29"
+    },
+    "resource_nodes.c": {
+      "repository_path": "tools/cupti_maya/resource_nodes.c",
+      "sha256": "38857c9f30bff30e0137cac924506fc638782326d99942ecfe82261e2daf6d23"
+    },
+    "resource_nodes.h": {
+      "repository_path": "tools/cupti_maya/resource_nodes.h",
+      "sha256": "ea56d33b2f148f53a7811b31d538b3e80b23553c8a2a196193187172744309ce"
+    },
+    "source_authority.c": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/source_authority_v5.c",
+      "sha256": "b2b1475ec6d6ea72b5e06ff9541e7c6bec8bf7910d6f67fb7de8ef691c998496"
+    },
+    "source_authority.h": {
+      "repository_path": "tools/cupti_maya/extended-launch-option/source_authority_v5.h",
+      "sha256": "0210c470d05c31c5b034d07d47fd29ea4685d3cb59fed64ef21d547bb064f099"
+    },
+    "source_pin_preflight.c": {
+      "repository_path": "tools/cupti_maya/source_pin_preflight.c",
+      "sha256": "f924e13795b6abf04d4c7732e58c040bf26fc56c6cdf9d082c3c0314a7b9279b"
+    },
+    "stock-source-inputs.json": {
+      "repository_path": "tools/cupti_maya/stock-source-inputs.json",
+      "sha256": "65f047995c861fde36269e27b0d12e666bdd05084c8ab80531d69a4d978debd0"
+    },
+    "toolmetadata-option/authentic-tool-fact-v1.json": {
+      "repository_path": "tools/cupti_maya/toolmetadata-option/authentic-tool-fact-v1.json",
+      "sha256": "72d802a577bf51888a2d2f7a89c263ac30f97714e2f19f16e527e70802ce39e8"
+    },
+    "toolmetadata-option/build.py": {
+      "repository_path": "tools/cupti_maya/toolmetadata-option/build.py",
+      "sha256": "a544cfd487e5a1df097453e6862fb19216e33a6278a0324677ef30e060dedc74"
+    },
+    "toolmetadata-option/prepare_toolmetadata_overlay.py": {
+      "repository_path": "tools/cupti_maya/toolmetadata-option/prepare_toolmetadata_overlay.py",
+      "sha256": "dc03bbf4f37026fa771b214838cb4455967fcb69c696dc603f994903e0296ed2"
+    },
+    "toolmetadata-option/probe.py": {
+      "repository_path": "tools/cupti_maya/toolmetadata-option/probe.py",
+      "sha256": "9e3466dabbf837aa573d6f81f55f384eaf563e61b7772b345d41ca393e0f9dd1"
+    },
+    "toolmetadata-option/tool_version_facade.py": {
+      "repository_path": "tools/cupti_maya/toolmetadata-option/tool_version_facade.py",
+      "sha256": "7262e9f5fcddf9b7ff32fd78eec1194f808fa7f14b01c3f4015162a58b3eb2ce"
+    }
+  },
+  "independent_executable_source_pins": {
+    "tools/cupti_control/receipt.py": "a8439230f76f754ee037ab7719fa8676bcee6c013fc97a0ec6d9439514578048",
+    "tools/cupti_maya/extended-launch-option/independent/calibration_verification_v2.py": "f83c0e39ea3804e9eeb7d78195b1b2a7879965a7e46dded1b6952ac7a819dd3f",
+    "tools/cupti_maya/extended-launch-option/independent/calibration_verification_v4b.py": "24bb02af9f25c235041978fffed547b142a2f4dc94e9314574b1c2a95ea62822",
+    "tools/cupti_maya/extended-launch-option/independent/calibration_verification_v5.py": "ffc548fd68f25756b756bc2215007863a815a327972763805448c605a8d460ce",
+    "tools/cupti_maya/extended-launch-option/independent/extended_numeric.py": "3af35c97d742dfca4ec7e7fbcfb566e1febf960ad100d273c0f2ac42b73e264c",
+    "tools/cupti_maya/extended-launch-option/independent/extended_numeric_v5.py": "42f4a1b19cfdada4641e79e6f907114b16ce7b7078ebc445e25b65b29f93a96e",
+    "tools/cupti_maya/extended-launch-option/independent/extended_verification.py": "4e8f8f7f856b0520a978cfcadde07f9109ab071ec51aa2f33a0455817a3ef8dc",
+    "tools/cupti_maya/extended-launch-option/independent/extended_verification_v5.py": "02785389809aac65e4bb6bca5169179650915a963ce16040709902ff7e5d397d",
+    "tools/cupti_maya/independent/maya_numeric.py": "37093700e6c0aa627d6f77efdbd3698559bd25af989aaa6cb21af3c15e679eb8",
+    "tools/cupti_maya/independent/maya_verification.py": "dc0cdb8eaba0909666c1d585dba834fe48661b2c0699444ab4d13d2bcaad129d"
+  },
+  "native_model_qualification_inherited_by_rebuild": false,
+  "observer_build_id": "d7da5c07f3ad2fae129b20844a2044d1d44c18da019deef1feca3f8ed3185883",
+  "schema_version": "tulshe-maya-extended-public-source-map-v1",
+  "source_sha256": "a16b37d334ddd50947d8792b5de841e1f923e1c759cbb73e1e211f6c35c4f3af",
+  "summary_sha256": "c70ed3622a7f432f5ac88f616f51fe4774bcd04368e34cb7fb763401a0604539"
+}

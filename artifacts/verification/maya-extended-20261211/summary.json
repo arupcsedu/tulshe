@@ -1,0 +1,284 @@
+{
+  "allowed_physical_gpus": [
+    0,
+    4
+  ],
+  "baseline_commit": "419ac226150802b424259b7196531ecdf00cf8e0",
+  "bounded_engineering_acceptance_passed": true,
+  "cpu_checks": {
+    "actual_C_writer_schema_methods": 1,
+    "actual_C_writer_schema_positive_variants": 3,
+    "counts_are_separate_overlapping_suites_not_a_unique_sum": true,
+    "fake_C_memset_control_methods": 15,
+    "fake_C_model_collector_methods": 19,
+    "fake_control_operator_methods": 17,
+    "fake_model_operator_methods": 52,
+    "independent_verifier_methods": 167
+  },
+  "date": "2026-12-11",
+  "denominators": {
+    "complete_scoped_observer_acceptances": 1,
+    "completed_stock_audio_artifacts": 4,
+    "fourth_and_fifth_audio_complete_observer_exit73_preserved": true,
+    "interrupted_preparation_zero_native_starts": true,
+    "native_maya_starts_in_preserved_cohort": 7,
+    "sixth_audio_complete_capture_written_observer_exit75_preserved": true,
+    "three_earlier_no_audio_failures_preserved": true,
+    "tiny_control_start_dispatches": 4,
+    "tiny_controls_are_not_model_starts": true,
+    "verifier_assertion_corrections_used_original_records_without_GPU_replay": true
+  },
+  "excluded_from_git": [
+    "private request and asset metadata",
+    "generated WAV and raw CUDA trace",
+    "private SQL and runtime/credential state",
+    "licensed SDK and model weights",
+    "generated ELF binaries and interpreter caches"
+  ],
+  "model": {
+    "audio": {
+      "channels": 1,
+      "codec": "pcm_s16le",
+      "duration_ms": 3440,
+      "frames": 82560,
+      "full_decode_passed": true,
+      "mime_type": "audio/wav",
+      "sample_rate": 24000,
+      "sha256": "5eae808e1228bd2ca670e844ec4cf82bc3e91fa2c1b05d8fbd844fef2440af78",
+      "size_bytes": 165164
+    },
+    "buffers": {
+      "buffer_completions": 22,
+      "dropped_total": 0,
+      "final_drop_reads": 3,
+      "reset_drop_reads": 25,
+      "returned_buffers": 22
+    },
+    "excluded_memcpy_activity": {
+      "activity_kind": 1,
+      "complete_copy_coverage_established": false,
+      "copy_role_or_graph_source_authority": false,
+      "intervals_retained_or_in_kernel_union": false,
+      "observed_record_count": 5600,
+      "payloads_retained": false
+    },
+    "gpu_drained": true,
+    "independent_cli_verification_sha256": "985efd52d7ec98f5e0c3451bf841b1fe4ec78bdc4d6f82b2a2e6b8adf13aea77",
+    "independent_reconciliation_sha256": "07987a23671c45fcf622359bd84cb5edf90fb48aebfcccf54326d5fa3a5af4ff",
+    "kernel_metrics": {
+      "admitted_kernel_resources": 54680,
+      "all_ordinary_enqueue_calls": 89551,
+      "canonical_resource_nodes_retained": 56118,
+      "derived_kernel_executions": 159851,
+      "executing_enqueue_calls": 62211,
+      "execution_grid_identities": 159851,
+      "extended_graph_activity_geometry_matches": 19900,
+      "extended_kernel_geometry_matches": 18828,
+      "graph_replay_calls": 150,
+      "kernel_duration_sum_ns": 2760171458,
+      "kernel_events": 159851,
+      "kernel_union_ns": 2759829075
+    },
+    "launch_aliases": {
+      "capture_only_api_definitions": 27340,
+      "captured_extended_creator_definitions": 9246,
+      "captured_extended_runtime_creator_definitions": 7,
+      "driver_only_enqueue_calls": 30187,
+      "extended_driver_only_enqueue_calls": 28046,
+      "extended_nested_runtime_enqueue_calls": 28,
+      "external_captured_extended_native_calibration_required": true,
+      "external_captured_runtime_extended_native_calibration_required": true,
+      "external_extended_native_calibration_required": true,
+      "nested_runtime_enqueue_calls": 59364
+    },
+    "model_attribution": {
+      "diagnostic_kernel_records": 1,
+      "diagnostic_kernel_union_ns": 2080,
+      "model_associated_kernel_records": 159850,
+      "model_kernel_union_ns": 2759826995,
+      "model_union_recomputed_without_subtracting_diagnostic_duration": true,
+      "overlap_ns": 0,
+      "whole_process_gpu_child_scope_qualified": false
+    },
+    "native_container_start_to_exit_seconds": 45.331494,
+    "native_exit_code": 0,
+    "oom_killed": false,
+    "raw_capture_sha256": "8a5fa94bf13a3d90fff0aa950f5c07b7a866f384f7e8252703c40133c42b204e",
+    "raw_capture_size_bytes": 157671101,
+    "requested_audio_limit_seconds": 15,
+    "root_run_sha256": "e9727088a459fcb49697a549f33174fccc22d07200a3ccdf43493b7d1a0318df",
+    "root_verification_sha256": "571245d870f3d92593944ce5b5c01584f20faed6e9fcea330e8b207ff1200543",
+    "source_creator_authority": {
+      "captured_extended_creator_frames": 9246,
+      "captured_extended_runtime_creator_frames": 7,
+      "creator_frames": 27792,
+      "destroying_callbacks_unbound": 81565,
+      "driver_queries_by_model_observer": 0,
+      "external_native_creator_calibration_required": true,
+      "external_native_memset_source_calibration_required": true,
+      "memset_creator_frames": 340,
+      "raw_callback_type_supplies_authority": false,
+      "raw_resource_observations": 249385,
+      "source_copy_nodes": 112,
+      "source_graphs": 82,
+      "source_kernel_nodes": 27340,
+      "source_memset_nodes": 340,
+      "source_original_nodes": 27792,
+      "unassigned_resource_nodes": 534
+    },
+    "timed_out": false
+  },
+  "native_calibrations": [
+    {
+      "control_binary_sha256": "4e7adc66094e9c901ec159baebc5cd76ca9688ad35ad5dc7b7b673b341fac702",
+      "control_source_sha256": "c8b33ef146797996a8cfded8e0d3c5c4bdafdbe461dd844df301c7a190090bba",
+      "dropped_records": 0,
+      "independent_proof_sha256": "d7cbca447fcf263185f0753539026ca4ac4947333999e2336c67c80b950c5600",
+      "kernel_records": 2,
+      "passed": true,
+      "physical_gpu": 0,
+      "postcapture_queried_node_types": [],
+      "raw_sha256": "212874a42d3b87312b04a2d924f353ec1b2c4dd47ebfd27ccea86b36da5449f5",
+      "readbacks": [
+        {
+          "expected": 11,
+          "observed": 11,
+          "slot": 1
+        },
+        {
+          "expected": 22,
+          "observed": 22,
+          "slot": 2
+        }
+      ],
+      "root_run_sha256": "5da999f3dd0c6c1d06a17add4603c0f4dc05a42fb0f36d763405dca64e198e95",
+      "route": "paired"
+    },
+    {
+      "control_binary_sha256": "4e7adc66094e9c901ec159baebc5cd76ca9688ad35ad5dc7b7b673b341fac702",
+      "control_source_sha256": "c8b33ef146797996a8cfded8e0d3c5c4bdafdbe461dd844df301c7a190090bba",
+      "dropped_records": 0,
+      "independent_proof_sha256": "b899f04cf5bea9da877cb54df06895b5ca3d34c54161c4513a4ca0a84fade2b6",
+      "kernel_records": 1,
+      "passed": true,
+      "physical_gpu": 0,
+      "postcapture_queried_node_types": [
+        0
+      ],
+      "raw_sha256": "e539db101c15e58d002e53f0ef2c751f72282f7a5dfcfcd19183392890683cf7",
+      "readbacks": [
+        {
+          "expected": 33,
+          "observed": 33,
+          "slot": 3
+        }
+      ],
+      "root_run_sha256": "801fff003d132e283c2406dc898635e5182c4a84eb48e16092dd49c3392f3b79",
+      "route": "captured_driver"
+    },
+    {
+      "control_binary_sha256": "9329248e93a6f62b577ddf472c37a848816e28906579094501e58c0ee239c02f",
+      "control_source_sha256": "d930657437fef0b107029cf3258bd15ec4bafba08fe041f8e04e34b4f8387ce9",
+      "dropped_records": 0,
+      "independent_proof_sha256": "8a2c5752ffa41cc64cb2350933028a282a18dac24b6bd03008cab2d606e2206a",
+      "kernel_records": 1,
+      "passed": true,
+      "physical_gpu": 0,
+      "postcapture_queried_node_types": [
+        0
+      ],
+      "raw_sha256": "5e60e0aa0a257f629558733130edc5a4d2116f99c6975367598de231a2a69e61",
+      "readbacks": [
+        {
+          "expected": 33,
+          "observed": 33,
+          "slot": 3
+        }
+      ],
+      "root_run_sha256": "16b2ef74156e1234ff6f00b8f16cd09deeaa1ba3b9be5f7ad7f71baffbfd273d",
+      "route": "captured_runtime"
+    },
+    {
+      "control_binary_sha256": "d4c8b931e15f35b5a6d0615ba15140ed05f5eb9ca0edee13cf3661d8ee1a464d",
+      "control_source_sha256": "e3734679a0b52bbfd6a5906a45bcfabb39b7ccd0cb723e94fbd3f885d20ed7f7",
+      "dropped_records": 0,
+      "independent_proof_sha256": "9080a09512a700a2158353ae07be451c3ed42ae894364696da45368c4848a18f",
+      "kernel_records": 1,
+      "passed": true,
+      "physical_gpu": 0,
+      "postcapture_queried_node_types": [
+        0,
+        2
+      ],
+      "raw_sha256": "cc19180020dd4eb44e32026ed30300b2a8e08f2214e1f3bde408f786ee42126c",
+      "readbacks": [
+        {
+          "expected": 33,
+          "observed": 33,
+          "slot": 3
+        },
+        {
+          "expected": 555819297,
+          "observed": 555819297,
+          "slot": 4
+        }
+      ],
+      "root_run_sha256": "fe297bfc3901c85ecd902b3856fc3279bb124d5b110e55fa1d74f447f303763d",
+      "route": "captured_memset_kernel"
+    }
+  ],
+  "qualification_limits": {
+    "actual_fiat_cost": null,
+    "canonical_app_job_id": null,
+    "cryptographic_hardware_or_receipt_origin_authenticated": false,
+    "full_request_kernel_time_established": false,
+    "independent_human_quality_qualified": false,
+    "main_catalog_activation_performed": false,
+    "model_request_qualified": false,
+    "production_qualified": false,
+    "total_physical_gpu_work_established": false,
+    "whole_process_gpu_child_scope_qualified": false
+  },
+  "rebuild": {
+    "builder": "build_v5.py",
+    "cuda_driver_api_version": 13000,
+    "cuda_runtime_version": 12080,
+    "cupti_header_and_loaded_api_version": 26,
+    "fresh_rebuild_inherits_native_qualification": false,
+    "maximum_glibc": "2.34",
+    "nvidia_driver_version": "580.178.04",
+    "observer_build_id": "d7da5c07f3ad2fae129b20844a2044d1d44c18da019deef1feca3f8ed3185883",
+    "runtime_image_digest": "sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6",
+    "sdk_verified_sha256": "5294d02111d9e3c0febb1ef702e1a07680c80a39364fb4656de73335f9a6e874",
+    "source_files": 40,
+    "source_package": "tools/cupti_maya/extended-launch-option",
+    "source_sha256": "a16b37d334ddd50947d8792b5de841e1f923e1c759cbb73e1e211f6c35c4f3af",
+    "stock_adapter_digest": "10edab904dee8a064bc124bee729bc792281ece487e31e1414c1db5acda94c11"
+  },
+  "restoration": {
+    "controller_unlocked": true,
+    "fiat_events": 252,
+    "foreign_services_not_mutated": true,
+    "gpu0_device_lock_owned_by_restored_canonical_text_engine": true,
+    "host_services_preserved": 17,
+    "http_checks_returned_200": 3,
+    "jobs": 904,
+    "journals": 3934,
+    "main_jobs_or_charges_created_by_this_benchmark": 0,
+    "maintenance_poison_fault_markers_absent": true,
+    "migrations": 40,
+    "original_text0_ready_same_configuration_expected_new_epoch": true,
+    "owned_exited_native_containers_removed_without_force": 7,
+    "postflight_sha256": "b1bd4f49dbb9dced0b63566d07cdc37d610e0bdc40567234297abbde334958bb",
+    "postings": 8038,
+    "quotes": 1271,
+    "resource_closure_sha256": "9bdf87827870328421b4506ddb646cc6cbfdf96c46a1dd437a9a02d10be11f56",
+    "video4_configuration_and_epoch_unchanged": true,
+    "workspace_available_credits": 185,
+    "workspace_held_credits": 0,
+    "zero_idle_and_accounting_invariants": 14
+  },
+  "schema_version": "tulshe-maya-extended-native-public-v1",
+  "scope": "Fixed stock Maya request; model-associated recorded CUPTI Kernel9 interval union includes initialization and cleanup. Separate ordinary-atexit diagnostic excluded by recomputation. Copies and memsets are excluded; no total physical-work, complete child-scope, operating-cost or production-quality qualification.",
+  "this_native_model_physical_gpu": 0
+}

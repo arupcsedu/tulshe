@@ -2,7 +2,9 @@
 
 This directory contains the isolated physical GPU 0 Maya observer, its ordinary-atexit diagnostic witness, source-overlay generator, and independent numeric verifier. It does not change the application's default physical GPU 4 Maya route.
 
-The public build is **compile-only**. Its outputs have not been executed. The CPU corpus covers 192 producer/helper methods, 200 independent-verifier methods, 28 placement-overlay methods and 10 portability methods (430 total). The already published installed-input helper tests add 11 separate methods. CPU success does not qualify a Maya model result, whole-process GPU work, operating costs or a new installation.
+The latest [extended-launch/memset option](extended-launch-option/README.md) passed a separate bounded native GPU0 run with completed audio, closed source/creator/clone joins and zero reported drops. Its [report](../../docs/dev/maya-extended-native-20261211.md) records the exact scope and remaining acceptance. Start with that option for the current tested source; prior versions remain preserved.
+
+The baseline public build is **compile-only**. Its outputs have not been executed. The CPU corpus covers 192 producer/helper methods, 200 independent-verifier methods, 28 placement-overlay methods and 10 portability methods (430 total). The already published installed-input helper tests add 11 separate methods. CPU success does not qualify a Maya model result, whole-process GPU work, operating costs or a new installation.
 
 The observer admits closed captured Driver 307 kernel and 281 DtoD creator frames, source-graph membership and historical clone lineage. Every observed kernel must join a supported enqueue and exact execution budget. Raw resource node types and opaque handles do not supply type authority. Unassigned resources remain untyped; an actual kernel using one is refused. Copy activity is not collected and copy intervals are excluded from kernel time. Unsupported callbacks, alias patterns, missing activities, drops, source mutations, lifecycle failures and unproved finalization invalidate the measurement.
 

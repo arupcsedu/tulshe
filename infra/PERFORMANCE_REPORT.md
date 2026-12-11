@@ -430,3 +430,20 @@ The original text service was restored, video and foreign services retained thei
 epochs/configurations, and financial bookends matched. The additive diagnostic
 source passed 54 CPU tests and a compile-only rebuild; it establishes no completed
 model result, completed-request timing or actual operating cost.
+
+## Maya scoped host-kernel acceptance — December 11, 2026
+
+The [extended-launch/memset continuation](../docs/dev/maya-extended-native-20261211.md)
+passed one fixed GPU0 stock request with 3.440-second fully decoded audio and a
+45.331494-second container lifespan. Independent source/creator/clone joins derive
+159,851 recorded kernel executions: 159,850 model-associated plus one ordinary
+diagnostic. The model-associated interval union is **2.759826995 seconds**;
+the separate diagnostic is 2,080 ns. All 22 buffers returned with zero reported
+drops. Four real native controls supply the required launch and source-type roots.
+
+Initialization and cleanup are included. Copies and memsets supply no kernel
+budget or timing. Total physical GPU work, complete child-process scope, actual
+operating cost and representative SLOs remain unqualified. This isolated benchmark
+created no main job or charge. Text0 was restored, GPU4 preserved and all fourteen
+accounting/idle invariants remain zero. See the
+[sanitized evidence](../artifacts/verification/maya-extended-20261211/summary.json).

@@ -78,8 +78,12 @@ acceptance remained false; independent result and full-audio verification passed
 All three earlier failures remain failed and preserved. The new portable build
 was not executed and inherits no native qualification.
 
-Kernel timing remains pending extended-launch observer support and a separate
-native acceptance run.
+That attempt left kernel timing pending. The subsequent
+[extended-launch and memset continuation](maya-extended-native-20261211.md)
+passed a separate GPU0 native run: 159,850 model-associated kernel records,
+2.759826995 seconds of recorded interval union, zero reported drops and completed
+3.440-second audio. Total physical GPU work and actual costs remain unqualified;
+the original failed attempt above retains its outcome.
 
 The ordinary main web client also completed a bounded concurrent text/video test
 on A100s 0 and 4. The original two-wave attempt completed its first video, then
