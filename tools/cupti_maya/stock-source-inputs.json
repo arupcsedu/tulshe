@@ -1,0 +1,38 @@
+{
+  "adapter_digest": "beb39ec042211ee69f1eb83ee39e90e6e8262c70aecf5c1c795d623f15d87490",
+  "engine_path": "services/workers/media/native/maya_engine.py",
+  "manifest_constants": {
+    "SYSTEM_MANIFEST_SHA256": "00245bcedaba0d5304a85d69bb966f1692ecfd0eaa21961367ec8cb3cc457009",
+    "WHEEL_SHA256": "e0d28ea7fd89898d863151dde4f5db83401531eb8d8d96451d54107182d6ea19"
+  },
+  "schema_version": "tulshe-maya-original-source-inputs-v1",
+  "source_count": 26,
+  "source_files": {
+    "infra/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "infra/gpu/attribution.py": "c00f41c35fa79874c9896fe32e8d4d820c3d8ab8d34bdc61b5e5eef0d5ebfb6a",
+    "infra/gpu/kernel_extract.py": "a2a4e0ac48f7a6ff541d44d4a1c520be37e72fb55401979cda72b68b60c31673",
+    "infra/gpu/request_kernel.py": "aef24d5720e6e68d2e0f60d4f0e1d4959ce0a894815d95bf82e694f99bb5ceb2",
+    "infra/gpu/request_profiler.py": "af9cf27490191c2a63037806d337a4939c67d30313a29336e805ff57526d57da",
+    "services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/asset_processing/__init__.py": "2494ab0f3ccdbd3af0e009aaf3fc11449633b97d7c1ecf7d6b2b654bde00d5e7",
+    "services/asset_processing/client.py": "c2b222b328db55daa68c2c5fab44c81940c742146ba2238a2d3fde40fc6adee2",
+    "services/asset_processing/recipes.py": "793e11890f69d6dc44bd65d923b97bdc7b550ab6adab168f877b3ccc1d359c48",
+    "services/workers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/gpu_device.py": "231aeff4e8be28807e4c6270d59984ec1586906d8c01cb3de6ad397e39916e60",
+    "services/workers/isolated_entrypoint.py": "457f8a5d267bae41f8e391cdf0bb9a5203f9e9c2495a5f1155d041ce67f2d04b",
+    "services/workers/media/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/Dockerfile.maya": "53d46d1b425676abd228fc00067f2d833131972ad78deffd8dce1afff582b84d",
+    "services/workers/media/native/Dockerfile.maya-packages": "113ed3f8964b999e880a954d26d5138ef88f9823d7f3674f16188f8fbdfeaf0c",
+    "services/workers/media/native/Dockerfile.maya-toolchain": "e98fb4e7e940bbfb3fbc7527178b312a22b3725182dcd26f8a3207241fccd395",
+    "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/workers/media/native/maya.py": "a1a95807482abac8d93890a14a9161c4a0c381998f0a14efee877f8534054635",
+    "services/workers/media/native/maya_assets.json": "730b61c4a8c51aaf16d9400eecb77dc1b517334d5d6bad92822fe07f1b7dbf98",
+    "services/workers/media/native/maya_client.py": "a345f7391482dc7b020f68e3970bea336dac15bf1a7698e3e6ecc60ec1a2b61d",
+    "services/workers/media/native/maya_custody.py": "1898208dbe57e13d9cde70fd455bed35e4f90741583e2cdcc2d5043cc219919e",
+    "services/workers/media/native/maya_engine.py": "3caad43a4bf9b1687f89b1cf62c1169cca9a0669f5fc6c4665384c32f842bc5a",
+    "services/workers/media/native/maya_profiling.py": "f594391519e2ae3874f44e9a0e10e49e94cb82eb123a835660affa4c949c4153",
+    "services/workers/media/native/maya_server.py": "4ac7bc16e12b6306078059202822612173fddf7ba1ce44c749db4da1dd534983",
+    "services/workers/media/native/validation.py": "921bebd4753de3714a83d70f4becb4085f395deaabb4223176ecc1dd2b7f5cc8",
+    "services/workers/media/native/video720_server.py": "50aa3810f5995f757f3c6da4fd1a9813a1b9ec0ffd59be5caa9e3b4e740b1927"
+  }
+}

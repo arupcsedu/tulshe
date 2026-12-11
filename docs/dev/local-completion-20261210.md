@@ -3,6 +3,8 @@
 Verification uses physical A100s **0 and 4**. This follow-up preserves the scope
 and failures of the [December 5 results](local-completion-20261205.md); it does
 not promote untested model combinations or external acceptance.
+The [December 11 continuation](local-completion-20261211.md) records subsequent
+Maya source and native diagnostic work.
 
 ## Completed local work
 

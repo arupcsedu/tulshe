@@ -378,3 +378,44 @@ separates this completed fixed gate from the new public source build, whose
 executed or native-qualified. This result establishes no whole Maya request,
 shared-batch attribution, human quality, actual cost or fleet qualification.
 The prior V3 failure and its original source commit remain preserved.
+
+## Mixed source graph kernel and copy control
+
+The [source graph control](../artifacts/verification/local-completion-20261210/cupti-source-graph.json)
+passed on physical A100 0 with eight kernels and eight memory copies, zero drops,
+and readbacks 4/5. Its kernel interval union was 986,906 ns; the separately
+reported copy union was 20,064 ns. Fifteen main-thread Driver source queries
+crosschecked three captured creator bindings across four replay snapshots.
+Historical clone IDs remained usable after host-handle destruction. Two
+unassigned resource observations stayed untyped and supplied no execution
+budget. The earlier raw-type and extra-handle failures remain preserved.
+
+The original text container was restored with its expected new process epoch.
+Video and foreign GPU services retained their full configurations and epochs;
+the financial bookend was unchanged. This separate physical GPU 0 profile permitted
+verification while a foreign workload occupied GPU 4. It establishes the fixed
+source-graph kernel/copy scope; full Maya request timing, representative
+concurrency, actual costs and fleet acceptance remain separate work.
+
+The [portable source and rebuild tools](../tools/cupti_source_graph/README.md)
+preserve all 13 calibrated C/header algorithm files byte-for-byte. Their 363 CPU
+tests and a fresh compile-only rebuild passed; the rebuilt output was never
+executed and inherits no native qualification.
+
+## Maya diagnostic attempt — December 11, 2026
+
+The [preserved native model attempt](../artifacts/verification/local-completion-20261211/maya-permission-failure.json)
+failed with `PermissionError` and produced no WAV. Its clean partial trace has
+993 kernels: 992 associated with the failed pipeline and one diagnostic witness.
+The 15,714,455 ns total kernel union is not a completed-request measurement.
+Zero drops, clean reference closure and process exit zero do not qualify a
+failed stock-model result. No positive model root-run or pass was created.
+
+The original text service was restored, with video/then-current foreign services
+and finances unchanged. The [portable source package](../tools/cupti_maya/README.md)
+passed 430 CPU tests and a fresh compile-only rebuild. Its generated outputs
+were not executed or assigned historical native qualification. Subsequent
+configuration experiments retain separate outcomes and denominators.
+The later explicit-driver-path configuration also failed without audio; its
+separate 993-kernel trace had a 16,205,160 ns union and zero drops. Both actual
+model starts remain failed, with two restored financial/resource bookends.
