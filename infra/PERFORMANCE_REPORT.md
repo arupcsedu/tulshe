@@ -330,3 +330,18 @@ exact C variants with public-source/private-evidence readers and fresh-build
 qualification boundaries. Its combined 318 CPU tests and
 [two CPU rebuilds from authenticated SDK files](../artifacts/verification/local-completion-20261210/cupti-runtime-tools-rebuild.json)
 passed. Neither rebuilt binary was executed or assigned historical GPU authority.
+
+## Portable indexed observer source — December 10, 2026
+
+The [diagnostic observer source and rebuild instructions](../tools/cupti_request/README.md)
+now include authenticated GET-only extraction of installed compiler inputs,
+compile-only builds and 156 passing CPU tests. The [sanitized rebuild summary](../artifacts/verification/local-completion-20261210/cupti-request-source-rebuild.json)
+records the output hashes without distributing SDK files, libraries, binaries,
+private receipts or user content. Fresh stopped-container IDs are supported for
+the exact installed image; this does not claim an upstream reproducible image.
+
+The original V3 full-process probe completed its Torch readbacks, then failed
+when an ELF-finalizer Driver call returned `CUDA_ERROR_DEINITIALIZED` (4).
+This source publication does not qualify full-request GPU time, a model request
+or actual operating cost. The separate shutdown-control work remains distinct.
+The running application and native deployment were not changed.

@@ -1,0 +1,81 @@
+{
+  "SDK_binaries_credentials_payloads_raw_receipts_prompts_in_git": false,
+  "actual_cpu_rebuild": {
+    "build_id": "d28d67fd33754b3199779bc99426e5d4ceb2402c4a757e1756e187ea5491f278",
+    "build_manifest_sha256": "c639c93b35b1311e99af0ecd5e499ea387201f315dcfed3b99b911f003356be4",
+    "compiled_from_final_published_source": true,
+    "compiled_outputs_executed": false,
+    "compiler_sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+    "outputs": {
+      "libtulshe_request_capture.so": {
+        "mode_octal": "0600",
+        "sha256": "0776bab032d592dc2f92654b929c951c86e8937c470b2f50232a5cdbc545962d"
+      },
+      "libtulshe_request_late.so": {
+        "mode_octal": "0600",
+        "sha256": "62c5ba5a00543f88e255c71d944f9eb5990657790c3013f8f33ad9a43425f5f5"
+      },
+      "request_entry": {
+        "mode_octal": "0700",
+        "sha256": "c0d4f857759f22e508b9d22d376e4c7813aaf352aebf0038d3715edb5a836a99"
+      }
+    },
+    "source_sha256": "27aea8c9a03b6ed034ee0d208c4dc0f337d143fa685daa0766fade210fc3fbad"
+  },
+  "actual_fiat_cost": null,
+  "application_deployment_changed": false,
+  "compiler_input_catalog": {
+    "additional_crypto_and_runtime_manifest_payloads": 3,
+    "different_stopped_container_ids_supported_for_exact_image": true,
+    "image_payload_bytes_in_git": false,
+    "python_payloads": 192,
+    "upstream_reproducible_build_equivalence_claimed": false
+  },
+  "cpu_method_breakdown": {
+    "independent_journal_reader": 21,
+    "original_producer_scope": 124,
+    "synthetic_build_payload_authentication": 4,
+    "synthetic_get_only_extraction": 7
+  },
+  "cpu_test_methods_passed": 156,
+  "date": "2026-12-10",
+  "existing_public_helpers_unchanged": 2,
+  "fresh_native_qualification_required": true,
+  "full_request_kernel_time_established": false,
+  "gpu_calls_during_cpu_rebuild": 0,
+  "historical_authority_adopted": false,
+  "known_original_native_failure": {
+    "ELF_finalizer_driver_push_status": 4,
+    "completed_full_process_capture": false,
+    "driver_error": "CUDA_ERROR_DEINITIALIZED",
+    "python_workload_readbacks_completed": true
+  },
+  "model_request_qualified": false,
+  "new_source_catalog_test_files": 35,
+  "passed": true,
+  "publication_whitespace_normalization": {
+    "files": {
+      "tools/cupti_request/early_capture.c": {
+        "published_sha256": "6bfbb5cad3346242bc98816ccdc867dd0c2602afb0808b8ecbf3304d807ea53e",
+        "removed_trailing_bytes": 40,
+        "reviewed_sha256": "633e3aa236cc7456743e137cf47a55be4d6af57f98f54b68bb8bc76f63fa9bab"
+      },
+      "tools/cupti_request/native_entry.c": {
+        "published_sha256": "d2f1082fb9f6156f6493636213cb62665a7ec8e46c4cdcd01569751a3e63926a",
+        "removed_trailing_bytes": 15,
+        "reviewed_sha256": "fc9c013da765497bd18676bad837816b4560dca540f42e03c554b42d92607bec"
+      },
+      "tools/cupti_request/test_collector_cpu.py": {
+        "published_sha256": "4d08cfd912a10e3122874db81626004c583531dcb933c163e9c7b859e3efa6bb",
+        "removed_trailing_bytes": 1,
+        "reviewed_sha256": "f9642eec60478838c0b813c0acbf2776b19bffc990b0623b4ba5c1bcfc90f8a4"
+      }
+    },
+    "private_sources_modified": false,
+    "rule": "trailing horizontal whitespace only; line count/content after rstrip equal"
+  },
+  "published_source_files_sha256": "3567f188ea8cfbed17b69c6f41dc9f5c20276feeb5a6d73b5014ba687260f78e",
+  "reviewed_source_only_manifest_sha256": "ec399bd511373af4365dd43cf5721f89160120a0a1e6a93c8673e7f2b36b7e7b",
+  "reviewed_source_only_packet_sha256": "2b23775393f8665991f5d42cb5e8a561e0a265202189587e98c565371ae19573",
+  "schema_version": "tulshe-portable-request-observer-source-rebuild-v1"
+}
