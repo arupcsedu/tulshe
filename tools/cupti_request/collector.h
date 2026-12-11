@@ -18,4 +18,7 @@ int capture_write(FILE *output);
 int capture_is_valid(void);
 void capture_closing(int python_status,int main_returned,int retained,int synchronized,int reset,int released,int inactive);
 void capture_runtime_version(int version);
+int capture_reference(uint32_t owner_id,uint32_t retained,int status);
+int capture_atexit_registration(void);
+void capture_shutdown_closing(int python_status,int main_returned,int driver_status);
 #endif

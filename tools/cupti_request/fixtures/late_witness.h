@@ -4,8 +4,10 @@
 #include <cuda.h>
 /* Production entrypoint. Called once after early BEGIN, before Python.
  * This DSO must have an explicit DT_NEEDED edge to the early collector DSO.
- * Its own DT_FINI performs one independently owned counter increment. */
+ * Register its ordinary atexit callback only after Py_RunMain has completed.
+ * Its ELF finalizer performs a CPU-only custody audit and no CUDA calls. */
 int request_late_witness_arm_v1(const RequestWitnessAPI *api);
+int request_late_witness_register_v1(void);
 #ifdef REQUEST_WITNESS_CPU_TEST
 typedef struct {
  CUresult (*init)(unsigned); CUresult (*version)(int*); CUresult (*count)(int*);
@@ -21,5 +23,6 @@ typedef struct {
  CUresult (*launch)(CUfunction,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,CUstream,void**,void**);
 } LateWitnessDriver;
 void request_late_witness_set_cpu_driver(const LateWitnessDriver *driver);
+void request_late_witness_set_cpu_registration_failure(int value);
 #endif
 #endif

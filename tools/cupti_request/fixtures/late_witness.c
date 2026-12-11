@@ -21,7 +21,7 @@ typedef struct {
 } LateWitnessDriver;
 #endif
 static struct {
- const RequestWitnessAPI*api;LateWitnessDriver d;int attempted,armed,finished,failed,retained,pushed;
+ const RequestWitnessAPI*api;LateWitnessDriver d;int attempted,armed,finished,failed,retained,pushed,registration_attempted,registered;
  CUdevice device;CUcontext context;CUdeviceptr counter;CUmodule module;CUfunction function;CUstream stream;
 } state;
 static const char ptx[]=
@@ -33,7 +33,9 @@ static int fail(unsigned code){state.failed=1;if(state.api&&state.api->fail){req
 static int success(CUresult result,unsigned code){if(result==CUDA_SUCCESS)return 1;if(state.api)request_capture_diagnostic_v1(2,code,(int32_t)result,0);return fail(code);}
 static int valid_api(const RequestWitnessAPI*api){return api&&api->abi_version==REQUEST_CAPTURE_ABI_VERSION&&api->struct_size==sizeof(*api)&&api->mark&&api->value&&api->fail;}
 #ifdef REQUEST_WITNESS_CPU_TEST
+static int cpu_registration_failure;
 void request_late_witness_set_cpu_driver(const LateWitnessDriver*d){state.d=*d;}
+void request_late_witness_set_cpu_registration_failure(int value){cpu_registration_failure=value;}
 static int driver_load(void){return state.d.init&&state.d.launch&&state.d.release;}
 #else
 static int driver_load(void){
@@ -66,6 +68,7 @@ int request_late_witness_arm_v1(const RequestWitnessAPI*api){
     major!=8||minor!=0||!strstr(name,"A100")||!success(state.d.uuid(&uuid,state.device),4104)||!uuid_format(actual,&uuid)||strcmp(actual,expected))return fail(4104);
  if(!success(state.d.retain(&state.context,state.device),4105))return 0;
  state.retained=1;
+ if(!request_capture_witness_reference_v1(1,0))return fail(4112);
  if(!success(state.d.push(state.context),4106))return 0;
  state.pushed=1;
  unsigned zero=0;
@@ -78,19 +81,23 @@ int request_late_witness_arm_v1(const RequestWitnessAPI*api){
 static void cleanup(void){
  if(!state.retained)return;
  if(!state.pushed){if(!success(state.d.push(state.context),4210))return;state.pushed=1;}
- if(state.stream){success(state.d.stream_destroy(state.stream),4211);state.stream=NULL;}
- if(state.module){success(state.d.unload(state.module),4212);state.module=NULL;}
- if(state.counter){success(state.d.free(state.counter),4213);state.counter=0;}
- CUcontext popped=NULL;if(!success(state.d.pop(&popped),4214)||popped!=state.context)fail(4214);else state.pushed=0;
- if(!state.pushed){success(state.d.release(state.device),4215);state.retained=0;}
+ if(state.stream&&success(state.d.stream_destroy(state.stream),4211))state.stream=NULL;
+ if(state.module&&success(state.d.unload(state.module),4212))state.module=NULL;
+ if(state.counter&&success(state.d.free(state.counter),4213))state.counter=0;
+ CUcontext popped=NULL;
+ if(!success(state.d.pop(&popped),4214)||popped!=state.context)fail(4214);else state.pushed=0;
+ if(!state.pushed&&success(state.d.release(state.device),4215)){
+  state.retained=0;
+  if(!request_capture_witness_reference_v1(0,0))fail(4217);
+ }
 }
-__attribute__((destructor))static void request_late_witness_finish(void){
- if(!state.attempted||state.finished)return;
+static void request_late_atexit_finish(void){
+ if(!state.registered||state.finished){fail(4305);_exit(73);}
  state.finished=1;
- if(state.armed){
-  if(!state.api->mark(REQUEST_LATE_DSO_ENTER))fail(4201);
-  if(!state.pushed){if(success(state.d.push(state.context),4202))state.pushed=1;}
-  if(state.pushed){
+ if(state.armed&&!state.failed){
+  if(!state.api->mark(REQUEST_LATE_ATEXIT_ENTER))fail(4201);
+  if(!state.failed&&!state.pushed){if(success(state.d.push(state.context),4202))state.pushed=1;}
+  if(!state.failed&&state.pushed){
    void*args[]={&state.counter};unsigned value=0;
    int launched=success(state.d.launch(state.function,1,1,1,1,1,1,0,state.stream,args,NULL),4203);
    int synchronized=success(state.d.sync(state.stream),4204);
@@ -102,6 +109,26 @@ __attribute__((destructor))static void request_late_witness_finish(void){
   }
  }
  cleanup();
+ if(!state.failed&&!request_capture_release_owner_reference_v1())fail(4218);
  if(state.armed&&!state.failed&&!state.api->mark(REQUEST_LATE_NATIVE_CLEANUP))fail(4216);
  if(state.failed)_exit(73);
+}
+int request_late_witness_register_v1(void){
+ if(state.registration_attempted)return fail(4301);
+ state.registration_attempted=1;
+ if(!state.armed||state.failed||state.finished||state.registered)return fail(4302);
+#ifdef REQUEST_WITNESS_CPU_TEST
+ if(cpu_registration_failure)return fail(4303);
+#endif
+ if(atexit(request_late_atexit_finish))return fail(4303);
+ state.registered=1;
+ if(!request_capture_atexit_registered_v1())return fail(4304);
+ return 1;
+}
+/* CPU-only audit: no Driver/Runtime calls may occur from this ELF finalizer. */
+__attribute__((destructor))static void request_late_witness_elf_audit(void){
+ if(!state.attempted&&!state.registration_attempted)return;
+ if(!state.registered||!state.finished||state.failed||state.retained||state.pushed||state.stream||state.module||state.counter){
+  fail(4306);_exit(73);
+ }
 }

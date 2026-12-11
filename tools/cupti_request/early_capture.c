@@ -15,7 +15,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 static struct {
- int attempted,armed,closing,closed,status,main_returned,retained,synchronized,reset,released,inactive,parent,fd;
+ int attempted,armed,closing,closed,status,main_returned,retained,released,witness_retained,witness_released,atexit_registered,parent,fd;
 
  CUdevice device;
  CUcontext context;
@@ -84,6 +84,23 @@ int request_capture_value_v1(uint32_t slot,uint64_t expected,uint64_t observed){
  }
 int request_capture_fail_v1(uint32_t code){return reject(code);
  }
+int request_capture_witness_reference_v1(uint32_t retained,int status){
+ if(!owner.armed||owner.closed||status||retained>1)return reject(1020);
+ if(retained){if(owner.witness_retained||owner.witness_released)return reject(1021);}
+ else if(!owner.witness_retained||owner.witness_released)return reject(1022);
+ if(!capture_reference(2,retained,status))return 0;
+ if(retained)owner.witness_retained=1;else owner.witness_released=1;return 1;
+}
+int request_capture_release_owner_reference_v1(void){
+ if(!owner.armed||owner.closed||!owner.retained||owner.released||!owner.witness_released||owner.status||!owner.main_returned)return reject(1023);
+ if(!driver(cuDevicePrimaryCtxRelease(owner.device),"DRIVER_PRIMARY_RELEASE_ERROR"))return 0;
+ owner.released=1;return capture_reference(1,0,0);
+}
+int request_capture_atexit_registered_v1(void){
+ if(!owner.armed||owner.closed||owner.status||owner.main_returned||owner.atexit_registered)return reject(1024);
+ if(!capture_atexit_registration())return 0;
+ owner.atexit_registered=1;return 1;
+}
 int request_capture_begin_v1(const char*mode,const char*gpu4_uuid,const char*output){
  if(!request_capture_diagnostic_start_v1())return 0;
  if(owner.attempted)return reject(1001);
@@ -91,7 +108,7 @@ int request_capture_begin_v1(const char*mode,const char*gpu4_uuid,const char*out
 
  const char*execute=getenv("TULSHE_TINY_TORCH_EXECUTE"),*visible=getenv("CUDA_VISIBLE_DEVICES"),*physical=getenv("NVIDIA_VISIBLE_DEVICES");
 
- if(!mode||strcmp(mode,"torch_probe")||!execute||strcmp(execute,"GPU4_ONLY")||!visible||strcmp(visible,"0")||!gpu4_uuid||strlen(gpu4_uuid)!=40||!physical||(strcmp(physical,gpu4_uuid)&&strcmp(physical,"void"))||
+ if(!mode||strcmp(mode,"torch_atexit_probe")||!execute||strcmp(execute,"GPU4_ONLY")||!visible||strcmp(visible,"0")||!gpu4_uuid||strlen(gpu4_uuid)!=40||!physical||(strcmp(physical,gpu4_uuid)&&strcmp(physical,"void"))||
   !empty_or_absent("LD_PRELOAD")||!empty_or_absent("LD_AUDIT")||!empty_or_absent("CUDA_INJECTION64_PATH")||!empty_or_absent("TULSHE_CUPTI_PROFILE_CHILD"))return 0;
 
  umask(0077);
@@ -102,7 +119,7 @@ int request_capture_begin_v1(const char*mode,const char*gpu4_uuid,const char*out
  sigemptyset(&action.sa_mask);
  if(sigaction(SIGTERM,&action,NULL)||sigaction(SIGINT,&action,NULL)||sigaction(SIGALRM,&action,NULL))return 0;
 
- if(!capture_start("torch_probe"))return 0;
+ if(!capture_start("torch_atexit_probe"))return 0;
  capture_first_cuda();
 
  int count=0,version=0,major=0,minor=0;
@@ -119,6 +136,7 @@ int request_capture_begin_v1(const char*mode,const char*gpu4_uuid,const char*out
 
  if(!driver(cuDevicePrimaryCtxRetain(&owner.context,owner.device),"DRIVER_PRIMARY_RETAIN_ERROR"))return 0;
  owner.retained=1;
+ if(!capture_reference(1,1,0))return 0;
  owner.armed=1;
  return request_capture_mark_v1(REQUEST_BEFORE_PYTHON);
 
@@ -152,7 +170,7 @@ int request_capture_python_end_v1(int status){
 
 }
 /* Called by the native executable immediately before its normal return. */
-int request_capture_main_return_v1(void){if(!owner.armed||owner.main_returned||owner.status!=0)return reject(1013);
+int request_capture_main_return_v1(void){if(!owner.armed||owner.main_returned||owner.status!=0||!owner.atexit_registered)return reject(1013);
  owner.main_returned=1;
  return request_capture_mark_v1(REQUEST_BEFORE_MAIN_RETURN);
  }
@@ -194,26 +212,12 @@ __attribute__((destructor))static void request_early_close(void){
 
  if(!request_capture_mark_v1(REQUEST_EARLY_DSO_CLOSE))capture_error("EARLY_DSO_ORDER_UNPROVED");
 
- CUcontext popped=NULL;
- int pushed=driver(cuCtxPushCurrent(owner.context),"DRIVER_CLOSE_PUSH_ERROR");
-
- if(pushed){owner.synchronized=driver(cuCtxSynchronize(),"DRIVER_CLOSE_SYNC_ERROR");
- if(!driver(cuCtxPopCurrent(&popped),"DRIVER_CLOSE_POP_ERROR")||popped!=owner.context)capture_error("PRIMARY_CONTEXT_STACK_MISMATCH");
- }
- if(owner.retained){owner.reset=driver(cuDevicePrimaryCtxReset(owner.device),"DRIVER_PRIMARY_RESET_ERROR");
- owner.released=driver(cuDevicePrimaryCtxRelease(owner.device),"DRIVER_PRIMARY_RELEASE_ERROR");
- }
- unsigned flags=0;
- int active=-1;
- if(driver(cuDevicePrimaryCtxGetState(owner.device,&flags,&active),"DRIVER_PRIMARY_STATE_ERROR"))owner.inactive=active==0;
-
- if(!request_capture_mark_v1(REQUEST_CONTEXT_RESET))capture_error("CONTEXT_RESET_STAGE_UNPROVED");
- capture_final_sync(owner.synchronized&&owner.reset&&owner.released&&owner.inactive);
-
+ CUcontext current=NULL;CUresult shutdown=cuCtxGetCurrent(&current);
+ request_capture_diagnostic_v1(REQUEST_DIAG_LIFECYCLE,708,(int32_t)shutdown,0);
+ if(!owner.released||!owner.witness_released)capture_error("OBSERVER_OWNED_REFERENCES_NOT_RELEASED");
+ if(!request_capture_mark_v1(REQUEST_DRIVER_SHUTDOWN_OBSERVED))capture_error("DRIVER_SHUTDOWN_STAGE_UNPROVED");
+ capture_shutdown_closing(owner.status,owner.main_returned,(int)shutdown);
  if(!request_capture_mark_v1(REQUEST_MEASUREMENT_READY))capture_error("MEASUREMENT_READY_UNPROVED");
-
- capture_closing(owner.status,owner.main_returned,owner.retained,owner.synchronized,owner.reset,owner.released,owner.inactive);
-
  if(interrupted)capture_error("ENTRY_INTERRUPTED_OR_UNSUCCESSFUL");
  int passed=capture_finish();
  if(interrupted){capture_error("ENTRY_INTERRUPTED_OR_UNSUCCESSFUL");

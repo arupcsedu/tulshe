@@ -1,0 +1,80 @@
+{
+  "actual_fiat_cost": null,
+  "additional_enqueues_not_named_or_assumed_additions": true,
+  "additional_indexed_ordinary_enqueues": 2,
+  "all_ordinary_enqueue_calls": 27,
+  "application_deployment_changed": false,
+  "capture_only_api_definitions_not_executions": 3,
+  "contains_private_material": false,
+  "cuda_runtime_version": 12080,
+  "cupti_version": "12.8.90",
+  "driver_probe_status": 4,
+  "dropped_total": 0,
+  "evidence_hashes": {
+    "capture_sha256": "d89e73ff72edc54abd25d53f54b0ac2a02e0555b76f18ce6aef8d232d4fd7aad",
+    "independent_reconciliation_sha256": "24462158ca784023bd25f4721ff1a329f60546dfeccc82024adeec8fac28e21d",
+    "producer_packet_sha256": "e5183d9b0fc67aff536c369269b6f995cae0367544c603da818ae8dbea82f1d5",
+    "restore_sha256": "929299e242ca123b72deb23e27b97b193150901e45a6b1ed71733eefd0f82a28",
+    "verification_sha256": "a182eb5b408657d6cf74f37082087fabc380656794aebbeb2afd03cc95ec5b7e"
+  },
+  "executing_enqueue_calls": 24,
+  "executions": 1,
+  "fresh_public_build_native_qualified": false,
+  "full_request_kernel_time_established": false,
+  "graph_replay_calls": 4,
+  "hardware_family": "NVIDIA A100",
+  "journal_failures": 0,
+  "journal_records": 18,
+  "kernel_duration_sum_ns": 92831,
+  "kernel_events": 32,
+  "kernel_graph_nodes_registered": 7,
+  "known_late_witness_increments": 1,
+  "known_torch_add_operations": 29,
+  "model_request_qualified": false,
+  "observer_references": {
+    "observer_references_outstanding": 0,
+    "observer_releases": 2,
+    "observer_retains": 2,
+    "ordinary_registration_after_python_before_main_return": true,
+    "runtime_reference_state_inferred": false
+  },
+  "ordinary_registration_after_python_before_main_return": true,
+  "passed": true,
+  "phase_kernel_records": {
+    "capture_graph": 14,
+    "initial_readback": 16,
+    "late_atexit": 1,
+    "python_teardown": 0,
+    "reset_readback": 0,
+    "warmup": 1
+  },
+  "physical_gpu0_preserved": true,
+  "physical_gpu_used": 4,
+  "primary_reset_attempted": false,
+  "qualified_control_kernel_union_ns": 92831,
+  "readbacks": [
+    16,
+    17,
+    0,
+    12,
+    1
+  ],
+  "restoration": {
+    "foreign_configuration_preserved": true,
+    "original_gpu0_epoch_preserved": true,
+    "owned_fences_retired": true,
+    "video_gpu4_ready": true
+  },
+  "root_outcome": {
+    "drained": true,
+    "exact_exited_state": true,
+    "exit_code": 0,
+    "oom_killed": false,
+    "timed_out": false
+  },
+  "runtime_owned_references_modified": false,
+  "schema_version": "sanitized-torch-v4-atexit-control-acceptance-v1",
+  "scope": "One fixed TinyTorch workload with ordinary atexit witness, owned observer reference accounting and CUPTI-only closure after observed Driver shutdown.",
+  "stock_model_request_trace_remaining": true,
+  "torch_version": "2.8.0+cu128"
+}

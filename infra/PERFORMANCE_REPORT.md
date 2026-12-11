@@ -361,3 +361,20 @@ records the original native scope separately from that new build. Twelve
 calibrated C/H files are unchanged; one public copy removes 27 blank-line spaces,
 with exact hashes recorded. No rebuilt output was executed or native-qualified.
 Actual costs and full model-request timing remain unqualified.
+
+## Stock Torch shutdown lifecycle successor
+
+The [Torch successor](../tools/cupti_request/README.md) passed its original
+native gate on A100 4 with 32 dynamically joined kernel activities, zero drops
+and a 92,831 ns kernel union. It includes the known 29 Torch additions, one late
+GPU increment and two additional ordinary enqueues. Each observer-owned
+reference was released while the Driver was live. The collector remained
+active through cleanup and closed with CUPTI after observing Driver status 4.
+GPU 0 was preserved and video was restored.
+
+The [sanitized evidence](../artifacts/verification/local-completion-20261210/cupti-torch-shutdown.json)
+separates this completed fixed gate from the new public source build, whose
+317 CPU tests and compile-only rebuild passed. Its generated outputs were not
+executed or native-qualified. This result establishes no whole Maya request,
+shared-batch attribution, human quality, actual cost or fleet qualification.
+The prior V3 failure and its original source commit remain preserved.

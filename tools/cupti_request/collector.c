@@ -30,6 +30,7 @@ typedef struct { uint64_t start,end,node; int64_t grid; uint32_t device,context,
 typedef struct { int graph_kind,captured,result; uint32_t correlation,context,stream,graph,executable,nodes,runtime_correlation,driver_correlation,runtime_cbid,driver_cbid; uint64_t runtime_entry,runtime_exit,driver_exit; } Launch;
 typedef struct {uint32_t stage;uint64_t sequence,timestamp;} Stage;
 typedef struct {uint32_t slot;uint64_t sequence,timestamp,expected,observed;} Value;
+typedef struct {uint32_t owner,retained;int status;uint64_t sequence,timestamp;} Reference;
 typedef struct { CUgraphExec executable; uint32_t graph,id,nodes; uint64_t flags,sequence;int result;} Graph;
 typedef struct { CUstream stream; int active; } Stream;
 typedef struct { uint64_t value; int status; } Drop;
@@ -44,7 +45,8 @@ static struct {
  const char *mode; unsigned expected,cupti_version;
  CUpti_SubscriberHandle subscriber; int subscribed,exclusive,started,finishing,finished,synchronized;
  int driver,major,minor,write_error,flush_confirmed,cancelled;atomic_int post_close_guard;
- int python_status,main_returned,retained,reset,released,inactive;
+ int python_status,main_returned,retained,reset,released,inactive,driver_shutdown_status;
+ unsigned reference_count,atexit_registered;Reference references[4];Stage registration;
  unsigned stage_count,value_count,context_created,context_destroyed,context_id;
  Stage stages[9];Value values[5];ResourceNodes*resources;RequestIndex*index;NumericMap exec_map,stream_map,graph_nodes;
  unsigned final_drop_reads[3];
@@ -297,6 +299,22 @@ int capture_value(uint32_t slot,uint64_t expected,uint64_t observed){
  state.values[state.value_count++]=(Value){slot,++state.callback_sequence,ts,expected,observed};int valid=!state.error_count;pthread_mutex_unlock(&state.mutex);return valid;
 }
 void capture_closing(int python_status,int main_returned,int retained,int synchronized,int reset,int released,int inactive){state.python_status=python_status;state.main_returned=main_returned;state.retained=retained;state.synchronized=synchronized;state.reset=reset;state.released=released;state.inactive=inactive;}
+int capture_reference(uint32_t owner_id,uint32_t retained,int status){
+ static const unsigned owners[]={1,2,2,1},operations[]={1,1,0,0},stages[]={0,1,5,5};
+ uint64_t ts=timestamp();pthread_mutex_lock(&state.mutex);
+ if(atomic_load(&state.post_close_guard)){request_capture_diagnostic_v1(REQUEST_DIAG_GUARD_EXIT,78,0,0);_exit(78);}
+ unsigned n=state.reference_count;
+ if(n>=4||owner_id!=owners[n]||retained!=operations[n]||status||!ts||state.stage_count!=stages[n]){error_locked("OBSERVER_REFERENCE_LEDGER_ERROR");pthread_mutex_unlock(&state.mutex);return 0;}
+ state.references[n]=(Reference){owner_id,retained,status,++state.callback_sequence,ts};state.reference_count++;
+ int valid=!state.error_count;pthread_mutex_unlock(&state.mutex);return valid;
+}
+int capture_atexit_registration(void){
+ uint64_t ts=timestamp();pthread_mutex_lock(&state.mutex);
+ if(atomic_load(&state.post_close_guard)){request_capture_diagnostic_v1(REQUEST_DIAG_GUARD_EXIT,78,0,0);_exit(78);}
+ if(state.atexit_registered||state.stage_count!=2||!ts){error_locked("ORDINARY_ATEXIT_REGISTRATION_UNPROVED");pthread_mutex_unlock(&state.mutex);return 0;}
+ state.atexit_registered=1;state.registration=(Stage){0,++state.callback_sequence,ts};int valid=!state.error_count;pthread_mutex_unlock(&state.mutex);return valid;
+}
+void capture_shutdown_closing(int python_status,int main_returned,int driver_status){state.python_status=python_status;state.main_returned=main_returned;state.driver_shutdown_status=driver_status;state.final_sync=timestamp();if(driver_status!=CUDA_ERROR_DEINITIALIZED)capture_error("DRIVER_SHUTDOWN_NOT_OBSERVED");}
 static int build_index(void){
  if(!resources_finalize(state.resources)){error_locked(resources_error(state.resources));return 0;}
  unsigned nodes=resources_count(state.resources);
@@ -350,25 +368,41 @@ int capture_finish(void){
  if(!diagnostic_ok())error_locked("DIAGNOSTIC_JOURNAL_INCOMPLETE");
  if(state.outstanding)error_locked("OUTSTANDING_ACTIVITY_BUFFERS");
  if(state.dropped)error_locked("ACTIVITY_RECORDS_DROPPED");
- if(!state.synchronized||!state.reset||!state.released||!state.inactive||!state.retained)error_locked("CONTEXT_CLOSURE_UNPROVED");
+ if(state.driver_shutdown_status!=CUDA_ERROR_DEINITIALIZED||state.reference_count!=4||!state.atexit_registered)error_locked("NATIVE_SHUTDOWN_REFERENCE_CLOSURE_UNPROVED");
  if(state.context_created!=1||state.context_destroyed!=1)error_locked("CONTEXT_RESOURCE_LIFECYCLE_UNPROVED");
  if(state.python_status||!state.main_returned||state.stage_count!=9||state.value_count!=5)error_locked("NATIVE_TAIL_LIFECYCLE_UNPROVED");
  if(state.first_cuda<state.start||!state.first_cuda||state.final_sync<state.first_cuda)error_locked("INVALID_CAPTURE_WINDOW");
  if(state.mono_finish<state.mono_start||state.mono_finish-state.mono_start>180000000000ull)error_locked("COLLECTOR_DEADLINE_EXCEEDED");
  if(!state.runtime_entries||state.runtime_entries!=state.runtime_exits||runtime_frame.active||state.runtime_version!=12080)error_locked("RUNTIME_PATH_UNPROVED");
- int indexed=build_index();state.complete=indexed&&state.started&&state.exclusive&&!state.error_count&&!state.dropped&&!state.outstanding;state.passed=state.complete;state.finished=1;pthread_mutex_unlock(&state.mutex);return state.passed;
+ int indexed=build_index();
+ if(state.stage_count==9&&state.value_count==5&&state.reference_count==4){
+  if(!(state.references[0].sequence<state.stages[0].sequence&&state.stages[0].sequence<state.references[1].sequence&&state.references[1].sequence<state.stages[1].sequence&&state.stages[4].sequence<state.references[2].sequence&&state.references[2].sequence<state.references[3].sequence&&state.references[3].sequence<state.stages[5].sequence))error_locked("OBSERVER_REFERENCE_PHASE_UNPROVED");
+  if(!(state.stages[1].sequence<state.registration.sequence&&state.registration.sequence<state.stages[2].sequence))error_locked("ATEXIT_REGISTRATION_PHASE_UNPROVED");
+  if(state.final_sync<state.stages[7].timestamp||state.final_sync>state.stages[8].timestamp)error_locked("DRIVER_SHUTDOWN_CLOCK_PHASE_UNPROVED");
+  unsigned late_calls=0,late_events=0;Launch*late=NULL;
+  for(unsigned i=0;i<state.launch_count;i++){Launch*l=&state.launches[i];if(l->driver_exit>state.stages[3].sequence&&l->driver_exit<state.values[4].sequence){late_calls++;late=l;}}
+  if(late_calls==1){
+   if(late->graph_kind||late->captured||late->runtime_correlation||late->driver_cbid!=CUPTI_DRIVER_TRACE_CBID_cuLaunchKernel)error_locked("FIXED_LATE_DIAGNOSTIC_ENQUEUE_UNPROVED");
+   for(unsigned j=0;j<state.kernel_count;j++){Kernel*k=&state.kernels[j];if(k->context==late->context&&k->correlation==late->driver_correlation){late_events++;if(k->start<state.stages[3].timestamp||k->end>state.values[4].timestamp)error_locked("LATE_DIAGNOSTIC_COMPLETION_UNPROVED");}}
+  }
+  if(late_calls!=1||late_events!=1)error_locked("ONE_FIXED_LATE_DIAGNOSTIC_REQUIRED");
+ }
+ state.complete=indexed&&state.started&&state.exclusive&&!state.error_count&&!state.dropped&&!state.outstanding;state.passed=state.complete;state.finished=1;pthread_mutex_unlock(&state.mutex);return state.passed;
 }
 static void json_bool(FILE*f,int value){fputs(value?"true":"false",f);}
 int capture_write(FILE*f){
  if(!diagnostic_ok()){state.write_error=1;state.passed=state.complete=0;return 0;}
  if(!state.finished){capture_error("WRITE_BEFORE_FINALIZE");return 0;}
- fprintf(f,"{\"schema_version\":\"tulshe-cupti-indexed-request-v1\",\"mode\":\"%s\",\"build_id\":\"%s\",\"source_sha256\":\"%s\",\"sdk_verified_sha256\":\"%s\",\"crt_supplement_sha256\":\"%s\",\"runtime_image_digest\":\"sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6\",",state.mode,CAPTURE_BUILD_ID,CAPTURE_SOURCE_SHA256,CAPTURE_SDK_SHA256,CAPTURE_CRT_SHA256);
+ fprintf(f,"{\"schema_version\":\"tulshe-cupti-indexed-torch-shutdown-v1\",\"mode\":\"%s\",\"build_id\":\"%s\",\"source_sha256\":\"%s\",\"sdk_verified_sha256\":\"%s\",\"crt_supplement_sha256\":\"%s\",\"runtime_image_digest\":\"sha256:b310712323d662b4e64ff4e9954635787067ee8c508f656553279c389196a4e6\",",state.mode,CAPTURE_BUILD_ID,CAPTURE_SOURCE_SHA256,CAPTURE_SDK_SHA256,CAPTURE_CRT_SHA256);
  fprintf(f,"\"sdk\":{\"cupti_package\":\"12.8.90\",\"runtime_package\":\"12.8.90\",\"header_api_version\":%u,\"loaded_api_version\":%u},",CUPTI_API_VERSION,state.cupti_version);
  fprintf(f,"\"runtime_api\":{\"version\":%d,\"entry_callbacks\":%u,\"exit_callbacks\":%u},",state.runtime_version,state.runtime_entries,state.runtime_exits);
  fprintf(f,"\"hardware\":{\"gpu_uuid\":\"%s\",\"physical_device\":4,\"logical_device\":0,\"device_observed\":%s,\"driver_version\":%d,\"compute_major\":%d,\"compute_minor\":%d},\"process_id\":%ld,",state.uuid,state.driver>0?"true":"false",state.driver,state.major,state.minor,(long)getpid());
  fprintf(f,"\"expected_kernel_executions\":%u,\"observed_kernel_events\":%u,",state.expected,state.kernel_count);
- fprintf(f,"\"lifecycle\":{\"clock\":\"cupti-nanoseconds\",\"collector_start_ns\":%"PRIu64",\"first_cuda_ns\":%"PRIu64",\"final_sync_ns\":%"PRIu64",\"collector_finish_ns\":%"PRIu64",\"monotonic_start_ns\":%"PRIu64",\"monotonic_finish_ns\":%"PRIu64",\"collector_started_before_cuda\":",state.start,state.first_cuda,state.final_sync,state.finish,state.mono_start,state.mono_finish);json_bool(f,state.started&&state.first_cuda>=state.start);fputs(",\"native_sync_confirmed\":",f);json_bool(f,state.synchronized);fputs(",\"final_flush_confirmed\":",f);json_bool(f,state.flush_confirmed&&!state.outstanding);fputs(",\"subscriber_exclusive\":",f);json_bool(f,state.exclusive);fputs(",\"cancelled\":",f);json_bool(f,state.cancelled);fputs(",\"write_error\":false},",f);
- fprintf(f,"\"closing\":{\"python_status\":%d,\"main_returned\":%s,\"primary_retained\":%s,\"context_synchronized\":%s,\"primary_reset_confirmed\":%s,\"owned_primary_released\":%s,\"primary_inactive_after_release\":%s,\"post_close_launch_guard\":%s,\"context_id\":%u,\"contexts_created\":%u,\"contexts_destroyed\":%u},",state.python_status,state.main_returned?"true":"false",state.retained?"true":"false",state.synchronized?"true":"false",state.reset?"true":"false",state.released?"true":"false",state.inactive?"true":"false",state.post_close_guard?"true":"false",state.context_id,state.context_created,state.context_destroyed);
+ fprintf(f,"\"lifecycle\":{\"clock\":\"cupti-nanoseconds\",\"collector_start_ns\":%"PRIu64",\"first_cuda_ns\":%"PRIu64",\"driver_shutdown_ns\":%"PRIu64",\"collector_finish_ns\":%"PRIu64",\"monotonic_start_ns\":%"PRIu64",\"monotonic_finish_ns\":%"PRIu64",\"collector_started_before_cuda\":",state.start,state.first_cuda,state.final_sync,state.finish,state.mono_start,state.mono_finish);json_bool(f,state.started&&state.first_cuda>=state.start);fputs(",\"driver_shutdown_observed\":",f);json_bool(f,state.driver_shutdown_status==CUDA_ERROR_DEINITIALIZED);fputs(",\"final_flush_confirmed\":",f);json_bool(f,state.flush_confirmed&&!state.outstanding);fputs(",\"subscriber_exclusive\":",f);json_bool(f,state.exclusive);fputs(",\"cancelled\":",f);json_bool(f,state.cancelled);fputs(",\"write_error\":false},",f);
+ unsigned retains=0,releases=0;for(unsigned i=0;i<state.reference_count;i++){retains+=state.references[i].retained!=0;releases+=state.references[i].retained==0;}
+ fprintf(f,"\"closing\":{\"python_status\":%d,\"main_returned\":%s,\"observer_primary_retains\":%u,\"observer_primary_releases\":%u,\"observer_references_outstanding\":%u,\"runtime_owned_references_modified\":false,\"primary_reset_attempted\":false,\"driver_probe_api\":\"cuCtxGetCurrent\",\"driver_probe_status\":%d,\"expected_driver_shutdown_status\":4,\"post_close_launch_guard\":%s,\"context_id\":%u,\"contexts_created\":%u,\"contexts_destroyed\":%u},",state.python_status,state.main_returned?"true":"false",retains,releases,retains-releases,state.driver_shutdown_status,atomic_load(&state.post_close_guard)?"true":"false",state.context_id,state.context_created,state.context_destroyed);
+ fprintf(f,"\"atexit_registration\":{\"ordinary_registration\":%s,\"after_python_main\":true,\"sequence\":%"PRIu64",\"timestamp_ns\":%"PRIu64"},",state.atexit_registered?"true":"false",state.registration.sequence,state.registration.timestamp);
+ fputs("\"observer_references\":[",f);for(unsigned i=0;i<state.reference_count;i++){Reference*x=&state.references[i];fprintf(f,"%s{\"owner_id\":%u,\"operation\":\"%s\",\"status\":%d,\"sequence\":%"PRIu64",\"timestamp_ns\":%"PRIu64"}",i?",":"",x->owner,x->retained?"retain":"release",x->status,x->sequence,x->timestamp);}fputs("],",f);
  fputs("\"stages\":[",f);for(unsigned i=0;i<state.stage_count;i++){Stage*s=&state.stages[i];fprintf(f,"%s{\"stage\":%u,\"sequence\":%"PRIu64",\"timestamp_ns\":%"PRIu64"}",i?",":"",s->stage,s->sequence,s->timestamp);}fputs("],\"values\":[",f);for(unsigned i=0;i<state.value_count;i++){Value*v=&state.values[i];fprintf(f,"%s{\"slot\":%u,\"sequence\":%"PRIu64",\"timestamp_ns\":%"PRIu64",\"expected\":%"PRIu64",\"observed\":%"PRIu64"}",i?",":"",v->slot,v->sequence,v->timestamp,v->expected,v->observed);}fputs("],",f);
  fprintf(f,"\"buffers\":{\"pool_count\":%u,\"buffer_bytes\":%u,\"requested\":%u,\"handed_out\":%u,\"returned\":%u,\"outstanding\":%u,\"denied\":%u,\"completion_callbacks\":%u},",POOL_COUNT,BUFFER_BYTES,state.requests,state.handed,state.returned,state.outstanding,state.denied,state.callbacks);
  fprintf(f,"\"dropped_total\":%"PRIu64",\"drop_reads\":[",state.dropped);for(unsigned i=0;i<state.drop_count;i++)fprintf(f,"%s{\"ordinal\":%u,\"context_id\":0,\"stream_id\":0,\"status\":%d,\"value\":%"PRIu64"}",i?",":"",i,state.drops[i].status,state.drops[i].value);fputs("],",f);

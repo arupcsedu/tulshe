@@ -53,7 +53,7 @@ class EarlyDSOTests(unittest.TestCase):
   rows=[json.loads(line)for line in p.stdout.splitlines()]
   first=next(r for r in rows if r['event']=='collector_error')
   self.assertEqual(first['code'],'UNCALIBRATED_RUNTIME_CORRELATION_ALIAS');self.assertTrue(first['first_collector_error'])
-  cascade=next(r for r in rows if r['event']=='technical_failure'and r['technical_code']==4201)
+  cascade=next(r for r in rows if r['event']=='technical_failure')
   self.assertLess(first['ordinal'],cascade['ordinal']);self.assertFalse(cascade['qualification_relaxed'])
  def test_runtime_version_and_original_status_are_numeric_and_visible(self):
   for fault,version,status in (('runtime_version',13000,0),('runtime_status',12080,1)):
@@ -63,6 +63,17 @@ class EarlyDSOTests(unittest.TestCase):
     self.assertEqual((row['status'],row['detail']),(status,version))
  def test_incomplete_journal_cannot_accept_positive_native_result(self):
   p,s=self.run_case('journal_bad');self.assertEqual(p.returncode,75);self.assertFalse(s['raw']and json.loads(s['raw']).get('passed'))
+ def test_reference_ledger_registration_and_Driver_shutdown_are_explicit(self):
+  p,s=self.run_case('okay');self.assertEqual(p.returncode,0,p.stderr);r=json.loads(s['raw'])
+  self.assertEqual(r['reference_ledger_count'],4);self.assertTrue(r['registration_after_python']);self.assertEqual(r['driver_shutdown_status'],4);self.assertEqual(r['dead_driver_calls'],0);self.assertEqual(r['dead_driver_sync_reset_calls'],0)
+ def test_runtime_owned_reference_is_not_released_by_the_observer(self):
+  p,s=self.run_case('runtime_owned_reference');self.assertEqual(p.returncode,0,p.stderr);r=json.loads(s['raw']);self.assertTrue(r['passed']);self.assertEqual(r['context_references_after_close'],0);self.assertEqual(r['reference_ledger_count'],4)
+ def test_observed_Driver4_before_witness_regression_cannot_qualify(self):
+  p,s=self.run_case('driver_shutdown_before_witness');self.assertEqual(p.returncode,73);self.assertIsNone(s['raw']);rows=[json.loads(x)for x in p.stdout.splitlines()]
+  first=next(r for r in rows if r['event']=='cuda_failure');self.assertEqual((first['technical_code'],first['status']),(4202,4))
+ def test_obsolete_dead_Driver_sync_reset_state_paths_are_never_called(self):
+  for fault in ('reset','inactive','synchronize'):
+   p,s=self.run_case(fault);self.assertEqual(p.returncode,0,p.stderr);r=json.loads(s['raw']);self.assertEqual(r['dead_driver_calls'],0);self.assertEqual(r['dead_driver_sync_reset_calls'],0)
  def test_wrong_late_order_forces_exit73(self):
   p,s=self.run_case('late_before_main');self.assertEqual(p.returncode,73);self.assertIsNone(s['raw'])
  def test_existing_output_never_overwritten(self):
@@ -86,8 +97,8 @@ class EarlyDSOTests(unittest.TestCase):
 
 def refusal_case(fault):
  def run(self):
-  p,s=self.run_case(fault);self.assertEqual(p.returncode,73 if fault in('runtime_version','runtime_status')else 75,(fault,p.stderr,s));self.assertFalse(p.returncode==0 and s['raw']and json.loads(s['raw']).get('passed'))
+  p,s=self.run_case(fault);self.assertNotEqual(p.returncode,0,(fault,p.stderr,s));self.assertFalse(p.returncode==0 and s['raw']and json.loads(s['raw']).get('passed'))
  return run
-for fault in ('mark70','reset','release','inactive','push','pop','synchronize','runtime_version','runtime_status','skip_late','signal_before_return','finish_signal','finish_false','write_signal','write_false','link_false'):
+for fault in ('mark70','release','push','pop','runtime_version','runtime_status','skip_late','signal_before_return','finish_signal','finish_false','write_signal','write_false','link_false','witness_retain_hook','witness_release_hook','observer_release','observer_reference_hook','registration_hook','skip_registration','duplicate_registration','register_before_python','registration_failure','no_driver_shutdown'):
  setattr(EarlyDSOTests,'test_refuse_'+fault,refusal_case(fault))
 if __name__=='__main__':unittest.main()

@@ -111,10 +111,10 @@ int main(int argc,char**argv){
  test=argv[1];
  if(!request_capture_diagnostic_start_v1())return 64;
  capture_hardware("GPU-00000000-0000-0000-0000-000000000004",13000,8,0);capture_runtime_version(12080);
- if(!capture_start("torch_probe"))return 65;
+ if(!capture_start("torch_atexit_probe"))return 65;
  capture_first_cuda();
  const char*setup_ops[]={"DRIVER_INIT_ERROR","DRIVER_VERSION_ERROR","DRIVER_DEVICE_COUNT_ERROR","DRIVER_DEVICE_ERROR","DRIVER_DEVICE_NAME_ERROR","DRIVER_COMPUTE_MAJOR_ERROR","DRIVER_COMPUTE_MINOR_ERROR","DRIVER_UUID_ERROR","DRIVER_PRIMARY_RETAIN_ERROR"};for(unsigned i=0;i<9;i++)capture_driver_result(setup_ops[i],0);
- context_event(1);capture_mark(10);
+ context_event(1);capture_reference(!strcmp(test,"reference_wrong_owner")?2:1,1,0);capture_mark(10);capture_reference(2,1,0);if(!strcmp(test,"registration_before_python"))capture_atexit_registration();
  for(unsigned n=0;n<16;n++){runtime_kernel(1000+n,1000+n,1);event(1000+n,1,0,0,n+1);}capture_value(1,16,16);
  runtime_kernel(1016,1016,2);event(1016,2,0,0,17);capture_value(2,17,17);capture_value(3,0,0);
  runtime_capture(1);for(unsigned n=0;n<3;n++)runtime_kernel(500+n,500+n,1);runtime_capture(0);
@@ -122,15 +122,17 @@ int main(int argc,char**argv){
  for(unsigned n=0;n<3;n++){graph_node(8,200+n,0);graph_node(8,200+n,100+n);}graph_node(8,203,0);runtime_instantiate();
  if(!strcmp(test,"late_graph_node"))graph_node(7,999,0);
  for(unsigned r=0;r<4;r++){runtime_graph(2000+r,2000+r);for(unsigned n=0;n<3;n++)event(2000+r,17,8,200+n,n+2);}
- capture_value(4,12,12);capture_mark(20);capture_mark(30);capture_mark(40);launch(9999,2);event(9999,2,0,0,100);capture_value(5,1,1);capture_mark(50);capture_mark(60);capture_mark(70);
- const char*close_ops[]={"DRIVER_CLOSE_PUSH_ERROR","DRIVER_CLOSE_SYNC_ERROR","DRIVER_CLOSE_POP_ERROR","DRIVER_PRIMARY_RESET_ERROR","DRIVER_PRIMARY_RELEASE_ERROR","DRIVER_PRIMARY_STATE_ERROR"};for(unsigned i=0;i<6;i++)capture_driver_result(close_ops[i],0);
- context_event(0);capture_mark(80);capture_final_sync(1);capture_mark(90);
+ capture_value(4,12,12);capture_mark(20);capture_atexit_registration();if(!strcmp(test,"duplicate_registration"))capture_atexit_registration();capture_mark(30);capture_mark(40);launch(9999,2);event(9999,2,0,0,100);capture_value(5,1,1);capture_mark(50);capture_reference(2,0,0);if(strcmp(test,"reference_missing_release"))capture_reference(1,0,0);capture_mark(60);capture_mark(70);
+ capture_driver_result("DRIVER_PRIMARY_RELEASE_ERROR",0);
+ context_event(0);capture_mark(80);capture_shutdown_closing(!strcmp(test,"python_error")?1:0,1,!strcmp(test,"driver_not_shutdown")?0:4);capture_mark(90);
  if(!strcmp(test,"unmatched_kernel"))records[0].correlationId=999;
  if(!strcmp(test,"duplicate_kernel"))records[1]=records[0];
  if(!strcmp(test,"wrong_graph"))records[17].graphId=55;
  if(!strcmp(test,"kernel_past_final_sync"))records[0].end=now+1000000;
  if(!strcmp(test,"drop_positive"))drop_count=1;
- capture_closing(!strcmp(test,"python_error")?1:0,1,1,1,1,1,!strcmp(test,"context_active")?0:1);
+ if(!strcmp(test,"late_kernel_before_marker"))records[record_count-1].start=records[0].start;
+ if(!strcmp(test,"late_kernel_after_readback"))records[record_count-1].end=now-1;
+
  pthread_t held,releaser;int draining=!strcmp(test,"drain_inflight");
  if(draining){pthread_create(&held,NULL,held_resource,NULL);pthread_mutex_lock(&hold_mutex);while(!helper_held)pthread_cond_wait(&hold_condition,&hold_mutex);pthread_mutex_unlock(&hold_mutex);pthread_create(&releaser,NULL,release_resource,NULL);}
  int passed=capture_finish();

@@ -55,7 +55,7 @@ int main(int argc,char**argv){
  if(argc!=7||strcmp(argv[1],"--capture-output")||strcmp(argv[3],"--fixture-output")||strcmp(argv[5],"--gpu-uuid"))return 64;
  if(!request_capture_diagnostic_start_v1())return 64;
 
- if(!request_capture_begin_v1("torch_probe",argv[6],argv[2]))return 65;
+ if(!request_capture_begin_v1("torch_atexit_probe",argv[6],argv[2]))return 65;
 
  if(!quiet_output()){request_capture_fail_v1(2001);
  return 66;
@@ -73,10 +73,14 @@ int main(int argc,char**argv){
  }
  int status=run_python(argv[4]);
  if(!request_capture_python_end_v1(status))return 69;
+ symbol=dlsym(late,"request_late_witness_register_v1");
+ int(*register_late)(void)=NULL;memcpy(&register_late,&symbol,sizeof(symbol));
+ if(!register_late||!register_late()){request_capture_fail_v1(2004);return 70;}
 
  if(!request_capture_main_return_v1())return 70;
 
- /* Retain the late DSO handle. DT_FINI, not dlclose, exercises process order. */
+ /* Retain the witness DSO. Its ordinary atexit callback runs GPU work; its
+  * later ELF finalizer audits CPU state only, before CUPTI-only early close. */
  return status;
 
 }

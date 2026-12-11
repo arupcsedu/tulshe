@@ -57,6 +57,18 @@ passed 146 CPU tests and a fresh compile-only rebuild. See the
 [scoped source and control evidence](../../artifacts/verification/local-completion-20261210/cupti-shutdown-source-rebuild.json).
 This fixed control establishes no whole-model request or cost measurement.
 
+The stock Torch lifecycle gate subsequently passed on A100 4. It captured
+**32 kernel activities**, with a 92,831 ns interval union and zero drops. The
+29 known Torch additions, late GPU increment and two additional ordinary
+enqueues were all accounted for. Both observer-owned primary-context references
+were released before Driver shutdown; the collector then closed through CUPTI
+after observing status 4. GPU 0 was preserved and video was restored. The
+[portable Torch successor](../../tools/cupti_request/README.md) passed 317 CPU
+tests and a fresh compile-only rebuild. See
+[the scoped evidence](../../artifacts/verification/local-completion-20261210/cupti-torch-shutdown.json).
+The prior failed ELF-finalizer attempt remains preserved. Whole Maya request
+coverage is still pending separate graph-copy and native model verification.
+
 Native-host database/preparation checks and the canonical 64K controller profile
 also passed. Main has 901 jobs, 40 migration rows and 17 healthy services after
 these completed campaigns, with no held credits or financial invariant errors.

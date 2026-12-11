@@ -1,0 +1,46 @@
+{
+  "schema_version": "portable-cupti-torch-shutdown-publication-v1",
+  "source_directory": "tools/cupti_request",
+  "cpu_test_methods_passed": 317,
+  "cpu_test_groups": {
+    "producer_and_fixtures": 147,
+    "existing_extraction_and_build_io": 11,
+    "failure_journal_reader": 21,
+    "independent_numeric_and_full_verifier": 138
+  },
+  "original_native_control": {
+    "physical_gpu": 4,
+    "preserved_gpu": 0,
+    "kernel_events": 32,
+    "kernel_interval_union_ns": 92831,
+    "known_torch_add_operations": 29,
+    "known_late_driver_increment": 1,
+    "additional_indexed_ordinary_enqueues": 2,
+    "dropped_records": 0,
+    "observer_primary_retains": 2,
+    "observer_primary_releases": 2,
+    "observer_references_outstanding": 0,
+    "driver_shutdown_status": 4,
+    "independent_reconciliation_sha256": "24462158ca784023bd25f4721ff1a329f60546dfeccc82024adeec8fac28e21d",
+    "phase_review_sha256": "dd63ade7e320dc97bf1ccf9a9ffc8fee76b4616f855c28fab013bca5d322528f",
+    "exit_code": 0,
+    "video_restored": true
+  },
+  "fresh_cpu_build": {
+    "build_id": "bcf22b696984b242c7c52cd19700277180a64719bcba6a988b66ec1915380c40",
+    "source_sha256": "a3d7b7788f764fceeac74d9a3f455c1b588f2184ec8afb1dc12dbc07516bbf75",
+    "manifest_sha256": "e7a7fa4cbd43c9bb29dd56a819d40d5c941f4555bc1d2e7ec2e31b2c3068f22a",
+    "maximum_glibc_requirement": "2.34",
+    "gpu_calls": 0,
+    "outputs_executed": false,
+    "native_qualified": false
+  },
+  "calibrated_source_map": "tools/cupti_request/native-v4-source-map.json",
+  "earlier_failure_commit": "8116b57335f73fa969070cee9b466e0b82bca91a",
+  "private_originals_preserved": true,
+  "application_deployment_changed": false,
+  "full_request_kernel_time_established": false,
+  "model_request_qualified": false,
+  "actual_fiat_cost": null,
+  "scope": "Completed TinyTorch ordinary-atexit and Driver-shutdown lifecycle gate. Includes all dynamically joined observed kernels; no whole stock-model request, Maya, shared-batch attribution, human quality, actual cost or fleet acceptance."
+}

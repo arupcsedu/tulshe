@@ -1,0 +1,76 @@
+{
+  "actual_fiat_cost": null,
+  "additional_CLI_custody_check_sha256": "ecc1b2c4871094b2f1fd3e7db63afef73524f40afa871da536ee66b7c4055a70",
+  "application_deployment_changed": false,
+  "compile_only": {
+    "build_id": "bcf22b696984b242c7c52cd19700277180a64719bcba6a988b66ec1915380c40",
+    "build_manifest_sha256": "7162bd3c73ac51b817c7bb3110c2c1016a8d109eb3ef613871bfc2ec403d5ef5",
+    "gpu_calls": 0,
+    "outputs": {
+      "libtulshe_request_capture.so": {
+        "maximum_glibc": "2.34",
+        "mode_octal": "0600",
+        "sha256": "8f67bde3cf72500892d0a6bda904433a3f704c50830d7ba0ef73684d7f96fbd7"
+      },
+      "libtulshe_request_late.so": {
+        "maximum_glibc": "2.34",
+        "mode_octal": "0600",
+        "sha256": "0e6833278e0997bebd21162d6c023c085d17c0ccd055a1d9cc0edd851c31ff7a"
+      },
+      "request_entry": {
+        "maximum_glibc": "2.34",
+        "mode_octal": "0700",
+        "sha256": "864284796d372ce67dfe5e427d7726c87dc7330d20f0374ffad57254837e76f3"
+      }
+    },
+    "outputs_executed": false,
+    "source_sha256": "a3d7b7788f764fceeac74d9a3f455c1b588f2184ec8afb1dc12dbc07516bbf75"
+  },
+  "cpu_test_methods": 317,
+  "denominator": {
+    "existing_extract_and_build_IO": 11,
+    "new_independent_v4_numeric_full_verifier": 138,
+    "numeric_journal": 21,
+    "producer": 147
+  },
+  "extract_catalog_and_public_build_authentication_preserved": true,
+  "fresh_public_build_native_qualified": false,
+  "full_request_kernel_time_established": false,
+  "model_request_qualified": false,
+  "passed": true,
+  "private_originals_preserved": true,
+  "public_source_normalization_map_sha256": "bab7fe3329a5d18d58d47c880b2e95ba97608c8d21eb37af3a1b2684d23daec0",
+  "schema_version": "portable-torch-v4-cpu-rebuild-v1",
+  "suites": [
+    {
+      "log_sha256": "764bbc79e5f2740235c0a6d26df4e14408380612e43564fc6d8d61de6a9d573f",
+      "methods": 18,
+      "passed": true,
+      "suite": "collector-and-installed-input-IO"
+    },
+    {
+      "log_sha256": "c24ab1056b6272086eda0ad7d7442b1d1500859819f4aeb71555f497c8969ba2",
+      "methods": 84,
+      "passed": true,
+      "suite": "fixtures"
+    },
+    {
+      "log_sha256": "ca9e4a617f0923209d587822bb9052af56b37d7f931e189df3982c6314b503e1",
+      "methods": 42,
+      "passed": true,
+      "suite": "early-ELF"
+    },
+    {
+      "log_sha256": "5b95834cf0cb95bd62f2b6d8a145bfc1b08137c8f98abb9556c4748e84043743",
+      "methods": 14,
+      "passed": true,
+      "suite": "diagnostic-sink"
+    },
+    {
+      "log_sha256": "6e3d027f6487b217e8ef0f860c906e554ab6232eb8837096d86e8fd63c43613d",
+      "methods": 159,
+      "passed": true,
+      "suite": "independent-journal-and-v4-parser"
+    }
+  ]
+}
