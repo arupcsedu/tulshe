@@ -4,16 +4,36 @@ The ordinary Videos composer offers two native profiles with optional source
 material and a horizontal duration slider, −/+ buttons and an editable
 **Duration (seconds)** field. Choose a model or Auto, describe the subject and
 action (or an explicitly still scene), choose 1–30 whole seconds, optionally
-select sources, and click **Create**. Sparse briefs first show guidelines and
-an editable suggestion: edit or approve it explicitly before creation. See
-[video prompt guidance](video-prompt-guard-20261212.md) for the guard and tests. A cold model loads within that original action. The button
-shows **Preparing…** while the original readiness request is pending; videos
-have no separate **Prepare model** step.
+select reference material, and click **Create** to prepare a scene proposal.
+New WAN/LTX creation follows [research-grounded video planning](video-grounded-planning-20261212.md): context resolution, approved-source
+evidence for factual requests, visual planning and a bounded critic. Creative
+requests make no research HTTP calls. Review or edit the proposal, then use
+**Approve and create** explicitly before video preparation, quoting or
+generation. An edited proposal receives one additional bounded critic check.
+A cold video model loads automatically after approval; videos have no separate
+**Prepare model** step. The earlier [cue guard and duration tests](video-prompt-guard-20261212.md)
+retain their original historical scope.
+
+Planning uses the ordinary pinned local 9B text service on physical **A100 0**.
+It is capped at **six text passes/120 planning credits**, including at most one
+repair and one edited-prompt critic. The video has a separate **225-credit**
+maximum on physical **A100 4**. Completed planning passes can be charged when a
+critic blocks the proposal and no video starts. The current maximum for one
+fully admitted planning/video request is therefore 345 test credits. Planning
+is not an uncharged video preparation operation.
+
+The final [ordinary-web planning canary](video-grounded-planning-20261212.md)
+completed four text passes on GPU0 (80 credits), an explicitly edited approval,
+and one 1-second silent WAN generation on GPU4 (225 credits). Playback, exact
+download hash, strict full decode and original-row/accounting preservation
+passed. The seven earlier rejected plans/400 credits remain recorded, with
+55,040 credits available and none held after all 705 credits reconcile. This
+wave does not repeat the earlier LTX or 30-second native matrix. Native V4
+source/image identities below are preserved; no video image rebuild occurred.
 
 This guide covers installation and rebuild procedure. The [V3 native/browser
 matrix](video-prompt-duration-20261212.md) completed five video cases, including
-both 30-second outputs, sources and Auto. The [V4 scene-coverage follow-up]
-(video-scene-coverage-20261212.md) activates the grouped-scene correction and
+both 30-second outputs, sources and Auto. The [V4 scene-coverage follow-up](video-scene-coverage-20261212.md) activates the grouped-scene correction and
 verifies two fresh one-second native canaries; it does not repeat a 30-second
 forward run. CPU imports and prepared health alone remain setup checks.
 Independent quality, lip-sync, continuity, representative load and operating
@@ -36,7 +56,7 @@ costs require their own evaluation; these releases remain `qualified:false`.
 | Physical GPU / logical CUDA / pool | A100 4 / CUDA 0 / `gpu-media` | Same |
 | Native service port | `18122` | `18121` |
 | Maximum execution time | 10,800 seconds per accepted attempt | Same |
-| Engineering test price | Flat 225 credits for an accepted 1–30-second job | Same |
+| Engineering video price | Flat 225 credits for an accepted 1–30-second video job; bounded planning is charged separately | Same |
 
 The final file is H.264 MP4 with AAC when an audio stream is present. Wan's
 multi-shot composition does not establish a single uninterrupted 30-second
@@ -66,10 +86,17 @@ changes invalidate an automatic continuation. Reload resumes the original
 preparation receipt and requires another Create before generation; Retry creation
 recovers the original uncertain request rather than creating another charge.
 
-The visible scene planner records a source-bound timeline with zero planner
-model calls. Explicit `Scene:`/`Shot:` lines retain source order, while shared
-style, camera and negative instructions accompany each Wan shot. Planning does
-not establish semantic or perceptual fidelity.
+The semantic context/planner/critic passes occur before approval and use the
+bounded text budget above. After approval, the native timeline compiler still
+records a source-bound timeline with zero additional model calls. Explicit
+`Scene:`/`Shot:` lines retain source order, while shared style, camera and
+negative instructions accompany each Wan shot. Neither source capture nor
+planning establishes semantic rendering or perceptual fidelity. See
+[source access, attribution and retention](video-grounding-sources.md) for the
+bounded primary collection, encyclopedia access limitations and seven-day
+source-excerpt expiry. Planning drafts expire after 30 minutes; stale or
+changed drafts require a new proposal. Accepted job recovery preserves its
+original quote and admission key.
 
 ## Restore the application and exact external assets
 
@@ -321,10 +348,14 @@ deployment's maintenance/quiescence gate, then stop application services with
 controller, settings and inventory receipts.
 
 Apply migrations through the reviewed main database environment, including
-[045_model_preparations_story_video.sql](../../services/api/migrations/045_model_preparations_story_video.sql).
-It adds only the two exact capability/device4 preparation pairs and increases
+[045_model_preparations_story_video.sql](../../services/api/migrations/045_model_preparations_story_video.sql)
+and [046_video_prompt_plans.sql](../../services/api/migrations/046_video_prompt_plans.sql).
+Migration045 adds only the two exact capability/device4 preparation pairs and increases
 the media pool's admitted planning ceiling to 21,600,000 ms. Physical execution
-remains exclusive. Use the existing migration procedure after verifying the
+remains exclusive. Migration046 adds durable planning/stage records, the
+single-video-admission constraint and eligible erasure of planning provenance;
+it does not replace native model identities or rewrite old financial terms.
+Use the existing migration procedure after verifying the
 main database's owner, database and system identifier; avoid development seeding
 against an existing deployment. With services stopped and the maintenance gate
 held, the following loads the checked private environment, verifies the main
@@ -425,8 +456,14 @@ Preserve older inventories; publish the new inventory path through
 `TULSHE_MODEL_PREPARATION_INVENTORY_FILE`, set
 `TULSHE_MODEL_PREPARATION_ENABLED=1` consistently, and start all application
 services coherently with `.venv/bin/python tools/dev-services.py start all` before reopening
-admission. API, workers and preparation consumer must share the same settings
-and source revision.
+admission. The new **`video-planning`** service runs
+`services.api.video_planning_worker`; `start all` includes it. The current
+reference deployment has eighteen application services. API, workers,
+preparation consumer and planning coordinator must share the same settings
+and source revision. Ordinary pinned Qwen3.5-9B text service on physical
+GPU0 must be configured and available: planning uses its existing admitted
+text route, with normal usage, moderation and accounting. It does not create
+an extra GPU cell or load the GPU4 video model before approval.
 
 Browser preparation uses one original key and reserves no credits. Story
 preparation has a five-minute queue waiting bound and a thirty-minute receipt

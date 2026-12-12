@@ -1,0 +1,368 @@
+{
+  "accounting": {
+    "after": {
+      "available": 55040,
+      "held": 0
+    },
+    "aggregate_credits": 705,
+    "balanced_once": true,
+    "before": {
+      "available": 55745,
+      "held": 0
+    },
+    "count_delta": {
+      "fiat_events": 0,
+      "jobs": 25,
+      "journals": 50,
+      "postings": 100,
+      "quotes": 25
+    },
+    "credits_granted": 0,
+    "fiat_event_delta": 0,
+    "prior_blocked_credits": 400,
+    "successful_v8_credits": 305
+  },
+  "baseline_commit": "6ddb615954a67c47c5255ba8a9966b4a622387f0",
+  "deployment": {
+    "added_migration": "046_video_prompt_plans.sql",
+    "all14_quiet_zero": true,
+    "authorized_physical_gpus": [
+      0,
+      4
+    ],
+    "healthy_owned_services": 18,
+    "inventory_sha256": "b260191d41cb4dada22650db7ef69806d9ae0e1bb7fcda381a9fcc6878fc3153",
+    "native_image_rebuilds": 0,
+    "native_images": {
+      "tulshe-story-ltx-gpu4": "sha256:eaf363ef2b0eff8f5ed8a2e7cb936e91d3286dd87802dba9be1a8805491d5fa9",
+      "tulshe-story-wan-gpu4": "sha256:66aa198dec6735c3aa09705c33fabc25bc09fa241fbac185f56dab38c0989b09",
+      "tulshe-text-gpu0": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1"
+    },
+    "native_payload_purge_acknowledged": true,
+    "native_source_digest": "3c0810f454637425a7c7d06a508c47e0385aca15270a3561700f65c6b08b2239",
+    "new_tables": [
+      "video_prompt_plans",
+      "video_prompt_plan_stages"
+    ],
+    "original_rows_preserved": true,
+    "preserved_native_cell_epochs": 3,
+    "runtime_sha256": "3537cd793702464a914c963a76da24a616fd172d6c5b9bfa64137eb31ab6984e",
+    "schema_migrations_after": 45,
+    "schema_migrations_before": 44,
+    "unrelated_listener_epoch_preserved": true
+  },
+  "features": {
+    "approval_required": true,
+    "exact_edit_rechecked": true,
+    "flow": [
+      "request",
+      "context resolution",
+      "approved-source evidence",
+      "visual scene plan",
+      "bounded critic",
+      "editable proposal",
+      "explicit approval",
+      "generation"
+    ],
+    "literal_intent_fallback": "Discard nonliteral model constraints and derive bounded exact original chunks; no inference retry.",
+    "maximum_edited_approval_critic_passes": 1,
+    "maximum_model_calls": 6,
+    "maximum_planning_credits": 120,
+    "maximum_repair_passes": 1,
+    "maximum_source_pages": 3,
+    "maximum_video_credits": 225,
+    "ordinary_text_admissions": true,
+    "plan_expiry_minutes": 30,
+    "planning_text_retention_days": 1,
+    "source_retention_days": 7,
+    "video_profiles": [
+      "video-wan22",
+      "video-ltx25"
+    ]
+  },
+  "final_implementation_commit": "beb3e7acc863b1139394a7f8371311137ec811d2",
+  "limits": [
+    "Native end-to-end scope is one1-second silent1280x704/24fps WAN case; LTX planning/compiler has CPU/intercepted coverage but no new LTX native render in this wave.",
+    "Model critique and captured citations do not qualify source truth, historical visual fidelity, continuity, human accessibility or independent media quality.",
+    "Representative performance, GPU kernel time, real operating costs, external integrations and fleet acceptance remain separate.",
+    "Native profiles remain qualified:false; original193 requirements and broader human/vendor/data/finance/cloud/fleet gates remain incomplete.",
+    "Licensed weights, exact image layers, private credentials/runtime/database remain external rebuild prerequisites. Hosted CI repair/watch skipped."
+  ],
+  "live_sources": {
+    "actual_successful_topics": [
+      "D-Day/Omaha",
+      "NASA Moon"
+    ],
+    "encyclopedia_fallback": "Implemented; actual Quasar Wikipedia probe denied by robots and correctly produced no sources; broad availability unqualified.",
+    "primary_registry_pages": 8,
+    "video_canary_sources": [
+      {
+        "license": "Attributed U.S. National Archives editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+        "source_kind": "primary",
+        "url": "https://www.archives.gov/research/still-pictures/highlights/into-the-jaws-of-death"
+      },
+      {
+        "license": "Attributed U.S. Army editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+        "source_kind": "primary",
+        "url": "https://www.army.mil/article/247137/first_army_played_key_role_on_d_day"
+      }
+    ]
+  },
+  "native_denominators": {
+    "blocked_plans": 7,
+    "completed_video_attempts": 1,
+    "failed_video_attempts": 0,
+    "fresh_plans": 8,
+    "successful_approved_plans": 1,
+    "video_attempts": 1
+  },
+  "ordinary_main_web_native": {
+    "approval_clicks": 1,
+    "browser_playback_download_hash": true,
+    "browser_posts": {
+      "approval": 1,
+      "auth": 1,
+      "job": 1,
+      "plan": 1,
+      "preparation": 0,
+      "quote": 1
+    },
+    "correction1945to1944_visible": true,
+    "create_clicks": 1,
+    "exact_approved_input_bound": true,
+    "full_strict_cpu_decode": true,
+    "generation_retries": 0,
+    "grounding_sha256": "bd68816af5ed55678ac7359d759373c4f1781a2c6b49183256a86e024434ceac",
+    "initial_model_calls": 3,
+    "media": {
+      "audio_present": false,
+      "bytes": 541626,
+      "duration_seconds": 1,
+      "frame_count": 24,
+      "frame_rate": 24,
+      "height": 704,
+      "sha256": "01b46497b74a5ab80d5dfbd7a8ee8b0a3e306cbf01ef700739d6da12ae5ef749",
+      "width": 1280
+    },
+    "model_stages": {
+      "approval_critic": {
+        "input_sha256": "66d77b483be8cc48c6fb1e067614adf37f888ba7678d73601727b6bc3ff9155d",
+        "physical_gpu": 0,
+        "usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 2147,
+          "output_tokens": 58
+        }
+      },
+      "context": {
+        "input_sha256": "17402c35ebff9b4fb7856fd8558b8168e6ab5b5592b16ae0ad070f34a2428057",
+        "physical_gpu": 0,
+        "usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 513,
+          "output_tokens": 151
+        }
+      },
+      "critic": {
+        "input_sha256": "93e5960fb8c3c4b7f10494c912bdb045e73c3e840e3883f2909472c172854828",
+        "physical_gpu": 0,
+        "usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 2139,
+          "output_tokens": 58
+        }
+      },
+      "planner": {
+        "input_sha256": "1b30e489f9f75094e716bcdd2c1521c3a3be3a4f5183a6cb0cd1e9c8cd76baca",
+        "physical_gpu": 0,
+        "usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 2257,
+          "output_tokens": 417
+        }
+      }
+    },
+    "native_endpoint_completion_seconds": 233.81397222541273,
+    "native_execution_verified": true,
+    "native_process_drained": true,
+    "physical_video_gpu": 4,
+    "planning_credits": 80,
+    "planning_model_calls": 4,
+    "preapproval_video_dispatch": 0,
+    "proposal_sha256": "31192e32fd7c15287ff684a3ddb061dbfb8e9f39aa14b29bec55ba55f423d308",
+    "quality_qualified": false,
+    "scene_plan_sha256": "82a851fbfca239683cf9c8c1725bbd06000459b9aab298c49188dd2d88cf3c6c",
+    "source_commit": "beb3e7acc863b1139394a7f8371311137ec811d2",
+    "successful_attempt": "v8",
+    "timing_scope": "Runtime endpoint wall time, not GPU kernel time, throughput, SLO or actual operating cost.",
+    "total_credits": 305,
+    "video_credits": 225
+  },
+  "private_evidence_sha256": {
+    "after-blocked-v1.json": "ff817d9da2ee7f48ab447f5c5cbfdd4dce070c39dfa28cba8bfa094261209e69",
+    "after-blocked-v2.json": "1e363079d490144af4244e4284db5c527da985046eab0d9cf2fd2388220a3f02",
+    "after-blocked-v3.json": "e3d837070f757d43cd8f9485ec4d970e9cb58cc6aa5cdc5bbfcb279327bb0bd2",
+    "after-blocked-v4.json": "e6f03f45b49ed829d55c6c2b510130a9584fa30dd9345a5ea7cd353b7ca930e1",
+    "after-blocked-v5.json": "41e8bc5bf1cc4647d7896043446454ba7700bca9d8042a7da1b4b38894233104",
+    "after-blocked-v6.json": "3f40b0834a8d914199c8d6b57bee56db846d17664e55c0b621e77c01e24740f9",
+    "after-blocked-v7.json": "d3b81cd22d608109b3e64928164d3eab325b47b9fb0f47a402979327d9bda38a",
+    "before-v8.json": "a9e7b42e0c66c0336e24c837f56cf31bbedd6766e80ccd1e7012dbb17e824056",
+    "build-final.log": "a4ad2285d19b9afb2d27f2e7bc362a24fe675fde6be4da40a84f85af7fb18130",
+    "contracts-final-v4.log": "56029f9746da8f31b1505947b8f4595baf800ced7c6b1ed872c15ab137835ee5",
+    "deployment.json": "bdf13b925eeb6cf2bbc27839deaa9f5e94083772c95b12137160da65161b4fa0",
+    "fifth-native-plan-diagnostic.json": "3ef93996eb26c6f90e4b7ccb97cb14b4651f058df0264dd68386d8ff7a1c646d",
+    "first-native-plan-diagnostic.json": "2b06bc5aa0519cc62467d5208c3bb2bbdf6c7a8ecb6742bd994b81289adb520a",
+    "fourth-native-plan-diagnostic.json": "7ff58577884ce3fb221e6e8c76c33ff9e958bb8bd31fab90ed33eeea08666872",
+    "owned-v12-result.json": "b3735041f33eb39424b5e004005f1899486f0ef0c3d9d5a8a33bb5e9b1e4d6c6",
+    "owned-v12.xml": "ffb8ac84678279db75688e6520ce3400b027b34bccfc5c2e52b4ce7245ad5eb4",
+    "postdeploy.json": "4ec2f98f6283be64635d0b3d7b550a98e07dc8d0c77fe47c32ffd7f8a05e5085",
+    "predeploy.json": "7462772c8a5f6fac268c5a5604d3c5cd1d3cf0b57f8dad1f4f9d30b92e04bb35",
+    "protocol-proof": "fdfff21fabd694bc4168dad7fdbff4266eadbf5366b59b95fa4fd867eb9c13a1",
+    "pure-final-v10.log": "b14b5ca2a7c6a0ad76b2aba26d19b70a987fb8a18912bf3884328c2b2270b814",
+    "pure-final-v10.xml": "670f8240c8f0bcb28b4552dc3addac2513131fee7c1d44a972a8fa7edc644be4",
+    "second-native-plan-diagnostic.json": "1ccb420aed40a33feb859e5cdee01a2ae68f9d9ba3813875a09069087944ba6b",
+    "seventh-native-plan-diagnostic.json": "6d64b24ced520dd49a98518d563d11101b3386fff11f65a0022afd5a7f57cf5a",
+    "sixth-native-plan-diagnostic.json": "902caa5be6cf0434faf540238364b8e6edc2febc4fbff31f2d4c28da5811cc94",
+    "sql-postflight-v8.json": "e16ef54b3ed5f1b238bfc13bfd844bca9dfd52dbd50a8fb2dd6a873e4a7fd32e",
+    "third-native-plan-diagnostic.json": "092acaea21a009ee6daeee0df7f7b8819aa73923e2ad61e9d848ccfe24d80a1f",
+    "ui-proof": "abdcc2de55b73feeedf5043b49b46e0ffc840fe30307e023a538c6021487716f",
+    "ui-repair-browser": "9f93677bf2789709680433ffaac9793e3270f92b748edec53bf48f410efa5f49",
+    "ui-repair-proof": "2adf347e7b2144a26412569f08f3d5325576d20680ba0a6d21f9df37f63035d1",
+    "verify-decode-v8.py": "7c55ae3565e75ef7f041ce2e4335f3878d9a422d60a0410a249756cf59b3c041",
+    "verify-main-sql-v8.py": "42e3a2020f2e36c969c3d5fd7eb25f230bdf8d76aed8c5a1dabcbb4111163438",
+    "verify-main-web-v2.mjs": "2cb1e866d145db3dffeb8816ec0162f1933399903dacd8f9bf28ad22906315c1",
+    "verify-main-web-v3.mjs": "bfbdf978f1e1aa7477237dd1ef3d667fcee7d9f424fceff2f49fc3853a79e086",
+    "verify-main-web-v8.mjs": "adff4e2cfca9263cc2e203147dc00e6ff27d9641c6c7088d014077fbf4ecd00a",
+    "verify-main-web.mjs": "3f98034c09c47f03b56d6ffccf44080985354bd889959adfdfbdf8fba967ab71",
+    "web-main-v2/failure.json": "c0e9df60383f02c5bc911cc3d7305254e0600c50900c2868e5744e9b87d37d30",
+    "web-main-v3/failure.json": "8ccdbd135d344c7a9b728ef2f7f56793f68326f16ceb5a0e7200cf3b1e83a2ab",
+    "web-main-v4/failure.json": "b0abde133489204794deef8b8f279a9f2871ad15f2655b30db8cce322e977e21",
+    "web-main-v5/failure.json": "be67a6b030f674413959ac99480f596dc4a0b1165ee9a9daf492e527475f4e7b",
+    "web-main-v6/failure.json": "e215556f7445438a91a6e6e294d165b8c12c9bfc51b1be733f91ca8e73ec2c0b",
+    "web-main-v7/failure.json": "5d2d5a0f5a8eb3aa00eda73af341a9dc6126797dba832afc53c6d6d77ebba254",
+    "web-main-v8/accepted-host-plan.json": "fa7d1c36835bea93d3accc7522d91ee662fa09d792c9762457adb728c5c509fa",
+    "web-main-v8/approved-plan.json": "2cf9b99e7d0e0be46759805c6ef65816d17c467cb466ab2b4c09bb227b083659",
+    "web-main-v8/canonical.json": "546a55d4dbb507611bff90a2d3471eca279b643d24d2afb27c083754ae5a20bb",
+    "web-main-v8/cpu-decode.json": "3dfa6be039c3a7df5c3eea300d302b4ba4e55840c9f7fe52af6f603017fdb395",
+    "web-main-v8/final-plan.json": "2cf9b99e7d0e0be46759805c6ef65816d17c467cb466ab2b4c09bb227b083659",
+    "web-main-v8/ready-plan.json": "866cc02602f66052b2435c24ee9284db805fe1bee845d005523e9d5fdbe5dd7b",
+    "web-main-v8/ready-zero-video-proof.json": "38d643bdd627553286819ac5c00b68265c91533d4f09cb31326fe80f60c77918",
+    "web-main-v8/result.json": "ab955459da619c2e301bffe2d8db65869e383e34b7b8118242fb1a80b3aaf575",
+    "web-main/failure.json": "c52422fb39f1564704fe7feb67ac537bd37da01a738f8ea5a9e5d01b96f063f6",
+    "web-unit-final-v2.json": "d5e9f1c0ab8f422b22790a56d93feac5aba1bfb959047a977bfe12dc1913e7b5"
+  },
+  "retained_native_attempts": [
+    {
+      "attempt": "v1",
+      "completed_text_passes": 3,
+      "outcome": "blocked",
+      "planning_credits": 60,
+      "reason": "Compiler reintroduced original positive1945 after visible1944 correction; actual critic correctly blocked.",
+      "source_commit": "31ddd14c87ece86a2a7c1a63c75d0adf8c254a72",
+      "video_dispatch": 0
+    },
+    {
+      "attempt": "v2",
+      "completed_text_passes": 3,
+      "outcome": "blocked",
+      "planning_credits": 60,
+      "reason": "Correct compiled1944; actual critic returned1321-character issue over hard400 limit and speculative risk; not truncated or accepted.",
+      "source_commit": "e40a4106e2c736b8233c394013dc835ffd18a5e8",
+      "video_dispatch": 0
+    },
+    {
+      "attempt": "v3",
+      "completed_text_passes": 1,
+      "outcome": "blocked",
+      "planning_credits": 20,
+      "reason": "Nonliteral model user_constraint year1945 vs original in1945; preserved rejection before source fetch.",
+      "source_commit": "8931da843af658ff7408e2ca3a115c5873cbcb9f",
+      "video_dispatch": 0
+    },
+    {
+      "attempt": "v4",
+      "completed_text_passes": 2,
+      "outcome": "blocked",
+      "planning_credits": 40,
+      "reason": "Context fallback passed; unused valid citation selections rejected by previous exact-used-set rule. Raw rejection retained.",
+      "source_commit": "a72a8b1262ff2d468e10a2a9e3ab51fc80ad1213",
+      "video_dispatch": 0
+    },
+    {
+      "attempt": "v5",
+      "completed_text_passes": 2,
+      "outcome": "blocked",
+      "planning_credits": 40,
+      "reason": "Scene cited exact captured fact omitted from redundant summary selection. Raw rejection retained.",
+      "source_commit": "f4cd86b6ef3b7a1661e20fbd63ad4f6f2d5584f3",
+      "video_dispatch": 0
+    },
+    {
+      "attempt": "v6",
+      "completed_text_passes": 3,
+      "outcome": "blocked",
+      "planning_credits": 60,
+      "reason": "Critic raw verdictpass but one checked citation had a mistyped hex digit; strict coverage rejected. Original typo remains invalid.",
+      "source_commit": "a51f9787cd73b93003664f4385d0cea96227cab6",
+      "video_dispatch": 0
+    },
+    {
+      "approval_posts": 1,
+      "attempt": "v7",
+      "completed_text_passes": 6,
+      "outcome": "edited_approval_blocked",
+      "planning_credits": 120,
+      "ready_after_one_repair": true,
+      "reason": "Ready after5passes; edited critic conservatively rejected explicitly quoted unit; stale preceding critic in intermediate repair receipt produced UI alert. All outcomes retained.",
+      "source_commit": "1cfd391c028705482c33d267cacb301cd51fe898",
+      "video_dispatch": 0
+    }
+  ],
+  "retained_non_native_failures": [
+    "Three older retention fixture failures reproduced identically at clean6ddb615; excluded from passed focused scope.",
+    "Earlier immutable-quote mutation, synthetic expiry fixture, cold UI continuation and legacy browser fixture iterations are retained; final focused scopes passed."
+  ],
+  "schema_version": "video-grounded-planning-verification-v1",
+  "source_map_sha256": "2095e783df3b77c872df59e9fdbe0f45c1de26eabe7cbe3155605ff4035689f9",
+  "status": "requested_workflow_implemented_deployed_and_verified",
+  "verification": {
+    "backend_cpu": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 354
+    },
+    "contracts": {
+      "fixtures": 14,
+      "passed": true,
+      "price_vectors": 4,
+      "schemas": 146,
+      "snapshots": 157
+    },
+    "intercepted_browser": {
+      "auto_legacy_passed": 54,
+      "failed": 0,
+      "flaky": 0,
+      "main_resource_calls": 0,
+      "semantic_passed": 18,
+      "skipped": 0
+    },
+    "owned_postgresql": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 16
+    },
+    "scopes_overlap": true,
+    "typescript_production_build": "passed; existing chunk-size advisory retained",
+    "web_unit": {
+      "failed": 0,
+      "passed": 1075,
+      "skipped": 0
+    }
+  }
+}
