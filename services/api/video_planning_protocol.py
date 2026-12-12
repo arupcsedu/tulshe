@@ -467,9 +467,6 @@ def _plan_fields(value, original, context, facts, duration):
     _need(_closed(value, PLAN_SCHEMA['properties']))
     _need(_ids(value['selected_fact_ids']) and all(ident in facts for ident in value['selected_fact_ids']),
           'VIDEO_PLAN_UNSUPPORTED_FACT', 'A proposed fact is not present in the captured evidence.')
-    selected = set(value['selected_fact_ids'])
-    if context['kind'] == 'factual':
-        _need(bool(selected), 'VIDEO_PLAN_NO_EVIDENCE', 'A factual proposal needs a captured source quotation.')
     _need(type(value['creative_choices']) is list and len(value['creative_choices']) <= 8)
     creative = set()
     for row in value['creative_choices']:
@@ -485,8 +482,8 @@ def _plan_fields(value, original, context, facts, duration):
         _need(_closed(row, _SCENE_SCHEMA['properties']) and type(row['index']) is int and row['index'] == index
               and type(row['duration_seconds']) is int and row['duration_seconds'] == expected[index]
               and _text(row['description'], 700) and _ids(row['fact_ids']) and _ids(row['creative_choice_ids']))
-        _need(set(row['fact_ids']) <= selected and set(row['creative_choice_ids']) <= creative,
-              'VIDEO_PLAN_UNSUPPORTED_FACT', 'A scene refers to an unselected fact or creative choice.')
+        _need(set(row['fact_ids']) <= facts.keys() and set(row['creative_choice_ids']) <= creative,
+              'VIDEO_PLAN_UNSUPPORTED_FACT', 'A scene refers to unavailable captured evidence or an undefined creative choice.')
         if context['kind'] == 'factual':
             _need(bool(row['fact_ids']), 'VIDEO_PLAN_UNSUPPORTED_FACT', 'Each factual scene needs selected evidence.')
         used.update(row['fact_ids'])
@@ -496,7 +493,7 @@ def _plan_fields(value, original, context, facts, duration):
     for row in value['corrections']:
         _need(_closed(row, _CORRECTION_SCHEMA['properties']) and _text(row['original_text'], 400)
               and row['original_text'] in original and row['original_text'] not in corrected
-              and _id(row['replacement_fact_id']) and row['replacement_fact_id'] in selected and _text(row['explanation'], 300),
+              and _id(row['replacement_fact_id']) and row['replacement_fact_id'] in facts and _text(row['explanation'], 300),
               'VIDEO_PLAN_CORRECTION_INVALID', 'A correction needs an original span and captured supporting evidence.')
         _need(not context['explicit_alternate_history'], 'VIDEO_PLAN_INTENT_CHANGED',
               'Preserve an explicitly requested alternate-history departure.')
@@ -504,11 +501,12 @@ def _plan_fields(value, original, context, facts, duration):
         _need(not all(_inside_negative(interval, negatives) for interval in _literal_spans(original, row['original_text'])),
               'VIDEO_PLAN_CORRECTION_INVALID', 'A factual correction cannot replace a negative exclusion.')
         corrected.add(row['original_text']);used.add(row['replacement_fact_id'])
-    # Every supplied ID and reference was checked before normalization. A
-    # model may select extra available evidence, but only actually cited facts
-    # belong in the proposal and its critic's evidence scope. Preserve the
-    # original selection order; never add a missing reference or unknown ID.
-    value['selected_fact_ids'] = [ident for ident in value['selected_fact_ids'] if ident in used]
+    # The summary selection is advisory bookkeeping. Every supplied summary
+    # ID and actual scene/correction reference was checked against captured
+    # evidence first. Canonical evidence consists only of referenced captured
+    # quotes in their capture order; no uncaptured reference is ever invented.
+    _need(len(used) <= 8, 'VIDEO_PLAN_UNSUPPORTED_FACT', 'Use at most eight captured quotations in one scene proposal.')
+    value['selected_fact_ids'] = [ident for ident in facts if ident in used]
     selected = used
     value['creative_choices'] = [row for row in value['creative_choices'] if row['id'] in used_creative]
     _need(_texts(value['unresolved_questions'], 6, 240))

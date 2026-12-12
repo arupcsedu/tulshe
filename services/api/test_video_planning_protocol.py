@@ -129,17 +129,59 @@ def test_valid_unused_selected_facts_are_pruned_without_changing_raw_output_or_a
         p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['fact_1', 'fact_2']}, result, packet)
 
 
-@pytest.mark.parametrize('reference', ['scene', 'correction', 'unknown_selected'])
-def test_unused_selection_normalization_never_adds_missing_references_or_accepts_unknown_ids(reference):
+@pytest.mark.parametrize('reference', ['scene', 'correction', 'empty_summary'])
+def test_captured_scene_or_correction_references_define_selection_even_if_summary_omits_them(reference):
     packet = _extra_fact_packet();raw = plan()
     if reference == 'scene':
         raw['scenes'][0]['fact_ids'] = ['fact_2']
     elif reference == 'correction':
-        raw['corrections'] = [{'original_text': 'Omaha Beach', 'replacement_fact_id': 'fact_2', 'explanation': 'A missing selection remains invalid.'}]
+        raw['corrections'] = [{'original_text': 'Omaha Beach', 'replacement_fact_id': 'fact_2', 'explanation': 'A captured quote is explicitly referenced by this correction.'}]
+    else:
+        raw['selected_fact_ids'] = []
+    before = deepcopy(raw);result = proposal(packet=packet, raw=raw)
+    expected = ['fact_2'] if reference == 'scene' else ['fact_1', 'fact_2'] if reference == 'correction' else ['fact_1']
+    assert [row['id'] for row in result['verified_facts']] == expected
+    assert result['scenes'] == raw['scenes'] and result['corrections'] == raw['corrections'] and raw == before
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+
+
+@pytest.mark.parametrize('reference', ['scene', 'correction', 'summary'])
+def test_canonical_selection_never_accepts_an_unknown_fact_in_any_reference(reference):
+    packet = _extra_fact_packet();raw = plan()
+    if reference == 'scene':
+        raw['scenes'][0]['fact_ids'] = ['uncaptured_fact']
+    elif reference == 'correction':
+        raw['corrections'] = [{'original_text': 'Omaha Beach', 'replacement_fact_id': 'uncaptured_fact', 'explanation': 'An unknown quote stays invalid.'}]
     else:
         raw['selected_fact_ids'].append('invented_unused_fact')
     with pytest.raises(p.ProtocolError):
         proposal(packet=packet, raw=raw)
+
+
+def test_canonical_fact_order_is_capture_order_regardless_of_summary_and_scene_order():
+    packet = _extra_fact_packet();raw = plan();raw['selected_fact_ids'] = ['fact_2', 'fact_1'];raw['scenes'][0]['fact_ids'] = ['fact_2', 'fact_1']
+    result = proposal(packet=packet, raw=raw)
+    assert [row['id'] for row in result['verified_facts']] == ['fact_1', 'fact_2']
+    assert result['scenes'][0]['fact_ids'] == ['fact_2', 'fact_1']
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+
+
+@pytest.mark.parametrize('count', [8, 9])
+def test_referenced_fact_union_has_a_hard_eight_quote_limit_without_silently_dropping_citations(count):
+    packet = grounding();template = packet['facts'][0]
+    packet['facts'] = [dict(template, id='fact_'+str(index)) for index in range(1, count+1)]
+    packet['evidence_sha256'] = p.digest({key: value for key, value in packet.items() if key != 'evidence_sha256'})
+    raw = plan(6);raw['selected_fact_ids'] = []
+    raw['scenes'][0]['fact_ids'] = ['fact_'+str(index) for index in range(1, count)]
+    raw['scenes'][1]['fact_ids'] = ['fact_'+str(count)]
+    if count == 8:
+        result = proposal(duration=6, packet=packet, raw=raw)
+        assert len(result['verified_facts']) == count
+        assert p.verify_proposal(result, packet, 'video-wan22') == result
+    else:
+        with pytest.raises(p.ProtocolError) as error:
+            proposal(duration=6, packet=packet, raw=raw)
+        assert error.value.code == 'VIDEO_PLAN_UNSUPPORTED_FACT'
 
 
 def test_pruned_unused_fact_cannot_supply_a_year_for_an_uncited_scene_assertion():
