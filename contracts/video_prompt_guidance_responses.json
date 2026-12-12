@@ -1692,6 +1692,93 @@
         "has_reference": false,
         "prompt": "Un chat, sans immobilité."
       }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A cat in continuous motion."
+      },
+      "id": "positive-motion-noun",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A cat in continuous motion."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A cat with constant movement."
+      },
+      "id": "positive-movement-noun",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A cat with constant movement."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A cat; do not stop it."
+      },
+      "id": "explicit-anti-stop-intent",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A cat; do not stop it."
+      }
     }
   ],
   "schema_version": "video-prompt-guidance-v1",

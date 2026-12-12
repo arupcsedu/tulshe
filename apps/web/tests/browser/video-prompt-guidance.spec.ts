@@ -22,8 +22,8 @@ function guidance(body:AnalysisBody){
   original_prompt_preserved:true,requires_user_approval:!sufficient,selected_sources:{reference:body.has_reference,master:body.has_master},analysis_method:'deterministic-cues-v1',quality_qualified:false};
 }
 
-async function studio(page:Page,{prompt=WEAK,auto=false,lostJobAck=false,delayAnalysis=false,analysisFailure=false}={}){
- let loggedIn=false,ready=false,workspace=W,finishAnalysis:()=>void=()=>{};
+async function studio(page:Page,{prompt=WEAK,auto=false,lostJobAck=false,delayAnalysis=false,analysisFailure=false,retainedState=null as 'ready'|'expired'|null,max_input_characters=undefined as number|undefined}={}){
+ let loggedIn=false,ready=retainedState!==null,workspace=W,finishAnalysis:()=>void=()=>{};
  const waiting=new Promise<void>(resolve=>{finishAnalysis=resolve;});
  const counts={analyze:0,prepare:0,quote:0,job:0},analysisBodies:AnalysisBody[]=[],quoteBodies:any[]=[],jobKeys:string[]=[],jobBodies:any[]=[],order:string[]=[],unexpected:string[]=[];
  const cap=()=>({...original.capabilities[0],id:CAP,name:'Synthetic Wan UI test',model_id:'synthetic-wan-ui-model',release_id:'synthetic-wan-ui-release',mode:'video',route:'native-story-video',environment_profile:'gpu-staging',
@@ -31,17 +31,19 @@ async function studio(page:Page,{prompt=WEAK,auto=false,lostJobAck=false,delayAn
   preparation:ready?undefined:{available:true,profile_id:PROFILE},checkpoint_digest:'a'.repeat(64),runtime_image_digest:'sha256:'+'b'.repeat(64),adapter_digest:'c'.repeat(64),
   conditioning:{target:'wan22-ti2v',reference_image:'optional',master_audio:'optional',model_conditions_on_audio:false,performer_consent_required:false},
   parameters:{duration_seconds:{type:'integer',minimum:1,maximum:30,default:5,title:'Video duration (seconds)'}},
-  limits:{max_duration_seconds:30,master_clip_duration_parameter:'duration_seconds',master_max_duration_seconds:120,master_max_offset_ms:120000}});
+  limits:{max_duration_seconds:30,master_clip_duration_parameter:'duration_seconds',master_max_duration_seconds:120,master_max_offset_ms:120000,...(max_input_characters===undefined?{}:{max_input_characters})}});
  const feed=()=>({...original,deployment_profile:'two-a100',capabilities:[cap()],routing:{version:'ui-video-guidance-v1',difficulty_levels:original.routing.difficulty_levels,auto_routes:[{mode_group:'video',task_type:'video',difficulty:'standard',capability_id:CAP,available:ready,reason:'Synthetic owned UI Auto route',limitation:null}]}});
  const project=()=>({id:P,workspace_id:workspace,name:'Video guidance UI',is_archived:false,created_at:'2026-12-12T00:00:00Z'});
  const assets=()=>[{id:'asset_guidance_image',workspace_id:workspace,project_id:P,filename:'reference.png',mime_type:'image/png',state:'ready',size_bytes:1024,sha256:'d'.repeat(64),expires_at:'2030-01-01T00:00:00Z',technical:{width:256,height:256}},
   {id:'asset_guidance_master',workspace_id:workspace,project_id:P,filename:'master.wav',mime_type:'audio/wav',state:'ready',size_bytes:960044,sha256:'e'.repeat(64),expires_at:'2030-01-01T00:00:00Z',technical:{duration_ms:10000}}];
  const session={user:{id:U,name:'Alice',email:'alice-ui@example.test'},csrf_token:'synthetic-video-ui-csrf',workspaces:[{id:W,name:'Alpha',plan:'creator',role:'owner'},{id:B,name:'Beta',plan:'creator',role:'owner'}]};
  const preparation=()=>({schema_version:'1.0.0',id:'prepare_'+'f'.repeat(32),workspace_id:workspace,capability_id:CAP,profile_id:PROFILE,state:ready?'ready':'preparing',generation_calls:0,credits_reserved:0,created_at:new Date().toISOString(),expires_at:new Date(Date.now()+900000).toISOString(),ready_until:new Date(Date.now()+30000).toISOString(),error:null});
- const job=()=>({...originalJob,id:'job_video_guidance',quote_id:'quote_video_guidance',workspace_id:workspace,project_id:P,capability_id:CAP,model_id:cap().model_id,release_id:cap().release_id,route:'native-story-video',mode:'video',max_credits:225,charged_credits:225,result:{assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},output_text:''});
- await page.addInitScript(({user,first,second,project,prompt,choice})=>{
+ const retained=retainedState?{key:'514376be-d325-4afe-a7d9-a4de5e7fc95a',phase:'ready',quote:{schema_version:'1.0.0',id:'quote_retained_video_guidance',workspace_id:W,project_id:P,capability_id:CAP,model_id:cap().model_id,route:cap().route,release_id:cap().release_id,mode:'video',input:{prompt,asset_ids:[]},parameters:{duration_seconds:5},limits:cap().limits,retention_days:cap().retention_days,max_credits:225,price_version:original.price_version,cancel_terms:cap().cancel_terms,partial_terms:cap().partial_terms,expires_at:new Date(Date.now()+(retainedState==='expired'?-60000:600000)).toISOString(),routing:{...feed().routing.auto_routes[0],version:feed().routing.version,selection:auto?'auto':'explicit'}}}:null;
+ const job=()=>({...originalJob,id:'job_video_guidance',quote_id:retained?.quote.id??'quote_video_guidance',workspace_id:workspace,project_id:P,capability_id:CAP,model_id:cap().model_id,release_id:cap().release_id,route:'native-story-video',mode:'video',max_credits:225,charged_credits:225,result:{assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},output_text:''});
+ await page.addInitScript(({user,first,second,project,prompt,choice,retained})=>{
   sessionStorage.clear();for(const workspace of[first,second])sessionStorage.setItem(`tulshe:draft:${user}:${workspace}`,JSON.stringify({group:'video',capabilityID:choice,difficulty:'standard',projectID:project,prompt,parameters:{},attachment_ids:[]}));
- },{user:U,first:W,second:B,project:P,prompt,choice:auto?'auto':CAP});
+  if(retained)sessionStorage.setItem(`tulshe:submission:${user}:${first}`,JSON.stringify(retained));
+ },{user:U,first:W,second:B,project:P,prompt,choice:auto?'auto':CAP,retained});
  // Guard every HTTP origin, including static requests. No request can fall
  // through to the live5173/8000 app or any real provider.
  await page.route('**/*',async route=>{
@@ -84,7 +86,7 @@ async function studio(page:Page,{prompt=WEAK,auto=false,lostJobAck=false,delayAn
  await page.goto(WEB);await page.getByRole('button',{name:'Connect workspace',exact:true}).click();await page.getByRole('button',{name:/^Alice /}).click();
  await expect(page.getByLabel('Model',{exact:true})).toHaveValue(auto?'auto':CAP);await expect(page.getByLabel('Prompt',{exact:true})).toHaveValue(prompt);
  const region=page.getByRole('region',{name:'Creation studio',exact:true}),panel=page.getByRole('region',{name:'Video prompt guidance',exact:true}),create=region.getByRole('button',{name:'Create',exact:true});
- return{region,panel,create,counts,analysisBodies,quoteBodies,jobKeys,jobBodies,order,unexpected,finishAnalysis};
+ return{region,panel,create,counts,analysisBodies,quoteBodies,jobKeys,jobBodies,order,unexpected,finishAnalysis,retained};
 }
 const noDispatch=(api:Awaited<ReturnType<typeof studio>>)=>{expect(api.counts.prepare).toBe(0);expect(api.counts.quote).toBe(0);expect(api.counts.job).toBe(0);expect(api.unexpected).toEqual([]);};
 
@@ -109,6 +111,11 @@ test('an edited suggestion that is still weak is analyzed again and dispatches n
 
 test('an empty suggested prompt cannot be approved or fall back to the previous suggestion',async({page})=>{
  const api=await studio(page);await api.create.click();await api.panel.getByLabel('Suggested video prompt',{exact:true}).fill('');await expect(api.panel.getByRole('button',{name:'Approve and create',exact:true})).toBeDisabled();expect(api.counts.analyze).toBe(1);await expect(page.getByLabel('Prompt',{exact:true})).toHaveValue(WEAK);noDispatch(api);
+});
+
+test('a proposal exceeding the published model character limit stays editable but cannot be approved',async({page})=>{
+ const api=await studio(page,{max_input_characters:2000});await api.create.click();const suggestion=api.panel.getByLabel('Suggested video prompt',{exact:true}),overlong='x'.repeat(2001);await suggestion.fill(overlong);
+ await expect(suggestion).toHaveValue(overlong);await expect(suggestion).toHaveAttribute('aria-invalid','true');await expect(api.panel.getByRole('alert')).toContainText(/2,?000/);await expect(api.panel.getByRole('button',{name:'Approve and create',exact:true})).toBeDisabled();await expect(page.getByLabel('Prompt',{exact:true})).toHaveValue(WEAK);expect(api.analysisBodies).toEqual([{prompt:WEAK,has_reference:false,has_master:false}]);expect(api.counts.analyze).toBe(1);noDispatch(api);
 });
 
 test('Edit original prompt returns keyboard focus and never creates work',async({page})=>{
@@ -171,4 +178,16 @@ for(const invalid of['','0','31','1.5','abc'])test('invalid duration '+JSON.stri
 test('a lost video admission ACK recovers its original quote/key without repeating analysis or preparation',async({page})=>{
  const api=await studio(page,{prompt:GOOD,lostJobAck:true});await api.create.click();const retry=api.region.getByRole('button',{name:'Retry creation',exact:true});await expect(retry).toBeEnabled();await retry.click();await expect.poll(()=>api.counts.job).toBe(2);
  expect(api.counts).toEqual({analyze:1,prepare:1,quote:1,job:2});expect(api.jobKeys[0]).toBe(api.jobKeys[1]);expect(api.jobBodies).toEqual([{quote_id:'quote_video_guidance'},{quote_id:'quote_video_guidance'}]);expect(api.unexpected).toEqual([]);
+});
+
+test('an unexpired accepted ready quote submits its original weak input and key without new prompt analysis',async({page})=>{
+ const api=await studio(page,{prompt:WEAK,retainedState:'ready'});await expect(api.create).toBeEnabled();
+ const original=await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)??'null'),`tulshe:submission:${U}:${W}`);expect(original).toEqual(api.retained);expect(original.quote.input).toEqual({prompt:WEAK,asset_ids:[]});
+ await api.create.click();await expect.poll(()=>api.counts.job).toBe(1);expect(api.counts).toEqual({analyze:0,prepare:0,quote:0,job:1});expect(api.order).toEqual(['job']);expect(api.jobBodies).toEqual([{quote_id:original.quote.id}]);expect(api.jobKeys).toEqual([original.key]);expect(api.analysisBodies).toEqual([]);await expect(api.panel).toHaveCount(0);expect(api.unexpected).toEqual([]);
+});
+
+test('an expired accepted ready quote rechecks its weak prompt before replacement or admission',async({page})=>{
+ const api=await studio(page,{prompt:WEAK,retainedState:'expired'});await expect(api.create).toBeEnabled();await api.create.click();await expect(api.panel).toBeVisible();
+ expect(api.analysisBodies).toEqual([{prompt:WEAK,has_reference:false,has_master:false}]);expect(api.counts).toEqual({analyze:1,prepare:0,quote:0,job:0});expect(api.order).toEqual(['analyze']);await expect(page.getByLabel('Prompt',{exact:true})).toHaveValue(WEAK);
+ expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)??'null'),`tulshe:submission:${U}:${W}`)).toEqual(api.retained);noDispatch(api);
 });

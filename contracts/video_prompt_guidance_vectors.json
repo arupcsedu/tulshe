@@ -50,6 +50,9 @@
     {"id":"unfilled-subject-placeholder-reference-master","prompt":"[Describe a permitted subject or scene here.] Keep the scene still.","has_reference":true,"has_master":true,"missing_cues":["subject_scene"],"suggestion_requires_edit":true},
     {"id":"negated-stillness-no-opposing-default","prompt":"A cat, without stillness.","missing_cues":[]},
     {"id":"negated-freezing-no-opposing-default","prompt":"A cloud, no freezing.","missing_cues":[]},
-    {"id":"negated-immobility-no-opposing-default","prompt":"Un chat, sans immobilité.","missing_cues":[]}
+    {"id":"negated-immobility-no-opposing-default","prompt":"Un chat, sans immobilité.","missing_cues":[]},
+    {"id":"positive-motion-noun","prompt":"A cat in continuous motion.","missing_cues":[]},
+    {"id":"positive-movement-noun","prompt":"A cat with constant movement.","missing_cues":[]},
+    {"id":"explicit-anti-stop-intent","prompt":"A cat; do not stop it.","missing_cues":[]}
   ]
 }

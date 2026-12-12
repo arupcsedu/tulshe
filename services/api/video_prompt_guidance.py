@@ -49,7 +49,7 @@ _STOP = {unicodedata.normalize('NFKC', word).casefold() for word in _REQUEST_WOR
 
 _LATIN_ACTION = re.compile(
     r'(?<!\w)(?:walk\w*|run(?:s|ning)?|ran|fly|flies|flying|flew|drift\w*|rotat\w*|'
-    r'mov(?:e|es|ed|ing)|animat(?:e|es|ing)|motionless|static|stationary|still(?:ness)?|freez(?:e|es|ing)|frozen|immobility|immobilit\w*|rest(?:s|ing)?|'
+    r'mov(?:e|es|ed|ing)|motion|movement|animat(?:e|es|ing)|motionless|static|stationary|still(?:ness)?|freez(?:e|es|ing)|frozen|immobility|immobilit\w*|rest(?:s|ing)?|'
     r'stay\w*|remain\w*|unchang\w*|stand\w*|sit(?:s|ting)?|flow\w*|float\w*|'
     r'sway\w*|flutter\w*|fall\w*|dance\w*|danc(?:es|ing)|leap\w*|jump\w*|'
     r'turn\w*|look\w*|watch\w*|blink\w*|sing\w*|roll\w*|revolv\w*|'
@@ -87,6 +87,7 @@ _SCRIPT_ACTIONS = tuple(unicodedata.normalize('NFKC', item).casefold() for item 
 _STILL_PHRASE = re.compile(r'(?<!\w)(?:no|without|zero)\s+(?:camera\s+|subject\s+)?(?:motion|movement|action)|'
                            r'(?<!\w)(?:do\s+not|don.t)\s+(?:add\s+)?(?:camera\s+)?move(?:ment)?|'
                            r'(?<!\w)(?:sin\s+movimiento|sans\s+mouvement|ohne\s+bewegung)(?=$|\W)', re.I)
+_CONTINUING_INTENT = re.compile(r'(?<!\w)(?:(?:do\s+not|don.t|never)\s+(?:stop|pause|halt)|no\s+stopping)(?=$|\W)', re.I)
 _NEGATIVE_START = re.compile(
     r'^(?:no\b|not\b|never\b|without\b|avoid\b|exclude\b|do\s+not\b|don.t\b|'
     r'sin\b|sans\b|pas\s+de\b|aucun\w*|ohne\b|keine?\b|нет\b|без\b|'
@@ -124,7 +125,7 @@ def _words(value):
 
 
 def _has_action(value):
-    return bool(_LATIN_ACTION.search(value) or _STILL_PHRASE.search(value)
+    return bool(_LATIN_ACTION.search(value) or _STILL_PHRASE.search(value) or _CONTINUING_INTENT.search(value)
                 or any(cue in value for cue in _SCRIPT_ACTIONS))
 
 

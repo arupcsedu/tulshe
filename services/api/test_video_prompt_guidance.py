@@ -53,6 +53,14 @@ def test_no_minimum_length_and_long_boilerplate_cannot_replace_required_cues():
     assert result['missing_cues'] == ['subject_scene', 'action_motion_or_still']
 
 
+@pytest.mark.parametrize('prompt', ['A cat in continuous motion.', 'A cat with constant movement.', 'A cat; do not stop it.'])
+def test_explicit_motion_and_anti_stop_intent_never_receive_opposing_still_defaults(prompt):
+    result = guidance.analyze_video_prompt(prompt)
+    assert result['sufficient'] is True and result['missing_cues'] == []
+    assert result['suggested_prompt'] == prompt and result['added_defaults'] == []
+    assert result['requires_user_approval'] is False
+
+
 def test_excluded_default_categories_are_not_silently_proposed():
     shapes = guidance.analyze_video_prompt('no shapes')
     assert shapes['added_defaults'][0]['text'] == 'A simple natural landscape fills the scene.'

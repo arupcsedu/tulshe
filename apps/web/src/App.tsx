@@ -22,7 +22,7 @@ import {storeAccountValue,clearAccountStorage} from './localPrivacy';
 import SafetyCase from './SafetyCase';
 import VideoDurationControl,{type DurationValidity} from './VideoDurationControl';
 import VideoPromptGuidance from './VideoPromptGuidance';
-import {parseVideoPromptGuidance,type VideoPromptGuidanceResponse} from './videoPromptGuidance';
+import {parseVideoPromptGuidance,videoPromptSuggestionError,type VideoPromptGuidanceResponse} from './videoPromptGuidance';
 import {conditioningInput,conditioningError,conditioningDescription,conditioningClipMilliseconds,emptyConditioning} from './conditioning';
 import AccountCenter,{type AuthConfig} from './account/AccountCenter';
 import ProjectDetail from './project/ProjectDetail';
@@ -92,6 +92,8 @@ export default function App(){
  const selected=modelChoice.capability;
  const videoDurations=videoDurationOptions(selected);
  const selectedVideoDuration=creationParameters(selected,parameters).duration_seconds;
+ const publishedVideoPromptLimit=selected?.limits?.max_input_characters;
+ const videoPromptLimit=typeof publishedVideoPromptLimit==='number'&&Number.isSafeInteger(publishedVideoPromptLimit)&&publishedVideoPromptLimit>0?Math.min(promptMaxLength(selected),publishedVideoPromptLimit):promptMaxLength(selected);
  const videoDurationResetKey=`${scope.current}:${session?.user.id??''}:${workspaceID}:${capabilityID}:${selected?.id??''}:${difficulty}`;
  const invalidVideoDuration=group==='video'&&videoDurations.length>0&&!videoDurationValidity.valid;
  const sourceClipMilliseconds=conditioningClipMilliseconds(selected,parameters);
@@ -145,7 +147,7 @@ export default function App(){
  }
  function approveVideoPrompt(){
   if(composerLocked||!canCreate(workspace?.role)||invalidVideoDuration||!suggestedVideoPrompt.trim())return;
-  const invalid=promptEnvelopeError(selected,suggestedVideoPrompt);if(invalid){setError(invalid);return;}
+  const invalid=videoPromptSuggestionError(suggestedVideoPrompt,videoPromptLimit)??promptEnvelopeError(selected,suggestedVideoPrompt);if(invalid){setError(invalid);return;}
   const next=suggestedVideoPrompt;invalidateQuote();setPrompt(next);
   videoApproval.current={context:videoDraftContext(next),revision:draftRevision.current};setVideoApprovalVersion(value=>value+1);
  }
@@ -334,7 +336,7 @@ export default function App(){
   if(group==='video'&&videoDurations.length>0&&!videoDurationState.current.state.valid){setError(videoDurationState.current.state.error??'Choose a supported duration in whole seconds.');return;}
   // Accepted/uncertain admissions recover their original quote and key. New
   // video drafts are checked before loading a model, creating a quote or holding credits.
-  if(group==='video'&&!['submitting','uncertain'].includes(preparedRef.current?.phase??'')){
+  if(group==='video'&&(!preparedRef.current||preparedNeedsRefresh(preparedRef.current,Date.now(),displayedModel))){
    if(freshInputError){setError(freshInputError);return;}
    const context=videoDraftContext(),revision=draftRevision.current;
    const current=()=>liveVideoDraft.current===context&&draftRevision.current===revision;
@@ -506,7 +508,7 @@ export default function App(){
        <textarea ref={promptRef} id="prompt" dir="auto" maxLength={promptMaxLength(selected)} disabled={composerLocked} placeholder={group==='research'?'What would you like to research?':group==='music'?'Describe the sound, speech or music you want…':group==='image'?'Describe the image you want to create…':group==='video'?'Describe the video you want to make…':'What would you like to write?'} value={prompt} onChange={e=>{setPrompt(e.target.value);invalidateQuote();}} aria-describedby="prompt-help"/>
        {promptEnvelopeError(selected,prompt)&&<p role="alert">{promptEnvelopeError(selected,prompt)}</p>}
        {group==='video'&&<p className="fine-print">Name the subject or setting and describe its movement, or explicitly ask for a still scene. Camera, lighting and style are optional.</p>}
-       {group==='video'&&videoGuidance&&<VideoPromptGuidance guidance={videoGuidance} value={suggestedVideoPrompt} onChange={setSuggestedVideoPrompt} onApprove={approveVideoPrompt} onEditOriginal={()=>{setVideoGuidance(null);setSuggestedVideoPrompt('');promptRef.current?.focus();}} disabled={composerLocked||invalidVideoDuration} maxLength={promptMaxLength(selected)}/>}
+       {group==='video'&&videoGuidance&&<VideoPromptGuidance guidance={videoGuidance} value={suggestedVideoPrompt} onChange={setSuggestedVideoPrompt} onApprove={approveVideoPrompt} onEditOriginal={()=>{setVideoGuidance(null);setSuggestedVideoPrompt('');promptRef.current?.focus();}} disabled={composerLocked||invalidVideoDuration} maxLength={videoPromptLimit}/>}
        {group==='video'&&videoDurations.length>0&&<VideoDurationControl values={videoDurations} value={typeof selectedVideoDuration==='number'&&Number.isFinite(selectedVideoDuration)?selectedVideoDuration:undefined} resetKey={videoDurationResetKey} disabled={composerLocked} onValidityChange={durationValidityChanged} onChange={seconds=>{setParameters(current=>({...current,duration_seconds:seconds}));invalidateQuote(true);}}/>}
        {selected?.inputs?.includes('lyrics')&&<label className="song-input">Lyrics(optional; leave blank for instrumental)<textarea aria-label="Song lyrics" disabled={composerLocked} maxLength={8000} value={lyrics} onChange={event=>{setLyrics(event.target.value);invalidateQuote();}}/></label>}
        {selected?.inputs?.includes('style')&&<label className="song-input">Musical style(optional)<input aria-label="Musical style" disabled={composerLocked} maxLength={500} value={style} onChange={event=>{setStyle(event.target.value);invalidateQuote();}}/></label>}
