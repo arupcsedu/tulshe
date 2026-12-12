@@ -5612,6 +5612,130 @@ extension ModelPreparationCreate {
         try c.encode(self.`capability_id`, forKey: .`capability_id`)
     }
 }
+public struct VideoPromptAnalysisRequest: Codable, Sendable {
+    public let `prompt`: String
+    public let `has_reference`: Bool?
+    public let `has_master`: Bool?
+}
+extension VideoPromptAnalysisRequest {
+    private enum CodingKeys: String, CodingKey {
+        case `prompt`
+        case `has_reference`
+        case `has_master`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`prompt` = try c.decode(String.self, forKey: .`prompt`)
+        self.`has_reference` = try c.decodeIfPresent(Bool.self, forKey: .`has_reference`)
+        self.`has_master` = try c.decodeIfPresent(Bool.self, forKey: .`has_master`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`prompt`, forKey: .`prompt`)
+        try c.encodeIfPresent(self.`has_reference`, forKey: .`has_reference`)
+        try c.encodeIfPresent(self.`has_master`, forKey: .`has_master`)
+    }
+}
+public struct VideoPromptDefault: Codable, Sendable {
+    public let `cue`: String
+    public let `text`: String
+    public let `label`: String
+}
+extension VideoPromptDefault {
+    private enum CodingKeys: String, CodingKey {
+        case `cue`
+        case `text`
+        case `label`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`cue` = try c.decode(String.self, forKey: .`cue`)
+        self.`text` = try c.decode(String.self, forKey: .`text`)
+        self.`label` = try c.decode(String.self, forKey: .`label`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`cue`, forKey: .`cue`)
+        try c.encode(self.`text`, forKey: .`text`)
+        try c.encode(self.`label`, forKey: .`label`)
+    }
+}
+public struct VideoPromptSelectedSources: Codable, Sendable {
+    public let `reference`: Bool
+    public let `master`: Bool
+}
+extension VideoPromptSelectedSources {
+    private enum CodingKeys: String, CodingKey {
+        case `reference`
+        case `master`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`reference` = try c.decode(Bool.self, forKey: .`reference`)
+        self.`master` = try c.decode(Bool.self, forKey: .`master`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`reference`, forKey: .`reference`)
+        try c.encode(self.`master`, forKey: .`master`)
+    }
+}
+public struct VideoPromptGuidance: Codable, Sendable {
+    public let `schema_version`: String
+    public let `analysis_method`: String
+    public let `sufficient`: Bool
+    public let `missing_cues`: [String]
+    public let `guidelines`: [String]
+    public let `suggested_prompt`: String
+    public let `added_defaults`: [VideoPromptDefault]
+    public let `original_prompt_preserved`: Bool
+    public let `requires_user_approval`: Bool
+    public let `selected_sources`: VideoPromptSelectedSources
+    public let `quality_qualified`: Bool
+}
+extension VideoPromptGuidance {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `analysis_method`
+        case `sufficient`
+        case `missing_cues`
+        case `guidelines`
+        case `suggested_prompt`
+        case `added_defaults`
+        case `original_prompt_preserved`
+        case `requires_user_approval`
+        case `selected_sources`
+        case `quality_qualified`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`analysis_method` = try c.decode(String.self, forKey: .`analysis_method`)
+        self.`sufficient` = try c.decode(Bool.self, forKey: .`sufficient`)
+        self.`missing_cues` = try c.decode([String].self, forKey: .`missing_cues`)
+        self.`guidelines` = try c.decode([String].self, forKey: .`guidelines`)
+        self.`suggested_prompt` = try c.decode(String.self, forKey: .`suggested_prompt`)
+        self.`added_defaults` = try c.decode([VideoPromptDefault].self, forKey: .`added_defaults`)
+        self.`original_prompt_preserved` = try c.decode(Bool.self, forKey: .`original_prompt_preserved`)
+        self.`requires_user_approval` = try c.decode(Bool.self, forKey: .`requires_user_approval`)
+        self.`selected_sources` = try c.decode(VideoPromptSelectedSources.self, forKey: .`selected_sources`)
+        self.`quality_qualified` = try c.decode(Bool.self, forKey: .`quality_qualified`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`analysis_method`, forKey: .`analysis_method`)
+        try c.encode(self.`sufficient`, forKey: .`sufficient`)
+        try c.encode(self.`missing_cues`, forKey: .`missing_cues`)
+        try c.encode(self.`guidelines`, forKey: .`guidelines`)
+        try c.encode(self.`suggested_prompt`, forKey: .`suggested_prompt`)
+        try c.encode(self.`added_defaults`, forKey: .`added_defaults`)
+        try c.encode(self.`original_prompt_preserved`, forKey: .`original_prompt_preserved`)
+        try c.encode(self.`requires_user_approval`, forKey: .`requires_user_approval`)
+        try c.encode(self.`selected_sources`, forKey: .`selected_sources`)
+        try c.encode(self.`quality_qualified`, forKey: .`quality_qualified`)
+    }
+}
 public struct NativeTrainingOverview: Codable, Sendable {
     public let `profiles`: [[String: JSONValue]]
     public let `datasets`: [[String: JSONValue]]

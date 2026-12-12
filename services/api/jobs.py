@@ -363,7 +363,13 @@ def _retention_days(workspace,capability):
     return min(plan_days,workspace.get('retention_days') or plan_days,capability.get('retention_days') or plan_days)
 
 def quote(conn,workspace,user,body):
+    # Guidance is a NEW-quote boundary only. validate_quote() is also used by
+    # admission of immutable accepted quotes and must not acquire this policy.
+    from .video_prompt_guidance import explicit_video_request,assert_video_prompt
+    video_intent=explicit_video_request(body)
+    if video_intent:assert_video_prompt(body)
     cap,resolution=validate_quote(conn,workspace,body,with_routing=True)
+    if not video_intent and cap.get('mode')=='video':assert_video_prompt(body)
     if cap['route']!='editor-export':
         from .safety import check_input
         decision=check_input(conn,workspace['id'],body,cap)

@@ -65,6 +65,11 @@ class QuoteCreate(StrictModel):
 class JobCreate(StrictModel):
     quote_id: str
 
+class VideoPromptAnalysis(StrictModel):
+    prompt:str=Field(max_length=32000)
+    has_reference:bool=Field(default=False,strict=True)
+    has_master:bool=Field(default=False,strict=True)
+
 class UploadCreate(StrictModel):
     project_id:str
     filename:str=Field(min_length=1,max_length=240)
@@ -372,6 +377,17 @@ def create_quote(body:QuoteCreate,request:Request):
         user,workspace=identity.scoped(conn,request,write=True)
         try:return jobs.quote(conn,workspace,user,body.model_dump(exclude_none=True))
         except jobs.SafetyInputDenied as error:return error.response()
+
+@app.post('/v1/video-prompts/analyze')
+def analyze_video_prompt(body:VideoPromptAnalysis,request:Request):
+    # No plan refresh, source lookup, preparation, moderation or quote mutation.
+    # Source booleans are advisory; accepted source authority is checked later.
+    from .video_prompt_guidance import analyze_video_prompt as analyze
+    with transaction() as conn:
+        conn.execute('SET TRANSACTION READ ONLY')
+        identity.authenticate(conn,request)
+        try:return analyze(body.prompt,has_reference=body.has_reference,has_master=body.has_master)
+        except ValueError:fail(422,'invalid_input','Enter a valid UTF-8 video prompt.')
 
 @app.post("/v1/jobs",status_code=202)
 def create_job(body:JobCreate,request:Request):

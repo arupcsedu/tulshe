@@ -1,0 +1,18 @@
+.video-duration-control{display:grid;gap:.55rem;min-width:0;width:100%;margin-block:1rem}
+.video-duration-label{font-size:.8rem;font-weight:600;color:var(--ink,#35421f)}
+.video-duration-controls{display:grid;grid-template-columns:44px minmax(70px,1fr) 44px minmax(68px,90px);align-items:start;gap:.6rem;min-width:0}
+.video-duration-step{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:1px solid var(--line,#d9dece);border-radius:8px;background:var(--paper,#fbfcf7);color:var(--ink,#35421f);font:inherit;font-size:1.3rem;cursor:pointer}
+.video-duration-step:disabled{opacity:.45;cursor:default}
+.video-duration-track{min-width:0}
+.video-duration-track input[type=range]{display:block;width:100%;min-height:44px;margin:0;padding:0;accent-color:#5f6e4d;cursor:pointer}
+.video-duration-track input[type=range]:disabled{cursor:default;opacity:.5}
+.video-duration-endpoints{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted,#627051);font-variant-numeric:tabular-nums}
+.video-duration-seconds{position:relative;min-width:0}
+.video-duration-seconds input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.55rem 1.3rem .55rem .55rem;border:1px solid var(--line,#d9dece);border-radius:8px;background:var(--paper,#fff);color:var(--ink,#35421f);font:inherit;text-align:center;font-variant-numeric:tabular-nums}
+.video-duration-seconds>span{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);font-size:.8rem;color:var(--muted,#627051);pointer-events:none}
+.video-duration-seconds input[aria-invalid=true]{border-color:var(--danger,#9e442d);outline-color:var(--danger,#9e442d)}
+.video-duration-step:focus-visible,.video-duration-seconds input:focus-visible,.video-duration-track input:focus-visible{outline:2px solid #5f6e4d;outline-offset:3px}
+.video-duration-hint,.video-duration-error{margin:0;font-size:.75rem;line-height:1.5;overflow-wrap:anywhere}
+.video-duration-hint{color:var(--muted,#627051)}
+.video-duration-error{color:var(--danger,#9e442d)}
+@media(max-width:400px){.video-duration-controls{grid-template-columns:44px minmax(48px,1fr) 44px minmax(58px,72px);gap:.4rem}}

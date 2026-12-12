@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 test.skip(process.env.TULSHE_AUTO_SELECTION_UI_REGRESSION!=='1','Use tests/auto-selection.config.ts for the owned UI-only server.');
 const original=JSON.parse(readFileSync(new URL('../../../../contracts/fixtures/capabilities.json',import.meta.url),'utf8'));
 const originalJob=JSON.parse(readFileSync(new URL('../../../../contracts/fixtures/job.json',import.meta.url),'utf8'));
-const W='workspace_alpha',U='user_alice',P='project_auto_ui',PROMPT='A synthetic UI-only creation request.';
+const W='workspace_alpha',U='user_alice',P='project_auto_ui',PROMPT='A synthetic blue geometric cube slowly rotates on a cream platform.';
 const targets=[
  {group:'text',mode:'text',output:'text',id:'text-qwen35-9b',profile:'qwen35-9b-plain-v1'},
  {group:'music',mode:'song',output:'audio',id:'song-acestep15',profile:'acestep15-song-v1'},
@@ -50,6 +50,11 @@ async function studio(page:Page,target=targets[0],{readyInitially=false,changedP
    if(path.startsWith('/v1/model-preparations/')){ready=finishPreparation;return reply(preparation());}
   }
   if(method==='POST'&&path==='/v1/auth/dev-session'){loggedIn=true;return reply(session);}
+  if(method==='POST'&&path==='/v1/video-prompts/analyze'){
+   expect(target.mode).toBe('video');expect(req.postDataJSON()).toEqual({prompt:PROMPT,has_reference:false,has_master:false});
+   expect(req.headers()['x-workspace-id']).toBe(W);expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);
+   return reply({schema_version:'video-prompt-guidance-v1',sufficient:true,missing_cues:[],guidelines:['Name the visible subject or setting.','Describe motion or explicitly request a still scene.','Camera, lighting and style are optional.','Review suggested additions before approving them.'],suggested_prompt:PROMPT,added_defaults:[],original_prompt_preserved:true,requires_user_approval:false,selected_sources:{reference:false,master:false},analysis_method:'deterministic-cues-v1',quality_qualified:false});
+  }
   if(method==='POST'&&path==='/v1/model-preparations'){
    counts.prepare++;preparationKeys.push(req.headers()['idempotency-key']);expect(req.postDataJSON()).toEqual({capability_id:target.id});expect(req.headers()['idempotency-key']).toMatch(/^[a-f0-9-]{36}$/);
    if(lostPreparationAck&&counts.prepare===1)return route.abort('connectionreset');ready=finishPreparation;return reply(preparation(),202);
@@ -144,9 +149,10 @@ test('changed explicit video pricing stops automatic admission until another Cre
 
 for(const target of explicitVideoTargets.slice(-2))test(target.id+' offers 1..30 seconds prominently and creates from text without sources',async({page})=>{
  const api=await studio(page,target,{explicit:true});const duration=api.region.getByLabel('Duration (seconds)',{exact:true});
- await expect(duration).toBeVisible();expect(await duration.locator('option').count()).toBe(30);await expect(duration).toHaveValue('5');
+ await expect(duration).toBeVisible();await expect(duration).toHaveAttribute('inputmode','numeric');await expect(duration).toHaveValue('5');
+ await expect(api.region.getByRole('slider',{name:'Video duration',exact:true})).toHaveAttribute('max','29');
  await expect(api.region.getByLabel('Reference image',{exact:true})).toHaveValue('');await expect(api.region.getByLabel('Master audio',{exact:true})).toHaveValue('');
- await expect(api.region.getByText('Performer identity or permission record subject')).toHaveCount(0);await duration.selectOption('30');
+ await expect(api.region.getByText('Performer identity or permission record subject')).toHaveCount(0);await duration.fill('30');
  await api.region.getByRole('button',{name:'Create',exact:true}).click();await expect.poll(()=>api.counts.job).toBe(1);
  expect(api.quoteBodies[0].parameters).toEqual({duration_seconds:30});expect(api.quoteBodies[0].input).toEqual({prompt:PROMPT,asset_ids:[]});expect(api.counts).toEqual({prepare:1,quote:1,job:1});expect(api.unexpected).toEqual([]);
 });
@@ -163,7 +169,7 @@ test('changed conditioning policy during video warm-up requires a fresh explicit
 
 
 for(const target of explicitVideoTargets.slice(-2))test('Auto can create30second '+target.id+' from a prompt with optional sources empty',async({page})=>{
- const api=await studio(page,target);await api.region.getByLabel('Duration (seconds)',{exact:true}).selectOption('30');
+ const api=await studio(page,target);await api.region.getByLabel('Duration (seconds)',{exact:true}).fill('30');
  await api.region.getByRole('button',{name:'Create',exact:true}).click();await expect.poll(()=>api.counts.job).toBe(1);
  expect(api.quoteBodies[0].capability_id).toBe('auto');expect(api.quoteBodies[0].parameters).toEqual({duration_seconds:30});expect(api.counts).toEqual({prepare:1,quote:1,job:1});expect(api.unexpected).toEqual([]);
 });

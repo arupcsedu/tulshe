@@ -1262,6 +1262,33 @@ export interface ModelPreparation {
 export interface ModelPreparationCreate {
   capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer" | "video-ltx25-audio" | "video-ltx25" | "video-wan22";
 }
+export interface VideoPromptAnalysisRequest {
+  prompt: string;
+  has_reference?: boolean;
+  has_master?: boolean;
+}
+export interface VideoPromptDefault {
+  cue: "subject_scene" | "action_motion_or_still";
+  text: string;
+  label: string;
+}
+export interface VideoPromptSelectedSources {
+  reference: boolean;
+  master: boolean;
+}
+export interface VideoPromptGuidance {
+  schema_version: "video-prompt-guidance-v1";
+  analysis_method: "deterministic-cues-v1";
+  sufficient: boolean;
+  missing_cues: Array<"subject_scene" | "action_motion_or_still">;
+  guidelines: Array<string>;
+  suggested_prompt: string;
+  added_defaults: Array<VideoPromptDefault>;
+  original_prompt_preserved: boolean;
+  requires_user_approval: boolean;
+  selected_sources: VideoPromptSelectedSources;
+  quality_qualified: boolean;
+}
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;
   datasets: Array<Record<string, unknown>>;
@@ -1296,4 +1323,5 @@ export class TulsheClient {
   submit(quote_id: string, idempotencyKey: string) { return this.request<Job>('/v1/jobs', {method:'POST', headers:{'Idempotency-Key':idempotencyKey}, body:JSON.stringify({quote_id})}); }
   job(id: string) { return this.request<Job>(`/v1/jobs/${encodeURIComponent(id)}`); }
   credits() { return this.request<Credits>('/v1/billing/credits'); }
+  analyzeVideoPrompt(input: VideoPromptAnalysisRequest) { return this.request<VideoPromptGuidance>('/v1/video-prompts/analyze', {method:'POST', body:JSON.stringify(input)}); }
 }

@@ -1435,6 +1435,37 @@ data class ModelPreparationCreate(
     val `capability_id`: String,
 )
 @Serializable
+data class VideoPromptAnalysisRequest(
+    val `prompt`: String,
+    val `has_reference`: Boolean? = null,
+    val `has_master`: Boolean? = null,
+)
+@Serializable
+data class VideoPromptDefault(
+    val `cue`: String,
+    val `text`: String,
+    val `label`: String,
+)
+@Serializable
+data class VideoPromptSelectedSources(
+    val `reference`: Boolean,
+    val `master`: Boolean,
+)
+@Serializable
+data class VideoPromptGuidance(
+    val `schema_version`: String,
+    val `analysis_method`: String,
+    val `sufficient`: Boolean,
+    val `missing_cues`: List<String>,
+    val `guidelines`: List<String>,
+    val `suggested_prompt`: String,
+    val `added_defaults`: List<VideoPromptDefault>,
+    val `original_prompt_preserved`: Boolean,
+    val `requires_user_approval`: Boolean,
+    val `selected_sources`: VideoPromptSelectedSources,
+    val `quality_qualified`: Boolean,
+)
+@Serializable
 data class NativeTrainingOverview(
     val `profiles`: List<Map<String, JsonElement>>,
     val `datasets`: List<Map<String, JsonElement>>,

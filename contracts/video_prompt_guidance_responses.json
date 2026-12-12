@@ -1,0 +1,1699 @@
+{
+  "cases": [
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "An original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "empty",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": ""
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "Make a video\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "generic-command",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Make a video"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "hi\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "greeting",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "hi"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "Beautiful cinematic high quality 4k\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "style-only",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Beautiful cinematic high quality 4k"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "A cat\n\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "subject-only",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A cat"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "rotating\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "motion-only",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "rotating"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "No people, faces, subtitles or visible text.\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "negative-only",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "No people, faces, subtitles or visible text."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "No motion.\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "still-only",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "No motion."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "A static cinematic video\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "generic-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A static cinematic video"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": true
+        },
+        "sufficient": false,
+        "suggested_prompt": "video\n\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "reference-needs-intent",
+      "input": {
+        "has_master": false,
+        "has_reference": true,
+        "prompt": "video"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": true
+        },
+        "sufficient": true,
+        "suggested_prompt": "Animate this image"
+      },
+      "id": "reference-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": true,
+        "prompt": "Animate this image"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": true,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "slowly moving\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "master-not-visual",
+      "input": {
+        "has_master": true,
+        "has_reference": false,
+        "prompt": "slowly moving"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Cat sits."
+      },
+      "id": "brief-sufficient",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Cat sits."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A blue cube rotates slowly on a cream platform. No people or visible text."
+      },
+      "id": "plain-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A blue cube rotates slowly on a cream platform. No people or visible text."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Red cube. No motion."
+      },
+      "id": "plain-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Red cube. No motion."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A quiet forest remains still."
+      },
+      "id": "still-no-camera-jargon",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A quiet forest remains still."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "একটি লাল ঘুড়ি নীল আকাশে উড়ছে। কোনো লেখা নয়।"
+      },
+      "id": "bengali-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "একটি লাল ঘুড়ি নীল আকাশে উড়ছে। কোনো লেখা নয়।"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "কাঠের নৌকা নদীতে ধীরে চলছে, বাতাসে সবুজ গাছের পাতা দুলছে।"
+      },
+      "id": "bengali-river",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "কাঠের নৌকা নদীতে ধীরে চলছে, বাতাসে সবুজ গাছের পাতা দুলছে।"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "একটি স্থির লাল ঘনক সাদা টেবিলের ওপর রয়েছে।"
+      },
+      "id": "bengali-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "একটি স্থির লাল ঘনক সাদা টেবিলের ওপর রয়েছে।"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "একটি সুন্দর ভিডিও বানাও\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "bengali-generic",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "একটি সুন্দর ভিডিও বানাও"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "কোনো মানুষ নয়, কোনো লেখা নয়।\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "bengali-negative-only",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "কোনো মানুষ নয়, কোনো লেখা নয়।"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "एक बिल्ली बगीचे में धीरे चल रही है।"
+      },
+      "id": "hindi-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "एक बिल्ली बगीचे में धीरे चल रही है।"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "एक सुंदर स्थिर वीडियो बनाओ\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "hindi-generic-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "एक सुंदर स्थिर वीडियो बनाओ"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "قطة تمشي بجانب النهر دون أشخاص"
+      },
+      "id": "arabic-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "قطة تمشي بجانب النهر دون أشخاص"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "مكعب أحمر ثابت على الطاولة"
+      },
+      "id": "arabic-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "مكعب أحمر ثابت على الطاولة"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Un gato camina por el jardín."
+      },
+      "id": "spanish-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Un gato camina por el jardín."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Un chat immobile dans un jardin."
+      },
+      "id": "french-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Un chat immobile dans un jardin."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Eine Katze läuft durch den Garten."
+      },
+      "id": "german-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Eine Katze läuft durch den Garten."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Красный куб вращается на столе."
+      },
+      "id": "russian-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Красный куб вращается на столе."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "一只小猫在花园里奔跑，不要字幕。"
+      },
+      "id": "chinese-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "一只小猫在花园里奔跑，不要字幕。"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "静止的猫在花园里。"
+      },
+      "id": "chinese-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "静止的猫在花园里。"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "生成一个静止的视频\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "chinese-generic-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "生成一个静止的视频"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "猫が庭を走る。文字は表示しない。"
+      },
+      "id": "japanese-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "猫が庭を走る。文字は表示しない。"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "静止した猫が庭にいる。"
+      },
+      "id": "japanese-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "静止した猫が庭にいる。"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "美しい静止動画を生成してください\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "japanese-generic-still",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "美しい静止動画を生成してください"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "고양이가 정원에서 뛰어간다."
+      },
+      "id": "korean-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "고양이가 정원에서 뛰어간다."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "நீல பறவை வானத்தில் பறக்கிறது."
+      },
+      "id": "tamil-motion",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "நீல பறவை வானத்தில் பறக்கிறது."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "Please make a beautiful cinematic video with high quality beautiful cinematic professional lighting and amazing high quality cinematic resolution.\n\nAn original geometric shape is centered in an uncluttered scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "long-generic-no-length-bypass",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Please make a beautiful cinematic video with high quality beautiful cinematic professional lighting and amazing high quality cinematic resolution."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "A simple natural landscape fills the scene."
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "no shapes\n\nA simple natural landscape fills the scene.\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "excluded-shapes",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "no shapes"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject placeholder — replace with a permitted scene",
+            "text": "[Describe a permitted subject or scene here.]"
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "no objects or shapes\n\n[Describe a permitted subject or scene here.]\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "excluded-objects-and-shapes",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "no objects or shapes"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject placeholder — replace with a permitted scene",
+            "text": "[Describe a permitted subject or scene here.]"
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "no geometric shapes, no landscapes, no plants\n\n[Describe a permitted subject or scene here.]\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "excluded-all-default-subjects",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "no geometric shapes, no landscapes, no plants"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject placeholder — replace with a permitted scene",
+            "text": "[Describe a permitted subject or scene here.]"
+          },
+          {
+            "cue": "action_motion_or_still",
+            "label": "Suggested still-scene default",
+            "text": "Keep the scene still with no subject or camera movement."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene",
+          "action_motion_or_still"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "কোনো বস্তু নয়।\n\n[Describe a permitted subject or scene here.]\nKeep the scene still with no subject or camera movement."
+      },
+      "id": "bengali-excluded-objects",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "কোনো বস্তু নয়।"
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "[Describe a permitted subject or scene here.] Keep the scene still.\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "unfilled-subject-placeholder",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "[Describe a permitted subject or scene here.] Keep the scene still."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": true
+        },
+        "sufficient": false,
+        "suggested_prompt": "[Describe a permitted subject or scene here.] Keep the scene still.\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "unfilled-subject-placeholder-reference",
+      "input": {
+        "has_master": false,
+        "has_reference": true,
+        "prompt": "[Describe a permitted subject or scene here.] Keep the scene still."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": true,
+          "reference": false
+        },
+        "sufficient": false,
+        "suggested_prompt": "[Describe a permitted subject or scene here.] Keep the scene still.\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "unfilled-subject-placeholder-master",
+      "input": {
+        "has_master": true,
+        "has_reference": false,
+        "prompt": "[Describe a permitted subject or scene here.] Keep the scene still."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [
+          {
+            "cue": "subject_scene",
+            "label": "Suggested subject/scene default",
+            "text": "An original geometric shape is centered in an uncluttered scene."
+          }
+        ],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [
+          "subject_scene"
+        ],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": true,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": true,
+          "reference": true
+        },
+        "sufficient": false,
+        "suggested_prompt": "[Describe a permitted subject or scene here.] Keep the scene still.\n\nAn original geometric shape is centered in an uncluttered scene."
+      },
+      "id": "unfilled-subject-placeholder-reference-master",
+      "input": {
+        "has_master": true,
+        "has_reference": true,
+        "prompt": "[Describe a permitted subject or scene here.] Keep the scene still."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A cat, without stillness."
+      },
+      "id": "negated-stillness-no-opposing-default",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A cat, without stillness."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "A cloud, no freezing."
+      },
+      "id": "negated-freezing-no-opposing-default",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "A cloud, no freezing."
+      }
+    },
+    {
+      "guidance": {
+        "added_defaults": [],
+        "analysis_method": "deterministic-cues-v1",
+        "guidelines": [
+          "Name the visible subject or setting, or select a reference image.",
+          "Describe what moves or changes, or explicitly ask for a still scene.",
+          "Camera, lighting and art-style details are optional. Keep your original exclusions.",
+          "Review or edit the suggestion, then explicitly use it before creating a video."
+        ],
+        "missing_cues": [],
+        "original_prompt_preserved": true,
+        "quality_qualified": false,
+        "requires_user_approval": false,
+        "schema_version": "video-prompt-guidance-v1",
+        "selected_sources": {
+          "master": false,
+          "reference": false
+        },
+        "sufficient": true,
+        "suggested_prompt": "Un chat, sans immobilité."
+      },
+      "id": "negated-immobility-no-opposing-default",
+      "input": {
+        "has_master": false,
+        "has_reference": false,
+        "prompt": "Un chat, sans immobilité."
+      }
+    }
+  ],
+  "schema_version": "video-prompt-guidance-v1",
+  "scope": "Authentic pure-analyzer outputs for cross-language frontend/backend parser parity; fictional regression inputs only."
+}

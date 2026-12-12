@@ -7631,6 +7631,300 @@
         ],
         "type": "object"
       },
+      "VideoPromptAnalysisRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "has_master": {
+            "default": false,
+            "type": "boolean"
+          },
+          "has_reference": {
+            "default": false,
+            "type": "boolean"
+          },
+          "prompt": {
+            "maxLength": 32000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "type": "object"
+      },
+      "VideoPromptDefault": {
+        "additionalProperties": false,
+        "properties": {
+          "cue": {
+            "enum": [
+              "subject_scene",
+              "action_motion_or_still"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "cue",
+          "text",
+          "label"
+        ],
+        "type": "object"
+      },
+      "VideoPromptGuidance": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "else": {
+              "properties": {
+                "added_defaults": {
+                  "minItems": 1
+                },
+                "missing_cues": {
+                  "minItems": 1
+                },
+                "requires_user_approval": {
+                  "const": true
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "sufficient": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "added_defaults": {
+                  "maxItems": 0
+                },
+                "missing_cues": {
+                  "maxItems": 0
+                },
+                "requires_user_approval": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "missing_cues": {
+                  "const": [
+                    "subject_scene"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "added_defaults": {
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "prefixItems": [
+                    {
+                      "properties": {
+                        "cue": {
+                          "const": "subject_scene"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "missing_cues": {
+                  "const": [
+                    "action_motion_or_still"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "added_defaults": {
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "prefixItems": [
+                    {
+                      "properties": {
+                        "cue": {
+                          "const": "action_motion_or_still"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "missing_cues": {
+                  "const": [
+                    "subject_scene",
+                    "action_motion_or_still"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "added_defaults": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "properties": {
+                        "cue": {
+                          "const": "subject_scene"
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "cue": {
+                          "const": "action_motion_or_still"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "missing_cues": {
+                "enum": [
+                  [],
+                  [
+                    "subject_scene"
+                  ],
+                  [
+                    "action_motion_or_still"
+                  ],
+                  [
+                    "subject_scene",
+                    "action_motion_or_still"
+                  ]
+                ]
+              }
+            }
+          }
+        ],
+        "properties": {
+          "added_defaults": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPromptDefault"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "analysis_method": {
+            "enum": [
+              "deterministic-cues-v1"
+            ],
+            "type": "string"
+          },
+          "guidelines": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "missing_cues": {
+            "items": {
+              "enum": [
+                "subject_scene",
+                "action_motion_or_still"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "original_prompt_preserved": {
+            "const": true,
+            "type": "boolean"
+          },
+          "quality_qualified": {
+            "const": false,
+            "type": "boolean"
+          },
+          "requires_user_approval": {
+            "type": "boolean"
+          },
+          "schema_version": {
+            "enum": [
+              "video-prompt-guidance-v1"
+            ],
+            "type": "string"
+          },
+          "selected_sources": {
+            "$ref": "#/components/schemas/VideoPromptSelectedSources"
+          },
+          "sufficient": {
+            "type": "boolean"
+          },
+          "suggested_prompt": {
+            "maxLength": 32768,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "analysis_method",
+          "sufficient",
+          "missing_cues",
+          "guidelines",
+          "suggested_prompt",
+          "added_defaults",
+          "original_prompt_preserved",
+          "requires_user_approval",
+          "selected_sources",
+          "quality_qualified"
+        ],
+        "type": "object"
+      },
+      "VideoPromptSelectedSources": {
+        "additionalProperties": false,
+        "properties": {
+          "master": {
+            "type": "boolean"
+          },
+          "reference": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reference",
+          "master"
+        ],
+        "type": "object"
+      },
       "WebhookAck": {
         "additionalProperties": true,
         "properties": {
@@ -16080,6 +16374,147 @@
               }
             },
             "description": "Safety publication service unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerSession": []
+          }
+        ]
+      }
+    },
+    "/v1/video-prompts/analyze": {
+      "post": {
+        "description": "Authenticated read-only video prompt guidance before preparation or quotes. Requires a meaningful subject/scene plus motion or explicit still intent; camera/style are optional. Source flags are advisory only. Suggestions preserve the exact original prompt, label added defaults and require explicit user use/edit approval; never automatically generate from a revision. No quote, model preparation, generation or credit hold is created.",
+        "operationId": "analyzeVideoPrompt",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoPromptAnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoPromptGuidance"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient eligible credits"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict or stale quote"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Expired resource or event cursor"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bounded transfer or object count exceeded"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Incompatible input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or overload; honor Retry-After"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unqualified dependency"
           }
         },
         "security": [

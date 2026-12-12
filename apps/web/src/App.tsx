@@ -20,6 +20,9 @@ import {modelChoices,nativeModelList} from './modelChoices';
 import {executionLimit} from './progress';
 import {storeAccountValue,clearAccountStorage} from './localPrivacy';
 import SafetyCase from './SafetyCase';
+import VideoDurationControl,{type DurationValidity} from './VideoDurationControl';
+import VideoPromptGuidance from './VideoPromptGuidance';
+import {parseVideoPromptGuidance,type VideoPromptGuidanceResponse} from './videoPromptGuidance';
 import {conditioningInput,conditioningError,conditioningDescription,conditioningClipMilliseconds,emptyConditioning} from './conditioning';
 import AccountCenter,{type AuthConfig} from './account/AccountCenter';
 import ProjectDetail from './project/ProjectDetail';
@@ -66,6 +69,12 @@ export default function App(){
  const [projectAssetsCursor,setProjectAssetsCursor]=useState<string|null>(null),[projectAssetsLoading,setProjectAssetsLoading]=useState(false),[projectAssetsError,setProjectAssetsError]=useState(''),[projectAssetsRevision,setProjectAssetsRevision]=useState(0);
  const [lyrics,setLyrics]=useState(''),[style,setStyle]=useState(''),[conditioning,setConditioning]=useState(emptyConditioning),[projectAssets,setProjectAssets]=useState<Asset[]>([]),[safetyCaseID,setSafetyCaseID]=useState('');
  const [prompt,setPrompt]=useState(''),[parameters,setParameters]=useState<Record<string,unknown>>({}),[attachments,setAttachments]=useState<Asset[]>([]),[uploadStatus,setUploadStatus]=useState(''),[missingAttachments,setMissingAttachments]=useState<string[]>([]);
+ const [videoGuidance,setVideoGuidance]=useState<VideoPromptGuidanceResponse|null>(null),[suggestedVideoPrompt,setSuggestedVideoPrompt]=useState('');
+ const [videoDurationValidity,setVideoDurationValidity]=useState<DurationValidity>({valid:true,raw:'',value:null,error:null});
+ const videoDurationState=useRef<{key:string;state:DurationValidity}>({key:'',state:videoDurationValidity});
+ const videoPromptCheck=useRef<{controller:AbortController;generation:number}|null>(null);
+ const videoPromptAnalysis=useRef<{context:string;result:VideoPromptGuidanceResponse}|null>(null),liveVideoDraft=useRef('');
+ const videoApproval=useRef<{context:string;revision:number}|null>(null),[videoApprovalVersion,setVideoApprovalVersion]=useState(0);
  const [quote,setQuote]=useState<Quote|null>(null),[activeJob,setActiveJob]=useState<Job|null>(null),[source,setSource]=useState<Source|null>(null);
  const [preparationPollVersion,setPreparationPollVersion]=useState(0);
  const [preparationInvalid,setPreparationInvalid]=useState(false),[preparationCatalogLoading,setPreparationCatalogLoading]=useState(false);
@@ -82,6 +91,9 @@ export default function App(){
  const modelChoice=composerModel(catalog,group,difficulty,capabilityID,group==='research'&&attachments.length>0);
  const selected=modelChoice.capability;
  const videoDurations=videoDurationOptions(selected);
+ const selectedVideoDuration=creationParameters(selected,parameters).duration_seconds;
+ const videoDurationResetKey=`${scope.current}:${session?.user.id??''}:${workspaceID}:${capabilityID}:${selected?.id??''}:${difficulty}`;
+ const invalidVideoDuration=group==='video'&&videoDurations.length>0&&!videoDurationValidity.valid;
  const sourceClipMilliseconds=conditioningClipMilliseconds(selected,parameters);
  const autoWorkspaceFiles=group==='research'&&capabilityID==='auto'&&capabilities.some(cap=>cap.route===DOCUMENT_ROUTE&&cap.available===true&&cap.readiness!=='blocked');
  const savedTextModel=group==='research'?composerModel(catalog,group,difficulty,capabilityID,true).capability:undefined;
@@ -107,26 +119,50 @@ export default function App(){
  const originError=draftOriginError(draftOrigin,projectID,group,selected);
  const imageError=group==='image'?imageInputError(selected,attachments,{projectID,workspaceID}):null;
  const pairRecovery=pairSubmissionRecovery(preparedRef.current);
- const freshInputError=originError??promptEnvelopeError(selected,prompt)??validateCreationParameters(selected,creationParameters(selected,parameters))??imageError??promptFileError(selected,attachments,parameters)??conditioningError(selected,conditioning,projectAssets,projectID,creationParameters(selected,parameters))
+ const freshInputError=(invalidVideoDuration?videoDurationValidity.error??'Choose a supported duration in whole seconds.':null)??originError??promptEnvelopeError(selected,prompt)??validateCreationParameters(selected,creationParameters(selected,parameters))??imageError??promptFileError(selected,attachments,parameters)??conditioningError(selected,conditioning,projectAssets,projectID,creationParameters(selected,parameters))
   ??(missingAttachments.length||attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID)?'Finish or remove unavailable attachments before creating.':null)
   ??(selectedProject?.is_archived?'Choose an active project before creating.':null);
- function preparationDraft(){
+ function preparationDraft(promptValue=prompt){
   // Readiness itself changes while loading; all generation inputs and shown
   // model/credit/source terms remain bound to the original explicit click.
   const cap=selected;
-  return JSON.stringify({projectID,group,difficulty,prompt,parameters,lyrics,style,conditioning,attachments,missingAttachments,draftOrigin,providerConsent,
+  return JSON.stringify({projectID,group,difficulty,prompt:promptValue,parameters,lyrics,style,conditioning,attachments,missingAttachments,draftOrigin,providerConsent,
    priceVersion:catalog?.price_version,model:cap&&{id:cap.id,model_id:cap.model_id,release_id:cap.release_id,route:cap.route,price_credits:cap.price_credits,
     limits:cap.limits,parameters:preparationParameterTerms(cap,parameters),retention_days:cap.retention_days,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,data_handling_terms:cap.data_handling_terms,
     checkpoint_digest:cap.checkpoint_digest,runtime_image_digest:cap.runtime_image_digest,conditioning:cap.conditioning,inputs:cap.inputs,outputs:cap.outputs}});
  }
+ function videoDraftContext(promptValue=prompt){return JSON.stringify({generation:scope.current,user:session?.user.id,workspaceID,role:workspace?.role,section,draft:preparationDraft(promptValue)});}
+ liveVideoDraft.current=videoDraftContext();
+ function showVideoGuidance(value:unknown,original=prompt):boolean{
+  const guidance=parseVideoPromptGuidance(value);
+  if(!guidance||guidance.selected_sources.reference!==!!conditioning.reference||guidance.selected_sources.master!==!!conditioning.master||!guidance.suggested_prompt.startsWith(original))return false;
+  setVideoGuidance(guidance);setSuggestedVideoPrompt(guidance.suggested_prompt);setError('');return true;
+ }
+ function durationValidityChanged(state:DurationValidity){
+  const previous=videoDurationState.current;videoDurationState.current={key:videoDurationResetKey,state};
+  setVideoDurationValidity(current=>JSON.stringify(current)===JSON.stringify(state)?current:state);
+  if(previous.key===videoDurationResetKey&&(previous.state.raw!==state.raw||previous.state.valid!==state.valid||previous.state.value!==state.value))invalidateQuote(true);
+ }
+ function approveVideoPrompt(){
+  if(composerLocked||!canCreate(workspace?.role)||invalidVideoDuration||!suggestedVideoPrompt.trim())return;
+  const invalid=promptEnvelopeError(selected,suggestedVideoPrompt);if(invalid){setError(invalid);return;}
+  const next=suggestedVideoPrompt;invalidateQuote();setPrompt(next);
+  videoApproval.current={context:videoDraftContext(next),revision:draftRevision.current};setVideoApprovalVersion(value=>value+1);
+ }
  function navigate(next:Section,resourceID?:string){setSection(next);setRouteVersion(value=>value+1);window.history.pushState({},'',`#/${next}${resourceID?'/'+encodeURIComponent(resourceID):''}`);}
  function openSource(value:Source){setSource(value);if(activeJob)window.history.replaceState({},'',`#/jobs/${encodeURIComponent(activeJob.id)}/sources/${encodeURIComponent(value.id)}`);}
  function report(error:unknown){if(error instanceof APIError&&typeof error.details?.case_id==='string')setSafetyCaseID(error.details.case_id);if(error instanceof APIError&&error.code==='workspace_access_removed'){scope.current+=1;configureWorkspace('');setWorkspaceID('');setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);api.me().then(value=>{acceptSession(value);setNotice('Workspace access was removed. Choose another workspace.');}).catch(report);setError('Workspace access was removed. Choose another workspace.');return;}if(error instanceof APIError && error.status===401){configureSession(null);scope.current+=1;preparationOwner.current=null;setModelPreparation(null);setPreparationInvalid(false);setPreparationCatalogLoading(false);setBusy(value=>value==='prepare-model'?'':value);setSession(null);setModelPreparation(null);setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setUploadStatus('');setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setSource(null);setProviderConsent(false);setNotice('Your session ended. Sign in to continue. Your draft is saved in this workspace.');}setError(error instanceof Error?error.message:'Something interrupted the request. Try again.');}
- function invalidateQuote(){
+ function invalidateQuote(keepVideoGuidance=false){
   autoPreparationIntent.current=null;
+  videoPromptAnalysis.current=null;videoApproval.current=null;
+  if(!keepVideoGuidance){setVideoGuidance(null);setSuggestedVideoPrompt('');}
   draftRevision.current+=1;setQuote(null);preparedRef.current=null;setSubmissionPhase(null);
   if(session&&workspaceID)sessionStorage.removeItem(`tulshe:submission:${session.user.id}:${workspaceID}`);
  }
+ useEffect(()=>{
+  videoPromptAnalysis.current=null;videoApproval.current=null;setVideoGuidance(null);setSuggestedVideoPrompt('');
+  const check=videoPromptCheck.current;if(check){check.controller.abort();videoPromptCheck.current=null;setBusy(value=>value==='check-video-prompt'?'':value);}
+ },[session?.user.id,workspaceID,group]);
  async function loadWorkspace(){
   const generation=scope.current,loadedScope=workspaceProjectsScope;
   const results=await Promise.all([api.capabilities(),api.projects(),api.jobs(),api.credits()]);
@@ -294,7 +330,31 @@ export default function App(){
  },[modelPreparation?.id,preparationPollVersion,workspaceID,session?.user.id]);
  async function create(){
   if(!session){setLoginOpen(true);return;}
-  if(creatingRef.current)return;
+  if(creatingRef.current||videoPromptCheck.current)return;
+  if(group==='video'&&videoDurations.length>0&&!videoDurationState.current.state.valid){setError(videoDurationState.current.state.error??'Choose a supported duration in whole seconds.');return;}
+  // Accepted/uncertain admissions recover their original quote and key. New
+  // video drafts are checked before loading a model, creating a quote or holding credits.
+  if(group==='video'&&!['submitting','uncertain'].includes(preparedRef.current?.phase??'')){
+   if(freshInputError){setError(freshInputError);return;}
+   const context=videoDraftContext(),revision=draftRevision.current;
+   const current=()=>liveVideoDraft.current===context&&draftRevision.current===revision;
+   let guidance=videoPromptAnalysis.current?.context===context?videoPromptAnalysis.current.result:null;
+   if(!guidance){
+    const owner={controller:new AbortController(),generation:scope.current};videoPromptCheck.current=owner;setBusy('check-video-prompt');setError('');
+    const timeout=window.setTimeout(()=>owner.controller.abort(),15000);
+    try{
+     const raw=await request<unknown>('/v1/video-prompts/analyze',{method:'POST',body:JSON.stringify({prompt,has_reference:!!conditioning.reference,has_master:!!conditioning.master}),signal:owner.controller.signal});
+     if(!current())return;
+     guidance=parseVideoPromptGuidance(raw);
+     if(!guidance||guidance.selected_sources.reference!==!!conditioning.reference||guidance.selected_sources.master!==!!conditioning.master||!guidance.suggested_prompt.startsWith(prompt))throw new Error('The video prompt check could not be verified. Try Create again.');
+     videoPromptAnalysis.current={context,result:guidance};
+    }catch(problem){if(current())report(problem instanceof DOMException&&problem.name==='AbortError'?new Error('The prompt check timed out. Try Create again; no video was submitted.'):problem);return;}
+    finally{window.clearTimeout(timeout);if(videoPromptCheck.current===owner){videoPromptCheck.current=null;setBusy(value=>value==='check-video-prompt'?'':value);}}
+   }
+   if(!current())return;
+   if(!guidance.sufficient){showVideoGuidance(guidance);return;}
+   setVideoGuidance(null);setSuggestedVideoPrompt('');
+  }
   if(preparationAction){
    if(continueAfterPreparation&&(!prompt.trim()||freshInputError)){setError(freshInputError??'Enter a prompt before creating.');return;}
    await prepareSelectedModel(continueAfterPreparation);return;
@@ -361,9 +421,14 @@ export default function App(){
    }
    if(!isCurrent())return;
    if(prepared?.phase==='submitting'&&!(error instanceof APIError))setError('Connection interrupted. Retry creation to recover the same job without a second charge.');
-   else report(error);
+   else if(!(error instanceof APIError&&error.code==='video_prompt_needs_detail'&&showVideoGuidance(error.details?.video_prompt_guidance)))report(error);
   }finally{creatingRef.current=false;if(generation===scope.current)setBusy('');else setBusy(value=>value==='create'?'':value);}
  }
+ useEffect(()=>{
+  const approval=videoApproval.current;if(!approval)return;
+  videoApproval.current=null;
+  if(approval.context===liveVideoDraft.current&&approval.revision===draftRevision.current&&group==='video'&&section==='create'&&!composerLocked&&!invalidVideoDuration)void create();
+ },[videoApprovalVersion,prompt,parameters,conditioning,projectID,capabilityID,difficulty,section,workspaceID,session?.user.id]);
  useEffect(()=>{
   const intent=autoPreparationIntent.current;if(!intent)return;
   if(!autoPreparationCurrent(intent,{generation:scope.current,revision:draftRevision.current,draft:preparationDraft(),choice:capabilityID,capability:selected,preparation:modelPreparation,creating:section==='create'})){
@@ -440,7 +505,9 @@ export default function App(){
        <label htmlFor="prompt" className="prompt-label">Prompt</label>
        <textarea ref={promptRef} id="prompt" dir="auto" maxLength={promptMaxLength(selected)} disabled={composerLocked} placeholder={group==='research'?'What would you like to research?':group==='music'?'Describe the sound, speech or music you want…':group==='image'?'Describe the image you want to create…':group==='video'?'Describe the video you want to make…':'What would you like to write?'} value={prompt} onChange={e=>{setPrompt(e.target.value);invalidateQuote();}} aria-describedby="prompt-help"/>
        {promptEnvelopeError(selected,prompt)&&<p role="alert">{promptEnvelopeError(selected,prompt)}</p>}
-       {group==='video'&&videoDurations.length>0&&<label className="studio-control">Duration (seconds)<select aria-label="Duration (seconds)" disabled={composerLocked} value={String(parameters.duration_seconds??(selected?.parameters?.duration_seconds as Record<string,unknown>)?.default??videoDurations[0])} onChange={event=>{setParameters(current=>({...current,duration_seconds:Number(event.target.value)}));invalidateQuote();}}>{videoDurations.map(seconds=><option key={seconds} value={seconds}>{seconds} {seconds===1?'second':'seconds'}</option>)}</select></label>}
+       {group==='video'&&<p className="fine-print">Name the subject or setting and describe its movement, or explicitly ask for a still scene. Camera, lighting and style are optional.</p>}
+       {group==='video'&&videoGuidance&&<VideoPromptGuidance guidance={videoGuidance} value={suggestedVideoPrompt} onChange={setSuggestedVideoPrompt} onApprove={approveVideoPrompt} onEditOriginal={()=>{setVideoGuidance(null);setSuggestedVideoPrompt('');promptRef.current?.focus();}} disabled={composerLocked||invalidVideoDuration} maxLength={promptMaxLength(selected)}/>}
+       {group==='video'&&videoDurations.length>0&&<VideoDurationControl values={videoDurations} value={typeof selectedVideoDuration==='number'&&Number.isFinite(selectedVideoDuration)?selectedVideoDuration:undefined} resetKey={videoDurationResetKey} disabled={composerLocked} onValidityChange={durationValidityChanged} onChange={seconds=>{setParameters(current=>({...current,duration_seconds:seconds}));invalidateQuote(true);}}/>}
        {selected?.inputs?.includes('lyrics')&&<label className="song-input">Lyrics(optional; leave blank for instrumental)<textarea aria-label="Song lyrics" disabled={composerLocked} maxLength={8000} value={lyrics} onChange={event=>{setLyrics(event.target.value);invalidateQuote();}}/></label>}
        {selected?.inputs?.includes('style')&&<label className="song-input">Musical style(optional)<input aria-label="Musical style" disabled={composerLocked} maxLength={500} value={style} onChange={event=>{setStyle(event.target.value);invalidateQuote();}}/></label>}
        {selected?.inputs?.includes('lyrics')&&<p className="song-input-note">{lyrics.trim()?'Your lyrics will be sent to this music model.':'Blank lyrics creates instrumental music.'}</p>}
@@ -451,7 +518,7 @@ export default function App(){
        {isPairImage(selected)&&<p className="composer-message" id="pair-reference-help">Add two images in order as Reference 1 and Reference 2 to guide one new image. Originals stay unchanged. Reference matching has not been independently reviewed.</p>}
        <div className="composer-toolbar">
         <div className="composer-options" hidden={!filesAllowed||(group==='image'&&!supportsImageReferences(selected))}><input ref={fileRef} aria-label="Attach a file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined} accept={isPairImage(selected)?'image/png,image/jpeg':group==='research'?'text/plain,.txt':catalog?.uploads?.allowed_mime_types.join(',')} type="file" className="sr-only" tabIndex={-1} onChange={e=>attach(e.target.files?.[0])}/><button className="icon-button" disabled={composerLocked||!session||!!uploadStatus||!canCreate(workspace?.role)||(isPairImage(selected)&&attachments.length>=2)} onClick={()=>fileRef.current?.click()} aria-label="Attach file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined}><Icon name="paperclip"/></button><span className="attach-label">{isPairImage(selected)?'Add a reference':'Add a file'}</span></div>
-        <button className="primary-button" disabled={!!busy||preparingModel||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?(submissionLocked||continueAfterPreparation&&(!prompt.trim()||!!freshInputError)):(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID,creationParameters(selected,parameters)))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':session?(preparationAction?(group==='video'?(preparationRecovery?'Retry creation':'Create'):preparable?(continueAfterPreparation?'Create':'Prepare model'):'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
+        <button className="primary-button" disabled={!!busy||preparingModel||invalidVideoDuration||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?(submissionLocked||continueAfterPreparation&&(!prompt.trim()||!!freshInputError)):(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID,creationParameters(selected,parameters)))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':busy==='check-video-prompt'?'Checking prompt…':session?(preparationAction?(group==='video'?(preparationRecovery?'Retry creation':'Create'):preparable?(continueAfterPreparation?'Create':'Prepare model'):'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
        </div>
       </div>
       <div className="creation-details" role="region" aria-label="Creation details" aria-live="polite">

@@ -369,6 +369,40 @@ schemas['ModelPreparation']=obj({'schema_version':enum(['1.0.0']),'id':S,'worksp
 schemas['ModelPreparationCreate']=obj({'capability_id':enum(['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16','image-flux-klein','song-acestep15','video-kandinsky6-lite','video-kandinsky-native720','video-wan22-performer','video-ltx25-audio','video-ltx25','video-wan22'])},['capability_id'],additionalProperties=False)
 schemas['Capability']['properties']['preparation']=ref('PreparationDescriptor')
 
+_video_cue=enum(['subject_scene','action_motion_or_still'])
+schemas['VideoPromptAnalysisRequest']=obj({
+    'prompt':{'type':'string','maxLength':32000},
+    'has_reference':{'type':'boolean','default':False},
+    'has_master':{'type':'boolean','default':False}},['prompt'],additionalProperties=False)
+schemas['VideoPromptDefault']=obj({
+    'cue':_video_cue,'text':{'type':'string','minLength':1,'maxLength':256},
+    'label':{'type':'string','minLength':1,'maxLength':80}},['cue','text','label'],additionalProperties=False)
+schemas['VideoPromptSelectedSources']=obj({'reference':B,'master':B},['reference','master'],additionalProperties=False)
+schemas['VideoPromptGuidance']=obj({
+    'schema_version':enum(['video-prompt-guidance-v1']),
+    'analysis_method':enum(['deterministic-cues-v1']),
+    'sufficient':B,
+    'missing_cues':{**arr(_video_cue),'maxItems':2,'uniqueItems':True},
+    'guidelines':{**arr({'type':'string','minLength':1,'maxLength':256}),'minItems':4,'maxItems':4},
+    'suggested_prompt':{'type':'string','maxLength':32768},
+    'added_defaults':{**arr(ref('VideoPromptDefault')),'maxItems':2},
+    'original_prompt_preserved':{'type':'boolean','const':True},
+    'requires_user_approval':B,'selected_sources':ref('VideoPromptSelectedSources'),
+    'quality_qualified':{'type':'boolean','const':False}},
+    ['schema_version','analysis_method','sufficient','missing_cues','guidelines','suggested_prompt',
+     'added_defaults','original_prompt_preserved','requires_user_approval','selected_sources','quality_qualified'],
+    additionalProperties=False)
+schemas['VideoPromptGuidance']['allOf']=[
+    {'if':{'properties':{'sufficient':{'const':True}}},
+     'then':{'properties':{'missing_cues':{'maxItems':0},'added_defaults':{'maxItems':0},'requires_user_approval':{'const':False}}},
+     'else':{'properties':{'missing_cues':{'minItems':1},'added_defaults':{'minItems':1},'requires_user_approval':{'const':True}}}},
+    *[{'if':{'properties':{'missing_cues':{'const':cues}}},
+       'then':{'properties':{'added_defaults':{'minItems':len(cues),'maxItems':len(cues),
+           'prefixItems':[{'properties':{'cue':{'const':cue}}}for cue in cues]}}}}
+      for cues in (['subject_scene'],['action_motion_or_still'],['subject_scene','action_motion_or_still'])],
+    {'properties':{'missing_cues':{'enum':[[],['subject_scene'],['action_motion_or_still'],['subject_scene','action_motion_or_still']]}}},
+]
+
 paths = {}
 def operation(path, method, name, response=None, request=None, *, scoped=True, status=200, description="", params=()):
     parameters = list(params)
@@ -392,6 +426,8 @@ operation("/v1/me", "get", "getSession", "SessionSnapshot", scoped=False)
 operation("/v1/auth/logout", "post", "logout", scoped=False, status=204)
 operation("/v1/workspaces", "get", "listWorkspaces", "WorkspaceList", scoped=False)
 operation("/v1/capabilities", "get", "listCapabilities", "Capabilities")
+operation('/v1/video-prompts/analyze','post','analyzeVideoPrompt','VideoPromptGuidance','VideoPromptAnalysisRequest',scoped=False,
+          description='Authenticated read-only video prompt guidance before preparation or quotes. Requires a meaningful subject/scene plus motion or explicit still intent; camera/style are optional. Source flags are advisory only. Suggestions preserve the exact original prompt, label added defaults and require explicit user use/edit approval; never automatically generate from a revision. No quote, model preparation, generation or credit hold is created.')
 operation('/v1/model-preparations','post','prepareModel','ModelPreparation','ModelPreparationCreate',status=202,params=[{'name':'Idempotency-Key','in':'header','required':True,'schema':{'type':'string','minLength':16,'maxLength':160}}],description='Authenticated bounded pre-quote readiness request. Same key/body recovers one original intent. No quote, generation, reservation or credit charge; uncertain lifecycle is never automatically replayed.')
 operation('/v1/model-preparations/{preparation_id}','get','modelPreparation','ModelPreparation',description='Read only the original workspace preparation state. Ready never submits a creation automatically.')
 
@@ -495,6 +531,7 @@ def generated_ts():
             out.append(f"  {field}{'' if field in schema['required'] else '?'}: {language_type(spec, 'ts')};")
         out.append("}")
     out.extend(["", "export class TulsheApiError extends Error {", "  constructor(public status: number, public detail: ErrorDetail) { super(detail.message); }", "}", "export class TulsheClient {", "  constructor(public baseUrl = '', public workspaceId = '', public csrfToken = '', public token = '') {}", "  async request<T>(path: string, options: RequestInit = {}): Promise<T> {", "    const headers = new Headers(options.headers);", "    if (this.workspaceId) headers.set('X-Workspace-ID', this.workspaceId);", "    if (this.csrfToken) headers.set('X-CSRF-Token', this.csrfToken);", "    if (this.token) headers.set('Authorization', `Bearer ${this.token}`);", "    if (options.body) headers.set('Content-Type', 'application/json');", "    const response = await fetch(this.baseUrl + path, {...options, headers, credentials: 'include'});", "    if (!response.ok) {", "      const body = await response.json().catch(() => ({error:{code:'HTTP_ERROR',message:response.statusText}}));", "      throw new TulsheApiError(response.status, body.error ?? {code:'HTTP_ERROR', message:response.statusText});", "    }", "    return response.status === 204 ? undefined as T : response.json();", "  }", "  createDevSession(user_id: DevSessionRequest['user_id']) { return this.request<Session>('/v1/auth/dev-session', {method:'POST', body:JSON.stringify({user_id})}); }", "  capabilities() { return this.request<Capabilities>('/v1/capabilities'); }", "  projects() { return this.request<ProjectList>('/v1/projects'); }", "  createProject(input: ProjectCreate) { return this.request<Project>('/v1/projects', {method:'POST', body:JSON.stringify(input)}); }", "  quote(input: QuoteRequest) { return this.request<Quote>('/v1/quotes', {method:'POST', body:JSON.stringify(input)}); }", "  submit(quote_id: string, idempotencyKey: string) { return this.request<Job>('/v1/jobs', {method:'POST', headers:{'Idempotency-Key':idempotencyKey}, body:JSON.stringify({quote_id})}); }", "  job(id: string) { return this.request<Job>(`/v1/jobs/${encodeURIComponent(id)}`); }", "  credits() { return this.request<Credits>('/v1/billing/credits'); }", "}"])
+    out.insert(len(out)-1,"  analyzeVideoPrompt(input: VideoPromptAnalysisRequest) { return this.request<VideoPromptGuidance>('/v1/video-prompts/analyze', {method:'POST', body:JSON.stringify(input)}); }")
     return "\n".join(out) + "\n"
 
 SWIFT_JSON = '''public enum JSONValue: Codable, Sendable, Equatable {
@@ -774,6 +811,14 @@ def internal(schema):
 
 def outputs():
     out = {"contracts/openapi.json":jsontext(openapi),"sdk/typescript/index.ts":generated_ts(),"sdk/swift/TulsheModels.swift":generated_swift(),"sdk/kotlin/TulsheModels.kt":generated_kotlin(),"contracts/internal/worker-envelope.schema.json":jsontext(internal(WORKER)),"contracts/internal/provider-envelope.schema.json":jsontext(internal(PROVIDER)),"contracts/internal/model-release.schema.json":jsontext(internal(MANIFEST))}
+    from services.api.video_prompt_guidance import analyze_video_prompt
+    guidance_vectors=json.loads((ROOT/'contracts/video_prompt_guidance_vectors.json').read_text())
+    out['contracts/video_prompt_guidance_responses.json']=jsontext({
+        'schema_version':'video-prompt-guidance-v1',
+        'scope':'Authentic pure-analyzer outputs for cross-language frontend/backend parser parity; fictional regression inputs only.',
+        'cases':[{'id':row['id'],'input':{'prompt':row['prompt'],'has_reference':row.get('has_reference',False),'has_master':row.get('has_master',False)},
+                  'guidance':analyze_video_prompt(row['prompt'],has_reference=row.get('has_reference',False),has_master=row.get('has_master',False))}
+                 for row in guidance_vectors['cases']]})
     for name, (_,value) in fixtures().items(): out[f"contracts/fixtures/{name}.json"] = jsontext(value)
     from contracts.checks.vectors import build_vectors
     out["contracts/fixtures/contract-vectors.json"] = jsontext(build_vectors(fixtures()))
