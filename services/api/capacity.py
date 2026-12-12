@@ -26,9 +26,11 @@ def queue_for(q):
 
 def requirements(q):
     """Reserve the full allowed context, not a byte/token approximation."""
-    try:physical_device(q)
+    try:device=physical_device(q)
     except GPUProfileError:fail(503,'capacity_unavailable','This model has no approved physical GPU placement.')
     route=q['route'];mode=q['mode'];limits=q['limits'];params=q.get('parameters',{})
+    if route=='native-conditioned-video'and q.get('conditioning',{}).get('target')=='ltx25-audio'and device!=4:
+        fail(503,'capacity_unavailable','The accepted LTX profile is admitted only on physical GPU4.')
     tokens=0;gpu=0
     if route in {'trained-smollm-cpu','trained-private-smollm-cpu'}:pool='cpu-trained'
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
@@ -61,7 +63,7 @@ def requirements(q):
             if type(limits.get('max_execution_seconds'))is not int or limits['max_execution_seconds']!=180:
                 fail(503,'capacity_unavailable','The exact pair-image execution budget changed.')
             gpu=180000
-        elif route=='native-conditioned-video' and q.get('conditioning',{}).get('target')=='wan22-performer':
+        elif route=='native-conditioned-video' and q.get('conditioning',{}).get('target')in {'wan22-performer','ltx25-audio'}:
             from .conditioning import accepted_execution_seconds
             gpu=accepted_execution_seconds(q)*1000
         else:gpu=600000 if route=='native-conditioned-video' else 120000

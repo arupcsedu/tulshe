@@ -28,7 +28,7 @@ def execution_seconds(cap):
 def accepted_execution_seconds(quote):
     target=execution_target(quote)
     value=quote.get('limits',{}).get('max_execution_seconds',600)
-    allowed={600,3000} if target=='wan22-performer' else {600}
+    allowed={600,3000} if target=='wan22-performer' else {3000} if target=='ltx25-audio' else {600}
     if type(value)is not int or value not in allowed:fail(503,'capacity_unavailable','The recorded execution budget is invalid.')
     return value
 

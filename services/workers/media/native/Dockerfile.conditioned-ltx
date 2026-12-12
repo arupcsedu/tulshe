@@ -1,0 +1,15 @@
+FROM tulshe-media:kandinsky6-d043
+COPY env/ /opt/ltx/
+COPY source/ /opt/ltx-src/
+COPY services/ /app/services/
+COPY sandbox/ /app/infra/sandbox/
+COPY git-debs/ /tmp/git-debs/
+RUN dpkg -i /tmp/git-debs/*.deb && rm -rf /tmp/git-debs && git config --system --add safe.directory /opt/ltx-src
+RUN chmod -R a+rX /opt/ltx /opt/ltx-src /app
+ENV PATH=/opt/ltx/bin:/usr/local/cuda/bin:/usr/bin:/bin PYTHONPATH=/app:/opt/ltx-src/packages/ltx-core/src:/opt/ltx-src/packages/ltx-pipelines/src
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=""
+ENV USER=tulshe-ltx25 LOGNAME=tulshe-ltx25 TORCHINDUCTOR_CACHE_DIR=/tmp/inductor HF_HOME=/tmp/hf XDG_CACHE_HOME=/tmp/cache
+ENV OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4 TULSHE_TORCH_NUM_THREADS=4 TULSHE_TORCH_INTEROP_THREADS=2
+WORKDIR /app
+ENTRYPOINT []
+CMD ["/opt/ltx/bin/python", "-c", "from services.workers.media.native.conditioned_ltx import native_package_check; from services.workers.media.native.conditioned_native_runtime import configure_cpu_threads; print(configure_cpu_threads()); print(native_package_check()); print('CPU_IMPORT_READY_NO_GPU_MODEL_LOAD_OR_INFERENCE')"]

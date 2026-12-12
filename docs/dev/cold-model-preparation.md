@@ -2,17 +2,23 @@
 
 The [December 11 native Auto report](composer-auto-native-20261211.md) records the completed expanded 0/4 canaries and current limits.
 
-This feature is default off. The configured two-A100 installation supports these
-exact cold preparation targets:
+This feature is default off. The configured two-A100 installation supports nine
+exact cold preparation targets, including separately gated conditioning profiles:
 
 | Physical A100 | Capability |
 | --- | --- |
 | 0 | Public Qwen3.5 9B text, FLUX.2 Klein text-to-image, FLUX two-reference edit |
 | 0 | Optional explicitly enabled BF16 Qwen3.8 27B 64K plaintext |
 | 4 | ACE-Step song, Kandinsky SD video, Kandinsky native 720p video |
+| 4 | Optional Wan2.2 performer S2V and LTX2.5 audio-driven video |
 
 Optional entries are required only while their exact operator flags are enabled.
-Other profiles, Maya speech and unavailable LTX are excluded. Preparation does
+Other profiles and Maya speech are excluded. WAN requires its reference image,
+master audio and performer permission; LTX requires its accepted master audio.
+Both remain explicit choices and stay outside Auto. The LTX ninth-profile setup
+is documented in [the local LTX runbook](ltx25-local-setup.md), including its
+licensed six-component snapshot, isolated image, private port and exact limits.
+Preparation does
 not qualify models or change prices, credit holds or source access rules. The
 original GPU0-only scope remains recorded in earlier verification reports.
 
@@ -25,8 +31,10 @@ continuation stays in memory and is consumed before quoting; reloads and unknown
 outcomes cannot start a new generation. Changed terms require another deliberate
 Create. Native Auto for Texts, Music, Images and Videos never substitutes
 synthetic generation fixtures.
-Research retains its existing disclosed corpus and separate explicit live-source
-policy.
+Research Auto follows the disclosed live-Wikipedia scope in
+[ADR0028](decisions/0028-live-research-auto.md); approved primary collections and
+model-assisted research remain explicit, and workspace documents keep their
+separate local route.
 
 Explicit cold model selections retain **Prepare model**, followed by a separate
 **Create**. Preparation sends no prompt/assets and reserves no credits. Quotes
@@ -147,3 +155,13 @@ Readiness checks its real model health and the independent tokenizer's 65536
 context. Standard 32768 tokenizers, schema/tool/cache variants and FP8 aliases
 cannot substitute. Existing accepted body/key recovery and unknown-activation
 rules are unchanged. See [installation and acceptance](public64k-main.md).
+
+The explicit conditioned additions use `video-wan22-performer` /
+`wan22-performer-v1` and `video-ltx25-audio` / `ltx25-audio-v1` on physical4.
+Migration043 registered WAN; migration044 registers only the LTX ninth pair.
+Their preparation flags are `TULSHE_WAN_PREPARATION_ENABLED` and
+`TULSHE_LTX_PREPARATION_ENABLED`, matched between canonical private settings and
+the loaded processes. Each target also needs its exact enabled conditioned
+runtime configuration, installed-cell identity and fresh source-bound inventory.
+These additions do not retroactively expand the historical canary denominators
+in earlier reports or establish a completed native LTX generation/quality result.

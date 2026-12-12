@@ -58,3 +58,10 @@ def test_wan_preparation_contract_extends_only_the_reviewed_explicit_profile():
         'estimated_wait_seconds':600,'max_wait_seconds':900})
     for ident in ('video-ltx','video-kandinsky-native1080','arbitrary-native-model'):
         with pytest.raises(ValidationError):validate('ModelPreparationCreate',{'capability_id':ident})
+
+def test_ltx_preparation_contract_accepts_only_the_exact_audio_profile():
+    validate('ModelPreparationCreate',{'capability_id':'video-ltx25-audio'})
+    validate('PreparationDescriptor',{'available':True,'profile_id':'ltx25-audio-v1',
+        'estimated_wait_seconds':600,'max_wait_seconds':900})
+    for ident in ('video-ltx25','video-ltx25-text','video-ltx25-image'):
+        with pytest.raises(ValidationError):validate('ModelPreparationCreate',{'capability_id':ident})

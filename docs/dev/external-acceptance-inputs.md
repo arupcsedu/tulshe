@@ -52,7 +52,11 @@ real reviewer authority and exact locale competence; the tooling never aliases
 `bn`, `bn-BD` and `bn-IN` automatically. Collect actual signed observations rather
 than populating scores or human-participation flags from an agent.
 
-LTX remains unavailable per the user's answer. If licensed access becomes
-available later, use the exact approved revision and local credential-profile or
-weight-directory location; the present blocked state authorizes no substitute
-weights or access bypass.
+The user supplied licensed LTX2.5 access and a local credential/weight location
+on December 11, superseding the earlier unavailable-access answer. The six exact
+components at revision `49b093a39c19169a8a81721dcc541e07e945232f` have been hashed.
+License acceptance/commercial authority is the user's explicit attestation;
+credentials and weights remain private. See the [local LTX setup procedure](ltx25-local-setup.md)
+for the supported audio-driven profile and separate native/browser verification
+requirements. Independent perceptual quality and lip-sync acceptance still need
+real reviewers; access approval alone supplies neither result.

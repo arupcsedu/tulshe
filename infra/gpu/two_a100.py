@@ -75,6 +75,7 @@ OPTIONAL_CELLS={
  'native-qwen-adapter':Cell('tulshe-native-qwen-adapter-gpu0',0,18130,18130,65536,120),
  'native-ace-adapter':Cell('tulshe-native-ace-adapter-gpu4',4,18131,18131,32768,120),
  'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
+ 'ltx25':Cell('tulshe-conditioned-ltx25-gpu4',4,18119,18119,73728,1200),
 }
 CELLS={**BASE_CELLS,**OPTIONAL_CELLS}
 # Immutable profile closure of the published rebuild-20261205 V1 template.

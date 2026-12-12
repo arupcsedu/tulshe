@@ -1,0 +1,168 @@
+{
+  "billing": {
+    "available_after": 58015,
+    "fiat_events_delta": 0,
+    "held_after": 0,
+    "native_ltx_credits": 225,
+    "text_regression_credits": 20,
+    "total_test_credits": 245
+  },
+  "campaign_date": "2026-12-11",
+  "checks": {
+    "backend_cpu_initial": 192,
+    "browser_playback_download_hash": true,
+    "cold_ltx_original_preparation": true,
+    "cold_preparation_quotes_jobs_credits": 0,
+    "complete_cpu_decode": true,
+    "focused_frontend_final": 74,
+    "healthy_services": 17,
+    "held_credits": 0,
+    "installer_cpu_after_geometry_fix": 46,
+    "main_invariants": 14,
+    "main_source_audio_conditioning": true,
+    "native_ltx_browser": true,
+    "native_text_on_gpu0_while_ltx_job_active": true,
+    "original_master_unchanged": true,
+    "output_audio": "Accepted source excerpt encoded to AAC; no newly generated speech/music or lossless identity claim.",
+    "owned_postgres_failures": 0,
+    "owned_postgres_final": 68,
+    "pending_runtime_purges": 0,
+    "production_build": true,
+    "restore_baseline": "text on0, WAN on4; LTX remains explicitly preparable.",
+    "runtime_cpu_after_CDI_fix": 19,
+    "source_bound_inventory_profiles": 9
+  },
+  "client_timezone": "America/New_York",
+  "evidence_sha256": {
+    "device-samples.ndjson": "0815edb87a81b9a3cdc18021142ccf9b3a07c37e8b29e710856d44a376db68b4",
+    "final-catalog-ui-owned-cpu-proof.json": "b785c53531115cf136d01d1f50b56fdb3afa1c6a4a04df04645539efdd078c9d",
+    "final-postflight.json": "8adf6b5957353631c81c2f8dfaae6cef36546964939b4ce748d76ab7da5a0353",
+    "gpu4-cdi-namespace-proof.json": "53640d88ae28955401c44b40d67ea772153eb7bcc44214279d482198722f4b41",
+    "native-decode.json": "ca0da27e65cad0b4170bf8e51c13da0225453ea23b105fb5d56310db2db6bfa0",
+    "owned-v1-result.json": "de7bf34cf8aae28bc8726e084132e314fff2a8f4db8f0e3ee23146b3ade61524",
+    "owned-v2-result.json": "3e0cef41c2cddbbf523689a4e31bc66b6046410db15aa0cdc7055992f791c465",
+    "owned-v3-result.json": "b41e52d2a49df3d6eb360b739af7af07f9fff01bfa3606b5398747de327f943c",
+    "readonly-main-activation-source-review-v1.json": "69c0407daf1206bdd24542a115de42eac32537cf9798695a67233f718c184d48",
+    "web-ltx-preparation/result.json": "08a185faf293b68bce824341c51e34d6d4846bc1b1806ddc1ab288b2ba15f09e",
+    "web-ltx-v3/canonical.json": "f9014e7490c6ca79ea3c194764785cdd1392692f07e4e8ec3166d03534b73575",
+    "web-ltx-v3/result.json": "cbaf2154215d6b53e0416c5e7cc0ec04744090fa7cb3c3bdb261d6c551d8a74e",
+    "web-text/result.json": "ba955ab1476eb719e7f594506663940e07c83c077918613ab5ed8ba35ae6fdc0"
+  },
+  "model": {
+    "capability_id": "video-ltx25-audio",
+    "checkpoint_digest": "81a7ebaa2d8ad4c09b8dd705fa82e65252591ddd931414a79efba471b1c486b4",
+    "file_bytes": 80014806972,
+    "files": [
+      {
+        "path": "diffusion_models/ltx-2.5-22b-dev-transformer-bf16.safetensors",
+        "sha256": "792a2bad501ca03262c0bc2ce7a2949e85b142ce18e30894aad5bc849c8e7584",
+        "size_bytes": 42018190584
+      },
+      {
+        "path": "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "sha256": "eb5a71fe4068ee87ccdb1c3aa635e547ca76bd2d30ae20ae889f2c325c0677e8",
+        "size_bytes": 995778752
+      },
+      {
+        "path": "loras/ltx-2.5-22b-distilled-lora-450-bf16.safetensors",
+        "sha256": "86370bbf79a9eb4edaa158907e2b48a5188fe4c5dc8ce30c7eb8f2f131a9bbf5",
+        "size_bytes": 8899889568
+      },
+      {
+        "path": "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+        "sha256": "ef7243612fdae7a75cb4d5cee9433e81380675fb6c213bd98ae74a9cd16561d1",
+        "size_bytes": 26263858182
+      },
+      {
+        "path": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "sha256": "c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5",
+        "size_bytes": 364866540
+      },
+      {
+        "path": "vae/ltx-2.5-video-vae-bf16.safetensors",
+        "sha256": "847e14ca7f3355debca0cea4eaa24ac0fbcdf0061da054ac89ca638a869ddba3",
+        "size_bytes": 1472223346
+      }
+    ],
+    "license_authority": "User explicit access/license attestation; no credentials published.",
+    "model_id": "Lightricks/LTX-2.5",
+    "model_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+    "native_source_revision": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+    "release_id": "ltx25-a2v-49b093a3-native-v1"
+  },
+  "native_result": {
+    "completion_seconds": 366.5722730588168,
+    "duration_ms": 5042,
+    "frame_count": 121,
+    "frame_rate": 24,
+    "height": 512,
+    "master_audio_preserved": false,
+    "master_source_unchanged": true,
+    "model_conditions_on_audio": true,
+    "num_inference_steps": 30,
+    "seed": 42,
+    "sha256": "14316f1c472541e907bbc433c2885769e3bbefb2eca4362e50cfc33984fe810c",
+    "size_bytes": 263060,
+    "width": 768
+  },
+  "passed": true,
+  "remaining": [
+    "Independent visual/semantic quality and audio/lip-sync review.",
+    "Broader LTX profiles, training and performance qualification require separate exact scope/evidence.",
+    "Authentic external-service/cloud, cost and fleet gates from the broader project remain open."
+  ],
+  "retained_failures": [
+    {
+      "phase": "CPU overlay bring-up",
+      "result": "Original PATH/nonroot/cache refusals retained; no GPU inference."
+    },
+    {
+      "phase": "GPU startup v1",
+      "result": "CDI normalized NVIDIA_VISIBLE_DEVICES to void; refused before inference. Original stopped cell/image/logs retained; UUID/DeviceRequests4 verified before bounded fix."
+    },
+    {
+      "phase": "Owned SQL v1/v2",
+      "result": "67 passed/1 failed in each; test-only default-materialization and malformed-Auto expectations corrected. Fresh v3 all68passed."
+    },
+    {
+      "phase": "Main config activation v1",
+      "result": "API refused missing native-source/geometry config. Installer and copied target corrected; no inference or debit."
+    },
+    {
+      "phase": "Cold-stop utility v1",
+      "result": "Pre-stop assertion refused because generic busy correctly saw its own maintenance marker. No stop/inference/debit. Corrected utility uses authoritative idle plus explicit lease/purge checks."
+    },
+    {
+      "phase": "Browser v1/v2",
+      "result": "Generated WAV duration in validated manifest was missed by UI. Zero quotes/jobs/debits; source picker fixed with strict regression tests."
+    }
+  ],
+  "runtime": {
+    "allowed_tulshe_devices": [
+      0,
+      4
+    ],
+    "auto_eligible": false,
+    "base_image_id": "sha256:5836d58ce84de96b2881d0595c170223ba412953f910e5d9a98d827fbe119db1",
+    "common_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+    "execution_ceiling_seconds": 3000,
+    "frame_count": 121,
+    "frame_rate": 24,
+    "height": 512,
+    "image_id": "sha256:9cd4f8e6b28cf34fcdfb86b0717ae2335ad057654483fac60d5fb6c9673be906",
+    "model_loading": "Per accepted native subprocess; prepared health is not resident-weight proof.",
+    "physical_device": 4,
+    "prepared_health_model_loaded": false,
+    "qualified": false,
+    "source_digest": "b877f2e9a75de9ebd9c03ad2b668b6461ccc66036172d38ca42e77e096cacbb3",
+    "steps": 30,
+    "width": 768
+  },
+  "sampled_resources": {
+    "gpu4_peak_sampled_MiB": 9759.0,
+    "method": "Host NVML via nvidia-smi every5seconds, scoped only0/4. Sampled peak is not allocator peak or per-request kernel-time/cost.",
+    "samples": 114
+  },
+  "schema_version": "ltx25-main-native-browser-verification-v1",
+  "scope": "Exact local BF16 audio-driven LTX2.5 main-web engineering profile; no general quality, lip-sync, load, fiat-cost or production acceptance."
+}

@@ -4570,7 +4570,8 @@
               "song-acestep15",
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
-              "video-wan22-performer"
+              "video-wan22-performer",
+              "video-ltx25-audio"
             ],
             "type": "string"
           },
@@ -4666,7 +4667,8 @@
               "song-acestep15",
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
-              "video-wan22-performer"
+              "video-wan22-performer",
+              "video-ltx25-audio"
             ],
             "type": "string"
           }
@@ -4999,7 +5001,8 @@
               "acestep15-song-v1",
               "kandinsky6-lite-video-v1",
               "kandinsky6-native720-v1",
-              "wan22-performer-v1"
+              "wan22-performer-v1",
+              "ltx25-audio-v1"
             ],
             "type": "string"
           }

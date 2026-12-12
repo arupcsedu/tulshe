@@ -560,7 +560,7 @@
     },
     {
       "capability_id": "video-ltx25-audio",
-      "credits": 0,
+      "credits": 225,
       "limits": {
         "frame_count": 121,
         "frame_rate": 24,
@@ -582,7 +582,7 @@
         ],
         "master_sample_width_bytes": 2,
         "max_duration_seconds": 5,
-        "max_execution_seconds": 600,
+        "max_execution_seconds": 3000,
         "max_input_characters": 2000,
         "max_output_bytes": 20971520,
         "max_reference_height": 2048,

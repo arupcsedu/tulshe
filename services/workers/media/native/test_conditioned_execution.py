@@ -18,7 +18,7 @@ def test_target_execution_budget_cannot_be_borrowed_by_another_profile(tmp_path)
  with pytest.raises(MediaError):runtime.execution_seconds('kandinsky6-image')
  with pytest.raises(MediaError):runtime.execution_seconds('arbitrary')
  assert execution_seconds('wan22-performer')==3000 and execution_seconds('kandinsky6-master-audio')==600
- assert execution_seconds('kandinsky6-image')==600 and execution_seconds('ltx25-audio')==600
+ assert execution_seconds('kandinsky6-image')==600 and execution_seconds('ltx25-audio')==3000
  with pytest.raises(MediaError):execution_seconds('arbitrary')
 
 @pytest.mark.parametrize('target,elapsed,expired',[('kandinsky6-master-audio',601,True),('wan22-performer',601,False),('wan22-performer',3001,True)])

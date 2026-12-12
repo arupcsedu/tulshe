@@ -51,7 +51,8 @@ export function conditioningError(capability:Capability|undefined,draft:Conditio
  if(reference&&!['image/png','image/jpeg'].includes(reference.mime_type))return 'Use a validated PNG or JPEG reference image.';
  if(reference&&capability){const error=imageEditReferenceError(capability,reference);if(error)return error;}
  if(master&&master.mime_type!=='audio/wav')return 'Use a validated PCM WAV master audio file.';
- if(master&&(!Number.isSafeInteger(draft.offset)||draft.offset<0||draft.offset>120000||draft.offset+5000>(master.technical?.duration_ms??0)))return 'Choose a complete five-second excerpt within the master audio file.';
+ const masterDuration=master?.technical?.duration_ms??master?.manifest?.duration_ms;
+ if(master&&(typeof masterDuration!=='number'||!Number.isSafeInteger(masterDuration)||masterDuration<=0||masterDuration>120000||!Number.isSafeInteger(draft.offset)||draft.offset<0||draft.offset>120000||draft.offset+5000>masterDuration))return 'Choose a complete five-second excerpt within the master audio file.';
  if(policy.performer_consent_required&&(!draft.acceptedAt||!draft.subject.trim()||!draft.evidence.trim()))return 'Record the performer identity, permission evidence and explicit permission before creating.';
  return null;
 }

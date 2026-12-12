@@ -50,6 +50,9 @@ def generate_conditioned(prompt,parameters,output_path,*,target,job_id,workspace
  with httpx.Client(base_url=config['base_url'],headers={'Authorization':'Bearer '+secret,'X-Workspace-ID':workspace_id},timeout=httpx.Timeout(3,connect=1),follow_redirects=False,trust_env=False,transport=_transport) as client:
   code,health=request(client,'GET','/healthz')
   if code!=200 or health.get('ready') is not True or health.get('target')!=target or any(health.get(key)!=value for key,value in pins.items()):raise MediaError('RELEASE_MISMATCH','Private conditioned worker is not ready with accepted pins')
+  if target=='ltx25-audio':
+   from .conditioned_ltx_profile import health_matches
+   if not health_matches(health,pins):raise MediaError('RELEASE_MISMATCH','Private LTX worker geometry, native source or physical placement changed before dispatch')
   try:health_pool=resource_pool(health,target)
   except ValueError:raise MediaError('RELEASE_MISMATCH','Private conditioned worker has no exact device pool') from None
   if health_pool!=config['resource_pool_id']:raise MediaError('RELEASE_MISMATCH','Private conditioned device pool differs from trusted configuration')
