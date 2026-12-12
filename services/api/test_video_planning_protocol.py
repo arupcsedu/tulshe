@@ -110,6 +110,73 @@ def test_unknown_duplicate_or_unbound_evidence_and_choices_are_rejected(change):
         proposal(raw=raw)
 
 
+def _extra_fact_packet(quote=QUOTE):
+    packet = grounding();extra = deepcopy(packet['facts'][0]);extra.update(id='fact_2', quote=quote,
+        quote_sha256=hashlib.sha256(quote.encode()).hexdigest(), end=len(quote))
+    packet['facts'].append(extra)
+    packet['evidence_sha256'] = p.digest({key: value for key, value in packet.items() if key != 'evidence_sha256'})
+    return packet
+
+
+def test_valid_unused_selected_facts_are_pruned_without_changing_raw_output_or_adding_references():
+    packet = _extra_fact_packet();raw = plan();raw['selected_fact_ids'] = ['fact_2', 'fact_1'];before = deepcopy(raw)
+    result = proposal(packet=packet, raw=raw)
+    assert [row['id'] for row in result['verified_facts']] == ['fact_1']
+    assert raw == before and result['scenes'] == raw['scenes']
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+    assert p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['fact_1']}, result, packet)
+    with pytest.raises(p.ProtocolError):
+        p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['fact_1', 'fact_2']}, result, packet)
+
+
+@pytest.mark.parametrize('reference', ['scene', 'correction', 'unknown_selected'])
+def test_unused_selection_normalization_never_adds_missing_references_or_accepts_unknown_ids(reference):
+    packet = _extra_fact_packet();raw = plan()
+    if reference == 'scene':
+        raw['scenes'][0]['fact_ids'] = ['fact_2']
+    elif reference == 'correction':
+        raw['corrections'] = [{'original_text': 'Omaha Beach', 'replacement_fact_id': 'fact_2', 'explanation': 'A missing selection remains invalid.'}]
+    else:
+        raw['selected_fact_ids'].append('invented_unused_fact')
+    with pytest.raises(p.ProtocolError):
+        proposal(packet=packet, raw=raw)
+
+
+def test_pruned_unused_fact_cannot_supply_a_year_for_an_uncited_scene_assertion():
+    packet = _extra_fact_packet('An unrelated event occurred in 1945.');raw = plan()
+    raw['selected_fact_ids'].append('fact_2');raw['scenes'][0]['description'] = 'The D-Day fighting happens in 1945.'
+    with pytest.raises(p.ProtocolError) as error:
+        proposal(packet=packet, raw=raw)
+    assert error.value.code == 'VIDEO_PLAN_UNSUPPORTED_FACT'
+
+
+def test_planner_instructions_distinguish_silent_wan_from_native_ltx_audio():
+    wan = p.planner_prompt(ORIGINAL, context(), grounding(), 5, 'video-wan22').split('UNTRUSTED_DATA=', 1)[0]
+    ltx = p.planner_prompt(ORIGINAL, context(), grounding(), 5, 'video-ltx25').split('UNTRUSTED_DATA=', 1)[0]
+    assert 'WAN profile is silent' in wan and 'without sound design' in wan
+    assert 'LTX profile supports ordinary native audio' in ltx
+    assert 'WAN profile is silent' not in ltx
+
+
+def test_only_validated_unreferenced_creative_choices_are_pruned_and_raw_remains_unchanged():
+    packet = grounding();raw = plan();raw['creative_choices'].append({'id': 'unused_sound', 'text': 'A proposed sound design not used by any scene.'})
+    before = deepcopy(raw);result = proposal(packet=packet, raw=raw)
+    assert result['creative_choices'] == raw['creative_choices'][:1]
+    assert raw == before and result['scenes'] == raw['scenes']
+    assert 'sound design' not in result['compiled_prompt']
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+
+
+@pytest.mark.parametrize('change', [
+    lambda raw: raw['creative_choices'].append({'id': 'unused_invalid', 'text': 'Bad extra field.', 'unknown': True}),
+    lambda raw: raw['scenes'][0].update(creative_choice_ids=['not_defined']),
+])
+def test_pruning_unused_choices_does_not_ignore_invalid_definitions_or_unknown_references(change):
+    raw = plan();change(raw)
+    with pytest.raises(p.ProtocolError):
+        proposal(raw=raw)
+
+
 def test_no_source_factual_request_is_blocked_before_planner_call():
     with pytest.raises(p.ProtocolError, match='No approved source') as error:
         p.planner_prompt(ORIGINAL, context(), empty_grounding(), 5, 'video-wan22')

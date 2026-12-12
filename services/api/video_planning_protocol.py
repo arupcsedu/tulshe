@@ -456,7 +456,10 @@ def planner_prompt(original, context, grounding, duration, capability, critique=
             'Choose concise source facts and descriptions: their compiled prompt including constraints must fit 2000 characters. '
             'The scene count, 0-based indexes and durations must exactly match required_scene_durations. '
             'Do not turn fighting or other requested movement into stillness. '
-            'For explicit alternate history, preserve the requested fictional departure and do not relabel it as historical fact.'}
+            'For explicit alternate history, preserve the requested fictional departure and do not relabel it as historical fact. '
+            + ('The selected WAN profile is silent; propose visual camera and style choices only, without sound design.'
+               if capability == 'video-wan22' else
+               'The selected LTX profile supports ordinary native audio; do not imply that an unprovided reference voice or recording is available.')}
     return _base_prompt('visual scene planner' if critique is None else 'single bounded repair planner', data, PLAN_SCHEMA)
 
 
@@ -477,6 +480,7 @@ def _plan_fields(value, original, context, facts, duration):
     _need(type(value['scenes']) is list and len(value['scenes']) == len(expected),
           'VIDEO_PLAN_DURATION_INVALID', 'The proposed scene timeline must match the selected duration.')
     used = set()
+    used_creative = set()
     for index, row in enumerate(value['scenes']):
         _need(_closed(row, _SCENE_SCHEMA['properties']) and type(row['index']) is int and row['index'] == index
               and type(row['duration_seconds']) is int and row['duration_seconds'] == expected[index]
@@ -486,6 +490,7 @@ def _plan_fields(value, original, context, facts, duration):
         if context['kind'] == 'factual':
             _need(bool(row['fact_ids']), 'VIDEO_PLAN_UNSUPPORTED_FACT', 'Each factual scene needs selected evidence.')
         used.update(row['fact_ids'])
+        used_creative.update(row['creative_choice_ids'])
     _need(type(value['corrections']) is list and len(value['corrections']) <= 4)
     corrected = set()
     for row in value['corrections']:
@@ -499,7 +504,13 @@ def _plan_fields(value, original, context, facts, duration):
         _need(not all(_inside_negative(interval, negatives) for interval in _literal_spans(original, row['original_text'])),
               'VIDEO_PLAN_CORRECTION_INVALID', 'A factual correction cannot replace a negative exclusion.')
         corrected.add(row['original_text']);used.add(row['replacement_fact_id'])
-    _need(used == selected, 'VIDEO_PLAN_UNSUPPORTED_FACT', 'Select only evidence used by a scene or visible correction.')
+    # Every supplied ID and reference was checked before normalization. A
+    # model may select extra available evidence, but only actually cited facts
+    # belong in the proposal and its critic's evidence scope. Preserve the
+    # original selection order; never add a missing reference or unknown ID.
+    value['selected_fact_ids'] = [ident for ident in value['selected_fact_ids'] if ident in used]
+    selected = used
+    value['creative_choices'] = [row for row in value['creative_choices'] if row['id'] in used_creative]
     _need(_texts(value['unresolved_questions'], 6, 240))
     # A changed year must never disappear behind a rewritten scene prompt. This
     # is a conservative conflict witness, not a general historical fact oracle.
