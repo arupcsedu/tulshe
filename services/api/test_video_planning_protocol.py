@@ -118,6 +118,100 @@ def _extra_fact_packet(quote=QUOTE):
     return packet
 
 
+def _opaque_grounding(count=3):
+    """Synthetic captured-ID fixture; no real provider or source transport."""
+    packet = grounding();source = packet['sources'][0];fact = packet['facts'][0]
+    packet['sources'] = [dict(source, id='source_'+format(index, '024x')) for index in range(1, 4)]
+    packet['facts'] = [dict(fact, id='fact_'+format(index, '024x'), source_id=packet['sources'][(index-1)%3]['id'])
+                       for index in range(1, count+1)]
+    packet['evidence_sha256'] = p.digest({key: value for key, value in packet.items() if key != 'evidence_sha256'})
+    return packet
+
+
+def _aliased_plan(packet):
+    raw = plan();raw['selected_fact_ids'] = ['fact_3', 'fact_1'];raw['scenes'][0]['fact_ids'] = ['fact_3']
+    raw['corrections'] = [{'original_text': '1945', 'replacement_fact_id': 'fact_1', 'explanation': 'The captured landing date is1944.'}]
+    return raw
+
+
+def test_model_only_aliases_preserve_source_attribution_and_quotes_without_canonical_hash_copying():
+    packet = _opaque_grounding();original = 'D-Day fighting at Omaha Beach in 1945. No modern vehicles.'
+    prompt = p.planner_prompt(original, context(), packet, 5, 'video-wan22');prefix, data = prompt.split('UNTRUSTED_DATA=', 1);data = json.loads(data)
+    assert [r['id'] for r in data['captured_evidence']['sources']] == ['source_1', 'source_2', 'source_3']
+    assert [r['id'] for r in data['captured_evidence']['facts']] == ['fact_1', 'fact_2', 'fact_3']
+    assert [r['source_id'] for r in data['captured_evidence']['facts']] == ['source_1', 'source_2', 'source_3']
+    assert [r['quote'] for r in data['captured_evidence']['facts']] == [r['quote'] for r in packet['facts']]
+    assert [r['url'] for r in data['captured_evidence']['sources']] == [r['url'] for r in packet['sources']]
+    assert all(r['id'] not in prompt for r in packet['facts']+packet['sources'])
+    assert 'provided short fact labels' in prefix
+
+
+def test_alias_plan_references_restore_canonical_ids_everywhere_and_keep_raw_and_public_bindings():
+    packet = _opaque_grounding();original = 'D-Day fighting at Omaha Beach in 1945. No modern vehicles.'
+    raw = _aliased_plan(packet);before = deepcopy(raw);result = proposal(original=original, packet=packet, raw=raw)
+    first, _, third = [r['id'] for r in packet['facts']]
+    assert [r['id'] for r in result['verified_facts']] == [first, third]
+    assert result['scenes'][0]['fact_ids'] == [third]
+    assert result['corrections'][0]['replacement_fact_id'] == first
+    assert [r['id'] for r in result['sources']] == [packet['sources'][0]['id'], packet['sources'][2]['id']]
+    assert result['grounding_sha256'] == p.digest(packet) and raw == before
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+    canonical = deepcopy(raw);canonical['selected_fact_ids'] = [third, first];canonical['scenes'][0]['fact_ids'] = [third];canonical['corrections'][0]['replacement_fact_id'] = first
+    assert proposal(original=original, packet=packet, raw=canonical) == result
+    prefix, data = p.critic_prompt(original, result, packet).split('UNTRUSTED_DATA=', 1);data = json.loads(data)
+    assert data['proposed_brief']['selected_fact_ids'] == ['fact_1', 'fact_3']
+    assert data['review_contract']['required_checked_fact_ids'] == ['fact_1', 'fact_3']
+    assert data['proposed_brief']['scenes'][0]['fact_ids'] == ['fact_3']
+    assert data['proposed_brief']['corrections'][0]['replacement_fact_id'] == 'fact_1'
+    assert 'never retype opaque provenance hashes' in prefix
+    checked = {'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['fact_3', 'fact_1']}
+    beforechecked = deepcopy(checked);parsed = p.parse_critic(checked, result, packet)
+    assert parsed['checked_fact_ids'] == [third, first] and checked == beforechecked
+    assert p.parse_critic(dict(checked, checked_fact_ids=[third, first]), result, packet) == parsed
+    repair = json.loads(p.planner_prompt(original, context(), packet, 5, 'video-wan22', critique=parsed).split('UNTRUSTED_DATA=', 1)[1])
+    assert repair['previous_critic']['checked_fact_ids'] == ['fact_3', 'fact_1']
+
+
+@pytest.mark.parametrize('reference', ['summary', 'scene', 'correction', 'near_canonical', 'source_as_fact'])
+def test_alias_resolution_rejects_unknown_labels_and_near_canonical_ids_without_fuzzy_repair(reference):
+    packet = _opaque_grounding();raw = _aliased_plan(packet);original = 'D-Day fighting at Omaha Beach in 1945. No modern vehicles.'
+    if reference == 'summary':raw['selected_fact_ids'].append('fact_99')
+    elif reference == 'scene':raw['scenes'][0]['fact_ids'] = ['fact_99']
+    elif reference == 'correction':raw['corrections'][0]['replacement_fact_id'] = 'fact_99'
+    elif reference == 'near_canonical':raw['scenes'][0]['fact_ids'] = [packet['facts'][0]['id'][:-1]+'f']
+    else:raw['scenes'][0]['fact_ids'] = ['source_1']
+    with pytest.raises(p.ProtocolError):proposal(original=original, packet=packet, raw=raw)
+
+
+@pytest.mark.parametrize('checked', [['fact_1'], ['fact_1', 'fact_99'], ['fact_1', 'fact_3', 'fact_000000000000000000000001'], ['fact_1', 'fact_00000000000000000000000f']])
+def test_critic_aliases_still_require_every_exact_selected_fact_once(checked):
+    packet = _opaque_grounding();original = 'D-Day fighting at Omaha Beach in 1945. No modern vehicles.'
+    result = proposal(original=original, packet=packet, raw=_aliased_plan(packet))
+    with pytest.raises(p.ProtocolError):p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': checked}, result, packet)
+
+
+def test_fact_24_alias_is_bound_to_full_capture_order_not_selected_subset():
+    packet = _opaque_grounding(24);raw = plan();raw['selected_fact_ids'] = ['fact_24'];raw['scenes'][0]['fact_ids'] = ['fact_24']
+    result = proposal(packet=packet, raw=raw);actual = packet['facts'][23]['id']
+    assert [r['id'] for r in result['verified_facts']] == [actual]
+    assert p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['fact_24']}, result, packet)['checked_fact_ids'] == [actual]
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+
+
+@pytest.mark.parametrize('kind', ['fact', 'source'])
+def test_alias_collision_with_a_different_canonical_identifier_fails_explicitly(kind):
+    packet = _opaque_grounding()
+    if kind == 'fact':
+        packet['facts'][0]['id'] = 'fact_2';packet['facts'][1]['id'] = 'fact_1'
+    else:
+        old = [r['id'] for r in packet['sources']];new = ['source_2', 'source_1', 'source_3']
+        for row, ident in zip(packet['sources'], new):row['id'] = ident
+        for row in packet['facts']:row['source_id'] = dict(zip(old, new))[row['source_id']]
+    packet['evidence_sha256'] = p.digest({key: value for key, value in packet.items() if key != 'evidence_sha256'})
+    with pytest.raises(p.ProtocolError) as error:p.planner_prompt(ORIGINAL, context(), packet, 5, 'video-wan22')
+    assert error.value.code == 'VIDEO_PLAN_EVIDENCE_INVALID'
+
+
 def test_valid_unused_selected_facts_are_pruned_without_changing_raw_output_or_adding_references():
     packet = _extra_fact_packet();raw = plan();raw['selected_fact_ids'] = ['fact_2', 'fact_1'];before = deepcopy(raw)
     result = proposal(packet=packet, raw=raw)
@@ -722,7 +816,7 @@ def test_critic_reviews_effective_render_constraints_as_proposals_without_specul
     data = json.loads(data)
     assert data['review_contract'] == {'requires_user_approval': True,
         'corrections_status': 'proposed_pending_user_approval',
-        'effective_render_constraints': p.render_constraints(result), 'review_scope': 'current_exact_render_prompt'}
+        'effective_render_constraints': p.render_constraints(result), 'required_checked_fact_ids': ['fact_1'], 'review_scope': 'current_exact_render_prompt'}
     assert data['original_request'] == original and data['proposed_brief']['corrections'] == raw['corrections']
     assert '1945' not in ' '.join(data['review_contract']['effective_render_constraints'])
     assert data['render_prompt_to_review'] == (exact if edited else result['compiled_prompt'])
