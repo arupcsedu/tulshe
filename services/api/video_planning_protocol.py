@@ -145,11 +145,28 @@ def scene_durations(duration):
     return [min(5, duration - index * 5) for index in range(math.ceil(duration / 5))]
 
 
+def _sentence_scan(text):
+    """Mask bounded dotted acronyms without hiding a later capitalized sentence.
+
+    Offsets and string length stay unchanged, so exclusions always come from
+    the original bytes. A final acronym period before a capitalized word is
+    conservatively left as a possible sentence boundary.
+    """
+    chars = list(text)
+    for match in re.finditer(r'(?<![A-Za-z])(?:[A-Za-z]\.){2,}', text):
+        following = text[match.end():].lstrip()
+        continuation = bool(following) and (following[0].islower() or following[0].isdigit() or following[0] in ',:)')
+        for index in range(match.start(), match.end()):
+            if text[index] == '.' and (index < match.end()-1 or continuation):
+                chars[index] = '\uff0e'
+    return ''.join(chars)
+
+
 def _negative_fragments(original):
     spans = []
     pattern = re.compile(r'(?im)(?:^|(?<=[.!?;,:\n]))\s*((?:no\b|without\b|avoid\b|exclude\b|never\b|do\s+not\b|don.t\b|কোনো\s|কোনও\s)[^.!?;\n]*)')
-    for match in pattern.finditer(original):
-        text = match.group(1).strip()
+    for match in pattern.finditer(_sentence_scan(original)):
+        text = original[match.start(1):match.end(1)].strip()
         if text and text not in spans:
             spans.append(text)
     return spans
@@ -177,7 +194,7 @@ def _literal_spans(original, text):
 
 
 def _negative_literal(text):
-    clause = text.strip().rstrip('.!?;\n').strip()
+    clause = _sentence_scan(text.strip()).rstrip('.!?;\n').strip()
     # A selected context span may begin with an exclusion and then include
     # positive sentences. Only the single negative clause is an exclusion;
     # its leading "No" must not hide later factual assertions from checks.
@@ -324,8 +341,26 @@ def parse_context(output, original):
     _need(_texts(value['entities'], 8, 160) and _texts(value['research_queries'], 4, 240)
           and _texts(value['user_constraints'], 12, 400) and _texts(value['uncertainties'], 6, 240)
           and type(value['explicit_alternate_history']) is bool)
-    _need(all(span in original for span in value['user_constraints']), 'VIDEO_PLAN_INTENT_CHANGED',
-          'A model may select literal requirements, but cannot invent user requirements.')
+    if any(span not in original for span in value['user_constraints']):
+        # Model-selected spans are advisory. If any was paraphrased or
+        # invented, discard that selection completely and recover verbatim
+        # intent from the authoritative request, never from model prose.
+        chunks = []
+        start = None
+        end = None
+        for word in re.finditer(r'\S+', original):
+            _need(len(word.group(0)) <= 400, 'VIDEO_PLAN_INPUT',
+                  'Use words of at most 400 characters so the original brief can be preserved without truncation.')
+            if start is not None and word.end()-start > 400:
+                chunks.append(original[start:end]);start = None
+            if start is None:
+                start = word.start()
+            end = word.end()
+        if start is not None:
+            chunks.append(original[start:end])
+        _need(len(chunks) <= 12, 'VIDEO_PLAN_INPUT',
+              'Shorten the brief so its verbatim requirements fit within twelve sections of 400 characters.')
+        value['user_constraints'] = chunks
     _need(not value['explicit_alternate_history'] or _alternate_history(original),
           'VIDEO_PLAN_INTENT_CHANGED', 'Alternate history requires an explicit request.')
     _need(not _factual_cue(original) or value['kind'] == 'factual', 'VIDEO_PLAN_CONTEXT_UNRESOLVED',

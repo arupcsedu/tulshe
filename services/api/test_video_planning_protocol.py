@@ -159,9 +159,37 @@ def test_context_constraints_are_literal_and_preserve_server_detected_exclusions
     value = context();value['user_constraints'] = []
     assert p.parse_context(value, ORIGINAL)['user_constraints'] == ['No modern vehicles']
     value['user_constraints'] = ['Add modern vehicles']
+    normalized = p.parse_context(value, ORIGINAL)
+    assert normalized['user_constraints'] == [ORIGINAL, 'No modern vehicles']
+    assert 'Add modern vehicles' not in normalized['user_constraints']
+
+
+def test_paraphrased_context_year_falls_back_to_original_intent_without_a_model_retry():
+    original = 'Create a video of D-Day fighting at Omaha Beach in 1945.'
+    value = context();value['user_constraints'] = ['D-Day fighting at Omaha Beach', 'year 1945']
+    normalized = p.parse_context(value, original)
+    assert normalized['user_constraints'] == [original]
+    assert p.parse_context(normalized, original) == normalized
+    assert value['user_constraints'] == ['D-Day fighting at Omaha Beach', 'year 1945']
+
+
+def test_advisory_context_fallback_preserves_word_boundaries_and_all_original_content():
+    original = 'D-Day fighting at Omaha Beach in 1945. '+('Keep black and white documentary framing. '*25)+'No modern vehicles.'
+    value = context();value['user_constraints'] = ['paraphrased requirements']
+    normalized = p.parse_context(value, original)
+    chunks = normalized['user_constraints'][:-1]
+    assert all(chunk in original and len(chunk) <= 400 for chunk in chunks)
+    assert ' '.join(chunks) == original
+    assert 'No modern vehicles' == normalized['user_constraints'][-1]
+    assert p.parse_context(normalized, original) == normalized
+
+
+@pytest.mark.parametrize('original', ['D-Day '+('x'*401), 'D-Day '+('word '*1000)])
+def test_advisory_context_fallback_never_truncates_over_budget_originals(original):
+    value = context();value['user_constraints'] = ['paraphrased requirements']
     with pytest.raises(p.ProtocolError) as error:
-        p.parse_context(value, ORIGINAL)
-    assert error.value.code == 'VIDEO_PLAN_INTENT_CHANGED'
+        p.parse_context(value, original)
+    assert error.value.code == 'VIDEO_PLAN_INPUT'
 
 
 def test_inline_exclusion_is_preserved_completely_and_never_silently_truncated():
@@ -305,6 +333,36 @@ def test_selected_single_clause_exclusion_inside_sentence_still_protects_its_yea
     with pytest.raises(p.ProtocolError) as error:
         proposal(original=original, ctx=ctx, packet=packet, raw=raw)
     assert error.value.code == 'VIDEO_PLAN_CORRECTION_INVALID'
+
+
+def test_dotted_acronym_does_not_split_a_selected_negative_clause_or_expose_its_year():
+    original = 'D-Day fighting at Omaha Beach. No U.S. equipment from 1945.'
+    ctx = context();ctx['user_constraints'] = ['No U.S. equipment from 1945']
+    assert p._negative_literal(ctx['user_constraints'][0]) is True
+    assert p.negative_constraints(original) == ['No U.S. equipment from 1945']
+    assert p._positive_years(original, ctx['user_constraints']) == set()
+    packet = grounding();result = proposal(original=original, ctx=ctx, packet=packet)
+    assert 'No U.S. equipment from 1945' in result['compiled_prompt']
+    assert p.validate_edited_prompt(result['compiled_prompt'], result, packet) == result['compiled_prompt']
+
+
+@pytest.mark.parametrize('acronym_at_end', [False, True])
+@pytest.mark.parametrize('capability', ['video-wan22', 'video-ltx25'])
+def test_dotted_acronym_never_hides_a_following_positive_sentence_year(acronym_at_end, capability):
+    exclusion = 'No footage from the U.S.' if acronym_at_end else 'No U.S. equipment from 1945.'
+    original = exclusion+' Create D-Day fighting at Omaha Beach in 1945, black and white.'
+    ctx = context();ctx['user_constraints'] = [original]
+    assert p._negative_literal(original) is False
+    assert p._positive_years(original, [original]) == {'1945'}
+    raw = plan();raw['scenes'][0]['description'] = 'American infantry fights through the surf.'
+    raw['corrections'] = [{'original_text': original, 'replacement_fact_id': 'fact_1', 'explanation': 'The source dates the actual landing to1944.'}]
+    packet = grounding();result = proposal(original=original, ctx=ctx, raw=raw, packet=packet, capability=capability)
+    rendered = result['compiled_prompt']
+    assert 'in 1945' not in rendered and '1944' in rendered
+    assert all(text in rendered for text in [exclusion.rstrip('.'), 'D-Day fighting', 'at Omaha Beach', 'black and white'])
+    assert p.validate_edited_prompt(rendered, result, packet) == rendered
+    with pytest.raises(p.ProtocolError):
+        p.validate_edited_prompt(rendered+'. Create fighting in 1945.', result, packet)
 
 
 def test_corrected_compiled_prompt_is_the_exact_source_of_the_existing_native_manifest_hash():
