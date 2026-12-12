@@ -1,9 +1,12 @@
 # Set up prompt-first LTX2.5 and Wan2.2 video
 
 The ordinary Videos composer offers two native profiles with optional source
-material and a prominent **Duration (seconds)** selector. Choose a model or
-Auto, enter a prompt, select 1–30 whole seconds, optionally select sources, and
-click **Create**. A cold model loads within that original action. The button
+material and a horizontal duration slider, −/+ buttons and an editable
+**Duration (seconds)** field. Choose a model or Auto, describe the subject and
+action (or an explicitly still scene), choose 1–30 whole seconds, optionally
+select sources, and click **Create**. Sparse briefs first show guidelines and
+an editable suggestion: edit or approve it explicitly before creation. See
+[video prompt guidance](video-prompt-guard-20261212.md) for the guard and tests. A cold model loads within that original action. The button
 shows **Preparing…** while the original readiness request is pending; videos
 have no separate **Prepare model** step.
 

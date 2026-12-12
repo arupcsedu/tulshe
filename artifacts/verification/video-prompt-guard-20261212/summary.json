@@ -1,0 +1,234 @@
+{
+  "accounting": {
+    "after": {
+      "available": 55745,
+      "held": 0
+    },
+    "balanced_once": true,
+    "before": {
+      "available": 55970,
+      "held": 0
+    },
+    "count_delta": {
+      "fiat_events": 0,
+      "jobs": 1,
+      "journals": 2,
+      "postings": 4,
+      "quotes": 1
+    },
+    "credits_charged": 225,
+    "credits_granted": 0,
+    "fiat_event_delta": 0
+  },
+  "deployment": {
+    "all14_quiet_zero": true,
+    "authorized_physical_gpus": [
+      0,
+      4
+    ],
+    "final_topology": {
+      "0": "text",
+      "4": "story-wan"
+    },
+    "healthy_owned_services": 17,
+    "inventory_sha256": "b260191d41cb4dada22650db7ef69806d9ae0e1bb7fcda381a9fcc6878fc3153",
+    "native_image_rebuilds": 0,
+    "native_images": {
+      "tulshe-story-ltx-gpu4": "sha256:eaf363ef2b0eff8f5ed8a2e7cb936e91d3286dd87802dba9be1a8805491d5fa9",
+      "tulshe-story-wan-gpu4": "sha256:66aa198dec6735c3aa09705c33fabc25bc09fa241fbac185f56dab38c0989b09",
+      "tulshe-text-gpu0": "sha256:d33f5c23da40b1362ebdbee17c1b475799949b9c5f29fcff212ebcd1c35938a1"
+    },
+    "native_payload_purge_acknowledged": true,
+    "native_source_digest": "3c0810f454637425a7c7d06a508c47e0385aca15270a3561700f65c6b08b2239",
+    "original_rows_preserved": true,
+    "preserved_native_cell_epochs": 3,
+    "preserved_worker_epochs": 14,
+    "refreshed_services": [
+      "api",
+      "api-s3",
+      "web"
+    ],
+    "runtime_sha256": "3537cd793702464a914c963a76da24a616fd172d6c5b9bfa64137eb31ab6984e",
+    "schema_migrations_unchanged": 44,
+    "unrelated_listener_epoch_preserved": true
+  },
+  "features": {
+    "duration": {
+      "editable_seconds": true,
+      "horizontal_slider": true,
+      "invalid_edit_blocks_submission": true,
+      "maximum": 30,
+      "minimum": 1,
+      "minus_plus_buttons": true,
+      "whole_seconds_only": true
+    },
+    "pre_generation_guard": {
+      "accepted_quote_recovery_preserved": true,
+      "analysis_method": "deterministic-cues-v1",
+      "approved_edit_reanalyzed": true,
+      "camera_and_style_optional": true,
+      "explicit_approval_required_for_suggestion": true,
+      "model_calls": 0,
+      "new_quote_enforces_guard": true,
+      "preserves_original": true,
+      "reference_can_supply_subject": true,
+      "required_cues": [
+        "subject_scene",
+        "action_motion_or_still"
+      ],
+      "schema_version": "video-prompt-guidance-v1",
+      "selected_model_prompt_limit_enforced_for_suggestions": 2000,
+      "semantic_quality_qualified": false,
+      "stale_context_rejected": true,
+      "suggestion_editable": true
+    }
+  },
+  "final_activation": {
+    "counts": {
+      "analysis": 5,
+      "auth": 1,
+      "job": 0,
+      "preparation": 0,
+      "quote": 0
+    },
+    "duration_30_synchronized": true,
+    "explicit_motion_cue_regressions_passed": true,
+    "native_canary_analyzer_responses_identical": true,
+    "native_generation_calls": 0,
+    "source_commit": "e3a5a4757a9797a24661cf318b1e29ad5ebb6962",
+    "weak_brief_zero_dispatch": true
+  },
+  "final_implementation_commit": "e3a5a4757a9797a24661cf318b1e29ad5ebb6962",
+  "limits": [
+    "Cue recognition is an explainable heuristic; complete semantic/language/negation understanding is unqualified.",
+    "Final patch activation used authenticated read-only analyzer/UI checks and CPU/intercepted regressions; no second native forward run.",
+    "This wave does not repeat the earlier30-second/source/LTX matrix or qualify artistic fidelity, continuity, native cancellation, human accessibility, representative performance or actual costs.",
+    "Native video profiles remain qualified:false; original193 requirements and human/vendor/data/finance/cloud/fleet acceptance remain incomplete.",
+    "Licensed weights, private credentials/runtime/database and exact image layers remain external rebuild prerequisites."
+  ],
+  "native_canary_source_commit": "70627010f10d3f6717284d1a81044b75b67e409b",
+  "ordinary_main_web_native": {
+    "analysis_posts": 2,
+    "approval_clicks": 1,
+    "approved_input_bound_to_quote_and_plan": true,
+    "browser_playback_download_hash": true,
+    "capability_id": "video-wan22",
+    "completed_jobs": 1,
+    "create_clicks": 1,
+    "full_strict_cpu_decode": true,
+    "generation_retries": 0,
+    "job_posts": 1,
+    "media": {
+      "audio_present": false,
+      "bytes": 89083,
+      "duration_seconds": 1,
+      "frame_count": 24,
+      "frame_rate": 24,
+      "height": 704,
+      "sha256": "54f523590dd3d2e1de15682a6a27b3dbdd5fccd0056d410c1d569a4b6a850b49",
+      "width": 1280
+    },
+    "native_endpoint_completion_seconds": 234.79106295015663,
+    "native_execution_verified": true,
+    "native_process_drained": true,
+    "physical_gpu": 4,
+    "preparation_posts": 0,
+    "qualified": false,
+    "quote_posts": 1,
+    "timing_scope": "Runtime endpoint wall time; not GPU kernel time, throughput, SLO or fiat cost.",
+    "weak_brief_preparation_quote_job_posts": 0
+  },
+  "private_evidence_sha256": {
+    "activation-observer-timeout-correction.json": "1c564b6c5573f073b2196409613198f8857ec2bd45ef1ca0a1cd2a748bf299c4",
+    "backend-final-v3/commands.txt": "beb7238ae86fcebbc1afe0adf59aa3593f1c6d5be657e8b48e5f1fecbd04e5c0",
+    "backend-final-v3/proof.json": "84024d7f2905b1cef5e20a992ffe8fe7cd3b33e7249340b406bbe4d9341d3b15",
+    "before-review-deploy.json": "0ebadf225a53041f2b96510bedb8de9b1ba69086a1de2892742b6b2ff6c3f247",
+    "browser-final-v2.json": "d341e0043da579361f4790d2cafcd4c0a273ee4160cbf588aafec2f08f78de3a",
+    "build-final-v2.log": "4d3bacfce2f32f2a3249675bef1a935238d49e649b712190d8ec438c11f0eb32",
+    "capture-main.py": "c1abc48653707850b62dabfb9a9344c56e48cb08a9607f7b032bfc291286d553",
+    "final-activation-caller-head-refusal.json": "032adda1f6a29082828e393a7ba8bfc9828459af174c778d66730a271d36edbe",
+    "final-activation-failure.json": "e42203fb76ab4bdc4f384ab5c49f7d09a918667a450922c7fc5786aefbdf8b3a",
+    "final-activation-v2/result.json": "01971f4dd24e7fcfdc78938aea8357568452be9614c37e87163e9423683c0017",
+    "final-after-activation.json": "4a3a1cd5fb9c3f74b65995ffcaace7f7d4b3020bee0deda2928621296cd91792",
+    "independent-review.json": "5c81cb5ec8565bcc84030a88f6072148b9a2ef8cf65f9454cf6f664bdac2be52",
+    "postcanary-first-quiet-observation.json": "d575804ecb66a9a3e17536cb5539e626410b9948a79acd9a8e8fee234369bb91",
+    "postcanary.json": "e44ae77853a3f5cb88f770f4d6807ce312cc6a2a973ba5b48469bd9b2561264a",
+    "postdeploy.json": "b968801b86b07ea91ce412a5a65f820306c2c74791378178940208c1e9acea25",
+    "predeploy.json": "1239d93930ffe3dc4b5e432f343c38dbdd6cb7be803f82bc17287c7decca05c6",
+    "sql-postflight-permission-refusal.json": "208d8a38a6cb919a5c456aa1145fa049c55866f476161b5c2c83888ebbf9c10b",
+    "sql-postflight.json": "ed2fd11a56e301355994e7ca67ec6170f6d845a4b9fcd8b212cd7bb82ad299df",
+    "verify-decode.py": "feee6f2ac36980a20320b05033f628939230411f6a85e3d65fd906c64396bd4f",
+    "verify-final-activation.mjs": "37e0ddc8c60557764fbd9938614c611683bfb9d8853b38bd056d05fe55af2bcd",
+    "verify-main-web.mjs": "80534127942b680b24167893cfe3fcc33fe2479807656f5951a556a85f1e604f",
+    "verify-sql.py": "c632d40ca4b76fb8d5ba59b90d0a0681ae9823cd62204079d844439a6887f9ce",
+    "web-main/accepted-host-plan.json": "0b52d1f5b58dd62ac76b2550095c210a00c4220def0aa527fbbc3aa3af1fa796",
+    "web-main/analysis-request-1.json": "b80f39b9b73648455314e64355af19ae1959eb273a42e60e8a9c2c153983f700",
+    "web-main/analysis-request-2.json": "18757e97ca40d3d1f1929215c11a40d19351579b8d3d3cc159efcbc7773fd037",
+    "web-main/analysis-response-1.json": "8be25bb8f981db927981906f3d36fb41764e59e2a6b453223a6a115628191b92",
+    "web-main/analysis-response-2.json": "62859ac69e7138dc38bd3a1f944f7762bc6145664a7c85e2c9851c22a93751a7",
+    "web-main/canonical.json": "bd03c6e0d48651254a7f5300ec39add5f25d958964f8ece77f3940e46fe39f4a",
+    "web-main/cpu-decode.json": "0574c00e3d36018d0e95be88b318edd6cc3f20b01f486aabf4fda22c35266f04",
+    "web-main/quote.json": "c18ef38660a44f0d6256bd0a1da7b17be02bf25270cbdf82973ffc5a627115f6",
+    "web-main/result.json": "750ca489d75d290c887604b606ad07ae20b7fcf011256c3fa6bd391fe51cdd1a",
+    "web-main/weak-block-proof.json": "05c9442dad5e650312a05a13680213faae64c864a143ee4f4119fa5aa3d631b7",
+    "web-unit-final-v2.json": "c8dcc1985f5e56517ed96a9577b71d8c79f5f4419dc5cda37ec77ef9b2d93266"
+  },
+  "retained_observations": [
+    {
+      "http_calls": 0,
+      "kind": "exact_head_caller_refusal",
+      "native_calls": 0
+    },
+    {
+      "analysis_preparation_quote_job_posts": 0,
+      "auth_posts": 1,
+      "correction": "Fresh observer with explicit30-second assertion timeout; source and dispatch policy unchanged.",
+      "kind": "initial_model_list_observer_timeout"
+    },
+    {
+      "correction": "Required0600 file mode restored; receipt content and verifier checks unchanged.",
+      "generation_calls": 0,
+      "kind": "private_receipt_mode_refusal"
+    },
+    {
+      "kind": "immediate_quiet_observation_refusal",
+      "resolution": "Asynchronous cleanup completed; all14 invariants subsequently zero; generation never retried."
+    }
+  ],
+  "schema_version": "video-prompt-guard-verification-v1",
+  "source_map_sha256": "18522129584d7500e3ee61d2d634291cf10bf54f1826f16c92771353fdffa3e5",
+  "status": "requested_features_implemented_and_verified",
+  "verification": {
+    "backend_cpu_readonly_asgi": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 233
+    },
+    "contracts": {
+      "authentic_guidance_vectors": 52,
+      "fixtures": 14,
+      "generation_and_validation": "passed",
+      "price_vectors": 4,
+      "schemas": 134,
+      "snapshots": 157
+    },
+    "independent_source_review": "passed after bounded motion/recovery/limit corrections",
+    "intercepted_browser": {
+      "existing_auto_preparation_recovery": 30,
+      "failed": 0,
+      "flaky": 0,
+      "guidance_duration": 24,
+      "main_resource_calls": 0,
+      "passed": 54,
+      "skipped": 0
+    },
+    "scopes_overlap": true,
+    "typescript_and_production_build": "passed; existing chunk-size advisory retained",
+    "web_unit": {
+      "failed": 0,
+      "passed": 1020,
+      "skipped": 0
+    }
+  }
+}

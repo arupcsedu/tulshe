@@ -1,0 +1,45 @@
+{
+  "baseline_commit": "ab2c6845e06c24a55137e20e9e8769ab48c327d9",
+  "coverage": "All changed public source, contracts/SDKs, tests and current documentation; private configuration, weights, raw media and raw verification records stay external.",
+  "excluded_to_avoid_cycles": [
+    "artifacts/verification/video-prompt-guard-20261212/source-map.json",
+    "artifacts/verification/video-prompt-guard-20261212/summary.json"
+  ],
+  "files": {
+    "apps/web/src/App.tsx": "85253f96c7e8f84492d49f1c1d0cf9e25ee6c908656990b72074a9ace1fa9c09",
+    "apps/web/src/VideoDurationControl.css": "3d240d62ea05e47e8ebbe056cd6414b7692ed1689b32355a645fe488f98fe5bf",
+    "apps/web/src/VideoDurationControl.tsx": "7ea6da0b6c3dea94930a977cd2cf7d7d566b96fe9044f02e4ea667ee8e4f0a55",
+    "apps/web/src/VideoPromptGuidance.css": "10a698edf03ecb43f7c33a689249319f0e6f9304881d0832def41ca436d5a127",
+    "apps/web/src/VideoPromptGuidance.tsx": "205e21ffabf1ffde384e3dbb6bdb592254e5442cae2d393cbfc82e24c753f69f",
+    "apps/web/src/durationControlState.ts": "368e9a0911acd819851b4987e3a8a8d0236fb05328ff1fc4c11de4ed4e9f752d",
+    "apps/web/src/videoPromptGuidance.ts": "d73c9ab7c8e4a7b152d0ba7c9601191f44cead6df92c86bfb2e857f783a69e2f",
+    "apps/web/tests/auto-selection.config.ts": "c26505eb6e71d2fd1a8a9bb1be748627088c64b3f53a7fd94c08a96368e4ab8d",
+    "apps/web/tests/browser/auto-selection.spec.ts": "7f633d34489a20be844de2f0e54297ec526cb1b8ad7d00e02a84e4b10c14f6e7",
+    "apps/web/tests/browser/video-prompt-guidance.spec.ts": "5cde442c757e3ccd2574a521f22115da32fa4045f1af41486eae5f8d05b360e4",
+    "apps/web/tests/videoDurationControl.test.ts": "61205b35e9d5cd7273768b2817c965431a624ce1e4b7bd774a7b43c6257fca41",
+    "apps/web/tests/videoPromptGuidance.test.ts": "493c6e5ba8ea2d101cc65772c4b78d5508c3a2234bff22a44e6e3495c606014f",
+    "contracts/internal/model-release.schema.json": "253a55caa45e3100b7b8871149ca5a49b254b1b791125f19053170aea9b3da8a",
+    "contracts/internal/provider-envelope.schema.json": "00a2e8c4752d439dddd7215c1fec4ceb6bafabfc0fb48d894718470e69bc0a44",
+    "contracts/internal/worker-envelope.schema.json": "ed7f442609a65d90a983ae7e720c5c8c02345b8fd436a60e1c7808151c6e2df5",
+    "contracts/openapi.json": "7a43db38d38b74dc97c924667ff2f124466612fa4584e5d6de5e25ffee9683cf",
+    "contracts/video_prompt_guidance_responses.json": "b8da0591ff7c5f065fbc7abf6c156de14a52992836de44a8a6fdcd318620846f",
+    "contracts/video_prompt_guidance_vectors.json": "721230784a20897c2a60ddfa36fdfde2eb18ae887bccb749d908b28fa2ae68d4",
+    "docs/dev/execution-queue.md": "bf49c8d40de9caf22e6d84002e9cb0b7b2638fe20b2d0772816419e8e3f5712c",
+    "docs/dev/implementation-status.md": "7d94373e29f7189a4614a4d08a6aeb94a17656db8c32fca436fbe1fc992228ab",
+    "docs/dev/video-prompt-duration-setup.md": "1d0b45f03b3d79ae75db16839e671f57db0b76f062357e5cabd45afdb1cf74fe",
+    "docs/dev/video-prompt-guard-20261212.md": "27d7c8b09979f02c7622a5ed33f7371bfd57d38281fbf5df90803581c5b07211",
+    "docs/tulshe-dev.md": "cc112df075fe5c6b1cb94bd7524d641fa317cfc12e1ca74e56812d76e3e05ce3",
+    "sdk/kotlin/TulsheModels.kt": "89538fcd173b66fa94259ac724f0c540367a8d8e94c9cd8ea4252ceeb6255ee1",
+    "sdk/swift/TulsheModels.swift": "8474be0572da6d9dbc7ba84bbd8c018b8bd40b46adf739a575fd0fccaee0ef48",
+    "sdk/typescript/index.ts": "43b1cdf166ce2eadf1ee5cae7a81878b8d0d8ef6d9b6a3b68a795f2e652a85b7",
+    "services/api/jobs.py": "2ba653c41367fe14e900809c57a36faca9754033e49df162da1db4d898eedc82",
+    "services/api/main.py": "e0a34b0c2845f32408f02881efb3057a4583a4699def10e02b700e5daf814dab",
+    "services/api/test_video_prompt_guidance.py": "7330b7e9096e9cce16fc4f8561dad4f0ffa12f2a7e90af5f66a22f9e6d8fc616",
+    "services/api/video_prompt_guidance.py": "eb8f64b9a671c6b71aa43758cb092689bcde5f864bb6d14c44028a082db4097b",
+    "tools/contracts.py": "f6c2f001d5159612c1266099e893d2b778e8e5dc19f1dd1bf61a04c8c56e7a1b"
+  },
+  "implementation_commits": [
+    "70627010f10d3f6717284d1a81044b75b67e409b",
+    "e3a5a4757a9797a24661cf318b1e29ad5ebb6962"
+  ]
+}

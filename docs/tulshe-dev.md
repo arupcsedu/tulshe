@@ -1,6 +1,6 @@
 # Tulshe development entry point
 
-Latest local follow-up: [task-compatible native Auto creation, model loading and test credits](dev/composer-auto-native-20261211.md). Earlier [December 11 implementation and acceptance](dev/local-completion-20261211.md) and [scoped native Maya kernel verification](dev/maya-extended-native-20261211.md) retain their original evidence. The original 193-requirement brief remains incomplete. Physical A100s **0 and 4 only** remain authorized.
+Latest local follow-up: [video prompt guidance and duration controls](dev/video-prompt-guard-20261212.md). Earlier [prompt-first video and corrected scene coverage](dev/video-scene-coverage-20261212.md), [native Auto creation](dev/composer-auto-native-20261211.md), and their original verification evidence retain their scopes. The original 193-requirement brief remains incomplete. Physical A100s **0 and 4 only** remain authorized.
 
 Current checkpoint (December 3, 2026): [native expansion and main activation](dev/native-expansion-20261203.md) completed this bounded wave. The original 193-requirement brief remains incomplete. The current authorized GPU allowance is physical A100s **0 and 4 only**; historical four-GPU text below does not override it. Required-safety tests have isolated synthetic-fixture scope; ordinary main uses development safety.
 
