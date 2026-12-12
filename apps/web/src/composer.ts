@@ -25,8 +25,11 @@ export function composerModel(feed: Capabilities | null, type: CreationType, dif
   const id = choice === 'auto' ? route?.capability_id : choice;
   const candidate = feed?.capabilities.find(item => item.id === id && creationTask(item.mode)!==undefined && creationType(item.mode) === type);
   const output={text:'text',image:'image',song:'audio',speech:'audio',effects:'audio',video:'video',research:'report'}[task];
+  const policy=candidate?.conditioning;
+  const story=task==='video'&&candidate?.route==='native-story-video'&&['video-ltx25','video-wan22'].includes(candidate.id)
+    &&policy?.target===(candidate.id==='video-ltx25'?'ltx25-story':'wan22-ti2v')&&policy.reference_image==='optional'&&policy.master_audio==='optional'&&policy.performer_consent_required===false;
   const compatible=candidate&&creationTask(candidate.mode)===task&&(candidate.outputs?.includes(output)||candidate.outputs===undefined&&candidate.environment_profile==='cpu-dev')
-    &&candidate.external!==true&&candidate.auto_eligible!==false&&!candidate.conditioning&&!candidate.supports_reference_images;
+    &&candidate.external!==true&&candidate.auto_eligible!==false&&(story||!candidate.conditioning&&!candidate.supports_reference_images);
   const ready=route?.available===true&&candidate?.available===true&&['dev_ready','staging_qualified','production_eligible'].includes(candidate.readiness??'');
   const cold=route?.available===false&&canPrepare(candidate);
   const capability = choice === 'auto' && (!compatible||!ready&&!cold) ? undefined : candidate;
@@ -184,6 +187,15 @@ export function creationParameters(capability:Capability|undefined,parameters:Re
     if(displayed!==undefined&&displayed!==null)resolved[key]=displayed;
   }
   return resolved;
+}
+export function videoDurationOptions(capability:Capability|undefined):number[] {
+ if(capability?.mode!=='video')return [];
+ const spec=capability.parameters?.duration_seconds as Record<string,unknown>|undefined;
+ if(spec?.type!=='integer')return [];
+ if(Array.isArray(spec.enum))return spec.enum.filter((value):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=1&&value<=30);
+ if(typeof spec.minimum!=='number'||typeof spec.maximum!=='number'||!Number.isSafeInteger(spec.minimum)||!Number.isSafeInteger(spec.maximum)||spec.minimum<1||spec.minimum>spec.maximum)return [];
+ const minimum=spec.minimum,maximum=Math.min(30,spec.maximum);
+ return Array.from({length:Math.max(0,maximum-minimum+1)},(_,index)=>minimum+index).filter(value=>typeof spec.multipleOf!=='number'||value%spec.multipleOf===0);
 }
 export function preparationParameterTerms(capability:Capability|undefined,parameters:Record<string,unknown>):unknown {
  const values=creationParameters(capability,parameters);

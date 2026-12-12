@@ -94,6 +94,6 @@ def test_additive044_keeps_the_ninth_exact_capability_device_pair():
     import re
     raw=(prep.ROOT/'services/api/migrations/044_model_preparations_ltx25.sql').read_text()
     statements=' '.join(line for line in raw.splitlines()if not line.startswith('--'))
-    assert set(re.findall("'([^']+)'",statements))==set(prep.PROFILES)
+    assert set(re.findall("'([^']+)'",statements))==set(prep.PROFILES)-prep.STORY_CAPABILITIES
     assert 'physical_device=4'in statements and 'physical_device=0'in statements
     assert not re.search(r'\b(?:INSERT|DELETE|UPDATE|CREATE|TRUNCATE)\b',statements,re.I)

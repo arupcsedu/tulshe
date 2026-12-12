@@ -55,7 +55,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image'} or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -191,7 +191,7 @@ def execute(job):
     try:return _execute(job,lost)
     except LeaseLost:
         from .fixed_tools import selected
-        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route') not in {'native-maya-tts','native-diffusers-pair-image'}:raise
+        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route') not in {'native-maya-tts','native-diffusers-pair-image','native-story-video'}:raise
         # A worker refund can lose its lease while waiting for a credit lot.
         # The transaction has rolled back; a current owner decides the outcome.
         return
@@ -224,6 +224,7 @@ def _execute(job,lost):
     native_video720=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-720' and q['mode']=='video'
     native_video_hd=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-hd' and q['mode']=='video'
     native_music120=q['environment_profile']=='gpu-staging' and q['route']=='native-acestep-music-120' and q['mode']=='song'
+    native_story=q['environment_profile']=='gpu-staging' and q['route']=='native-story-video' and q['mode']=='video'
     native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
@@ -232,7 +233,7 @@ def _execute(job,lost):
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
         if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
         if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
@@ -241,7 +242,7 @@ def _execute(job,lost):
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
         if q['mode']=='text':
             activity.record(job,activity.row('text-generation','Text generator','Generate the requested text','running',
                 'The accepted text model is processing this request. Only its public response is streamed.',
@@ -311,6 +312,38 @@ def _execute(job,lost):
                 if sglang_text:cache_args.update(runtime_profile=sglang_text.RUNTIME_PROFILE,text_profile_sha256=q['text_profile_sha256'])
                 if structured:cache_args['output_profile']=q['output_profile']
                 result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])},**cache_args))
+        elif native_story:
+            from . import story_video
+            from .db import digest
+            from services.workers.media.native.story_video_client import generate_story_video
+            folder=attempt_folder(job);folder.mkdir(parents=True,mode=0o700,exist_ok=True);path=folder/'video.mp4'
+            try:
+                with story_video.local_sources(q)as sources:
+                    with transaction()as conn:
+                        conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+                        current=jobs.internal_job(conn,workspace,ident,True)
+                        if not _owns(conn,job):raise LeaseLost('Native video dispatch lease was superseded')
+                        if current['state']in config.TERMINAL or current['cancel_requested']:raise InterruptedError('Native video was cancelled before dispatch')
+                        if current['payload']!=q:raise ValueError('Accepted native video input changed before dispatch')
+                        story_video.validate_accepted(conn,q)
+                        request_hash=digest({key:q[key]for key in('input_digest','conditioning_refs','release_id','checkpoint_digest','runtime_image_digest','adapter_digest')})
+                        inserted=conn.execute('INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING job_id',
+                            (ident,workspace,q['route'],request_hash,job.get('_lease_token'))).fetchone()
+                        if not inserted:raise ValueError('The original native video inference intent exists; never redispatch')
+                    from services.workers.media.native import story_video_spec as story_spec
+                    accepted=story_spec.settings(q['capability_id'],q['input']['prompt'],q['parameters'])
+                    plan=story_spec.scene_plan(q['input']['prompt'],accepted)
+                    continuation=('LTX retains the original prompt and carries native video/audio latents between temporal windows.'if q['capability_id']=='video-ltx25'else'WAN uses explicit Scene/Shot source lines when supplied and composes newly generated shots with last-frame continuity.')
+                    activity.record(job,activity.row('video-scene-plan','Video scene planner','Plan selected duration','completed',
+                        f"Checked the {accepted['duration_seconds']}-second timeline with {len(plan['shots'])} source-bound segments. "+continuation,
+                        decision_summary='Method: source-bound-shot-plan-v1. Model calls:0. No scene details were invented.'))
+                    metadata=generate_story_video(q['input']['prompt'],q['parameters'],path,capability_id=q['capability_id'],job_id=ident,workspace_id=workspace,request_id=ident,
+                        conditioning_refs=q['conditioning_refs'],reference=sources.get('reference'),master=sources.get('master'),master_offset_ms=q['input'].get('master_offset_ms',0),
+                        model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q['checkpoint_digest'],runtime_image_digest=q['runtime_image_digest'],adapter_digest=q['adapter_digest'],cancelled=interrupted)
+                result['provenance'].update({key:metadata[key]for key in('checkpoint_digest','runtime_image_digest','adapter_digest')})
+                _publish(job,result,path,'video/mp4',metadata)
+                return
+            finally:shutil.rmtree(folder,ignore_errors=True)
         elif native_conditioned:
             from .conditioning import local_sources
             from services.workers.media.native.conditioned_client import generate_conditioned
@@ -569,6 +602,11 @@ def _publish(job,result,path,mime,metadata):
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
+            if q['route']=='native-story-video':
+                from .story_video import validate_publication,source_expiry
+                if current['payload']!=q:raise ValueError('Accepted native video input changed before publication')
+                validate_publication(conn,q,manifest)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
             if q['route']=='native-conditioned-video':
                 from .conditioning import validate_accepted,source_expiry
                 validate_accepted(conn,q)
@@ -603,6 +641,12 @@ def _publish(job,result,path,mime,metadata):
                 from .editing import validate_export,source_expiry
                 validate_export(conn,{'id':workspace},q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
+            if q['route']=='native-story-video':
+                from .story_video import validate_publication,source_expiry
+                if current['payload']!=q:raise ValueError('Accepted native video input changed before publication')
+                validate_publication(conn,q,manifest)
+                manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
+                stored_metadata['manifest']=manifest
             if q['route']=='native-conditioned-video':
                 from .conditioning import validate_accepted,source_expiry
                 validate_accepted(conn,q)
@@ -677,6 +721,14 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     from fastapi import HTTPException
     reference_policy=image_pair if image_pair.selected(current['payload']) else image_edit
     reference_edit=reference_policy.selected(current['payload'])
+    story_model=current['payload'].get('route')=='native-story-video'
+    def story_guard():
+        from .story_video import validate_result
+        if not _owns(conn,job):raise LeaseLost('A stale native video worker cannot publish or settle')
+        validate_result(conn,current['payload'],result)
+    if story_model:
+        try:story_guard()
+        except HTTPException:_invalid_story_video(conn,job,result);return
     from services.workers.media.native.validation import MediaError
     maya_model=current['payload'].get('route')=='native-maya-tts'
     def maya_guard():
@@ -833,6 +885,11 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
                 _complete_text_result(conn,job,current,result,publication_guard=research_guard)
         except ResearchError as exc:_invalid_research(conn,job,current,exc)
         return
+    if story_model:
+        try:
+            with conn.transaction():_complete_text_result(conn,job,current,result,publication_guard=story_guard)
+        except HTTPException:_invalid_story_video(conn,job,result)
+        return
     if reference_edit:
         try:
             with conn.transaction():
@@ -860,6 +917,17 @@ def _invalid_maya(conn,job,result):
             if row:assets.tombstone(conn,job['workspace_id'],row['id'])
     conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
     jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'maya_profile_unavailable','message':'The accepted Bengali stock-voice profile became unavailable. Your hold was released.'},**_terminal_options(job))
+
+def _invalid_story_video(conn,job,result):
+    """Revoke a retained native video and refund without re-running inference."""
+    if not _owns(conn,job):raise LeaseLost('A stale native video worker cannot refund')
+    for manifest in result.get('assets',[]):
+        if isinstance(manifest,dict)and manifest.get('asset_id'):
+            row=conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s AND metadata->'manifest'->>'job_id'=%s",(manifest['asset_id'],job['workspace_id'],job['id'])).fetchone()
+            if row:assets.tombstone(conn,job['workspace_id'],row['id'])
+    conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+    jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={
+        'code':'story_source_changed','message':'An accepted video source or native profile became unavailable. Your hold was released.'},**_terminal_options(job))
 
 def _invalid_image_edit(conn,job,result):
     """Withdraw the original held artifact and refund once, without inference."""

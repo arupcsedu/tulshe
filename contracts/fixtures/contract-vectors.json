@@ -153,7 +153,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -230,7 +230,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -329,7 +329,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "text_profile_sha256": 8,
         "workspace_id": "workspace_alpha"
@@ -502,7 +502,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -545,7 +545,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -640,7 +640,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -683,7 +683,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3294,7 +3294,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -3384,7 +3384,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3461,7 +3461,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3517,7 +3517,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3553,7 +3553,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "queued",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3591,7 +3591,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3629,7 +3629,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "validating",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3670,7 +3670,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3711,7 +3711,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3752,7 +3752,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "failed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3790,7 +3790,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "cancelled",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3828,7 +3828,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3878,7 +3878,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3924,7 +3924,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3970,7 +3970,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4013,7 +4013,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4055,7 +4055,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4237,7 +4237,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "runtime_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "workspace_id": "workspace_creator",
@@ -4328,7 +4328,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -4413,7 +4413,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -4466,7 +4466,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4518,7 +4518,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4571,7 +4571,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4846,7 +4846,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4889,7 +4889,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4932,7 +4932,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -5559,7 +5559,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -5751,7 +5751,7 @@
           "reason": "Using selected workspace text files.",
           "selection": "explicit",
           "task_type": "research",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -5886,7 +5886,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -5990,7 +5990,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -6043,7 +6043,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -8646,7 +8646,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -9691,7 +9691,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -9759,7 +9759,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -12262,7 +12262,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -12462,7 +12462,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -12530,7 +12530,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15040,7 +15040,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -15232,7 +15232,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -15302,7 +15302,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15478,7 +15478,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -15548,7 +15548,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15734,7 +15734,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "tool_profile": {
@@ -15808,7 +15808,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "tool_profile": {
           "budget_policy_sha256": "cb12e61db63e1bd9d7f006c69b1ad12149976b30c9de5297980ceb4139b69d88",
@@ -18383,7 +18383,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -18441,7 +18441,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
         "workspace_id": "workspace_alpha"
@@ -18488,7 +18488,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "state": "completed",
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
@@ -21015,7 +21015,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v5"
+          "version": "routing_2026_12_v6"
         },
         "schema_version": "1.0.0",
         "uploads": {

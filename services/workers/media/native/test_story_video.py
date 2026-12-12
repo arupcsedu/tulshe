@@ -1,0 +1,92 @@
+"""CPU boundary tests; no model load or physical GPU calls."""
+from datetime import datetime,timedelta,timezone
+from pathlib import Path
+import base64,hashlib,json,wave
+import pytest
+from . import story_video_spec as spec,story_video_runtime as runtime
+from .validation import MediaError
+
+@pytest.mark.parametrize('capability',list(spec.PROFILES))
+@pytest.mark.parametrize('duration',range(1,31))
+def test_each_accepted_duration_has_complete_source_bound_timeline(capability,duration):
+ p=spec.settings(capability,'Scene 1: A blue cube turns.\nScene 2: A red sphere rises.',{'duration_seconds':duration,'seed':2147483647})
+ plan=spec.scene_plan('Scene 1: A blue cube turns.\nScene 2: A red sphere rises.',p)
+ assert sum(s['duration_seconds']for s in plan['shots'])==duration
+ assert all(1<=s['duration_seconds']<=5 for s in plan['shots'])
+ assert plan['shots'][0]['start_ms']==0 and plan['shots'][-1]['start_ms']+plan['shots'][-1]['duration_seconds']*1000==duration*1000
+ assert plan['model_calls']==0 and plan['invented_scene_details']is False
+ assert all(s['prompt']in{'A blue cube turns.','A red sphere rises.'}for s in plan['shots'])
+
+@pytest.mark.parametrize('duration',[0,31,1.5,True,None,'30'])
+def test_duration_cannot_escape_integer_bounds(duration):
+ with pytest.raises(MediaError):spec.settings('video-ltx25','An original scene',{'duration_seconds':duration})
+
+def test_plain_scene_remains_original_and_unknown_native_controls_rejected():
+ prompt='A scene without cuts; do not add a person.'
+ p=spec.settings('video-ltx25',prompt,{'duration_seconds':30})
+ assert all(s['prompt']==prompt for s in spec.scene_plan(prompt,p)['shots'])
+ for values in({'width':1024},{'num_inference_steps':1},{'duration_seconds':5,'random_control':1}):
+  with pytest.raises(MediaError):spec.settings('video-ltx25',prompt,values)
+ with pytest.raises(MediaError):spec.settings('video-ltx25','Invalid \ud800 text',{})
+
+def test_scene_specific_prompts_keep_global_negation_camera_and_style():
+ prompt='No people or text. Keep a static wide camera.\nWatercolor style.\nScene 1: A cube turns.\nScene 2: A sphere rises.'
+ plan=spec.scene_plan(prompt,spec.settings('video-wan22',prompt,{'duration_seconds':10}))
+ assert [s['prompt']for s in plan['shots']]==[
+  'No people or text. Keep a static wide camera.\nWatercolor style.\nA cube turns.',
+  'No people or text. Keep a static wide camera.\nWatercolor style.\nA sphere rises.']
+
+def ref(**patch):
+ return {'asset_id':'asset_original','workspace_id':'workspace_a','project_id':'project_a','mime_type':'audio/wav','sha256':'a'*64,'size_bytes':1000,'expires_at':(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),**patch}
+
+def test_prompt_only_refs_do_not_require_fabricated_sources():
+ runtime.validate_refs({'duration_ms':30000,'master_offset_ms':0},workspace_id='workspace_a',duration_seconds=30,master_offset_ms=0)
+ with pytest.raises(MediaError):runtime.validate_refs({'duration_ms':30000,'master_offset_ms':1},workspace_id='workspace_a',duration_seconds=30,master_offset_ms=1)
+
+@pytest.mark.parametrize('patch',[{'workspace_id':'workspace_b'},{'sha256':'z'*64},{'expires_at':'2000-01-01T00:00:00+00:00'},{'mime_type':'audio/mpeg'},{'size_bytes':True},{'asset_id':'../../source'},{'private_path':'/private'}])
+def test_source_scope_expiry_hash_and_type_are_closed(patch):
+ with pytest.raises(MediaError):runtime.validate_refs({'master':ref(**patch),'duration_ms':10000,'master_offset_ms':0},workspace_id='workspace_a',duration_seconds=10,master_offset_ms=0)
+
+def test_actual_wav_must_contain_the_entire_selected_excerpt(tmp_path):
+ p=tmp_path/'source.wav'
+ with wave.open(str(p),'wb')as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000);w.writeframes(b'\0\0'*24000*6)
+ runtime.validate_local_source(p,'master',5,1000)
+ for duration,offset in[(5,1001),(30,0)]:
+  with pytest.raises(MediaError):runtime.validate_local_source(p,'master',duration,offset)
+ p.write_bytes(p.read_bytes()[:-2])
+ with pytest.raises(MediaError):runtime.validate_local_source(p,'master',5,0)
+
+def probe_data(capability,duration,audio):
+ p=spec.PROFILES[capability];streams=[{'codec_type':'video','codec_name':'h264','width':p['width'],'height':p['height'],'avg_frame_rate':'24/1','nb_read_frames':duration*24,'duration':str(duration)}]
+ if audio:streams.append({'codec_type':'audio','codec_name':'aac','duration':str(duration)})
+ return {'format':{'duration':str(duration)},'streams':streams,'_sandbox':{'full_decode':True}}
+
+@pytest.mark.parametrize('capability,master,audio',[('video-ltx25',False,True),('video-ltx25',True,True),('video-wan22',False,False),('video-wan22',True,True)])
+def test_full_decoder_matches_real_audio_policy(monkeypatch,tmp_path,capability,master,audio):
+ from services.asset_processing import client
+ path=tmp_path/'clip.mp4';path.write_bytes(b'x'*2048);seen={}
+ def probe(*args,**kwargs):seen.update(kwargs);return probe_data(capability,30,audio)
+ monkeypatch.setattr(client,'probe',probe)
+ result=runtime.validate_output(path,capability,spec.settings(capability,'An original scene',{'duration_seconds':30}),has_master=master)
+ assert result['frame_count']==720 and result['duration_ms']==30000 and result['audio_present']is audio
+ assert seen['count_frames']is True and seen['max_frames']==720 and seen['max_duration_seconds']>30
+
+@pytest.mark.parametrize('bad',['missing_audio','extra_audio','short_video','wrong_frame_count','wrong_geometry','nan_duration','not_full_decode','wrong_codec'])
+def test_invalid_complete_output_never_publishes(monkeypatch,tmp_path,bad):
+ from services.asset_processing import client
+ cap='video-wan22'if bad=='extra_audio'else'video-ltx25';data=probe_data(cap,30,True)
+ if bad=='missing_audio':data['streams'].pop()
+ if bad=='short_video':data['streams'][0]['duration']='5'
+ if bad=='wrong_frame_count':data['streams'][0]['nb_read_frames']=121
+ if bad=='wrong_geometry':data['streams'][0]['height']=480
+ if bad=='nan_duration':data['streams'][0]['duration']='nan'
+ if bad=='not_full_decode':data['_sandbox']['full_decode']=False
+ if bad=='wrong_codec':data['streams'][0]['codec_name']='rawvideo'
+ monkeypatch.setattr(client,'probe',lambda *a,**k:data)
+ path=tmp_path/'clip.mp4';path.write_bytes(b'x'*2048)
+ with pytest.raises(MediaError):runtime.validate_output(path,cap,spec.settings(cap,'Scene',{'duration_seconds':30}),has_master=False)
+
+@pytest.mark.parametrize('visible',['all','0','0,4','3',''])
+def test_runtime_rejects_other_or_multiple_physical_devices(monkeypatch,visible):
+ for key,value in {'TULSHE_GPU_PROFILE':'two-a100','TULSHE_STORY_PHYSICAL_DEVICE':'4','CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':visible,'TULSHE_STORY_RESOURCE_POOL_ID':'gpu-media','TULSHE_MEDIA_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1'}.items():monkeypatch.setenv(key,value)
+ with pytest.raises(MediaError):runtime.placement()

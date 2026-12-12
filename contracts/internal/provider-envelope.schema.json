@@ -1965,9 +1965,9 @@
         ],
         "properties": {
           "duration_ms": {
-            "enum": [
-              5000
-            ],
+            "maximum": 30000,
+            "minimum": 1000,
+            "multipleOf": 1000,
             "type": "integer"
           },
           "master": {
@@ -2010,6 +2010,7 @@
           "master_audio": {
             "enum": [
               "required",
+              "optional",
               "editor-only",
               "unsupported"
             ],
@@ -2024,6 +2025,7 @@
           "reference_image": {
             "enum": [
               "required",
+              "optional",
               "unsupported"
             ],
             "type": "string"
@@ -4611,7 +4613,9 @@
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
               "video-wan22-performer",
-              "video-ltx25-audio"
+              "video-ltx25-audio",
+              "video-ltx25",
+              "video-wan22"
             ],
             "type": "string"
           },
@@ -4708,7 +4712,9 @@
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
               "video-wan22-performer",
-              "video-ltx25-audio"
+              "video-ltx25-audio",
+              "video-ltx25",
+              "video-wan22"
             ],
             "type": "string"
           }
@@ -5042,7 +5048,9 @@
               "kandinsky6-lite-video-v1",
               "kandinsky6-native720-v1",
               "wan22-performer-v1",
-              "ltx25-audio-v1"
+              "ltx25-audio-v1",
+              "ltx25-story-v1",
+              "wan22-ti2v-story-v1"
             ],
             "type": "string"
           }

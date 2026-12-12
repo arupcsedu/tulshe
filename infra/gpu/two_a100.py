@@ -76,6 +76,8 @@ OPTIONAL_CELLS={
  'native-ace-adapter':Cell('tulshe-native-ace-adapter-gpu4',4,18131,18131,32768,120),
  'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
  'ltx25':Cell('tulshe-conditioned-ltx25-gpu4',4,18119,18119,73728,1200),
+ 'story-ltx':Cell('tulshe-story-ltx-gpu4',4,18122,18122,73728,1200),
+ 'story-wan':Cell('tulshe-story-wan-gpu4',4,18121,18121,49152,1200),
 }
 CELLS={**BASE_CELLS,**OPTIONAL_CELLS}
 # Immutable profile closure of the published rebuild-20261205 V1 template.
@@ -429,7 +431,7 @@ def foreign_allocations(docker,device,owned):
 def private_token(row):
     environment=dict(value.split('=',1) for value in row['Config']['Env'] if '=' in value)
     destination=next((environment[k] for k in ('TULSHE_NATIVE_TOKEN_FILE','TULSHE_CELL_TOKEN_FILE','TULSHE_IMAGE_TOKEN_FILE',
-        'TULSHE_MEDIA_TOKEN_FILE','TULSHE_CONDITIONED_TOKEN_FILE','TULSHE_ENGINE_TOKEN_FILE') if environment.get(k)),None)
+        'TULSHE_MEDIA_TOKEN_FILE','TULSHE_CONDITIONED_TOKEN_FILE','TULSHE_ENGINE_TOKEN_FILE','TULSHE_STORY_TOKEN_FILE') if environment.get(k)),None)
     matches=[m for m in row['Mounts'] if m['Destination']==destination]
     require(len(matches)==1 and not matches[0]['RW'],'An exact private mounted service key is required.')
     path=Path(matches[0]['Source'])

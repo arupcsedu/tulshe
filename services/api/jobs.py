@@ -175,7 +175,7 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         return (cap,resolution) if with_routing else cap
     from .operations import filter_capabilities,assert_route
     ident=body.get('capability_id')
-    exact_text=isinstance(ident,str) and ident in PUBLIC_TEXT_IDS and body.get('selection') in {None,'explicit'}
+    exact_text=isinstance(ident,str) and ident!='auto' and body.get('selection') in {None,'explicit'}
     feed=capabilities(workspace['plan'],workspace_id=workspace['id'],**({'capability_id':ident} if exact_text else {}))
     cap,resolution=routing.resolve(filter_capabilities(conn,feed)["capabilities"],body)
     from .model_preparation import assert_live_for_quote
@@ -224,6 +224,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         return (cap,resolution) if with_routing else cap
     if 'research' in cap['mode'] and inputs.get('asset_ids'):
         fail(422,'unsupported_input','Choose workspace-file research to read attached text files. This route accepts a question only.')
+    if cap['route']=='native-story-video':
+        from .story_video import validate_quote as validate_story_video
+        validate_story_video(conn,workspace['id'],body,cap)
+        return (cap,resolution) if with_routing else cap
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         validate_conditioning(conn,workspace['id'],body,cap)
@@ -382,6 +386,9 @@ def quote(conn,workspace,user,body):
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
+    if cap['route']=='native-story-video':
+        from .story_video import validate_quote as validate_story_video
+        payload['conditioning_refs']=validate_story_video(conn,workspace['id'],body,cap)
     from . import image_edit
     if image_edit.selected(cap):payload['conditioning_refs']=image_edit.validate_quote(conn,workspace['id'],body,cap)
     from . import image_pair
@@ -472,6 +479,11 @@ def admit(conn,workspace,user,quote_id,key):
         from .conditioning import validate_accepted,execution_seconds,accepted_execution_seconds
         if q.get('conditioning',{}).get('target')!=cap.get('conditioning',{}).get('target') or accepted_execution_seconds(q)!=execution_seconds(cap):
             fail(409,'release_withdrawn','The accepted execution budget changed. Request a fresh quote.')
+        validate_accepted(conn,q)
+    if q['route']=='native-story-video':
+        from .story_video import validate_accepted
+        if q.get('conditioning')!=cap.get('conditioning')or q.get('limits')!=cap.get('limits'):
+            fail(409,'release_withdrawn','The accepted native video policy or limits changed. Request a fresh quote.')
         validate_accepted(conn,q)
     from . import image_edit
     if image_edit.selected(q):
@@ -564,7 +576,7 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
@@ -615,10 +627,16 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
             charged,result=0,None
             conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
     from . import image_pair
+    if state=='completed' and job['payload'].get('route')=='native-story-video':
+        from .story_video import validate_result
+        validate_result(conn,job['payload'],result)
     if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
     billing.settle(conn,job,charged)
     if worker_refund_fenced:check_worker_lease()
     if publication_guard:publication_guard()
+    if state=='completed' and job['payload'].get('route')=='native-story-video':
+        from .story_video import validate_result
+        validate_result(conn,job['payload'],result)
     if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
     if state=='completed'and job['payload'].get('route')=='native-private-adapter':
         from .native_private import validate_result

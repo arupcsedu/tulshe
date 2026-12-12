@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,creationParameters,preparationParameterTerms,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
+import {composerModel,restoreCreation,sameDisplayedTerms,imageInputError,supportsImageReferences,creationParameters,videoDurationOptions,preparationParameterTerms,validateCreationParameters,supportsPromptFiles,promptFileError} from '../src/composer';
 import type {Capabilities,Quote} from '../src/types';
 import feed from '../../../contracts/fixtures/capabilities.json';
 import quoteFixture from '../../../contracts/fixtures/quote.json';
@@ -208,4 +208,27 @@ describe('displayed creation parameters',()=>{
   expect(restored).toEqual({quote:accepted,key:'original-key',phase:'uncertain'});
   expect(restored.quote.parameters).toEqual({max_output_tokens:128});
  });
+});
+
+
+it('video duration selector uses advertised choices without extending older model limits',()=>{
+ const base={...catalog.capabilities[0],mode:'video',parameters:{duration_seconds:{type:'integer',minimum:1,maximum:30,default:5}}}as any;
+ expect(videoDurationOptions(base)).toEqual(Array.from({length:30},(_,i)=>i+1));
+ expect(videoDurationOptions({...base,parameters:{duration_seconds:{type:'integer',enum:[5],default:5}}})).toEqual([5]);
+ expect(videoDurationOptions({...base,parameters:{}})).toEqual([]);
+ expect(videoDurationOptions({...base,mode:'image'})).toEqual([]);
+ expect(videoDurationOptions({...base,parameters:{duration_seconds:{type:'integer'}}})).toEqual([]);
+ expect(videoDurationOptions({...base,parameters:{duration_seconds:{type:'integer',enum:[0,1,5,30,31,'30',2.5]}}})).toEqual([1,5,30]);
+});
+
+
+it('Auto permits only exact optional-source story profiles and retains required-source exclusions',()=>{
+ for(const[id,profile,target]of[['video-ltx25','ltx25-story-v1','ltx25-story'],['video-wan22','wan22-ti2v-story-v1','wan22-ti2v']]){
+  const cap={...catalog.capabilities[0],id,mode:'video',route:'native-story-video',inputs:['text','reference_image','master_audio'],outputs:['video'],supports_reference_images:true,available:false,readiness:'blocked',auto_eligible:true,
+   conditioning:{target,reference_image:'optional',master_audio:'optional',performer_consent_required:false},preparation:{available:true,profile_id:profile}}as any;
+  const route={mode_group:'video',task_type:'video',difficulty:'standard',capability_id:id,available:false};
+  const feed={...catalog,capabilities:[cap],routing:{...catalog.routing,auto_routes:[route]}}as any;
+  expect(composerModel(feed,'video','standard','auto').capability?.id).toBe(id);
+  for(const patch of[{target:'foreign'},{reference_image:'required'},{master_audio:'required'},{performer_consent_required:true}])expect(composerModel({...feed,capabilities:[{...cap,conditioning:{...cap.conditioning,...patch}}]},'video','standard','auto').capability).toBeUndefined();
+ }
 });

@@ -14,7 +14,7 @@ FAMILIES=[('services.workers.text_registry','dedicated_capabilities'),('services
  ('services.research.frozen_reasoning','capabilities'),('services.research.registry','model_capabilities'),
  ('services.workers.media.native.registry','capabilities'),('services.workers.media.native.music120','capabilities'),
  ('services.workers.media.native.video720','capabilities'),('services.workers.media.native.video_hd','capabilities'),
- ('services.workers.media.native.conditioned_registry','capabilities'),('ml.pretrained_registry','capabilities'),
+ ('services.workers.media.native.conditioned_registry','capabilities'),('services.workers.media.native.story_video_spec','capabilities'),('ml.pretrained_registry','capabilities'),
  ('ml.private_registry','capabilities'),('services.api.native_private','capabilities'),
  ('services.workers.image.registry','capabilities'),('services.api.provider_runtime','capabilities')]
 
@@ -22,7 +22,7 @@ FAMILIES=[('services.workers.text_registry','dedicated_capabilities'),('services
 def cap(ident,route,available=True):
     return {'id':ident,'model_id':'original-public-model','mode':'text','route':route,'release_id':'original-v1',
       'available':available,'readiness':'dev_ready'if available else'blocked','unavailable_code':None if available else'route_unavailable',
-      'environment_profile':'gpu-staging','limits':{'max_input_tokens':8000,'max_output_tokens':2000},
+      'environment_profile':'gpu-staging','inputs':['text'],'outputs':['text'],'limits':{'max_input_tokens':8000,'max_output_tokens':2000},
       'parameters':{'max_output_tokens':{'type':'integer','minimum':1,'maximum':2000}},
       'checkpoint_digest':'a'*64,'runtime_image_digest':'sha256:'+'b'*64,'retention_days':30}
 
@@ -82,8 +82,8 @@ def test_selected_availability_is_refreshed_on_every_request_not_cached_by_new_p
 
 @pytest.mark.parametrize('selection,ident,expected',[('explicit','text-qwen35-9b',{'capability_id':'text-qwen35-9b'}),
  (None,'text-qwen38-27b',{'capability_id':'text-qwen38-27b'}),('auto','auto',{}),
- ('explicit','private-opaque-release',{})])
-def test_quote_and_revalidated_admission_choose_target_only_for_exact_public_text(monkeypatch,selection,ident,expected):
+ ('explicit','private-opaque-release',{'capability_id':'private-opaque-release'})])
+def test_quote_and_revalidated_admission_preserve_exact_explicit_catalog_scope(monkeypatch,selection,ident,expected):
     seen=[];filtered=[]
     value=cap('text-qwen35-9b','native-vllm-text')
     if ident!='auto':value['id']=ident

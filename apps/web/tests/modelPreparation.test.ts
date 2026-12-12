@@ -46,11 +46,33 @@ for(const [id,profile] of [['image-flux-klein','flux-klein-base-v1'],['song-aces
 });
 test('Auto continuation survives readiness descriptor removal but binds the original key/profile and full draft',()=>{
  const preparation=m.acceptPreparation(make(),status('ready'));
- const intent={generation:4,revision:8,draft:'project/task/difficulty/prompt/parameters/ordered-assets/model-terms',key,capability_id:cap.id,profile_id:'qwen35-9b-plain-v1'};
+ const intent={generation:4,revision:8,draft:'project/task/difficulty/prompt/parameters/ordered-assets/model-terms',choice:'auto',key,capability_id:cap.id,profile_id:'qwen35-9b-plain-v1'};
  const context={generation:4,revision:8,draft:intent.draft,choice:'auto',capability:{...cap,available:true,preparation:undefined},preparation,creating:true};
  assert.equal(m.autoPreparationCurrent(intent,context),true);
  for(const change of [{generation:5},{revision:9},{draft:'changed project or prompt or ordered references or price'},{choice:cap.id},{capability:{...cap,id:'text-standard'}},{preparation:{...preparation,key:'different-preparation-key'}},{preparation:{...preparation,profile_id:'foreign'}},{creating:false}])assert.equal(m.autoPreparationCurrent(intent,{...context,...change}),false);
  // Intents have no storage/restore API: a recovered readiness receipt alone
  // cannot authorize a quote or a job after a page reload.
  assert.deepEqual(Object.keys(preparation.body),['capability_id']);
+});
+
+
+test('explicit video continues the exact selection after readiness and rejects model, mode and draft changes',()=>{
+ const video={...cap,id:'video-ltx25-audio',mode:'video',preparation:{available:true,profile_id:'ltx25-audio-v1'}};
+ const original=m.newPreparation(video,'alice','alpha',key);
+ const preparation=m.acceptPreparation(original,{...status('ready'),capability_id:video.id,profile_id:'ltx25-audio-v1'});
+ const intent={generation:4,revision:8,draft:'prompt/audio/offset/duration/model-terms',choice:video.id,key,capability_id:video.id,profile_id:'ltx25-audio-v1'};
+ const context={generation:4,revision:8,draft:intent.draft,choice:video.id,capability:{...video,available:true,preparation:undefined},preparation,creating:true};
+ assert.equal(m.autoPreparationCurrent(intent,context),true);
+ for(const change of [{choice:'auto'},{choice:'video-wan22-performer'},{capability:{...video,id:'video-wan22-performer'}},{capability:{...video,mode:'image'}},{draft:'changed audio or duration'},{revision:9},{generation:5},{preparation:{...preparation,key:'another-original-key'}},{creating:false}])assert.equal(m.autoPreparationCurrent(intent,{...context,...change}),false);
+});
+test('automatic warm-up applies to every video choice and keeps other explicit modes manual',()=>{
+ for(const choice of ['auto','video-kandinsky6-lite','video-kandinsky-native720','video-wan22-performer','video-ltx25-audio'])assert.equal(m.preparationContinuesCreation('video',choice),true);
+ for(const group of ['text','image','music','research']){assert.equal(m.preparationContinuesCreation(group,'auto'),true);assert.equal(m.preparationContinuesCreation(group,'explicit-model'),false);}
+});
+test('long preparation polling follows accepted server expiry and has a bounded legacy fallback',()=>{
+ const original=make();const extended=new Date(original.created_at_ms+1800000).toISOString();
+ const value=m.acceptPreparation(original,{...status('preparing'),expires_at:extended});
+ assert.equal(m.preparationDeadline(value),original.created_at_ms+1800000);
+ for(const expires_at of ['broken',new Date(original.created_at_ms-1000).toISOString()])assert.equal(m.preparationDeadline({...value,result:{...value.result,expires_at}}),original.created_at_ms+900000);
+ assert.equal(m.preparationDeadline(original),original.created_at_ms+900000);
 });

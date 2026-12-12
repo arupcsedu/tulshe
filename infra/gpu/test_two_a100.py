@@ -143,6 +143,38 @@ def test_bind_style_shared_mount_is_remapped_without_rewriting_model_or_state(wo
     assert body['HostConfig']['Binds']==[str(world['state']/'devices/0')+':/shared:rw','/immutable-extra:/extra:ro']
 
 
+def story_token_row(world):
+    row=deepcopy(world['rows']['wan'])
+    row['Config']['Env']=['TULSHE_STORY_TOKEN_FILE=/run/service.token',
+        'TULSHE_CELL_TOKEN_FILE=','TULSHE_CONDITIONED_TOKEN_FILE=','HF_HUB_OFFLINE=1']
+    mount=next(m for m in row['Mounts']if m['Destination']=='/run/cell.token')
+    mount['Destination']='/run/service.token'
+    return row,mount
+
+
+def test_story_readiness_key_uses_exact_private_owned_readonly_mount(world):
+    row,mount=story_token_row(world);path=Path(mount['Source'])
+    assert path.stat().st_uid==os.getuid()and path.stat().st_mode&0o077==0
+    before=deepcopy(row);original=path.read_bytes()
+    assert deploy.private_token(row)==original.decode().strip()
+    assert row==before and path.read_bytes()==original and world['docker'].operations==[]
+
+
+@pytest.mark.parametrize('change',['writable','wrong-destination','duplicate-mount','symlink','public-mode'])
+def test_story_readiness_key_refuses_wrong_or_writable_mount_and_changed_custody(world,change):
+    row,mount=story_token_row(world);path=Path(mount['Source'])
+    if change=='writable':mount['RW']=True
+    elif change=='wrong-destination':mount['Destination']='/run/other.token'
+    elif change=='duplicate-mount':row['Mounts'].append(deepcopy(mount))
+    elif change=='symlink':
+        alternate=path.with_name('alternate.token');alternate.write_bytes(path.read_bytes());alternate.chmod(0o600)
+        path.unlink();path.symlink_to(alternate)
+    else:path.chmod(0o644)
+    before=deepcopy(row)
+    with pytest.raises(RuntimeError):deploy.private_token(row)
+    assert row==before and world['docker'].operations==[]
+
+
 @pytest.mark.parametrize('mutation',['running','id','image','root-user','writable-checkpoint','foreign-state','published-port','privileged'])
 def test_plan_rejects_unreviewed_or_running_originals_without_mutation(world,mutation):
     row=world['docker'].rows[world['rows']['image']['Id']]
@@ -257,7 +289,7 @@ def install_optional_fixture(world,keys):
 
 @pytest.mark.parametrize('declare_all_optionals',[False,True])
 def test_optional_registry_does_not_require_install_or_create_optional_rows_during_base_apply(world,declare_all_optionals):
-    docker=world['docker'];assert len(deploy.BASE_CELLS)==12 and set(deploy.OPTIONAL_CELLS)=={'image-pair','image-reference','zimage','video-native720','video-native1080','native-qwen-adapter','native-ace-adapter','native-flux-adapter','speech-bengali','research64k-bf16'}
+    docker=world['docker'];assert len(deploy.BASE_CELLS)==12 and set(deploy.OPTIONAL_CELLS)=={'image-pair','image-reference','zimage','video-native720','video-native1080','native-qwen-adapter','native-ace-adapter','native-flux-adapter','speech-bengali','research64k-bf16','ltx25','story-ltx','story-wan'}
     assert set(deploy.CELLS)==set(deploy.BASE_CELLS)|set(deploy.OPTIONAL_CELLS)
     if declare_all_optionals:
         definition=json.loads(deploy.LAYOUT.read_text())

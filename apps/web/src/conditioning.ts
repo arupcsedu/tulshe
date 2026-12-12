@@ -6,7 +6,7 @@ export const emptyConditioning=():ConditionedDraft=>({reference:'',master:'',off
 export function conditioningInput(capability:Capability|undefined,draft:ConditionedDraft):Omit<JobInput,'prompt'|'asset_ids'> {
  const policy=capability?.conditioning;
  if(!policy)return {};
- return {...(policy.reference_image==='required'&&draft.reference?{reference_asset_id:draft.reference}:{}),
+ return {...(policy.reference_image!=='unsupported'&&draft.reference?{reference_asset_id:draft.reference}:{}),
   ...(policy.master_audio!=='unsupported'&&draft.master?{master_asset_id:draft.master,master_offset_ms:draft.offset}:{}),
   ...(policy.performer_consent_required&&draft.acceptedAt?{performer_consent:{accepted:true,purpose:'performer-animation',version:'performer-animation-v1',subject_id:draft.subject.trim(),reference_asset_id:draft.reference,evidence_id:draft.evidence.trim(),accepted_at:draft.acceptedAt}}:{})};
 }
@@ -14,6 +14,9 @@ export function conditioningInput(capability:Capability|undefined,draft:Conditio
 export function conditioningDescription(capability:Capability|undefined):string {
  const policy=capability?.conditioning;
  if(!policy)return '';
+ if(policy.reference_image==='optional'&&policy.master_audio==='optional')return policy.model_conditions_on_audio
+  ?'Create a video from your prompt. An optional reference image guides the scene, and optional master audio conditions the video.'
+  :'Create a video from your prompt. An optional reference image guides the scene. Optional master audio is used for final composition only.';
  if(capability?.mode==='image'&&policy.reference_image==='required')return 'This model edits the selected reference using your prompt. The original file is kept unchanged.';
  if(policy.model_conditions_on_audio)return 'This model uses the selected audio excerpt as conditioning.';
  if(policy.master_audio==='editor-only')return 'The reference image guides the video. An optional master is retained for final composition with the original source.';
@@ -38,21 +41,35 @@ function imageEditReferenceError(capability:Capability,asset:Asset):string|null 
  return null;
 }
 
-export function conditioningError(capability:Capability|undefined,draft:ConditionedDraft,assets:Asset[],projectID:string):string|null {
+export function conditioningClipMilliseconds(capability:Capability|undefined,parameters:Record<string,unknown>={}):number {
+ const parameter=capability?.limits?.master_clip_duration_parameter;
+ if(typeof parameter!=='string')return 5000;
+ const spec=capability?.parameters?.[parameter]as Record<string,unknown>|undefined;
+ const duration=parameters[parameter]??spec?.default;
+ return typeof duration==='number'&&Number.isSafeInteger(duration)&&duration>=1&&duration<=30?duration*1000:Number.NaN;
+}
+
+export function conditioningError(capability:Capability|undefined,draft:ConditionedDraft,assets:Asset[],projectID:string,parameters:Record<string,unknown>={}):string|null {
  const policy=capability?.conditioning;
  if(!policy)return null;
  // Inputs hidden by the selected model are excluded from both the canonical
  // request and validation; a saved audio draft cannot block an image-only edit.
- const reference=policy.reference_image==='required'?assets.find(asset=>asset.id===draft.reference):undefined;
+ const reference=policy.reference_image!=='unsupported'?assets.find(asset=>asset.id===draft.reference):undefined;
  const master=policy.master_audio!=='unsupported'?assets.find(asset=>asset.id===draft.master):undefined;
  if(policy.reference_image==='required'&&!reference)return 'Choose an accepted reference image from this project.';
  if(policy.master_audio==='required'&&!master)return 'Choose an accepted master audio file from this project.';
+ if(policy.reference_image!=='unsupported'&&draft.reference&&!reference||policy.master_audio!=='unsupported'&&draft.master&&!master)return 'The selected source is not available in this project. Upload or choose an accepted source.';
  for(const asset of [reference,master])if(asset&&(asset.project_id!==projectID||asset.state!=='ready'||(asset.expires_at&&(!Number.isFinite(Date.parse(asset.expires_at))||Date.parse(asset.expires_at)<=Date.now()))))return 'The selected source is not available in this project. Upload or choose an accepted source.';
  if(reference&&!['image/png','image/jpeg'].includes(reference.mime_type))return 'Use a validated PNG or JPEG reference image.';
  if(reference&&capability){const error=imageEditReferenceError(capability,reference);if(error)return error;}
  if(master&&master.mime_type!=='audio/wav')return 'Use a validated PCM WAV master audio file.';
  const masterDuration=master?.technical?.duration_ms??master?.manifest?.duration_ms;
- if(master&&(typeof masterDuration!=='number'||!Number.isSafeInteger(masterDuration)||masterDuration<=0||masterDuration>120000||!Number.isSafeInteger(draft.offset)||draft.offset<0||draft.offset>120000||draft.offset+5000>masterDuration))return 'Choose a complete five-second excerpt within the master audio file.';
+ const clipDuration=conditioningClipMilliseconds(capability,parameters);
+ const maximumSeconds=capability?.limits?.master_max_duration_seconds,maximumOffset=capability?.limits?.master_max_offset_ms;
+ const maxDuration=typeof maximumSeconds==='number'&&Number.isSafeInteger(maximumSeconds)&&maximumSeconds>0?Math.min(120,maximumSeconds)*1000:120000;
+ const maxOffset=typeof maximumOffset==='number'&&Number.isSafeInteger(maximumOffset)&&maximumOffset>=0?Math.min(120000,maximumOffset):120000;
+ if(master&&!Number.isFinite(clipDuration))return 'Choose a valid video duration before selecting the master excerpt.';
+ if(master&&(typeof masterDuration!=='number'||!Number.isSafeInteger(masterDuration)||masterDuration<=0||masterDuration>maxDuration||!Number.isSafeInteger(draft.offset)||draft.offset<0||draft.offset>maxOffset||draft.offset+clipDuration>masterDuration))return clipDuration===5000?'Choose a complete five-second excerpt within the master audio file.':`Choose a complete ${clipDuration/1000}-second excerpt within the master audio file.`;
  if(policy.performer_consent_required&&(!draft.acceptedAt||!draft.subject.trim()||!draft.evidence.trim()))return 'Record the performer identity, permission evidence and explicit permission before creating.';
  return null;
 }

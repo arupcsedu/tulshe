@@ -138,6 +138,9 @@ def capabilities(plan,workspace_id=None,*,capability_id=None):
     for cap in conditioned_capabilities(plan,config.PLANS[plan]['retention_days']):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         result.append(cap)
+    from services.workers.media.native.story_video_spec import capabilities as story_capabilities
+    story=story_capabilities(plan,config.PLANS[plan]['retention_days'])
+    result.extend(story)
     for cap in trained_capabilities(config.PLANS[plan]['retention_days'],workspace_id):
         cap.setdefault('cancel_terms',routing.CANCEL_TERMS)
         cap.setdefault('partial_terms',routing.PARTIAL_TERMS)
@@ -163,4 +166,8 @@ def capabilities(plan,workspace_id=None,*,capability_id=None):
     from .provider_runtime import capabilities as provider_capabilities
     result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
     result.extend(workspace_document_capabilities(plan,config.PLANS[plan]['retention_days']))
+    # Keep old exact releases addressable for accepted jobs and input history.
+    # Only the full composer feed hides them once a new authority is configured.
+    if capability_id is None and any(cap.get('runtime_image_digest') for cap in story):
+        result=[cap for cap in result if cap.get('mode')!='video' or cap.get('id') in {item['id'] for item in story}]
     return _finish(result)

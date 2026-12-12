@@ -115,8 +115,10 @@ output paths. It does not repair an unknown partial output or invoke a model.
 
 `models-v1.json` lists exact public model IDs/revisions/license records and
 known checkpoint digests. No weight or credential is in Git or an image
-release by policy. Current availability/access is rechecked at download time;
-LTX2.5 remains excluded because licensed access is unavailable.
+release by policy. Current availability/access is rechecked at download time.
+The historical `models-v1.json` release excludes LTX2.5. Licensed LTX access is
+now supplied for this deployment; the newer LTX2.5 and Wan2.2 TI2V prompt-video
+profiles use their separate [source-layer build and setup procedure](video-prompt-duration-setup.md).
 
 The versioned `public-model-metadata.release.json` includes 15 published metadata
 records. Twelve retain exact original public snapshot-manifest bytes; the three
@@ -129,7 +131,8 @@ The added FP8 metadata preserves its exact original 80 file records,
 `download --profile all` downloads all 15 profiles, including FP8. The stopped
 native template still mounts only the original 14 profiles and 334 files; FP8
 is stored separately and is not installed or activated by this metadata addon.
-LTX is excluded.
+LTX remains outside this historical metadata bundle; use the separate procedure
+above for its authorized components and the newer Wan TI2V snapshot.
 
 Maya code is fetched from its confirmed GitHub origin at the fixed commit;
 Maya/Mimi weights use Hugging Face. Maya's exact runtime inventories forbid

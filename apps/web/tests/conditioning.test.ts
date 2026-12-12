@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import type {Asset,Capability} from '../../../sdk/typescript';
-import {conditioningError,conditioningInput,emptyConditioning} from '../src/conditioning';
+import {conditioningError,conditioningInput,conditioningDescription,conditioningClipMilliseconds,emptyConditioning} from '../src/conditioning';
 const capability={conditioning:{target:'performer',reference_image:'required',master_audio:'required',performer_consent_required:true,model_conditions_on_audio:true}} as Capability;
 const source=(id:string,mime_type:string,project_id='project_a')=>({id,project_id,mime_type,state:'ready',technical:{duration_ms:10000}} as Asset);
 it('keeps normal routes free of conditioning or performer permission fields',()=>{expect(conditioningInput({} as Capability,{...emptyConditioning(),reference:'image',master:'audio',acceptedAt:new Date().toISOString()})).toEqual({});});
@@ -33,4 +33,31 @@ it('does not replace explicitly invalid technical duration with an otherwise val
  }
  const master={...generatedMaster(10000),technical:{duration_ms:6000}}as Asset;
  expect(conditioningError(audioDriven,{...emptyConditioning(),master:master.id,offset:1001},[master],'project_a')).toContain('five-second');
+});
+
+
+const story={mode:'video',parameters:{duration_seconds:{type:'integer',minimum:1,maximum:30,default:5}},limits:{master_clip_duration_parameter:'duration_seconds',master_max_duration_seconds:120,master_max_offset_ms:120000},conditioning:{target:'ltx25-story',reference_image:'optional',master_audio:'optional',performer_consent_required:false,model_conditions_on_audio:true}}as Capability;
+it('optional story sources allow text-only input and exclude hidden unsupported drafts',()=>{
+ const draft={...emptyConditioning()};expect(conditioningError(story,draft,[],'project_a',{duration_seconds:30})).toBe(null);expect(conditioningInput(story,draft)).toEqual({});
+ const hidden={...draft,reference:'old-image',master:'old-audio',subject:'old-subject',evidence:'old-evidence',acceptedAt:new Date().toISOString()};
+ const unsupported={...story,conditioning:{...story.conditioning,reference_image:'unsupported',master_audio:'unsupported'}}as Capability;
+ expect(conditioningInput(unsupported,hidden)).toEqual({});expect(conditioningError(unsupported,hidden,[],'project_a')).toBe(null);
+});
+it('optional story sources retain explicit roles and validate selected source permissions',()=>{
+ const assets=[source('image','image/png'),source('audio','audio/wav')],draft={...emptyConditioning(),reference:'image',master:'audio'};
+ expect(conditioningError(story,draft,assets,'project_a')).toBe(null);expect(conditioningInput(story,draft)).toEqual({reference_asset_id:'image',master_asset_id:'audio',master_offset_ms:0});
+ for(const change of[{reference:'missing'},{master:'missing'}])expect(conditioningError(story,{...draft,...change},assets,'project_a')).toContain('not available');
+ for(const patch of[{state:'deleted'},{project_id:'foreign'},{expires_at:'2000-01-01'}])expect(conditioningError(story,draft,[{...assets[0],...patch}as Asset,assets[1]],'project_a')).toContain('not available');
+ expect(conditioningInput(story,{...draft,acceptedAt:new Date().toISOString(),subject:'saved subject',evidence:'saved evidence'})).not.toHaveProperty('performer_consent');
+});
+it('master excerpt follows selected 1 through30 second duration and exact remaining bounds',()=>{
+ const master={...generatedMaster(40000)},draft={...emptyConditioning(),master:master.id,offset:10000};
+ for(const seconds of[1,5,12,30]){expect(conditioningClipMilliseconds(story,{duration_seconds:seconds})).toBe(seconds*1000);expect(conditioningError(story,draft,[master],'project_a',{duration_seconds:seconds})).toBe(null);}
+ expect(conditioningError(story,{...draft,offset:10001},[master],'project_a',{duration_seconds:30})).toContain('30-second');
+ for(const duration of[0,31,2.5,'30',Number.NaN,Number.POSITIVE_INFINITY])expect(conditioningError(story,draft,[master],'project_a',{duration_seconds:duration})).toContain('valid video duration');
+ expect(conditioningClipMilliseconds(audioDriven,{duration_seconds:30})).toBe(5000);
+});
+it('source descriptions distinguish native audio conditioning from final composition',()=>{
+ expect(conditioningDescription(story)).toContain('audio conditions the video');
+ expect(conditioningDescription({...story,conditioning:{...story.conditioning,model_conditions_on_audio:false}}as Capability)).toContain('final composition only');
 });

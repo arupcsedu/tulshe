@@ -204,13 +204,13 @@ export interface ConditioningRefs {
   reference?: ConditioningAssetRef;
   master?: ConditioningAssetRef;
   master_offset_ms?: number;
-  duration_ms?: 5000;
+  duration_ms?: number;
   references?: Array<PairConditioningAssetRef>;
 }
 export interface ConditioningRequirements {
   target: string;
-  reference_image: "required" | "unsupported";
-  master_audio: "required" | "editor-only" | "unsupported";
+  reference_image: "required" | "optional" | "unsupported";
+  master_audio: "required" | "optional" | "editor-only" | "unsupported";
   performer_consent_required: boolean;
   model_conditions_on_audio: boolean;
   adapter_digest?: string | null;
@@ -1237,7 +1237,7 @@ export interface SafetyAppealRequest {
 }
 export interface PreparationDescriptor {
   available: boolean;
-  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1" | "qwen38-27b-64k-bf16-v1" | "flux-klein-base-v1" | "acestep15-song-v1" | "kandinsky6-lite-video-v1" | "kandinsky6-native720-v1" | "wan22-performer-v1" | "ltx25-audio-v1";
+  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1" | "qwen38-27b-64k-bf16-v1" | "flux-klein-base-v1" | "acestep15-song-v1" | "kandinsky6-lite-video-v1" | "kandinsky6-native720-v1" | "wan22-performer-v1" | "ltx25-audio-v1" | "ltx25-story-v1" | "wan22-ti2v-story-v1";
   estimated_wait_seconds: number;
   max_wait_seconds: number;
 }
@@ -1249,7 +1249,7 @@ export interface ModelPreparation {
   schema_version: "1.0.0";
   id: string;
   workspace_id: string;
-  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer" | "video-ltx25-audio";
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer" | "video-ltx25-audio" | "video-ltx25" | "video-wan22";
   profile_id: string;
   state: "queued" | "preparing" | "ready" | "failed" | "uncertain" | "expired";
   created_at: string;
@@ -1260,7 +1260,7 @@ export interface ModelPreparation {
   credits_reserved: number;
 }
 export interface ModelPreparationCreate {
-  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer" | "video-ltx25-audio";
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer" | "video-ltx25-audio" | "video-ltx25" | "video-wan22";
 }
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;

@@ -10,7 +10,7 @@ def fail(*args, **kwargs):
     from .errors import fail as api_fail
     return api_fail(*args, **kwargs)
 
-VERSION = "routing_2026_12_v5"
+VERSION = "routing_2026_12_v6"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
 NATIVE_TEXT_PARTIAL_TERMS = "Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable."
@@ -28,7 +28,7 @@ ROUTES = {
     "song": {level: ["song-acestep15", "song-standard"] for level in ("simple", "standard", "advanced")},
     "speech": {level: ["speech-qwen3-06b", "speech-standard"] for level in ("simple", "standard", "advanced")},
     "effects": {level: ["effects-moss", "effects-standard"] for level in ("simple", "standard", "advanced")},
-    "video": {"simple": ["video-kandinsky6-lite", "video-draft"], "standard": ["video-kandinsky6-lite", "video-draft"], "advanced": ["video-kandinsky6-lite", "video-quality", "video-draft"]},
+    "video": {"simple": ["video-wan22", "video-ltx25", "video-kandinsky6-lite", "video-draft"], "standard": ["video-wan22", "video-ltx25", "video-kandinsky6-lite", "video-draft"], "advanced": ["video-ltx25", "video-wan22", "video-kandinsky6-lite", "video-quality", "video-draft"]},
     "research": {"simple": ["research-live-brief", "research-brief"], "standard": ["research-live-brief", "research-brief"], "advanced": ["research-live-deep", "research-live-brief", "research-deep", "research-brief"]},
 }
 
@@ -42,11 +42,16 @@ TASK_OUTPUTS = {"text": "text", "image": "image", "song": "audio", "speech": "au
 
 def _compatible(cap, task, difficulty):
     """Auto covers plain public tasks; reference, private and opt-in lanes stay explicit."""
+    policy=cap.get('conditioning')or{}
+    story=(task=='video'and cap.get('route')=='native-story-video'and cap.get('id')in{'video-ltx25','video-wan22'}
+           and policy.get('target')=={'video-ltx25':'ltx25-story','video-wan22':'wan22-ti2v'}.get(cap.get('id'))
+           and policy.get('reference_image')=='optional'and policy.get('master_audio')=='optional'
+           and policy.get('performer_consent_required')is False)
     return (not _external(cap) and cap.get("auto_eligible") is not False
             and MODE_TASKS.get(cap.get("mode")) == task
             and TASK_OUTPUTS[task] in cap.get("outputs", [TASK_OUTPUTS[task]] if _fixture(cap) else [])
             and "text" in cap.get("inputs", ["text"] if _fixture(cap) else [])
-            and not cap.get("conditioning") and not cap.get("supports_reference_images")
+            and (story or not cap.get("conditioning") and not cap.get("supports_reference_images"))
             and not cap.get("route", "").startswith(("trained-", "fixture-provider"))
             and cap.get("route") != "workspace-documents-readonly"
             and (task != "research" or difficulty == "advanced" or cap.get("mode") == "research_brief"))
@@ -134,7 +139,7 @@ def _auto_option(catalog, group, task, difficulty):
     elif task in {"song","video","effects"} and chosen.get("environment_profile")=="gpu-staging":
         reason = "Using the compatible pinned native media model."
         limitation = chosen.get("limitation") or "This native media profile has not completed quality/load qualification."
-        limitation += " Difficulty does not replace this native model or upgrade its measured resolution."
+        if chosen.get("route")!="native-story-video":limitation += " Difficulty does not replace this native model or upgrade its measured resolution."
     elif task in {"song","effects"}:
         reason = "The native audio model is unavailable; using the disclosed synthetic codec fixture."
         limitation = "This fixture does not generate requested music or lyrics; difficulty does not change its model."

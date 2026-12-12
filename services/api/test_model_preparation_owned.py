@@ -83,8 +83,8 @@ def profile(capability='text-qwen35-9b'):
         'physical_device': prep.DEVICES[capability], 'route': route,
         'pins': {'model_id': 'synthetic-' + key, 'release_id': 'synthetic-v1',
             'runtime_image_digest': 'sha256:' + SHA},
-        'cell': {'id': {'text':'a','image-pair':'b','research64k-bf16':'e','image':'1','music':'2','video':'3','video-native720':'4','wan':'9','ltx25':'d'}[key] * 64,
-            'image': 'sha256:' + SHA, 'fingerprint': {'text':'c','image-pair':'d','research64k-bf16':'f','image':'5','music':'6','video':'7','video-native720':'8','wan':'a','ltx25':'b'}[key] * 64}}
+        'cell': {'id': {'text':'a','image-pair':'b','research64k-bf16':'e','image':'1','music':'2','video':'3','video-native720':'4','wan':'9','ltx25':'d','story-ltx':'8','story-wan':'c'}[key] * 64,
+            'image': 'sha256:' + SHA, 'fingerprint': {'text':'c','image-pair':'d','research64k-bf16':'f','image':'5','music':'6','video':'7','video-native720':'8','wan':'a','ltx25':'b','story-ltx':'1','story-wan':'2'}[key] * 64}}
 
 
 def zero_generation_snapshot():
@@ -402,7 +402,7 @@ def test_owned_public64k_closed_database_allowlist_and_original_activation(cold)
 
 @pytest.mark.parametrize('capability,device',[
     ('image-flux-klein',0),('song-acestep15',4),
-    ('video-kandinsky6-lite',4),('video-kandinsky-native720',4),('video-wan22-performer',4),('video-ltx25-audio',4)])
+    ('video-kandinsky6-lite',4),('video-kandinsky-native720',4),('video-wan22-performer',4),('video-ltx25-audio',4),('video-ltx25',4),('video-wan22',4)])
 def test_owned_media_http_receipt_activation_and_device_specific_protection(cold,capability,device):
     original=cold.post(capability=capability)
     assert original.status_code==202

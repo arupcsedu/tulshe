@@ -31,6 +31,8 @@ def requirements(q):
     route=q['route'];mode=q['mode'];limits=q['limits'];params=q.get('parameters',{})
     if route=='native-conditioned-video'and q.get('conditioning',{}).get('target')=='ltx25-audio'and device!=4:
         fail(503,'capacity_unavailable','The accepted LTX profile is admitted only on physical GPU4.')
+    if route=='native-story-video'and(device!=4 or q.get('resource_pool_id')!='gpu-media'):
+        fail(503,'capacity_unavailable','The accepted native video profile requires physical GPU4 and the media pool.')
     tokens=0;gpu=0
     if route in {'trained-smollm-cpu','trained-private-smollm-cpu'}:pool='cpu-trained'
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
@@ -40,6 +42,7 @@ def requirements(q):
     elif route=='native-private-adapter':
         pool=q.get('resource_pool_id')
         if pool not in {'gpu-text','gpu-image','gpu-media'}:fail(503,'capacity_unavailable','This private model has no admitted GPU pool.')
+    elif route=='native-story-video':pool='gpu-media'
     elif route=='native-conditioned-video':
         pool=q.get('resource_pool_id','gpu-media')
         if pool not in {'gpu-media','gpu-image'}:fail(503,'capacity_unavailable','This conditioned worker has no approved physical device pool.')
@@ -69,7 +72,10 @@ def requirements(q):
         else:gpu=600000 if route=='native-conditioned-video' else 120000
     elif pool=='gpu-media':
         # Separate from the real output duration/frames and authoritative usage.
-        if route=='native-kandinsky-video-hd':
+        if route=='native-story-video':
+            from .story_video import accepted_execution_seconds
+            gpu=accepted_execution_seconds(q)*1000
+        elif route=='native-kandinsky-video-hd':
             from services.workers.media.native.video_hd import profile
             expected=profile(q['capability_id'])['execution_seconds']
             if type(limits.get('max_execution_seconds'))is not int or limits['max_execution_seconds']!=expected:

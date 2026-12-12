@@ -89,6 +89,18 @@ def tombstone(conn,workspace,ident):
             jobs.terminal(conn,workspace,job['id'],'cancelled',error={
                 'code':'image_pair_source_changed','message':'An original reference was withdrawn. The hold was released.'})
             conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
+        # Withdrawal is an authorized workspace action, independent of the
+        # current worker lease. Signal its original request before releasing
+        # the hold so the polling native client cancels and purges that attempt.
+        stories=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND payload->>'route'='native-story-video' "
+                             "AND state NOT IN ('completed','partial','failed','cancelled') "
+                             "AND (payload->'input'->>'reference_asset_id'=ANY(%s) OR payload->'input'->>'master_asset_id'=ANY(%s)) "
+                             "ORDER BY id FOR UPDATE",(workspace,ids,ids)).fetchall()
+        for job in stories:
+            conn.execute('UPDATE jobs SET cancel_requested=true WHERE id=%s',(job['id'],))
+            jobs.terminal(conn,workspace,job['id'],'cancelled',error={
+                'code':'story_source_changed','message':'An original video source was withdrawn. The hold was released.'})
+            conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))
     return rows
 
 def path_for(row):

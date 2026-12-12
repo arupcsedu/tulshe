@@ -62,6 +62,10 @@ def physical_device(payload, profile=None):
         if pool not in {'gpu-text','gpu-image','gpu-media'}:
             raise GPUProfileError('The private native profile requires an exact admitted device pool.')
         device=4 if pool=='gpu-media' else 0
+    elif route=='native-story-video':
+        if profile_name(profile)!=DEFAULT_PROFILE or payload.get('resource_pool_id')!='gpu-media':
+            raise GPUProfileError('Prompt video requires the two-A100 physical4 media pool.')
+        device=4
     elif route in MEDIA_ROUTES:
         device = 4
     elif route == 'native-conditioned-video':

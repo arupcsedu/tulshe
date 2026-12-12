@@ -67,7 +67,7 @@ test('native picker shows ready and approved cold specialized models without fix
  expect(await model.locator('option').evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value))).toEqual(['auto','text-qwen35-9b','text-qwen38-27b-64k-bf16']);
  await model.selectOption('text-qwen38-27b-64k-bf16');await expect(page.getByRole('button',{name:'Prepare model',exact:true})).toBeEnabled();
  await page.getByLabel('Creation type',{exact:true}).selectOption('video');expect(await model.locator('option').evaluateAll(options=>options.map(o=>(o as HTMLOptionElement).value))).toEqual(['auto','video-kandinsky-native720','video-wan22-performer']);
- await model.selectOption('video-wan22-performer');await expect(page.getByLabel('Reference image',{exact:true})).toBeVisible();await expect(page.getByLabel('Master audio',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Prepare model',exact:true})).toBeEnabled();expect(api.posts).toEqual([]);expect(api.unexpected).toEqual([]);
+ await model.selectOption('video-wan22-performer');await expect(page.getByLabel('Reference image',{exact:true})).toBeVisible();await expect(page.getByLabel('Master audio',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Prepare model',exact:true})).toHaveCount(0);await expect(page.getByRole('region',{name:'Creation studio'}).getByRole('button',{name:'Create',exact:true})).toBeDisabled();expect(api.posts).toEqual([]);expect(api.unexpected).toEqual([]);
 });
 
 test('a previous hidden fixture selection is preserved for recovery and cannot silently start fresh native work',async({page})=>{

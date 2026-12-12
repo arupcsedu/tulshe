@@ -22,25 +22,28 @@ PROFILES={'text-qwen35-9b':('qwen35-9b-plain-v1','text','native-vllm-text'),
           'video-kandinsky6-lite':('kandinsky6-lite-video-v1','video','native-kandinsky6-video'),
           'video-kandinsky-native720':('kandinsky6-native720-v1','video-native720','native-kandinsky-video-hd'),
           'video-wan22-performer':('wan22-performer-v1','wan','native-conditioned-video'),
-          'video-ltx25-audio':('ltx25-audio-v1','ltx25','native-conditioned-video')}
+          'video-ltx25-audio':('ltx25-audio-v1','ltx25','native-conditioned-video'),
+          'video-ltx25':('ltx25-story-v1','story-ltx','native-story-video'),
+          'video-wan22':('wan22-ti2v-story-v1','story-wan','native-story-video')}
 LONG_CAPABILITY='text-qwen38-27b-64k-bf16'
 WAN_CAPABILITY='video-wan22-performer'
 WAN_TARGET='wan22-performer'
 LTX_CAPABILITY='video-ltx25-audio'
 LTX_TARGET='ltx25-audio'
+STORY_CAPABILITIES=frozenset({'video-ltx25','video-wan22'})
 BASE_PROFILES=frozenset({'text-qwen35-9b','image-flux-klein-pair-edit'})
 OPTIONAL_FLAGS={LONG_CAPABILITY:'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED',
                 'image-flux-klein':'TULSHE_IMAGE_ENABLED','song-acestep15':'TULSHE_MUSIC_ENABLED',
                 'video-kandinsky6-lite':'TULSHE_VIDEO_ENABLED','video-kandinsky-native720':'TULSHE_VIDEO_HD_720_ENABLED',
-                WAN_CAPABILITY:'TULSHE_WAN_PREPARATION_ENABLED',LTX_CAPABILITY:'TULSHE_LTX_PREPARATION_ENABLED'}
-DEVICES={ident:4 if key in {'music','video','video-native720','wan','ltx25'} else 0 for ident,(_,key,_)in PROFILES.items()}
+                WAN_CAPABILITY:'TULSHE_WAN_PREPARATION_ENABLED',LTX_CAPABILITY:'TULSHE_LTX_PREPARATION_ENABLED','video-ltx25':'TULSHE_STORY_LTX_ENABLED','video-wan22':'TULSHE_STORY_WAN_ENABLED'}
+DEVICES={ident:4 if key in {'music','video','video-native720','wan','ltx25','story-ltx','story-wan'} else 0 for ident,(_,key,_)in PROFILES.items()}
 TERMINAL={'ready','failed','expired'}
 router=APIRouter()
 class PreparationCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
     capability_id:Literal['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16',
                           'image-flux-klein','song-acestep15','video-kandinsky6-lite','video-kandinsky-native720',
-                          'video-wan22-performer','video-ltx25-audio']
+                          'video-wan22-performer','video-ltx25-audio','video-ltx25','video-wan22']
 
 def operator_settings():
     value=strict(private_bytes(ROOT/'.data/runtime-env.json'))
@@ -59,7 +62,7 @@ def operator_binding():
           'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED','TULSHE_RESEARCH64K_BF16_RUNTIME_FILE','TULSHE_RESEARCH64K_BF16_TOKEN_FILE',
           'TULSHE_IMAGE_ENABLED','TULSHE_IMAGE_URL','TULSHE_IMAGE_TOKEN_FILE','TULSHE_MUSIC_ENABLED','TULSHE_MUSIC_URL',
           'TULSHE_VIDEO_ENABLED','TULSHE_VIDEO_URL','TULSHE_MEDIA_TOKEN_FILE','TULSHE_VIDEO_HD_720_ENABLED',
-          'TULSHE_VIDEO_HD_720_RUNTIME_FILE','TULSHE_WAN_PREPARATION_ENABLED','TULSHE_LTX_PREPARATION_ENABLED','TULSHE_CONDITIONED_RUNTIME_FILE',RATE_KEY)
+          'TULSHE_VIDEO_HD_720_RUNTIME_FILE','TULSHE_WAN_PREPARATION_ENABLED','TULSHE_LTX_PREPARATION_ENABLED','TULSHE_CONDITIONED_RUNTIME_FILE','TULSHE_STORY_LTX_ENABLED','TULSHE_STORY_WAN_ENABLED','TULSHE_STORY_VIDEO_RUNTIME_FILE',RATE_KEY)
     return digest({'database_url_sha256':hashlib.sha256(config.DATABASE_URL.encode()).hexdigest(),'data_root':str(config.DATA_ROOT),'gpu_profile':'two-a100',**{key:settings.get(key)for key in keys}})
 
 def requests_per_hour():
@@ -207,6 +210,30 @@ def ltx_configuration(settings):
     if installed_record('ltx25',4)['image']!=cfg['runtime_image_digest']:raise ValueError('installed_cell_changed')
     return cfg,secret
 
+def story_configuration(settings,capability_id):
+    """Exact stopped-cell authority; this performs no HTTP or model loading."""
+    from services.workers.media.native import story_video_spec as story
+    from services.workers.media.native.validation import MediaError
+    profile=story.profile(capability_id);flag=profile['flag']
+    if settings.get(flag)!='1'or os.getenv(flag)!='1':raise ValueError('model_disabled')
+    canonical=ROOT/'.data/story-video/runtime.json';runtime=os.getenv(story.RUNTIME_KEY)
+    if runtime!=str(canonical)or settings.get(story.RUNTIME_KEY)!=runtime:raise ValueError('story_authority_changed')
+    value=strict(private_bytes(canonical))
+    if type(value)is not dict or set(value)!={'schema_version','targets'}or value.get('schema_version')!='1.0.0'or type(value.get('targets'))is not dict:raise ValueError('story_authority_schema')
+    target=value['targets'].get(profile['target'])
+    if type(target)is not dict or target.get('enabled')is not True:raise ValueError('model_disabled')
+    folder=ROOT/'.data/story-video'/profile['engine'];token=folder/'service.token'
+    if target.get('token_file')!=str(token):raise ValueError('story_identity_changed')
+    secret=private_bytes(token,4096).decode('ascii').strip()
+    if not 32<=len(secret)<=4096 or any(not 33<=ord(c)<=126 for c in secret):raise ValueError('story_identity_changed')
+    try:cfg,configured_secret=story.configuration(capability_id,runtime_file=canonical)
+    except MediaError:raise ValueError('story_authority_unavailable')from None
+    if cfg!=target or configured_secret!=secret or cfg!=story.runtime_target(capability_id,cfg['runtime_image_digest'],str(token),enabled=True):raise ValueError('story_authority_changed')
+    launch=strict(private_bytes(folder/'profile.json'));expected=story.launch_profile(capability_id)
+    if type(launch)is not dict or set(launch)!=set(expected)or any(type(launch[k])is not type(v)or launch[k]!=v for k,v in expected.items()):raise ValueError('story_launch_authority_changed')
+    if installed_record(profile['controller_key'],4)['image']!=cfg['runtime_image_digest']:raise ValueError('installed_cell_changed')
+    return cfg,secret
+
 def runtime_profile(capability_id):
     """Cold configuration eligibility; never substitutes for live health."""
     if capability_id not in PROFILES:raise ValueError('unsupported_preparation')
@@ -235,6 +262,10 @@ def runtime_profile(capability_id):
         if os.getenv(flag)!='1'or settings.get(flag)!='1':raise ValueError('model_disabled')
         cfg,_=video_hd.configuration(capability_id)
         pins={k:cfg[k]for k in ('model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest','upstream_revision')}
+    elif capability_id in STORY_CAPABILITIES:
+        cfg,_=story_configuration(settings,capability_id)
+        pins={k:cfg[k]for k in ('model_id','release_id','checkpoint_digest','runtime_image_digest','upstream_revision','adapter_digest')}
+        pins['conditioning_adapter_digest']=cfg['adapter_digest']
     elif capability_id==WAN_CAPABILITY:
         cfg,_=wan_configuration(settings)
         pins={k:cfg[k]for k in ('model_id','release_id','checkpoint_digest','runtime_image_digest','upstream_revision')}
@@ -280,7 +311,7 @@ def public_pins(pins):
 
 def resolve(conn,workspace,capability_id):
     if not enabled():fail(503,'model_preparation_disabled','Model preparation is unavailable. No credits were reserved.')
-    if capability_id in {'video-kandinsky6-lite','video-kandinsky-native720',WAN_CAPABILITY,LTX_CAPABILITY}and workspace.get('plan')not in {'creator','pro','team','enterprise'}:
+    if capability_id in {'video-kandinsky6-lite','video-kandinsky-native720',WAN_CAPABILITY,LTX_CAPABILITY,*STORY_CAPABILITIES}and workspace.get('plan')not in {'creator','pro','team','enterprise'}:
         fail(403,'entitlement_required','A paid plan is required for this video model. No credits were reserved.')
     try:
         expected=runtime_profile(capability_id);value,inventory_sha=inventory(conn);profile=value['profiles'][capability_id]
@@ -305,7 +336,7 @@ def decorate(conn,workspace,feed):
         fields=public_pins(profile['pins'])
         if any(cap.get(k)is not None and cap[k]!=v for k,v in fields.items()):continue
         cap.update(fields)
-        cap['preparation']={'available':True,'profile_id':profile['profile_id'],'estimated_wait_seconds':600,'max_wait_seconds':900}
+        cap['preparation']={'available':True,'profile_id':profile['profile_id'],'estimated_wait_seconds':600,'max_wait_seconds':1800 if cap['id']in STORY_CAPABILITIES else 900}
     from . import routing
     result['routing']=routing.preview(result['capabilities'])
     return result
@@ -319,6 +350,15 @@ def live(profile,*,transport=None):
         from services.workers.image import pair_client,pair_catalog
         info=pair_client.status(_transport=transport);cap=pair_catalog.capability(1,health=info)
         return cap.get('available')is True and all(cap.get(k)==v for k,v in public_pins(profile['pins']).items())
+    if profile['controller_key']in {'story-ltx','story-wan'}:
+        import httpx
+        from services.workers.media.native import story_video_spec as story
+        try:
+            cfg,secret=story_configuration(operator_settings(),profile['capability_id'])
+            with httpx.Client(timeout=.75,trust_env=False,follow_redirects=False,transport=transport)as client:
+                response=client.get(cfg['base_url']+'/healthz',headers={'Authorization':'Bearer '+secret})
+            return response.status_code==200 and story.health_matches(response.json(),profile['capability_id'],cfg)
+        except (OSError,ValueError,TypeError,KeyError,httpx.HTTPError):return False
     if profile['controller_key']=='wan':
         import httpx
         from services.workers.media.native.conditioned import TARGETS
@@ -411,7 +451,11 @@ def accept(conn,workspace,user,body,key):
     if conn.execute("SELECT 1 FROM model_preparations WHERE workspace_id=%s AND state IN ('queued','preparing','uncertain') LIMIT 1",(workspace['id'],)).fetchone():fail(409,'model_preparation_pending','Recover the original model preparation before starting another.')
     if conn.execute("SELECT count(*) n FROM model_preparations WHERE state IN ('queued','preparing','uncertain')").fetchone()['n']>=MAX_PENDING:fail(429,'model_preparation_overloaded','Model preparation is busy. Retry later with this same key.',retry_after_seconds=5)
     if conn.execute("SELECT count(*) n FROM model_preparations WHERE workspace_id=%s AND created_at>now()-interval '1 hour'",(workspace['id'],)).fetchone()['n']>=requests_per_hour():fail(429,'model_preparation_rate_limited','The model preparation limit was reached. Try later.',retry_after_seconds=300)
-    row=conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'queued') RETURNING *",(uid('prepare'),workspace['id'],user['user_id'],key,request_hash,body['capability_id'],profile['profile_id'],profile_device(profile),inventory_sha,jsonb(profile))).fetchone()
+    values=(uid('prepare'),workspace['id'],user['user_id'],key,request_hash,body['capability_id'],profile['profile_id'],profile_device(profile),inventory_sha,jsonb(profile))
+    if body['capability_id']in STORY_CAPABILITIES:
+        row=conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state,expires_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'queued',now()+interval '30 minutes') RETURNING *",values).fetchone()
+    else:
+        row=conn.execute("INSERT INTO model_preparations(id,workspace_id,user_id,idempotency_key,request_hash,capability_id,profile_id,physical_device,inventory_sha256,profile,state) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'queued') RETURNING *",values).fetchone()
     audit(conn,workspace['id'],user['user_id'],'model.preparation_requested',row['id'],{'capability_id':profile['capability_id'],'inventory_sha256':inventory_sha})
     return public(row)
 
