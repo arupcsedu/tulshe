@@ -1,0 +1,208 @@
+{
+  "checks": {
+    "backend_cpu_passed": 154,
+    "contracts": {
+      "canonical_fixtures": 14,
+      "generated_clean": true,
+      "price_vectors": 4,
+      "schemas": 130,
+      "shared_snapshots": 157
+    },
+    "counts_overlap_not_unique_total": true,
+    "frontend_methods_passed": 141,
+    "harness_boundary_passed": 5,
+    "intercepted_app_cases_passed": 15,
+    "portable_owned_postgres_cleanup_confirmed": true,
+    "portable_owned_postgres_passed": 74,
+    "portable_owned_postgres_skipped": 0,
+    "production_web_build_passed": true,
+    "tested_activity_panel_axe_violations": 0
+  },
+  "client_date": "2026-12-11",
+  "deployment": {
+    "available_test_credits": 58610,
+    "fiat_events_added": 0,
+    "held_credits": 0,
+    "invariants_zero": 14,
+    "inventory_sha256": "0215cd081a260d89da978c219679d4404e10221b696a2052efdc5ad55302c606",
+    "latest_migration": "043_model_preparations_wan.sql",
+    "migrations_applied": 42,
+    "only_physical_devices": [
+      0,
+      4
+    ],
+    "private_runtime_or_credentials_published": false,
+    "restored_ready_defaults": {
+      "music": 4,
+      "text": 0
+    },
+    "runtime_sha256": "6072b3a70d82a95ea7896c53ed89fd272a860d534f13ab3822095002952403aa",
+    "services_healthy": 17,
+    "source_bound_preparation_profiles": 8
+  },
+  "github_ci_repair_or_watch_performed": false,
+  "main_web": {
+    "cases": {
+      "brief-v2": {
+        "activity_rows": 4,
+        "capability_id": "research-live-brief",
+        "charged_credits": 80,
+        "coverage": "partial",
+        "job_posts": 1,
+        "live_search": true,
+        "physical_devices": [
+          null
+        ],
+        "preparation_posts": 0,
+        "quote_posts": 1,
+        "result_sha256": "9fa8b506e3fd480875655bc113ba98c1aa9965404a617defeceb69a6bf4b4d6a",
+        "sources": 2,
+        "state": "partial",
+        "synthetic_corpus": false
+      },
+      "deep": {
+        "activity_rows": 4,
+        "capability_id": "research-live-deep",
+        "charged_credits": 350,
+        "coverage": "partial",
+        "job_posts": 1,
+        "live_search": true,
+        "physical_devices": [
+          null
+        ],
+        "preparation_posts": 0,
+        "quote_posts": 1,
+        "result_sha256": "b88bc9c1e06c722d37fbdc3c315dc4c70a64a0e16937696dbb8d39e71ec71b80",
+        "sources": 2,
+        "state": "partial",
+        "synthetic_corpus": false
+      },
+      "image": {
+        "activity_rows": 3,
+        "capability_id": "image-flux-klein",
+        "charged_credits": 20,
+        "job_posts": 1,
+        "media": {
+          "browser_decode_playback": true,
+          "bytes": 132391,
+          "mime": "image/png",
+          "sha256": "6f9171bbcc3b7b9f8aa7275f8e78f199f5865f322ef43607a3b5ee9dc2aa39b3"
+        },
+        "physical_devices": [
+          0
+        ],
+        "preparation_posts": 1,
+        "quote_posts": 1,
+        "result_sha256": "aadc9c13f15ab16360d5a5de0d898a1a3434eb6fbd423cacb469386bba2a2cfa",
+        "scene_planner_method": "rule-based-grounded-v1",
+        "scene_planner_model_calls": 0,
+        "state": "completed"
+      },
+      "song": {
+        "activity_rows": 3,
+        "capability_id": "song-acestep15",
+        "charged_credits": 50,
+        "job_posts": 1,
+        "media": {
+          "browser_decode_playback": true,
+          "bytes": 1920044,
+          "mime": "audio/wav",
+          "sha256": "d96a0199f452cbbae13c7f6647ac1045d1bccb3d3f6c2e89c8b06b69745c5887"
+        },
+        "physical_devices": [
+          4
+        ],
+        "preparation_posts": 0,
+        "quote_posts": 1,
+        "result_sha256": "5a28f64847c743a179748877bc2e06bd9ceacea699698f09a0534d86ffa9e191",
+        "scene_planner_method": "rule-based-grounded-v1",
+        "scene_planner_model_calls": 0,
+        "state": "completed"
+      },
+      "text": {
+        "activity_rows": 2,
+        "capability_id": "text-qwen35-9b",
+        "charged_credits": 20,
+        "job_posts": 1,
+        "original_reopened_without_generation": true,
+        "physical_devices": [
+          0
+        ],
+        "preparation_posts": 0,
+        "quote_posts": 1,
+        "result_sha256": "7fac419f08d3f4175b843e6169ec2230602fe6b83039a809c4b9bfd4bb935bc8",
+        "state": "completed",
+        "usage": {
+          "authoritative": true,
+          "cached_tokens": 0,
+          "input_tokens": 24,
+          "output_tokens": 7
+        }
+      },
+      "video": {
+        "activity_rows": 3,
+        "capability_id": "video-kandinsky6-lite",
+        "charged_credits": 225,
+        "job_posts": 1,
+        "media": {
+          "browser_decode_playback": true,
+          "bytes": 327046,
+          "mime": "video/mp4",
+          "sha256": "325d73441d4445f10a014be6adef893e2cc07f5465f1fd31a3bbb481302c1d20"
+        },
+        "physical_devices": [
+          4
+        ],
+        "preparation_posts": 1,
+        "quote_posts": 1,
+        "result_sha256": "881a2f3a9612f0146d2bfa11b60aaae8079c0f20a40e8f7cc70a14386ec95a99",
+        "scene_planner_method": "rule-based-grounded-v1",
+        "scene_planner_model_calls": 0,
+        "state": "completed"
+      }
+    },
+    "charged_test_credits": 745,
+    "media_full_cpu_decode": true,
+    "original_auto_creations": 6,
+    "original_job_posts": 6,
+    "original_quote_posts": 6,
+    "redispatched_original_jobs": 0,
+    "research_text_reopen_reload_and_sse_replay": true
+  },
+  "passed": true,
+  "preserved_observations": [
+    "Initial disposable suite:170pass/1export-fixture failure from mismatched active scanner policy. Fixed fixture; production safety unchanged; final portable74pass.",
+    "Initial research locator checked a hidden details paragraph;0quote/job/preparation posts. Visible data terms checked in passing case.",
+    "Initial text verifier expected3roles; actual native job completed with2roles. Same original job reopened/reloaded, no generation replay.",
+    "Initial WAN browser wait used5seconds while catalog loaded;0preparation/job/quote posts. Passing cold preparation used30second initial wait.",
+    "Read-only baseline wrong table and absent host ffprobe PATH refusals retained; corrected metadata query and pinned bundled FFmpeg used."
+  ],
+  "private_evidence_content_published": false,
+  "remaining_dependencies": [
+    "LTX2.5: no approved local weights/configuration/credential profile found in inspected deployment and standard HF caches. Approved licensed assets/access and compatible reviewed runtime are needed.",
+    "WAN full40-step generation and human quality/lip-sync qualification are separate; this campaign proves only explicit cold preparation/health and required-input gating.",
+    "Media planning is rule-based with0model calls. It does not inspect uploaded media or provide semantic scene understanding.",
+    "Independent research/media/Bengali/lip-sync/screen-reader human acceptance and previous external provisioning gates remain separate."
+  ],
+  "schema_version": "research-agent-activity-verification-v1",
+  "scope": "Working live Research Auto; bounded public agent action summaries; grounded rule-based media planning; native picker simplification; explicit installed WAN preparation. This is functional development verification, not production or human quality qualification.",
+  "source_map": "source-map.json",
+  "wan": {
+    "auto_eligible": false,
+    "capability_id": "video-wan22-performer",
+    "cold_browser_preparation_passed": true,
+    "create_disabled_without_required_inputs": true,
+    "credits_reserved": 0,
+    "credits_spent": 0,
+    "fresh_exact_health": true,
+    "full_native_generation_verified_by_this_campaign": false,
+    "job_posts": 0,
+    "physical_devices": [
+      4
+    ],
+    "profile_id": "wan22-performer-v1",
+    "qualified": false,
+    "quote_posts": 0,
+    "reference_master_consent_fields_visible": true
+  }
+}

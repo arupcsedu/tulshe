@@ -690,6 +690,7 @@ public struct Capabilities: Codable, Sendable {
     public let `schema_version`: String
     public let `catalog_version`: String?
     public let `price_version`: String?
+    public let `deployment_profile`: String?
     public let `capabilities`: [Capability]
     public let `routing`: RoutingPreview?
     public let `uploads`: UploadPolicy?
@@ -699,6 +700,7 @@ extension Capabilities {
         case `schema_version`
         case `catalog_version`
         case `price_version`
+        case `deployment_profile`
         case `capabilities`
         case `routing`
         case `uploads`
@@ -708,6 +710,7 @@ extension Capabilities {
         self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
         self.`catalog_version` = try c.decodeIfPresent(String.self, forKey: .`catalog_version`)
         self.`price_version` = try c.decodeIfPresent(String.self, forKey: .`price_version`)
+        self.`deployment_profile` = try c.decodeIfPresent(String.self, forKey: .`deployment_profile`)
         self.`capabilities` = try c.decode([Capability].self, forKey: .`capabilities`)
         self.`routing` = try c.decodeIfPresent(RoutingPreview.self, forKey: .`routing`)
         self.`uploads` = try c.decodeIfPresent(UploadPolicy.self, forKey: .`uploads`)
@@ -717,6 +720,7 @@ extension Capabilities {
         try c.encode(self.`schema_version`, forKey: .`schema_version`)
         try c.encodeIfPresent(self.`catalog_version`, forKey: .`catalog_version`)
         try c.encodeIfPresent(self.`price_version`, forKey: .`price_version`)
+        try c.encodeIfPresent(self.`deployment_profile`, forKey: .`deployment_profile`)
         try c.encode(self.`capabilities`, forKey: .`capabilities`)
         try c.encodeIfPresent(self.`routing`, forKey: .`routing`)
         try c.encodeIfPresent(self.`uploads`, forKey: .`uploads`)
@@ -2085,7 +2089,56 @@ extension JobResult {
         try c.encodeIfPresent(self.`tool_result`, forKey: .`tool_result`)
     }
 }
+public struct JobActivity: Codable, Sendable {
+    public let `id`: String
+    public let `sequence`: Int64
+    public let `agent`: String
+    public let `label`: String
+    public let `status`: String
+    public let `summary`: String
+    public let `tool_name`: String?
+    public let `source_ids`: [String]?
+    public let `decision_summary`: String?
+}
+extension JobActivity {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `sequence`
+        case `agent`
+        case `label`
+        case `status`
+        case `summary`
+        case `tool_name`
+        case `source_ids`
+        case `decision_summary`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`sequence` = try c.decode(Int64.self, forKey: .`sequence`)
+        self.`agent` = try c.decode(String.self, forKey: .`agent`)
+        self.`label` = try c.decode(String.self, forKey: .`label`)
+        self.`status` = try c.decode(String.self, forKey: .`status`)
+        self.`summary` = try c.decode(String.self, forKey: .`summary`)
+        self.`tool_name` = try c.decodeIfPresent(String.self, forKey: .`tool_name`)
+        self.`source_ids` = try c.decodeIfPresent([String].self, forKey: .`source_ids`)
+        self.`decision_summary` = try c.decodeIfPresent(String.self, forKey: .`decision_summary`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`sequence`, forKey: .`sequence`)
+        try c.encode(self.`agent`, forKey: .`agent`)
+        try c.encode(self.`label`, forKey: .`label`)
+        try c.encode(self.`status`, forKey: .`status`)
+        try c.encode(self.`summary`, forKey: .`summary`)
+        try c.encodeIfPresent(self.`tool_name`, forKey: .`tool_name`)
+        try c.encodeIfPresent(self.`source_ids`, forKey: .`source_ids`)
+        try c.encodeIfPresent(self.`decision_summary`, forKey: .`decision_summary`)
+    }
+}
 public struct Job: Codable, Sendable {
+    public let `agent_activity`: [JobActivity]?
     public let `conditioning`: ConditioningRequirements?
     public let `conditioning_refs`: ConditioningRefs?
     public let `conditioning_adapter_digest`: String?
@@ -2122,6 +2175,7 @@ public struct Job: Codable, Sendable {
 }
 extension Job {
     private enum CodingKeys: String, CodingKey {
+        case `agent_activity`
         case `conditioning`
         case `conditioning_refs`
         case `conditioning_adapter_digest`
@@ -2158,6 +2212,7 @@ extension Job {
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`agent_activity` = try c.decodeIfPresent([JobActivity].self, forKey: .`agent_activity`)
         self.`conditioning` = try c.decodeIfPresent(ConditioningRequirements.self, forKey: .`conditioning`)
         self.`conditioning_refs` = try c.decodeIfPresent(ConditioningRefs.self, forKey: .`conditioning_refs`)
         self.`conditioning_adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`conditioning_adapter_digest`)
@@ -2194,6 +2249,7 @@ extension Job {
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`agent_activity`, forKey: .`agent_activity`)
         try c.encodeIfPresent(self.`conditioning`, forKey: .`conditioning`)
         try c.encodeIfPresent(self.`conditioning_refs`, forKey: .`conditioning_refs`)
         try c.encodeIfPresent(self.`conditioning_adapter_digest`, forKey: .`conditioning_adapter_digest`)
@@ -3302,6 +3358,7 @@ extension ProjectHistoryEntry {
     }
 }
 public struct ExportedJob: Codable, Sendable {
+    public let `agent_activity`: [JobActivity]?
     public let `conditioning`: ConditioningRequirements?
     public let `conditioning_refs`: ConditioningRefs?
     public let `conditioning_adapter_digest`: String?
@@ -3335,6 +3392,7 @@ public struct ExportedJob: Codable, Sendable {
 }
 extension ExportedJob {
     private enum CodingKeys: String, CodingKey {
+        case `agent_activity`
         case `conditioning`
         case `conditioning_refs`
         case `conditioning_adapter_digest`
@@ -3368,6 +3426,7 @@ extension ExportedJob {
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`agent_activity` = try c.decodeIfPresent([JobActivity].self, forKey: .`agent_activity`)
         self.`conditioning` = try c.decodeIfPresent(ConditioningRequirements.self, forKey: .`conditioning`)
         self.`conditioning_refs` = try c.decodeIfPresent(ConditioningRefs.self, forKey: .`conditioning_refs`)
         self.`conditioning_adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`conditioning_adapter_digest`)
@@ -3401,6 +3460,7 @@ extension ExportedJob {
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(self.`agent_activity`, forKey: .`agent_activity`)
         try c.encodeIfPresent(self.`conditioning`, forKey: .`conditioning`)
         try c.encodeIfPresent(self.`conditioning_refs`, forKey: .`conditioning_refs`)
         try c.encodeIfPresent(self.`conditioning_adapter_digest`, forKey: .`conditioning_adapter_digest`)

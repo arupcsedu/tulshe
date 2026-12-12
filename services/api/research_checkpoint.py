@@ -1,6 +1,6 @@
 """Fenced, cross-host intent and encrypted checkpoints for bounded model stages."""
 import json,re
-from . import config,crypto,jobs
+from . import config,crypto,jobs,activity
 from .db import transaction,jsonb,digest
 
 class StageUncertain(RuntimeError):code='STAGE_UNCERTAIN'
@@ -32,6 +32,8 @@ def callbacks(job):
             count=conn.execute('SELECT count(*) n FROM research_stages WHERE job_id=%s',(job['id'],)).fetchone()['n']
             if count>=job['payload']['limits'].get('max_model_calls',2):raise StageUncertain('The immutable model-call budget is exhausted')
             conn.execute("INSERT INTO research_stages(job_id,stage_id,workspace_id,request_hash,pins,state) VALUES(%s,%s,%s,%s,%s,'dispatching')",(job['id'],stage,job['workspace_id'],request_hash,jsonb(pins)))
+            activity.emit(conn,job['id'],activity.row('research-model-'+stage,'Research model',stage.capitalize()+' the research report','running',
+                'The accepted model stage has a durable dispatch intent. Its private reasoning is not part of this activity record.',tool_name='accepted-research-model'))
             return {'state':'new'}
     def result(stage,request_hash,pins,value,usage):
         validate(stage,request_hash,pins)
@@ -49,6 +51,8 @@ def callbacks(job):
                 return
             sealed=crypto.seal_json(value,context='research-stage:'+job['workspace_id']+':'+job['id']+':'+stage)
             conn.execute("UPDATE research_stages SET state='completed',result_ciphertext=%s,usage=%s,updated_at=now() WHERE job_id=%s AND stage_id=%s",(jsonb(sealed),jsonb(usage),job['id'],stage))
+            activity.emit(conn,job['id'],activity.row('research-model-'+stage,'Research model',stage.capitalize()+' the research report','completed',
+                f'The accepted {stage} stage completed with {usage["input_tokens"]} input and {usage["output_tokens"]} output tokens.',tool_name='accepted-research-model'))
     return intent,result
 
 def tool_budget(job):
@@ -68,6 +72,9 @@ def tool_budget(job):
             if current['state'] in config.TERMINAL or current['cancel_requested']:raise InterruptedError('Research was cancelled before the next tool attempt')
             conn.execute('INSERT INTO research_tool_budgets(job_id,workspace_id,kind,ceiling) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING',(job['id'],job['workspace_id'],kind,ceilings[kind]))
             updated=conn.execute('UPDATE research_tool_budgets SET used=used+%s WHERE job_id=%s AND kind=%s AND used+%s<=ceiling RETURNING used',(units,job['id'],kind,units)).fetchone()
+            if updated:
+                activity.emit(conn,job['id'],activity.row('research-tool-'+kind,'Evidence retriever','Reserve '+kind.replace('_',' ')+' budget','running',
+                    f'Reserved {updated["used"]} of {ceilings[kind]} accepted {kind.replace("_"," ")} units before the next tool attempt. Reservation is not a claim of successful retrieval.',tool_name=kind))
             return bool(updated)
     return reserve
 

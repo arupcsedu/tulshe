@@ -88,20 +88,53 @@ def test_native_installation_never_silently_uses_successful_codec_fixtures(monke
 
 
 def test_brief_does_not_upgrade_or_bypass_an_explicit_research_egress_gate():
-    deep=cap('research-live-deep','deep_research')
+    deep=cap('research-live-deep','deep_research',auto_eligible=False)
     gated=cap('research-live-brief','research_brief',auto_eligible=False)
+    deep['route']=gated['route']='wikipedia-readonly'
     with pytest.raises(HTTPException):routing.resolve([deep,gated],request('research'))
     with pytest.raises(HTTPException):routing.resolve([deep,gated],request('research',difficulty='advanced'))
 
 
-def test_research_auto_keeps_disclosed_private_corpus_even_with_live_sources_and_native_profile():
+def test_research_auto_uses_disclosed_wikipedia_and_keeps_curated_or_model_lanes_explicit():
     frozen=cap('research-brief','research_brief');frozen.update(route='fixture-sglang',environment_profile='cpu-dev')
     live=cap('research-live-brief','research_brief');live['route']='wikipedia-readonly'
     web=cap('research-web-brief','research_brief');web['route']='approved-web-readonly'
     primary=cap('research-primary-brief','research_brief');primary['route']='approved-web-readonly'
     chosen,metadata=routing.resolve([live,web,primary,frozen],request('research'))
-    assert chosen==frozen and 'frozen' in metadata['reason']
+    assert chosen==live and 'English Wikipedia' in metadata['reason']
+    assert 'question is sent to English Wikipedia' in metadata['limitation']
+    assert 'no arbitrary-web search' in metadata['limitation']
     assert routing.resolve([live,web,primary,frozen],dict(capability_id=web['id']))[0]==web
+
+
+def test_research_auto_refuses_fictional_or_curated_fallback_when_live_profile_is_unavailable():
+    frozen=cap('research-brief','research_brief');frozen.update(route='fixture-sglang',environment_profile='cpu-dev')
+    primary=cap('research-primary-brief','research_brief');primary['route']='approved-web-readonly'
+    live=cap('research-live-brief','research_brief',ready=False);live['route']='wikipedia-readonly'
+    for rows in ([frozen,primary],[frozen,primary,live]):
+        with pytest.raises(HTTPException)as error:routing.resolve(rows,request('research'))
+        assert error.value.status_code==503
+    assert routing.resolve([primary],{'capability_id':primary['id']})[0]==primary
+
+
+def test_research_difficulty_matches_same_visible_live_scope_and_free_plan_brief_fallback():
+    from services.research.registry import capabilities
+    for plan in ('free','creator'):
+        rows=capabilities(plan,30,enabled=True)
+        for difficulty in ('simple','standard','advanced'):
+            chosen,metadata=routing.resolve(rows,request('research',difficulty=difficulty))
+            expected='research-live-deep'if difficulty=='advanced'and plan!='free'else'research-live-brief'
+            assert chosen['id']==expected and chosen['route']=='wikipedia-readonly'
+            preview=next(r for r in routing.preview(rows)['auto_routes']if r['task_type']=='research'and r['difficulty']==difficulty)
+            assert preview['capability_id']==chosen['id']and preview['reason']==metadata['reason']and preview['limitation']==metadata['limitation']
+            assert 'English Wikipedia' in chosen['data_handling_terms']and chosen['qualified']is False
+            if difficulty=='advanced'and plan=='free':assert 'Brief limits' in metadata['limitation']
+
+
+def test_standard_live_research_never_silently_upgrades_to_deep():
+    from services.research.registry import capabilities
+    deep=capabilities('creator',30,enabled=True)[1]
+    with pytest.raises(HTTPException):routing.resolve([deep],request('research'))
 
 
 def test_preview_and_resolution_freeze_the_same_exact_task_and_model():

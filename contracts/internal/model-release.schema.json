@@ -1436,6 +1436,13 @@
           "catalog_version": {
             "type": "string"
           },
+          "deployment_profile": {
+            "enum": [
+              "two-a100",
+              "legacy-four-a100"
+            ],
+            "type": "string"
+          },
           "price_version": {
             "type": "string"
           },
@@ -3084,6 +3091,13 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "agent_activity": {
+            "items": {
+              "$ref": "#/components/schemas/JobActivity"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
           "cancel_requested": {
             "type": "boolean"
           },
@@ -3855,6 +3869,13 @@
           }
         ],
         "properties": {
+          "agent_activity": {
+            "items": {
+              "$ref": "#/components/schemas/JobActivity"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
           "cancel_requested": {
             "type": "boolean"
           },
@@ -4029,6 +4050,72 @@
         ],
         "type": "object"
       },
+      "JobActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "decision_summary": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sequence": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "source_ids": {
+            "items": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tool_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "agent",
+          "label",
+          "status",
+          "summary"
+        ],
+        "type": "object"
+      },
       "JobCreate": {
         "additionalProperties": true,
         "properties": {
@@ -4164,6 +4251,36 @@
       },
       "JobEvent": {
         "additionalProperties": true,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "activity"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "activity": {
+                      "$ref": "#/components/schemas/JobActivity"
+                    }
+                  },
+                  "required": [
+                    "activity"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -4171,6 +4288,12 @@
           },
           "data": {
             "additionalProperties": true,
+            "properties": {
+              "activity": {
+                "$ref": "#/components/schemas/JobActivity"
+              }
+            },
+            "required": [],
             "type": "object"
           },
           "id": {
@@ -4192,7 +4315,8 @@
               "result",
               "error",
               "snapshot",
-              "terminal"
+              "terminal",
+              "activity"
             ],
             "type": "string"
           }
@@ -4429,7 +4553,8 @@
               "image-flux-klein",
               "song-acestep15",
               "video-kandinsky6-lite",
-              "video-kandinsky-native720"
+              "video-kandinsky-native720",
+              "video-wan22-performer"
             ],
             "type": "string"
           },
@@ -4524,7 +4649,8 @@
               "image-flux-klein",
               "song-acestep15",
               "video-kandinsky6-lite",
-              "video-kandinsky-native720"
+              "video-kandinsky-native720",
+              "video-wan22-performer"
             ],
             "type": "string"
           }
@@ -4856,7 +4982,8 @@
               "flux-klein-base-v1",
               "acestep15-song-v1",
               "kandinsky6-lite-video-v1",
-              "kandinsky6-native720-v1"
+              "kandinsky6-native720-v1",
+              "wan22-performer-v1"
             ],
             "type": "string"
           }

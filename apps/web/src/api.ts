@@ -96,11 +96,12 @@ export const api={
   exportAccount:()=>request<unknown>('/v1/account/export'),
   deleteAccount:()=>request<void>('/v1/account',{method:'DELETE'}),
 };
-export async function streamJob(id:string,cursor:string,onEvent:(event:JobEvent)=>void,signal:AbortSignal):Promise<void>{
+export async function streamJob(id:string,cursor:string,onEvent:(event:JobEvent)=>void,signal:AbortSignal,onOpen=()=>{}):Promise<void>{
   const headers=new Headers({'X-Workspace-ID':workspaceID});if(cursor)headers.set('Last-Event-ID',String(cursor));
   const response=await fetch(`${API}/v1/jobs/${encodeURIComponent(id)}/events`,{credentials:'include',cache:'no-store',headers,signal});
   if(!response.ok)throw new APIError(response.status,'stream_unavailable','Live updates paused. Recovering from job status.');
   if(!response.body)throw new Error('Streaming is unavailable.');
+  onOpen();
   const reader=response.body.getReader();const decoder=new TextDecoder();let buffer='';
-  try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});buffer=buffer.replace(/\r\n/g,'\n');let split:number;while((split=buffer.indexOf('\n\n'))!==-1){const event=parseSSE(buffer.slice(0,split));buffer=buffer.slice(split+2);if(event)onEvent(event);}}}finally{reader.releaseLock();}
+  try{while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});if(buffer.length>1048576)throw new Error('Live update is too large. Recovering from job status.');buffer=buffer.replace(/\r\n/g,'\n');let split:number;while((split=buffer.indexOf('\n\n'))!==-1){const event=parseSSE(buffer.slice(0,split));buffer=buffer.slice(split+2);if(event)onEvent(event);}}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
 }

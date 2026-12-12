@@ -28,8 +28,11 @@ the reported unusable responses and media options.
 - Runtime and public checkpoint-revision field names are normalized before
   preparation/quote pin comparisons. Actual readiness and immutable image/model
   checks remain required.
-- Research Auto retains its disclosed frozen-corpus policy. Explicit approved
-  live-source and workspace-document paths retain their existing boundaries.
+- That campaign retained the then-current frozen-corpus Research Auto policy.
+  The later explicit user request supersedes it: ordinary Auto now selects the
+  disclosed live Wikipedia profile. See [ADR0028](decisions/0028-live-research-auto.md)
+  and the [research/activity follow-up](research-agent-activity-20261211.md).
+  The original campaign's recorded routes and evidence remain unchanged.
 
 Preparation reserves/spends zero credits. Existing admission, cancellation,
 idempotency, safety, source access and settlement checks remain in force. The

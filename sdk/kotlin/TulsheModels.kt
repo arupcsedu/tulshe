@@ -190,6 +190,7 @@ data class Capabilities(
     val `schema_version`: String,
     val `catalog_version`: String? = null,
     val `price_version`: String? = null,
+    val `deployment_profile`: String? = null,
     val `capabilities`: List<Capability>,
     val `routing`: RoutingPreview? = null,
     val `uploads`: UploadPolicy? = null,
@@ -531,7 +532,20 @@ data class JobResult(
     val `tool_result`: CalculatorToolResult? = null,
 )
 @Serializable
+data class JobActivity(
+    val `id`: String,
+    val `sequence`: Long,
+    val `agent`: String,
+    val `label`: String,
+    val `status`: String,
+    val `summary`: String,
+    val `tool_name`: String? = null,
+    val `source_ids`: List<String>? = null,
+    val `decision_summary`: String? = null,
+)
+@Serializable
 data class Job(
+    val `agent_activity`: List<JobActivity>? = null,
     val `conditioning`: ConditioningRequirements? = null,
     val `conditioning_refs`: ConditioningRefs? = null,
     val `conditioning_adapter_digest`: String? = null,
@@ -836,6 +850,7 @@ data class ProjectHistoryEntry(
 )
 @Serializable
 data class ExportedJob(
+    val `agent_activity`: List<JobActivity>? = null,
     val `conditioning`: ConditioningRequirements? = null,
     val `conditioning_refs`: ConditioningRefs? = null,
     val `conditioning_adapter_digest`: String? = null,

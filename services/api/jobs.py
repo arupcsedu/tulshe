@@ -74,8 +74,12 @@ def public_job(row,*,conn=None):
     if quote.get('text_profile_sha256') is not None:result['text_profile_sha256']=quote['text_profile_sha256']
     if quote.get('document_source_expires_at'):result['document_source_expires_at']=quote['document_source_expires_at']
     result["event_cursor"]=f"{row['id']}:{row['event_cursor']}"
+    from . import activity
+    result['agent_activity']=[]
+    activity_allowed=activity.visible(row)
     from .retention import expired
     if quote.get('content_removed') or expired(row):
+        activity_allowed=False
         result.update(result=None,output_text='',error={'code':'job_content_expired','message':'Hosted job content has expired. Charge history remains available.'})
     elif fixed_tools.selected(quote) and row['state']!='completed':
         result.update(result=None,output_text='')
@@ -85,15 +89,18 @@ def public_job(row,*,conn=None):
             result['error']={'code':'text_profile_withdrawn','message':'The accepted text profile is no longer eligible. Pending output is unavailable.'}
     from . import document_lifecycle
     if document_lifecycle.selected(quote) and (conn is None or not document_lifecycle.live(conn,quote)):
+        activity_allowed=False
         result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'A referenced workspace document is no longer available. Charge history remains visible.'})
     if conn:
         from .operations import control
         from .rights import withdrawn
         if withdrawn(conn,quote) or control(conn,quote,accepted=True):
+            activity_allowed=False
             result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'This output is unavailable because its model or source eligibility changed. Your charge history remains visible.'})
         elif not quote.get('content_removed') and not expired(row) and row['state'] in {'processing','validating'} and quote.get('conditioning',{}).get('target')=='wan22-performer':
             progress=last_progress(conn,row['id'])
             if progress is not None:result['progress']=progress
+        if activity_allowed:result['agent_activity']=activity.snapshot(conn,row['id'])
     return result
 
 def last_progress(conn,ident):
@@ -105,8 +112,13 @@ def last_progress(conn,ident):
     return value if type(done)is int and type(total)is int and 0<=done<=total and 1<=total<=1000000 else None
 
 def emit(conn,job_id,event_type,data):
+    if event_type=='activity':
+        from . import activity
+        if not isinstance(data,dict) or set(data)!={'activity'}:raise ValueError('Invalid activity event')
+        activity.validate(data['activity'],sequence=1)
     row=conn.execute("UPDATE jobs SET event_cursor=event_cursor+1,updated_at=now() WHERE id=%s RETURNING event_cursor",(job_id,)).fetchone()
     seq=row["event_cursor"]
+    if event_type=='activity':data={'activity':activity.validate(data['activity'],sequence=seq)}
     conn.execute("INSERT INTO job_events(job_id,sequence,type,data) VALUES(%s,%s,%s,%s)",(job_id,seq,event_type,jsonb(data)))
     return f"{job_id}:{seq}"
 

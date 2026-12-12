@@ -19,6 +19,8 @@ class RoutingTests(unittest.TestCase):
         for plan in ("free","creator","pro","team","enterprise"):
             payload=catalog.capabilities(plan)
             self.assertEqual(payload["price_version"],config.PRICE_VERSION)
+            from services.workers.gpu_policy import profile_name
+            self.assertEqual(payload['deployment_profile'],profile_name())
             self.assertEqual(len(payload["routing"]["auto_routes"]),21)
             self.assertEqual([level["id"] for level in payload["routing"]["difficulty_levels"]],["simple","standard","advanced"])
             for cap in payload["capabilities"]:
@@ -113,4 +115,30 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(quote["routing"]["difficulty"],"advanced")
         self.assertEqual(quote["cancel_terms"],catalog.capabilities("creator")["capabilities"][0]["cancel_terms"])
         self.assertEqual(len([sql for sql in conn.statements if not sql.startswith("SELECT * FROM operations_controls")]),2)
+
+    def test_live_auto_quote_keeps_preview_destination_and_disclosed_source_terms(self):
+        from services.research.registry import capabilities as live_capabilities
+        rows=live_capabilities('creator',30,enabled=True)
+        feed={'capabilities':rows,'routing':routing.preview(rows)}
+        class Query:
+            def __init__(self,value=None):self.value=value
+            def fetchone(self):return self.value
+        class Connection:
+            def __init__(self):self.statements=[]
+            def execute(self,sql,parameters):
+                self.statements.append(sql)
+                if sql.startswith('SELECT * FROM projects'):return Query({'id':'project_fixture'})
+                if sql.startswith('SELECT * FROM operations_controls')or sql.startswith('INSERT INTO quotes'):return Query()
+                raise AssertionError('Live Auto quote must not submit generation, hold credits or call sources')
+        conn=Connection();body={**self.request('research','standard'),'project_id':'project_fixture','input':{'prompt':'How is sunlight converted to electricity?'},'parameters':{}}
+        with patch.dict('os.environ',{'TULSHE_GPU_PROFILE':'two-a100'}),patch.object(jobs,'capabilities',return_value=feed),patch.object(jobs.billing,'credits',return_value={'allowance_credits':4000}),patch('services.api.safety.check_input',return_value=SimpleNamespace(status='allow')):
+            accepted=jobs.quote(conn,{'id':'workspace_alpha','plan':'creator'},{'user_id':'user_alice'},body)
+        visible=next(row for row in feed['routing']['auto_routes']if row['task_type']=='research'and row['difficulty']=='standard')
+        self.assertEqual(accepted['capability_id'],visible['capability_id'])
+        self.assertEqual(accepted['route'],'wikipedia-readonly')
+        self.assertEqual(accepted['data_handling_terms'],rows[0]['data_handling_terms'])
+        self.assertEqual(accepted['routing']['reason'],visible['reason'])
+        self.assertEqual(accepted['routing']['limitation'],visible['limitation'])
+        self.assertEqual(accepted['max_credits'],80)
+        self.assertFalse(any('INSERT INTO jobs'in q or 'reservations'in q or 'postings'in q for q in conn.statements))
 if __name__=="__main__":unittest.main()

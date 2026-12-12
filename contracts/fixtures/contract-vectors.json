@@ -153,7 +153,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -230,7 +230,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -329,7 +329,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "text_profile_sha256": 8,
         "workspace_id": "workspace_alpha"
@@ -502,7 +502,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -545,7 +545,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -640,7 +640,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -683,7 +683,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3224,7 +3224,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "simple",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -3233,7 +3233,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "standard",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -3242,7 +3242,7 @@
               "available": true,
               "capability_id": "research-deep",
               "difficulty": "advanced",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -3294,7 +3294,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -3384,7 +3384,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3461,7 +3461,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3517,7 +3517,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3553,7 +3553,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "queued",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3591,7 +3591,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3629,7 +3629,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "validating",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3670,7 +3670,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3711,7 +3711,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3752,7 +3752,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "failed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3790,7 +3790,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "cancelled",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3828,7 +3828,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3878,7 +3878,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3924,7 +3924,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3970,7 +3970,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4013,7 +4013,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4055,7 +4055,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4237,7 +4237,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "runtime_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "workspace_id": "workspace_creator",
@@ -4328,7 +4328,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -4413,7 +4413,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -4466,7 +4466,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4518,7 +4518,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4571,7 +4571,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4846,7 +4846,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4889,7 +4889,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4932,7 +4932,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -5559,7 +5559,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -5751,7 +5751,7 @@
           "reason": "Using selected workspace text files.",
           "selection": "explicit",
           "task_type": "research",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -5886,7 +5886,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -5990,7 +5990,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -6043,7 +6043,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -8576,7 +8576,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "simple",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -8585,7 +8585,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "standard",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -8594,7 +8594,7 @@
               "available": true,
               "capability_id": "research-deep",
               "difficulty": "advanced",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -8646,7 +8646,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -9691,7 +9691,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -9759,7 +9759,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -12192,7 +12192,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "simple",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -12201,7 +12201,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "standard",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -12210,7 +12210,7 @@
               "available": true,
               "capability_id": "research-deep",
               "difficulty": "advanced",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -12262,7 +12262,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -12462,7 +12462,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -12530,7 +12530,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -14970,7 +14970,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "simple",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -14979,7 +14979,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "standard",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -14988,7 +14988,7 @@
               "available": true,
               "capability_id": "research-deep",
               "difficulty": "advanced",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -15040,7 +15040,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -15232,7 +15232,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -15302,7 +15302,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15478,7 +15478,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -15548,7 +15548,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15734,7 +15734,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "tool_profile": {
@@ -15808,7 +15808,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "tool_profile": {
           "budget_policy_sha256": "cb12e61db63e1bd9d7f006c69b1ad12149976b30c9de5297980ceb4139b69d88",
@@ -18313,7 +18313,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "simple",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -18322,7 +18322,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "standard",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -18331,7 +18331,7 @@
               "available": true,
               "capability_id": "research-deep",
               "difficulty": "advanced",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -18383,7 +18383,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -18441,7 +18441,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
         "workspace_id": "workspace_alpha"
@@ -18488,7 +18488,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "state": "completed",
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
@@ -20945,7 +20945,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "simple",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -20954,7 +20954,7 @@
               "available": true,
               "capability_id": "research-brief",
               "difficulty": "standard",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -20963,7 +20963,7 @@
               "available": true,
               "capability_id": "research-deep",
               "difficulty": "advanced",
-              "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+              "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
               "mode_group": "research",
               "reason": "Using the disclosed frozen-corpus research fixture.",
               "task_type": "research"
@@ -21015,7 +21015,7 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v4"
+          "version": "routing_2026_12_v5"
         },
         "schema_version": "1.0.0",
         "uploads": {

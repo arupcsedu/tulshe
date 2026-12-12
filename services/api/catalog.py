@@ -40,11 +40,12 @@ def _public_text(ident,retention_days):
     return cap
 
 def _finish(result):
+    from services.workers.gpu_policy import profile_name
     from .fixed_json import decorate
     result=[decorate(cap) for cap in result]
     from .fixed_tools import decorate as decorate_tools
     result=[decorate_tools(cap) for cap in result]
-    return {"schema_version":"1.0.0","price_version":config.PRICE_VERSION,"environment_profile":"cpu-dev","capabilities":result,"routing":routing.preview(result),"uploads":upload_policy()}
+    return {"schema_version":"1.0.0","price_version":config.PRICE_VERSION,"environment_profile":"cpu-dev","deployment_profile":profile_name(),"capabilities":result,"routing":routing.preview(result),"uploads":upload_policy()}
 
 def capabilities(plan,workspace_id=None,*,capability_id=None):
     # Internal quote/admission optimization for exact public text selections.

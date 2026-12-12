@@ -38,7 +38,7 @@ test('64K preparation retains original receipt and rejects cache tools and FP8 a
  assert.equal(recovered.profile_id,'qwen38-27b-64k-bf16-v1');
 });
 
-for(const [id,profile] of [['image-flux-klein','flux-klein-base-v1'],['song-acestep15','acestep15-song-v1'],['video-kandinsky6-lite','kandinsky6-lite-video-v1'],['video-kandinsky-native720','kandinsky6-native720-v1']])test('approved media preparation preserves exact scope and original key: '+id,()=>{
+for(const [id,profile] of [['image-flux-klein','flux-klein-base-v1'],['song-acestep15','acestep15-song-v1'],['video-kandinsky6-lite','kandinsky6-lite-video-v1'],['video-kandinsky-native720','kandinsky6-native720-v1'],['video-wan22-performer','wan22-performer-v1']])test('approved media preparation preserves exact scope and original key: '+id,()=>{
  const cold={...cap,id,preparation:{available:true,profile_id:profile}};
  assert.equal(m.canPrepare(cold),true);assert.equal(m.canPrepare({...cold,preparation:{available:true,profile_id:'foreign-profile'}}),false);
  const draft=m.newPreparation(cold,'alice','alpha',key),restored=m.restorePreparation(JSON.stringify(draft),'alice','alpha');

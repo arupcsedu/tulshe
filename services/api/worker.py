@@ -9,7 +9,7 @@ import os
 import json
 import re
 from datetime import datetime,timedelta,timezone
-from . import config,jobs,assets,object_store,capacity
+from . import config,jobs,assets,object_store,capacity,activity
 from .db import transaction,now,uid,jsonb
 
 def cancelled(ident):
@@ -242,6 +242,25 @@ def _execute(job,lost):
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
         if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['mode']=='text':
+            activity.record(job,activity.row('text-generation','Text generator','Generate the requested text','running',
+                'The accepted text model is processing this request. Only its public response is streamed.',
+                tool_name=q['route'],decision_summary=('Use the explicitly accepted model: '+q['model_id'])[:800]))
+        elif q['mode'] in {'research_brief','deep_research'}:
+            scope='English Wikipedia summaries' if live_research or model_research else 'the approved primary-source profile' if web_research or web_reasoning else 'the selected workspace documents' if document_research else 'the disclosed frozen corpus'
+            activity.record(job,activity.row('research-plan','Research planner','Set source scope and budgets','completed',
+                'Research is bounded to '+scope+'. Source citations and coverage limitations will accompany the report.',
+                decision_summary='Use the accepted '+q['mode']+' profile; do not substitute an unapproved source or model.'))
+            activity.record(job,activity.row('research-retrieval','Evidence retriever','Retrieve authorized evidence','running',
+                'Starting retrieval within the accepted source, page and evidence limits.',tool_name=q['route']))
+        elif q['mode'] in {'image','song','speech','effects','video'}:
+            from services.workers.media.scene_planning import plan_media,activity as scene_activity
+            plan=plan_media(q);planned=scene_activity(plan)
+            activity.record(job,activity.row('media-scene-plan','Media scene planner','Check the scene and audio brief','completed',planned['summary'],
+                tool_name=plan['method'],decision_summary='Retain the selected model, prompt, lyrics, reference inputs and fixed generation settings. Missing scene details remain unspecified.'))
+            result['provenance']['scene_planning']={**planned['details'],'method':plan['method']}
+            activity.record(job,activity.row('media-generation','Media generator','Generate '+q['mode'],'running',
+                'Generating with the accepted media model and the checked original brief.',tool_name=q['route']))
         if structured:
             fixed_json.assert_current(q)
             fixed_json.preflight(q,q['input']['prompt'],q['parameters'],workspace_id=workspace)
@@ -487,7 +506,8 @@ def _execute(job,lost):
             else:
                 if live_research:from services.research.live import run_live_research as run_research
                 else:from services.research.engine import run_research
-                result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=interrupted)
+                extra={'_search_intent':lambda _query:activity.record(job,activity.row('research-retrieval','Evidence retriever','Search approved Wikipedia sources','running','A bounded Wikipedia search has started. Captured summaries will be checked before publication.',tool_name='Wikipedia search'))} if live_research else {}
+                result["report"]=run_research(q["input"]["prompt"],q["mode"],limits,cancelled=interrupted,**extra)
         else:
             if q["route"].startswith("fixture-provider"):
                 from .provider_bridge import run_provider
@@ -895,6 +915,22 @@ def _complete_text_result(conn,job,current,result,*,structured=False,publication
     state="partial" if result.get("report",{}).get("coverage") in {"partial","none"} else "completed"
     charged=0 if result.get("report",{}).get("coverage")=="none" else current["max_credits"]
     if current['payload']['mode']=='text' and not result.get('text','').strip():state,charged='failed',0
+    if result.get('report'):
+        report=result['report'];sources=report.get('sources',[]);claims=report.get('claims',[])
+        refs=[s['id'] for s in sources if isinstance(s,dict) and isinstance(s.get('id'),str) and 0<len(s['id'])<=160][:10]
+        activity.emit(conn,job['id'],activity.row('research-retrieval','Evidence retriever','Capture authorized evidence','completed',
+            f'Captured {len(sources)} sources under the accepted source and retention rules.',source_ids=refs))
+        activity.emit(conn,job['id'],activity.row('research-citations','Citation checker','Check citations and coverage','completed',
+            f'Validated report structure and source references for {len(claims)} claims. Reported coverage: {report.get("coverage","unknown")}.',source_ids=refs,
+            decision_summary='Citation checks establish the declared evidence relationship. They do not establish independent corroboration or complete coverage of the question.'))
+    elif current['payload']['mode']=='text':
+        activity.emit(conn,job['id'],activity.row('text-generation','Text generator','Generate the requested text','completed',
+            'The accepted text response completed and passed its publication checks.',tool_name=current['payload']['route']))
+    elif current['payload']['mode'] in {'image','song','speech','effects','video'}:
+        activity.emit(conn,job['id'],activity.row('media-generation','Media generator','Generate '+current['payload']['mode'],'completed',
+            'Generated media passed the required integrity and publication checks. Human quality assessments are separate.',tool_name=current['payload']['route']))
+    activity.emit(conn,job['id'],activity.row('result-validation','Result validator','Validate the public result','completed',
+        'The original result passed the accepted profile and safety publication checks. Credit settlement follows the accepted quote.'))
     jobs.emit(conn,job["id"],"result",result)
     if result.get('usage'):conn.execute('UPDATE inference_attempts SET usage=%s,updated_at=now() WHERE job_id=%s',(jsonb(result['usage']),job['id']))
     if publication_guard:publication_guard()

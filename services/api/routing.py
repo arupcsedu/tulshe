@@ -10,7 +10,7 @@ def fail(*args, **kwargs):
     from .errors import fail as api_fail
     return api_fail(*args, **kwargs)
 
-VERSION = "routing_2026_12_v4"
+VERSION = "routing_2026_12_v5"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
 NATIVE_TEXT_PARTIAL_TERMS = "Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable."
@@ -29,7 +29,7 @@ ROUTES = {
     "speech": {level: ["speech-qwen3-06b", "speech-standard"] for level in ("simple", "standard", "advanced")},
     "effects": {level: ["effects-moss", "effects-standard"] for level in ("simple", "standard", "advanced")},
     "video": {"simple": ["video-kandinsky6-lite", "video-draft"], "standard": ["video-kandinsky6-lite", "video-draft"], "advanced": ["video-kandinsky6-lite", "video-quality", "video-draft"]},
-    "research": {"simple": ["research-brief"], "standard": ["research-brief"], "advanced": ["research-deep", "research-brief"]},
+    "research": {"simple": ["research-live-brief", "research-brief"], "standard": ["research-live-brief", "research-brief"], "advanced": ["research-live-deep", "research-live-brief", "research-deep", "research-brief"]},
 }
 
 def _external(cap):
@@ -61,11 +61,12 @@ def _preparable(cap):
 
 def _auto_candidates(catalog, task, difficulty):
     preferred = ROUTES[task][difficulty]
-    # Ordinary Research Auto retains its disclosed private corpus. Live source
-    # egress is an explicit selection; attached workspace files use their own
-    # separate policy below. Media routing must not change that destination.
+    # Ordinary Research Auto uses the enabled, disclosed English Wikipedia
+    # summary profile. Curated collections and model-assisted lanes remain
+    # explicit; attached workspace files retain their separate local policy.
     compatible = [cap for cap in catalog if _compatible(cap, task, difficulty)
-                  and (task != "research" or cap["id"] in preferred)]
+                  and (task != "research" or cap["id"] in preferred
+                       and cap.get('route')==('wikipedia-readonly'if cap['id'].startswith('research-live-')else'fixture-sglang'))]
     # Keep the published preferences, while allowing a ready compatible public
     # alternative such as native 720p. Brief never silently upgrades to Deep.
     return sorted(compatible, key=lambda cap: (
@@ -97,7 +98,7 @@ def _auto_option(catalog, group, task, difficulty):
         chosen = next((cap for cap in real if _preparable(cap)), None)
     # CPU-only development retains its explicitly disclosed codec fixtures.
     # The two-A100 deployment must load a real model or report unavailable.
-    native_only = os.getenv("TULSHE_GPU_PROFILE") == "two-a100" and task != "research"
+    native_only = os.getenv("TULSHE_GPU_PROFILE") == "two-a100"
     if chosen is None and not native_only:
         chosen = next((by_id[ident] for ident in preferred if ident in by_id
                        and by_id[ident] in compatible and _eligible(by_id[ident])), None)
@@ -115,13 +116,13 @@ def _auto_option(catalog, group, task, difficulty):
         reason = "Using the pinned local language model."
         limitation = "This staging model has not completed the full quality/load profile; difficulty currently shares the same model."
     elif task == "research" and chosen.get("route")=="wikipedia-readonly":
-        reason = "Using the bounded live Wikipedia retrieval profile."
-        limitation = "English Wikipedia summaries only; no independent corroboration, arbitrary-web search, or model synthesis."
+        reason = "Using live English Wikipedia summaries."
+        limitation = "The question is sent to English Wikipedia. Captured attributed summaries only; no arbitrary-web search, independent corroboration, or model synthesis."
         if difficulty == "advanced" and chosen["mode"] != "deep_research":
             limitation += " Deep Research is unavailable for this plan; using Brief limits."
     elif task == "research" and chosen.get("environment_profile")=="cpu-dev":
         reason = "Using the disclosed frozen-corpus research fixture."
-        limitation = "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure."
+        limitation = "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus."
         if difficulty == "advanced" and chosen["mode"] != "deep_research":
             limitation += " This difficulty uses a lower route because of current plan or availability limits."
     elif task == "speech" and chosen.get("route")=="native-qwen3-tts":
@@ -189,7 +190,7 @@ def resolve(catalog, body):
             ids=['research-documents-brief','research-documents-deep'] if document_request else ROUTES[task][difficulty]
             if option["capability_id"]:
                 matched = [cap for cap in catalog if cap.get("id") == option["capability_id"]]
-            elif not document_request and task != "research" and os.getenv("TULSHE_GPU_PROFILE") == "two-a100":
+            elif not document_request and os.getenv("TULSHE_GPU_PROFILE") == "two-a100":
                 matched = [cap for cap in _auto_candidates(catalog, task, difficulty) if not _fixture(cap)]
             else:
                 matched = [cap for cap in catalog if cap.get("id") in ids]

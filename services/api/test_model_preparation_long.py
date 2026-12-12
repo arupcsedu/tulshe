@@ -20,7 +20,7 @@ def test_optional_disabled_does_not_expand_original_inventory(monkeypatch):
 
 def test_optional_enable_requires_exact_existing_authority(authority):
     result=prep.runtime_profile(long.CAPABILITY_ID)
-    assert prep.configured_profiles()==set(prep.PROFILES)
+    assert prep.configured_profiles()==prep.BASE_PROFILES|{long.CAPABILITY_ID}
     assert result['controller_key']=='research64k-bf16'and result['physical_device']==0
     assert result['pins']['text_profile_sha256']==long.digest(authority[1]['public_text_profile'])
     assert result['pins']['runtime_image_digest']==long.PINS['image_digest']
@@ -54,7 +54,9 @@ def test_additive041_database_allowlist_matches_closed_api_profiles():
     import re
     path=prep.ROOT/'services/api/migrations/041_model_preparations_public64k.sql'
     raw=path.read_text()
-    assert set(re.findall("'([^']+)'",raw))==set(prep.PROFILES)
+    # This historical migration predates the separately opted-in media/WAN
+    # extensions. Later migrations own their additive, current allowlists.
+    assert set(re.findall("'([^']+)'",raw))==prep.BASE_PROFILES|{long.CAPABILITY_ID}
     statements=' '.join(line for line in raw.splitlines()if not line.startswith('--'))
     assert statements.count('ALTER TABLE model_preparations')==1
     assert statements.count('DROP CONSTRAINT model_preparations_capability_id_check')==1

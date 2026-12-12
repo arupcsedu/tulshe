@@ -463,6 +463,9 @@ def events(ident:str,request:Request,follow:bool=True):
             for row in rows:
                 after=row["sequence"]
                 if row['type'] in {'token','result'} and not jobs.text_events_allowed(current):continue
+                if row['type']=='activity':
+                    from . import activity
+                    if not activity.visible(current) or not activity.valid_event(row):continue
                 payload={"id":f"{ident}:{after}","job_id":ident,"sequence":after,"type":row["type"],"data":row["data"],"created_at":row["created_at"].isoformat()}
                 yield f"id: {ident}:{after}\nevent: {row['type']}\ndata: {json.dumps(payload)}\n\n"
             if current["state"] in config.TERMINAL or not follow:return

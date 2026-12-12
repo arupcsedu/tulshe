@@ -156,6 +156,7 @@ export interface Capabilities {
   schema_version: string;
   catalog_version?: string;
   price_version?: string;
+  deployment_profile?: "two-a100" | "legacy-four-a100";
   capabilities: Array<Capability>;
   routing?: RoutingPreview;
   uploads?: UploadPolicy;
@@ -471,7 +472,19 @@ export interface JobResult {
   structured_output?: StructuredOutput;
   tool_result?: CalculatorToolResult;
 }
+export interface JobActivity {
+  id: string;
+  sequence: number;
+  agent: string;
+  label: string;
+  status: "planned" | "running" | "completed" | "failed";
+  summary: string;
+  tool_name?: string;
+  source_ids?: Array<string>;
+  decision_summary?: string;
+}
 export interface Job {
+  agent_activity?: Array<JobActivity>;
   conditioning?: ConditioningRequirements;
   conditioning_refs?: ConditioningRefs;
   conditioning_adapter_digest?: string;
@@ -510,7 +523,7 @@ export interface JobEvent {
   id: string;
   job_id: string;
   sequence: number;
-  type: "state" | "token" | "progress" | "usage" | "result" | "error" | "snapshot" | "terminal";
+  type: "state" | "token" | "progress" | "usage" | "result" | "error" | "snapshot" | "terminal" | "activity";
   data: Record<string, unknown>;
   created_at: string;
 }
@@ -743,6 +756,7 @@ export interface ProjectHistoryEntry {
   created_at?: string;
 }
 export interface ExportedJob {
+  agent_activity?: Array<JobActivity>;
   conditioning?: ConditioningRequirements;
   conditioning_refs?: ConditioningRefs;
   conditioning_adapter_digest?: string;
@@ -1223,7 +1237,7 @@ export interface SafetyAppealRequest {
 }
 export interface PreparationDescriptor {
   available: boolean;
-  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1" | "qwen38-27b-64k-bf16-v1" | "flux-klein-base-v1" | "acestep15-song-v1" | "kandinsky6-lite-video-v1" | "kandinsky6-native720-v1";
+  profile_id: "qwen35-9b-plain-v1" | "flux-klein-pair-v1" | "qwen38-27b-64k-bf16-v1" | "flux-klein-base-v1" | "acestep15-song-v1" | "kandinsky6-lite-video-v1" | "kandinsky6-native720-v1" | "wan22-performer-v1";
   estimated_wait_seconds: number;
   max_wait_seconds: number;
 }
@@ -1235,7 +1249,7 @@ export interface ModelPreparation {
   schema_version: "1.0.0";
   id: string;
   workspace_id: string;
-  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720";
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer";
   profile_id: string;
   state: "queued" | "preparing" | "ready" | "failed" | "uncertain" | "expired";
   created_at: string;
@@ -1246,7 +1260,7 @@ export interface ModelPreparation {
   credits_reserved: number;
 }
 export interface ModelPreparationCreate {
-  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720";
+  capability_id: "text-qwen35-9b" | "image-flux-klein-pair-edit" | "text-qwen38-27b-64k-bf16" | "image-flux-klein" | "song-acestep15" | "video-kandinsky6-lite" | "video-kandinsky-native720" | "video-wan22-performer";
 }
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;

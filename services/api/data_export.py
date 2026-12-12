@@ -33,6 +33,8 @@ def snapshot(conn,user,*,workspace_id=None,project_id=None):
             remaining=MAX_EVENTS-len(events)
             group=conn.execute('SELECT sequence,type,data,created_at FROM job_events WHERE job_id=%s ORDER BY sequence LIMIT %s',(row['id'],remaining+1)).fetchall()
             if len(group)>remaining:fail(413,'data_export_too_large','This account has many retained stream events. Export one project at a time.')
+            from . import activity
+            group=[v for v in group if v['type']!='activity' or (activity.visible(row) and activity.valid_event(v))]
             events.extend({'job_id':row['id'],**v} for v in group)
     visible=[]
     from .document_lifecycle import asset_live

@@ -2414,7 +2414,7 @@
         "available": true,
         "capability_id": "research-brief",
         "difficulty": "simple",
-        "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
         "mode_group": "research",
         "reason": "Using the disclosed frozen-corpus research fixture.",
         "task_type": "research"
@@ -2423,7 +2423,7 @@
         "available": true,
         "capability_id": "research-brief",
         "difficulty": "standard",
-        "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
         "mode_group": "research",
         "reason": "Using the disclosed frozen-corpus research fixture.",
         "task_type": "research"
@@ -2432,7 +2432,7 @@
         "available": true,
         "capability_id": "research-deep",
         "difficulty": "advanced",
-        "limitation": "Auto retains the private frozen corpus. Live Wikipedia retrieval requires an explicit model selection and visible data disclosure. Research uses a frozen synthetic corpus; no live web search is enabled.",
+        "limitation": "No live profile is available in this CPU development setup; this route uses a frozen synthetic corpus. Research uses a frozen synthetic corpus; no live web search is enabled.",
         "mode_group": "research",
         "reason": "Using the disclosed frozen-corpus research fixture.",
         "task_type": "research"
@@ -2484,7 +2484,7 @@
         "task_type": "research"
       }
     ],
-    "version": "routing_2026_12_v4"
+    "version": "routing_2026_12_v5"
   },
   "schema_version": "1.0.0",
   "uploads": {
