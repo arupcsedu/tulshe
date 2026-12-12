@@ -177,7 +177,12 @@ def _literal_spans(original, text):
 
 
 def _negative_literal(text):
-    return bool(re.match(r'(?i)^(?:no\b|without\b|avoid\b|exclude\b|never\b|do\s+not\b|don.t\b|কোনো\s|কোনও\s)', text.strip()))
+    clause = text.strip().rstrip('.!?;\n').strip()
+    # A selected context span may begin with an exclusion and then include
+    # positive sentences. Only the single negative clause is an exclusion;
+    # its leading "No" must not hide later factual assertions from checks.
+    return bool(re.match(r'(?i)^(?:no\b|without\b|avoid\b|exclude\b|never\b|do\s+not\b|don.t\b|কোনো\s|কোনও\s)', clause)
+                and not re.search(r'[.!?;\n]', clause))
 
 
 def _negative_spans(original, constraints=()):
@@ -545,6 +550,10 @@ def critic_prompt(original, proposal, grounding, edited_prompt=None):
     semantic_proposal['selected_fact_ids'] = [row['id'] for row in proposal['verified_facts']]
     data = {'original_request': original, 'proposed_brief': semantic_proposal,
             'captured_evidence': _model_evidence(grounding, sources, facts),
+            'review_contract': {'requires_user_approval': True,
+                'corrections_status': 'proposed_pending_user_approval',
+                'effective_render_constraints': render_constraints(proposal),
+                'review_scope': 'current_exact_render_prompt'},
             'render_prompt_to_review': edited_prompt if edited_prompt is not None else proposal['compiled_prompt'],
             'user_edited_render_prompt': edited_prompt is not None,
             'instructions': 'Review the EXACT render_prompt_to_review, not merely the prior scene descriptions. '
@@ -557,9 +566,17 @@ def critic_prompt(original, proposal, grounding, edited_prompt=None):
             'Visible source-backed corrections intentionally supersede their overlapping positive factual request spans in the proposed render. '
             'The original request and resolved context remain unchanged as approval records; a superseded value there is not an instruction to retain it in the render. '
             'Judge the exact render_prompt_to_review against the visible correction and its cited source, while preserving every negative exclusion. '
+            'Review_contract lists the effective literal render constraints; visible corrections remain proposals pending the user\'s approval, never silently accepted changes. '
+            'A source-supported visible correction of an erroneous positive factual value is not itself an intent_changed or date_conflict issue. '
+            'For example, an original mistaken year and a supported corrected year are compatible when the exact proposed render contains only the corrected positive year and the change is shown for approval. '
+            'A resolver uncertainty is answered when captured evidence and the visible proposed correction resolve it; distinguish that from an unresolved plan question. '
+            'Report an issue only for a concrete problem in the CURRENT exact render or its evidence; do not speculate that a future renderer might revert to an original superseded value. '
             'Creative camera/style/incidental action are proposals, never verified facts. '
-            'Pass only when there are no issues or unresolved questions; otherwise revise or block with short public reasons. '
+            'Pass only when there are no issues or unresolved plan questions. Use revise for a presentation or scene problem that can be repaired with the available evidence; '
+            'use block when missing support or unresolved factual ambiguity requires new evidence or user input. Never invent evidence to obtain a pass. '
+            'Return concise public issue messages of at most 200 characters each (hard schema limit 400); no essays, speculative reasoning or private chain of thought. '
             'Never replace requested fighting/motion with stillness. '
+            'Independent rendered-media fidelity remains unqualified; do not turn the absence of future perceptual verification into a defect in the present prompt. '
             'Do not claim independent historical or perceptual verification; this is a model critique.'}
     return _base_prompt('grounded prompt critic', data, CRITIC_SCHEMA)
 

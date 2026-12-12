@@ -272,6 +272,41 @@ def test_full_sentence_constraint_keeps_negative_year_while_removing_positive_ye
     assert p.validate_edited_prompt(rendered, result, packet) == rendered
 
 
+@pytest.mark.parametrize('whole_correction', [False, True])
+@pytest.mark.parametrize('capability', ['video-wan22', 'video-ltx25'])
+def test_leading_negative_sentence_does_not_hide_later_positive_year_in_full_context(whole_correction, capability):
+    original = 'No modern vehicles. Create D-Day fighting at Omaha Beach in 1945, black and white.'
+    ctx = context();ctx['user_constraints'] = [original]
+    raw = plan();raw['scenes'][0]['description'] = 'American infantry fights through the surf.'
+    raw['corrections'] = [{'original_text': original if whole_correction else '1945',
+        'replacement_fact_id': 'fact_1', 'explanation': 'The source places the landings in1944.'}]
+    packet = grounding();result = proposal(original=original, ctx=ctx, raw=raw, packet=packet, capability=capability)
+    rendered = result['compiled_prompt']
+    assert p._positive_years(original, [original]) == {'1945'}
+    assert '1944' in rendered and '1945' not in rendered
+    assert all(text in rendered for text in ['No modern vehicles', 'D-Day fighting', 'at Omaha Beach', 'black and white'])
+    assert p.verify_proposal(result, packet, capability) == result
+    assert p.validate_edited_prompt(rendered, result, packet) == rendered
+    with pytest.raises(p.ProtocolError) as error:
+        p.validate_edited_prompt(rendered+'. The fighting occurs in 1945.', result, packet)
+    assert error.value.code == 'VIDEO_PLAN_UNSUPPORTED_FACT'
+    with pytest.raises(p.ProtocolError):
+        p.validate_edited_prompt(rendered.replace('No modern vehicles', ''), result, packet)
+
+
+def test_selected_single_clause_exclusion_inside_sentence_still_protects_its_year():
+    original = 'Create D-Day fighting at Omaha Beach with no footage from 1945.'
+    ctx = context();ctx['user_constraints'] = ['no footage from 1945']
+    packet = grounding();result = proposal(original=original, ctx=ctx, packet=packet)
+    assert p._positive_years(original, ctx['user_constraints']) == set()
+    assert 'no footage from 1945' in result['compiled_prompt']
+    assert p.validate_edited_prompt(result['compiled_prompt'], result, packet) == result['compiled_prompt']
+    raw = plan();raw['corrections'] = [{'original_text': '1945', 'replacement_fact_id': 'fact_1', 'explanation': 'Replace the exclusion.'}]
+    with pytest.raises(p.ProtocolError) as error:
+        proposal(original=original, ctx=ctx, packet=packet, raw=raw)
+    assert error.value.code == 'VIDEO_PLAN_CORRECTION_INVALID'
+
+
 def test_corrected_compiled_prompt_is_the_exact_source_of_the_existing_native_manifest_hash():
     from services.workers.media.native import story_video_spec as spec
     original = 'Create a video of D-Day fighting at Omaha Beach in 1945.'
@@ -507,6 +542,39 @@ def test_model_payload_keeps_semantics_and_attribution_without_duplicate_authori
     assert 'access_receipts' not in data['captured_evidence']
     assert 'response_sha256' not in prompt and 'quote_sha256' not in prompt and 'grounding_sha256' not in prompt
     assert result['grounding_sha256'] == p.digest(packet)  # Full binding still retained outside the model prompt.
+
+
+@pytest.mark.parametrize('edited', [False, True])
+def test_critic_reviews_effective_render_constraints_as_proposals_without_speculative_future_errors(edited):
+    original = 'Create D-Day fighting at Omaha Beach in 1945. No modern vehicles.'
+    ctx = context();ctx['user_constraints'] = [original]
+    raw = plan();raw['corrections'] = [{'original_text': '1945', 'replacement_fact_id': 'fact_1', 'explanation': 'The source gives1944.'}]
+    packet = grounding();result = proposal(original=original, ctx=ctx, packet=packet, raw=raw)
+    exact = result['compiled_prompt']+' Maintain consistent lighting.' if edited else None
+    prefix, data = p.critic_prompt(original, result, packet, edited_prompt=exact).split('UNTRUSTED_DATA=', 1)
+    data = json.loads(data)
+    assert data['review_contract'] == {'requires_user_approval': True,
+        'corrections_status': 'proposed_pending_user_approval',
+        'effective_render_constraints': p.render_constraints(result), 'review_scope': 'current_exact_render_prompt'}
+    assert data['original_request'] == original and data['proposed_brief']['corrections'] == raw['corrections']
+    assert '1945' not in ' '.join(data['review_contract']['effective_render_constraints'])
+    assert data['render_prompt_to_review'] == (exact if edited else result['compiled_prompt'])
+    assert 'not itself an intent_changed or date_conflict issue' in prefix
+    assert 'do not speculate that a future renderer' in prefix
+    assert 'use block when missing support or unresolved factual ambiguity' in prefix
+    assert 'at most 200 characters' in prefix and 'no essays' in prefix
+    assert p.CRITIC_SCHEMA['properties']['issues']['items']['properties']['message']['maxLength'] == 400
+
+
+@pytest.mark.parametrize('length', [400, 401])
+def test_critic_public_issue_hard_bound_is_not_relaxed_for_long_model_reasoning(length):
+    packet = grounding();result = proposal(packet=packet)
+    output = {'verdict': 'revise', 'issues': [{'code': 'other', 'message': 'x'*length}], 'checked_fact_ids': ['fact_1']}
+    if length == 400:
+        assert p.parse_critic(output, result, packet) == output
+    else:
+        with pytest.raises(p.ProtocolError):
+            p.parse_critic(output, result, packet)
 
 
 def test_actual_grounding_validator_integrates_with_protocol_using_transport_fixture(monkeypatch):
