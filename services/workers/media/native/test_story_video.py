@@ -15,7 +15,42 @@ def test_each_accepted_duration_has_complete_source_bound_timeline(capability,du
  assert all(1<=s['duration_seconds']<=5 for s in plan['shots'])
  assert plan['shots'][0]['start_ms']==0 and plan['shots'][-1]['start_ms']+plan['shots'][-1]['duration_seconds']*1000==duration*1000
  assert plan['model_calls']==0 and plan['invented_scene_details']is False
- assert all(s['prompt']in{'A blue cube turns.','A red sphere rises.'}for s in plan['shots'])
+ rendered='\n'.join(s['prompt']for s in plan['shots'])
+ assert 'A blue cube turns.'in rendered and 'A red sphere rises.'in rendered
+
+
+@pytest.mark.parametrize('source_scenes',[0,1,2,3,5,6,7,8,12,20])
+@pytest.mark.parametrize('duration',range(1,31))
+def test_all_explicit_source_scenes_reach_shots_in_order_with_shared_context(source_scenes,duration):
+ context='No people or text. Keep the camera static.\nUse a watercolor palette.'
+ contents=[f'Original source item {index:02d}: object {index:02d} moves.'for index in range(source_scenes)]
+ lines=[f'{"Scene"if index%2==0 else"Shot"} {index+1}: {text}'for index,text in enumerate(contents)]
+ prompt=context+'\n'+'\n'.join(lines)if lines else'\n'+context+'\n'
+ seed=2147483646
+ parameters=spec.settings('video-wan22',prompt,{'duration_seconds':duration,'seed':seed})
+ plan=spec.scene_plan(prompt,parameters);shots=plan['shots'];count=(duration+4)//5
+ assert len(shots)==count and plan['source_scenes']==source_scenes
+ assert plan['model_calls']==0 and plan['invented_scene_details']is False
+ assert plan['method']=='source-bound-shot-plan-v1'
+ assert set(plan)=={'schema_version','method','source_prompt_sha256','duration_seconds','shots','model_calls','source_scenes','invented_scene_details'}
+ assert plan['source_prompt_sha256']==hashlib.sha256(prompt.encode()).hexdigest()
+ observed=[];elapsed=0
+ for index,shot in enumerate(shots):
+  assert shot['index']==index and shot['start_ms']==elapsed*1000
+  assert shot['duration_seconds']==min(5,duration-elapsed)
+  assert shot['seed']==(seed+index)%2147483648
+  elapsed+=shot['duration_seconds']
+  if not source_scenes:assert shot['prompt']==prompt
+  else:assert shot['prompt'].startswith(context+'\n')
+  positions=sorted((shot['prompt'].index(text),number)for number,text in enumerate(contents)if text in shot['prompt'])
+  assigned=[number for _position,number in positions]
+  assert assigned==sorted(assigned)
+  assert shot['prompt']=='\n'.join([context]+[contents[number]for number in assigned])if source_scenes else shot['prompt']==prompt
+  observed.extend(assigned)
+ assert elapsed==duration
+ assert observed==sorted(observed)and sorted(set(observed))==list(range(source_scenes))
+ if source_scenes>count:assert observed==list(range(source_scenes))
+ elif source_scenes:assert observed==[min(index*source_scenes//count,source_scenes-1)for index in range(count)]
 
 @pytest.mark.parametrize('duration',[0,31,1.5,True,None,'30'])
 def test_duration_cannot_escape_integer_bounds(duration):

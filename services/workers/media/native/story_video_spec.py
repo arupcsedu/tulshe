@@ -107,7 +107,11 @@ def scene_plan(prompt,parameters):
  shots=[];start=0
  for index in range(count):
   seconds=min(5,duration-start)
-  shot_prompt='\n'.join(part for part in(context,scenes[min(index*len(scenes)//count,len(scenes)-1)])if part)if scenes else prompt
+  if len(scenes)>count:
+   # Retain every adjacent source scene when several share one native shot.
+   assigned=scenes[index*len(scenes)//count:(index+1)*len(scenes)//count]
+  else:assigned=[scenes[min(index*len(scenes)//count,len(scenes)-1)]]if scenes else[]
+  shot_prompt='\n'.join(part for part in(context,*assigned)if part)if scenes else prompt
   shots.append({'index':index,'start_ms':start*1000,'duration_seconds':seconds,'prompt':shot_prompt,'seed':(parameters['seed']+index)%2147483648})
   start+=seconds
  return {'schema_version':'video-scene-plan-v1','method':'source-bound-shot-plan-v1','source_prompt_sha256':hashlib.sha256(prompt.encode()).hexdigest(),

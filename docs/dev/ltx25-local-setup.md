@@ -1,3 +1,5 @@
+CURRENT — December 12, 2026: the [current video profiles](video-scene-coverage-20261212.md) use one Create, optional sources and 1–30 seconds. Follow [current setup](video-prompt-duration-setup.md) for prompt-first LTX2.5/Wan2.2; the audio-required profile documented below retains its historical scope. Quality remains `qualified:false`.
+
 # Rebuild the local LTX2.5 audio-conditioned profile
 
 This runbook stages the exact LTX release supported by Tulshe's guarded

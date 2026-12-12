@@ -7,13 +7,14 @@ click **Create**. A cold model loads within that original action. The button
 shows **Preparing…** while the original readiness request is pending; videos
 have no separate **Prepare model** step.
 
-This guide covers installation and rebuild procedure. **Native/browser
-qualification is pending the deployment campaign's final results at authoring.**
-CPU checks, image imports, verified weights and `model_loaded:false` prepared
-health establish their respective setup boundaries. Consult the final campaign
-report for completed native requests, decode/playback, billing and cleanup
-evidence. Quality, lip-sync, continuity, representative load and operating costs
-require their own evaluation; these releases remain `qualified:false`.
+This guide covers installation and rebuild procedure. The [V3 native/browser
+matrix](video-prompt-duration-20261212.md) completed five video cases, including
+both 30-second outputs, sources and Auto. The [V4 scene-coverage follow-up]
+(video-scene-coverage-20261212.md) activates the grouped-scene correction and
+verifies two fresh one-second native canaries; it does not repeat a 30-second
+forward run. CPU imports and prepared health alone remain setup checks.
+Independent quality, lip-sync, continuity, representative load and operating
+costs require their own evaluation; these releases remain `qualified:false`.
 
 ## Supported behavior
 

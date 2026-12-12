@@ -1,3 +1,5 @@
+CURRENT — December 12, 2026: the [V4 scene-coverage follow-up](video-scene-coverage-20261212.md) fixes and natively verifies grouped Wan source-scene retention. The report below preserves the V3 source, five-case matrix, limitations and counts. V4 adds two one-second canaries and does not repeat a 30-second forward run. Timing clarification: LTX `native_completion_seconds` measures binding wall time, including native execution and postprocessing; it is not an isolated subprocess interval.
+
 # Prompt-first video — December 12, 2026
 
 The five scoped native video cases completed through the ordinary web client on
