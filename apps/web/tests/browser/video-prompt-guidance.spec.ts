@@ -1,10 +1,12 @@
-/** Actual App with owned HTTP fixtures only: no backend, credits or GPU work. */
+/** Legacy guard in actual App with synthetic non-story video policy only.
+ * Optional sources and 1–30s controls are UI fixtures, not a native Kandinsky qualification.
+ * Current WAN/LTX semantics are exercised in video-grounded-planning.spec.ts. No live resources. */
 import {test,expect,type Page} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 
 test.skip(process.env.TULSHE_AUTO_SELECTION_UI_REGRESSION!=='1','Use the owned5198 UI-only configuration.');
 const WEB='http://127.0.0.1:5198',W='workspace_alpha',B='workspace_beta',U='user_alice',P='project_video_guidance';
-const CAP='video-wan22',PROFILE='wan22-ti2v-story-v1',WEAK='Make a beautiful video.';
+const CAP='video-kandinsky6-lite',PROFILE='kandinsky6-lite-video-v1',WEAK='Make a beautiful video.';
 const GOOD='A blue cube slowly rotates on a cream platform.';
 const EDITED='A cobalt cube slowly rotates on a cream platform. Use warm studio light and a static camera.';
 const SUBJECT='An original geometric shape is centered in an uncluttered scene.';
@@ -26,10 +28,11 @@ async function studio(page:Page,{prompt=WEAK,auto=false,lostJobAck=false,delayAn
  let loggedIn=false,ready=retainedState!==null,workspace=W,finishAnalysis:()=>void=()=>{};
  const waiting=new Promise<void>(resolve=>{finishAnalysis=resolve;});
  const counts={analyze:0,prepare:0,quote:0,job:0},analysisBodies:AnalysisBody[]=[],quoteBodies:any[]=[],jobKeys:string[]=[],jobBodies:any[]=[],order:string[]=[],unexpected:string[]=[];
- const cap=()=>({...original.capabilities[0],id:CAP,name:'Synthetic Wan UI test',model_id:'synthetic-wan-ui-model',release_id:'synthetic-wan-ui-release',mode:'video',route:'native-story-video',environment_profile:'gpu-staging',
+ const cap=()=>({...original.capabilities[0],id:CAP,name:'Synthetic legacy video UI test',model_id:'synthetic-wan-ui-model',release_id:'synthetic-wan-ui-release',mode:'video',route:'native-ui-test',environment_profile:'gpu-staging',
   available:ready,readiness:ready?'dev_ready':'blocked',inputs:['text','reference_image','master_audio'],outputs:['video'],price_credits:225,auto_eligible:true,qualified:false,external:false,supports_reference_images:false,
   preparation:ready?undefined:{available:true,profile_id:PROFILE},checkpoint_digest:'a'.repeat(64),runtime_image_digest:'sha256:'+'b'.repeat(64),adapter_digest:'c'.repeat(64),
-  conditioning:{target:'wan22-ti2v',reference_image:'optional',master_audio:'optional',model_conditions_on_audio:false,performer_consent_required:false},
+  // Auto legacy routes are plain text-to-video; optional-source policy is an explicit-only UI fixture.
+  conditioning:auto?undefined:{target:'synthetic-legacy-video',reference_image:'optional',master_audio:'optional',model_conditions_on_audio:false,performer_consent_required:false},
   parameters:{duration_seconds:{type:'integer',minimum:1,maximum:30,default:5,title:'Video duration (seconds)'}},
   limits:{max_duration_seconds:30,master_clip_duration_parameter:'duration_seconds',master_max_duration_seconds:120,master_max_offset_ms:120000,...(max_input_characters===undefined?{}:{max_input_characters})}});
  const feed=()=>({...original,deployment_profile:'two-a100',capabilities:[cap()],routing:{version:'ui-video-guidance-v1',difficulty_levels:original.routing.difficulty_levels,auto_routes:[{mode_group:'video',task_type:'video',difficulty:'standard',capability_id:CAP,available:ready,reason:'Synthetic owned UI Auto route',limitation:null}]}});
@@ -39,7 +42,7 @@ async function studio(page:Page,{prompt=WEAK,auto=false,lostJobAck=false,delayAn
  const session={user:{id:U,name:'Alice',email:'alice-ui@example.test'},csrf_token:'synthetic-video-ui-csrf',workspaces:[{id:W,name:'Alpha',plan:'creator',role:'owner'},{id:B,name:'Beta',plan:'creator',role:'owner'}]};
  const preparation=()=>({schema_version:'1.0.0',id:'prepare_'+'f'.repeat(32),workspace_id:workspace,capability_id:CAP,profile_id:PROFILE,state:ready?'ready':'preparing',generation_calls:0,credits_reserved:0,created_at:new Date().toISOString(),expires_at:new Date(Date.now()+900000).toISOString(),ready_until:new Date(Date.now()+30000).toISOString(),error:null});
  const retained=retainedState?{key:'514376be-d325-4afe-a7d9-a4de5e7fc95a',phase:'ready',quote:{schema_version:'1.0.0',id:'quote_retained_video_guidance',workspace_id:W,project_id:P,capability_id:CAP,model_id:cap().model_id,route:cap().route,release_id:cap().release_id,mode:'video',input:{prompt,asset_ids:[]},parameters:{duration_seconds:5},limits:cap().limits,retention_days:cap().retention_days,max_credits:225,price_version:original.price_version,cancel_terms:cap().cancel_terms,partial_terms:cap().partial_terms,expires_at:new Date(Date.now()+(retainedState==='expired'?-60000:600000)).toISOString(),routing:{...feed().routing.auto_routes[0],version:feed().routing.version,selection:auto?'auto':'explicit'}}}:null;
- const job=()=>({...originalJob,id:'job_video_guidance',quote_id:retained?.quote.id??'quote_video_guidance',workspace_id:workspace,project_id:P,capability_id:CAP,model_id:cap().model_id,release_id:cap().release_id,route:'native-story-video',mode:'video',max_credits:225,charged_credits:225,result:{assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},output_text:''});
+ const job=()=>({...originalJob,id:'job_video_guidance',quote_id:retained?.quote.id??'quote_video_guidance',workspace_id:workspace,project_id:P,capability_id:CAP,model_id:cap().model_id,release_id:cap().release_id,route:'native-ui-test',mode:'video',max_credits:225,charged_credits:225,result:{assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},output_text:''});
  await page.addInitScript(({user,first,second,project,prompt,choice,retained})=>{
   sessionStorage.clear();for(const workspace of[first,second])sessionStorage.setItem(`tulshe:draft:${user}:${workspace}`,JSON.stringify({group:'video',capabilityID:choice,difficulty:'standard',projectID:project,prompt,parameters:{},attachment_ids:[]}));
   if(retained)sessionStorage.setItem(`tulshe:submission:${user}:${first}`,JSON.stringify(retained));

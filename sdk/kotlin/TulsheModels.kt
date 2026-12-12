@@ -278,6 +278,8 @@ data class QuoteRequest(
     val `parameters`: Map<String, JsonElement>? = null,
     val `consent`: Consent? = null,
     val `parent_job_id`: String? = null,
+    val `video_plan_id`: String? = null,
+    val `video_approval_id`: String? = null,
 )
 @Serializable
 data class Quote(
@@ -330,6 +332,7 @@ data class Quote(
     val `text_profile_sha256`: String? = null,
     val `tool_profile`: CalculatorToolProfile? = null,
     val `tool_profile_sha256`: String? = null,
+    val `video_planning`: VideoPlanningReceipt? = null,
     val `native_private_pins`: Map<String, JsonElement>? = null,
 )
 @Serializable
@@ -1463,6 +1466,131 @@ data class VideoPromptGuidance(
     val `original_prompt_preserved`: Boolean,
     val `requires_user_approval`: Boolean,
     val `selected_sources`: VideoPromptSelectedSources,
+    val `quality_qualified`: Boolean,
+)
+@Serializable
+data class VideoPlanningContext(
+    val `kind`: String,
+    val `entities`: List<String>,
+    val `research_queries`: List<String>,
+    val `user_constraints`: List<String>,
+    val `explicit_alternate_history`: Boolean,
+    val `uncertainties`: List<String>,
+)
+@Serializable
+data class VideoPlanningCritic(
+    val `verdict`: String,
+    val `issues`: List<Map<String, JsonElement>>,
+    val `checked_fact_ids`: List<String>,
+)
+@Serializable
+data class VideoPlanningSource(
+    val `id`: String,
+    val `url`: String,
+    val `title`: String,
+    val `captured_at`: String,
+    val `expires_at`: String,
+    val `license`: String,
+    val `source_kind`: String,
+)
+@Serializable
+data class VideoPlanningFact(
+    val `id`: String,
+    val `source_id`: String,
+    val `quote`: String,
+    val `quote_sha256`: String,
+)
+@Serializable
+data class VideoPlanningScene(
+    val `index`: Long,
+    val `duration_seconds`: Long,
+    val `description`: String,
+    val `fact_ids`: List<String>,
+    val `creative_choice_ids`: List<String>,
+)
+@Serializable
+data class VideoGroundedProposal(
+    val `schema_version`: String,
+    val `original_prompt`: String,
+    val `context`: VideoPlanningContext,
+    val `verified_facts`: List<VideoPlanningFact>,
+    val `sources`: List<VideoPlanningSource>,
+    val `corrections`: List<Map<String, JsonElement>>,
+    val `creative_choices`: List<Map<String, JsonElement>>,
+    val `scenes`: List<VideoPlanningScene>,
+    val `compiled_prompt`: String,
+    val `grounding_sha256`: String,
+    val `proposal_sha256`: String,
+    val `requires_user_approval`: Boolean,
+    val `quality_qualified`: Boolean,
+    val `unresolved_questions`: List<String>,
+)
+@Serializable
+data class VideoPlanCreate(
+    val `prompt`: String,
+    val `capability_id`: String,
+    val `parameters`: Map<String, JsonElement>? = null,
+    val `project_id`: String? = null,
+    val `reference_asset_id`: String? = null,
+    val `master_asset_id`: String? = null,
+    val `master_offset_ms`: Long? = null,
+)
+@Serializable
+data class VideoPlanApprove(
+    val `prompt`: String,
+    val `draft_sha256`: String,
+)
+@Serializable
+data class VideoPlanStage(
+    val `id`: String,
+    val `agent`: String,
+    val `label`: String,
+    val `status`: String,
+    val `summary`: String,
+)
+@Serializable
+data class VideoPlanBudget(
+    val `max_model_calls`: Long,
+    val `model_calls_used`: Long,
+    val `max_credits`: Long,
+    val `charged_credits`: Long,
+    val `reserved_credits`: Long,
+    val `source_pages_limit`: Long,
+)
+@Serializable
+data class VideoPlan(
+    val `schema_version`: String,
+    val `id`: String,
+    val `workspace_id`: String,
+    val `project_id`: String,
+    val `capability_id`: String,
+    val `duration_seconds`: Long,
+    val `original_prompt`: String,
+    val `draft_sha256`: String,
+    val `created_at`: String,
+    val `expires_at`: String,
+    val `state`: String,
+    val `proposal`: VideoGroundedProposal?,
+    val `critic`: VideoPlanningCritic?,
+    val `stages`: List<VideoPlanStage>,
+    val `budget`: VideoPlanBudget,
+    val `error`: PreparationError?,
+    val `approved_prompt`: String?,
+    val `approval_id`: String?,
+    val `approved_at`: String?,
+    val `quality_qualified`: Boolean,
+)
+@Serializable
+data class VideoPlanningReceipt(
+    val `id`: String,
+    val `approval_id`: String,
+    val `original_prompt`: String,
+    val `approved_prompt`: String,
+    val `proposal_sha256`: String,
+    val `grounding_sha256`: String,
+    val `approved_at`: String,
+    val `expires_at`: String,
+    val `source_urls`: List<String>,
     val `quality_qualified`: Boolean,
 )
 @Serializable

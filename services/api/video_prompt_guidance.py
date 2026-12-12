@@ -55,7 +55,7 @@ _LATIN_ACTION = re.compile(
     r'turn\w*|look\w*|watch\w*|blink\w*|sing\w*|roll\w*|revolv\w*|'
     r'zoom\w*|pan(?:s|ning)?|track\w*|orbit\w*|tilt\w*|push\w*|pull\w*|'
     r'gallop\w*|ripp\w*|wave\w*|shimmer\w*|glow\w*|bloom\w*|open\w*|'
-    r'close\w*|smile\w*|laugh\w*|pour\w*|splash\w*|driv\w*|'
+    r'fight(?:s|ing)?|fought|battl\w*|close\w*|smile\w*|laugh\w*|pour\w*|splash\w*|driv\w*|'
     r'camina\w*|corre\w*|vuela\w*|gira\w*|baila\w*|flota\w*|quiet[oa]s?|'
     r'inm[oó]vil\w*|est[aá]tic\w*|permanece\w*|anda\w*|caminh\w*|dança\w*|'
     r'voa\w*|parad[oa]\w*|im[oó]vel|marche\w*|court|courir|vole\w*|tourne\w*|'

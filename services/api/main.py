@@ -62,6 +62,9 @@ class QuoteCreate(StrictModel):
     selection: Literal['auto','explicit']|None=None
     parent_job_id: str|None=Field(default=None,min_length=1,max_length=160)
 
+    video_plan_id:str|None=Field(default=None,min_length=1,max_length=160)
+    video_approval_id:str|None=Field(default=None,min_length=1,max_length=160)
+
 class JobCreate(StrictModel):
     quote_id: str
 
@@ -400,7 +403,7 @@ def create_job(body:JobCreate,request:Request):
 def list_jobs(request:Request,project_id:str|None=None,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
     with transaction() as conn:
         _,workspace=identity.scoped(conn,request)
-        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
+        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND NOT EXISTS (SELECT 1 FROM video_prompt_plan_stages vps WHERE vps.job_id=j.id) AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
         return {"items":[jobs.public_job(j,conn=conn) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
 
 @app.get("/v1/jobs/{ident}")
@@ -746,3 +749,7 @@ app.add_middleware(SafeErrorBoundary)
 
 from .model_preparation import router as model_preparation_router
 app.include_router(model_preparation_router)
+
+# Factual prompt planning is a separate, explicitly approved pre-generation flow.
+from .video_planning_api import router as video_planning_router
+app.include_router(video_planning_router)

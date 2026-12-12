@@ -97,7 +97,7 @@ def body(prompt='A cat', **fields):
             'input': {'prompt': prompt}, 'parameters': {'duration_seconds': 5}, **fields}
 
 
-@pytest.mark.parametrize('payload', [body(), body(capability_id='auto', mode_group='video', task_type='video')])
+@pytest.mark.parametrize('payload', [body(capability_id='video-kandinsky6-lite'), body(), body(capability_id='auto', mode_group='video', task_type='video')])
 def test_unapproved_sparse_new_quote_refuses_before_validation_or_any_database_call(monkeypatch, payload):
     class NoDatabase:
         def execute(self, *_):
@@ -106,8 +106,11 @@ def test_unapproved_sparse_new_quote_refuses_before_validation_or_any_database_c
     before = deepcopy(payload)
     with pytest.raises(HTTPException) as error:
         jobs.quote(NoDatabase(), {}, {}, payload)
-    assert error.value.status_code == 422 and error.value.detail['code'] == 'video_prompt_needs_detail'
-    assert error.value.detail['details']['video_prompt_guidance'] == guidance.analyze_video_prompt('A cat')
+    assert error.value.status_code == 422
+    if payload['capability_id']=='video-kandinsky6-lite':
+        assert error.value.detail['code']=='video_prompt_needs_detail'
+        assert error.value.detail['details']['video_prompt_guidance']==guidance.analyze_video_prompt('A cat')
+    else:assert error.value.detail['code']=='video_plan_required'
     assert payload == before
 
 
@@ -122,11 +125,11 @@ def test_nonstandard_provider_video_is_also_guarded_before_safety_billing_or_quo
 def test_new_quote_guard_keeps_existing_transport_bounds_and_invalid_unicode_safe(monkeypatch, prompt):
     monkeypatch.setattr(jobs, 'validate_quote', lambda *_args, **_kwargs: pytest.fail('Invalid transport must stop early'))
     with pytest.raises(HTTPException) as error:
-        jobs.quote(None, {}, {}, body(prompt))
+        jobs.quote(None, {}, {}, body(prompt,capability_id='video-kandinsky6-lite'))
     assert error.value.status_code == 422 and error.value.detail['code'] == 'input_limit_exceeded'
 
 
-@pytest.mark.parametrize('payload', [body('Cat sits.'), body('hi', capability_id='text-standard', mode_group='text'),
+@pytest.mark.parametrize('payload', [body('Cat sits.',capability_id='video-kandinsky6-lite'), body('hi', capability_id='text-standard', mode_group='text'),
                                     body('Export project', capability_id='export-mp4')])
 def test_sufficient_video_and_other_modes_keep_original_validation_path(monkeypatch, payload):
     class OriginalValidation(Exception):
@@ -221,8 +224,7 @@ def test_skipping_analysis_endpoint_does_not_bypass_new_quote_http_guard(readonl
     response = client.post('/v1/quotes', json=body())
     assert response.status_code == 422, response.text
     error = response.json()['error']
-    assert error['code'] == 'video_prompt_needs_detail'
-    assert error['details']['video_prompt_guidance'] == guidance.analyze_video_prompt('A cat')
+    assert error['code'] == 'video_plan_required'
     assert queries == []
 
 
@@ -278,3 +280,9 @@ def test_generated_authentic_responses_cover_every_shared_vector_and_all_placeho
             assert row['guidance']['missing_cues'] == ['subject_scene']
             assert row['guidance']['sufficient'] is False
     assert source_flags == {(False, False), (True, False), (False, True), (True, True)}
+
+
+def test_legacy_combat_prompt_never_receives_an_opposing_still_default():
+    for text in ('create a video of d-day fighting in Omaha beach.','Two fictional armies fought on a beach.'):
+        result=guidance.analyze_video_prompt(text)
+        assert result['sufficient']is True and result['added_defaults']==[]

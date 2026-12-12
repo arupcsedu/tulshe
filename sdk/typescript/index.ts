@@ -236,6 +236,8 @@ export interface QuoteRequest {
   parameters?: Record<string, unknown>;
   consent?: Consent | null;
   parent_job_id?: string;
+  video_plan_id?: string;
+  video_approval_id?: string;
 }
 export interface Quote {
   conditioning?: ConditioningRequirements;
@@ -287,6 +289,7 @@ export interface Quote {
   text_profile_sha256?: string;
   tool_profile?: CalculatorToolProfile;
   tool_profile_sha256?: string;
+  video_planning?: VideoPlanningReceipt;
   native_private_pins?: Record<string, unknown>;
 }
 export interface TimelineFraming {
@@ -1289,6 +1292,119 @@ export interface VideoPromptGuidance {
   selected_sources: VideoPromptSelectedSources;
   quality_qualified: boolean;
 }
+export interface VideoPlanningContext {
+  kind: "factual" | "creative";
+  entities: Array<string>;
+  research_queries: Array<string>;
+  user_constraints: Array<string>;
+  explicit_alternate_history: boolean;
+  uncertainties: Array<string>;
+}
+export interface VideoPlanningCritic {
+  verdict: "pass" | "revise" | "block";
+  issues: Array<Record<string, unknown>>;
+  checked_fact_ids: Array<string>;
+}
+export interface VideoPlanningSource {
+  id: string;
+  url: string;
+  title: string;
+  captured_at: string;
+  expires_at: string;
+  license: string;
+  source_kind: "primary" | "encyclopedia";
+}
+export interface VideoPlanningFact {
+  id: string;
+  source_id: string;
+  quote: string;
+  quote_sha256: string;
+}
+export interface VideoPlanningScene {
+  index: number;
+  duration_seconds: number;
+  description: string;
+  fact_ids: Array<string>;
+  creative_choice_ids: Array<string>;
+}
+export interface VideoGroundedProposal {
+  schema_version: "video-grounded-proposal-v1";
+  original_prompt: string;
+  context: VideoPlanningContext;
+  verified_facts: Array<VideoPlanningFact>;
+  sources: Array<VideoPlanningSource>;
+  corrections: Array<Record<string, unknown>>;
+  creative_choices: Array<Record<string, unknown>>;
+  scenes: Array<VideoPlanningScene>;
+  compiled_prompt: string;
+  grounding_sha256: string;
+  proposal_sha256: string;
+  requires_user_approval: boolean;
+  quality_qualified: boolean;
+  unresolved_questions: Array<string>;
+}
+export interface VideoPlanCreate {
+  prompt: string;
+  capability_id: "video-wan22" | "video-ltx25";
+  parameters?: Record<string, unknown>;
+  project_id?: string;
+  reference_asset_id?: string;
+  master_asset_id?: string;
+  master_offset_ms?: number;
+}
+export interface VideoPlanApprove {
+  prompt: string;
+  draft_sha256: string;
+}
+export interface VideoPlanStage {
+  id: string;
+  agent: string;
+  label: string;
+  status: "pending" | "running" | "completed" | "failed" | "blocked";
+  summary: string;
+}
+export interface VideoPlanBudget {
+  max_model_calls: number;
+  model_calls_used: number;
+  max_credits: number;
+  charged_credits: number;
+  reserved_credits: number;
+  source_pages_limit: number;
+}
+export interface VideoPlan {
+  schema_version: "video-plan-v1";
+  id: string;
+  workspace_id: string;
+  project_id: string;
+  capability_id: "video-wan22" | "video-ltx25";
+  duration_seconds: number;
+  original_prompt: string;
+  draft_sha256: string;
+  created_at: string;
+  expires_at: string;
+  state: "queued" | "resolving" | "researching" | "planning" | "critiquing" | "repairing" | "ready" | "blocked" | "failed" | "uncertain" | "approved" | "expired" | "cancelled";
+  proposal: VideoGroundedProposal | null;
+  critic: VideoPlanningCritic | null;
+  stages: Array<VideoPlanStage>;
+  budget: VideoPlanBudget;
+  error: PreparationError | null;
+  approved_prompt: string | null;
+  approval_id: string | null;
+  approved_at: string | null;
+  quality_qualified: boolean;
+}
+export interface VideoPlanningReceipt {
+  id: string;
+  approval_id: string;
+  original_prompt: string;
+  approved_prompt: string;
+  proposal_sha256: string;
+  grounding_sha256: string;
+  approved_at: string;
+  expires_at: string;
+  source_urls: Array<string>;
+  quality_qualified: boolean;
+}
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;
   datasets: Array<Record<string, unknown>>;
@@ -1324,4 +1440,8 @@ export class TulsheClient {
   job(id: string) { return this.request<Job>(`/v1/jobs/${encodeURIComponent(id)}`); }
   credits() { return this.request<Credits>('/v1/billing/credits'); }
   analyzeVideoPrompt(input: VideoPromptAnalysisRequest) { return this.request<VideoPromptGuidance>('/v1/video-prompts/analyze', {method:'POST', body:JSON.stringify(input)}); }
+  createVideoPlan(input:VideoPlanCreate,key:string) { return this.request<VideoPlan>('/v1/video-plans',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify(input)}); }
+  videoPlan(id:string) { return this.request<VideoPlan>(`/v1/video-plans/${encodeURIComponent(id)}`); }
+  approveVideoPlan(id:string,input:VideoPlanApprove) { return this.request<VideoPlan>(`/v1/video-plans/${encodeURIComponent(id)}/approve`,{method:'POST',body:JSON.stringify(input)}); }
+  cancelVideoPlan(id:string) { return this.request<VideoPlan>(`/v1/video-plans/${encodeURIComponent(id)}/cancel`,{method:'POST'}); }
 }

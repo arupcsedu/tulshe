@@ -1,0 +1,95 @@
+{
+  "schema_version": "video-grounding-registry-v1",
+  "version": "2026-12-12",
+  "discovery": {
+    "kind": "primary-literals-with-wikipedia-fallback-v1",
+    "host": "en.wikipedia.org",
+    "license": "CC-BY-SA-4.0; attribution: Wikipedia contributors",
+    "retention_days": 7,
+    "max_capture_chars": 6000,
+    "max_searches": 2,
+    "query_max_chars": 512
+  },
+  "sources": [
+    {
+      "id": "nara-omaha-landing",
+      "title": "Into the Jaws of Death, June 6, 1944 — National Archives",
+      "url": "https://www.archives.gov/research/still-pictures/highlights/into-the-jaws-of-death",
+      "topics": ["omaha beach", "d-day", "dday", "normandy landings", "operation overlord"],
+      "license": "Attributed U.S. National Archives editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "army-first-army-d-day",
+      "title": "First Army played key role on D-Day — U.S. Army",
+      "url": "https://www.army.mil/article/247137/first_army_played_key_role_on_d_day",
+      "topics": ["d-day", "dday", "omaha beach", "normandy landings", "operation overlord", "first army"],
+      "license": "Attributed U.S. Army editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "abmc-normandy-history",
+      "title": "History of Normandy American Cemetery — American Battle Monuments Commission",
+      "url": "https://www.abmc.gov/history/discover-the-history-of-normandy-american-cemetery/",
+      "topics": ["omaha beach", "normandy", "d-day", "dday", "normandy american cemetery"],
+      "license": "Attributed U.S. government editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "nara-d-day-records",
+      "title": "Records Relating to D-Day — National Archives",
+      "url": "https://www.archives.gov/research/military/ww2/d-day",
+      "topics": ["d-day", "dday", "normandy landings", "operation overlord"],
+      "license": "Attributed U.S. National Archives editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "nps-d-day",
+      "title": "D-Day 75th Anniversary — National Park Service",
+      "url": "https://www.nps.gov/articles/the-great-crusade-75-years-ago.htm",
+      "topics": ["d-day", "dday", "omaha beach", "normandy landings"],
+      "license": "Attributed U.S. government editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "nasa-moon",
+      "title": "Earth's Moon — NASA Science",
+      "url": "https://science.nasa.gov/moon/",
+      "topics": ["moon", "lunar", "earth satellite"],
+      "license": "Attributed NASA editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "nasa-mars",
+      "title": "Mars — NASA Science",
+      "url": "https://science.nasa.gov/mars/",
+      "topics": ["mars", "martian", "red planet"],
+      "license": "Attributed NASA editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    },
+    {
+      "id": "noaa-corals",
+      "title": "Are corals animals or plants? — NOAA Ocean Service",
+      "url": "https://oceanservice.noaa.gov/facts/coral.html",
+      "topics": ["coral", "corals", "coral reef", "reefs"],
+      "license": "Attributed NOAA editorial factual excerpts only; page-specific and third-party rights retained; media reproduction excluded",
+      "retention_days": 7,
+      "max_capture_chars": 6000,
+      "max_quote_words": 200
+    }
+  ]
+}

@@ -1030,6 +1030,8 @@ public struct QuoteRequest: Codable, Sendable {
     public let `parameters`: [String: JSONValue]?
     public let `consent`: Consent?
     public let `parent_job_id`: String?
+    public let `video_plan_id`: String?
+    public let `video_approval_id`: String?
 }
 extension QuoteRequest {
     private enum CodingKeys: String, CodingKey {
@@ -1043,6 +1045,8 @@ extension QuoteRequest {
         case `parameters`
         case `consent`
         case `parent_job_id`
+        case `video_plan_id`
+        case `video_approval_id`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -1056,6 +1060,8 @@ extension QuoteRequest {
         self.`parameters` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`parameters`)
         self.`consent` = try c.decodeIfPresent(Consent.self, forKey: .`consent`)
         self.`parent_job_id` = try c.decodeIfPresent(String.self, forKey: .`parent_job_id`)
+        self.`video_plan_id` = try c.decodeIfPresent(String.self, forKey: .`video_plan_id`)
+        self.`video_approval_id` = try c.decodeIfPresent(String.self, forKey: .`video_approval_id`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -1069,6 +1075,8 @@ extension QuoteRequest {
         try c.encodeIfPresent(self.`parameters`, forKey: .`parameters`)
         try c.encodeIfPresent(self.`consent`, forKey: .`consent`)
         try c.encodeIfPresent(self.`parent_job_id`, forKey: .`parent_job_id`)
+        try c.encodeIfPresent(self.`video_plan_id`, forKey: .`video_plan_id`)
+        try c.encodeIfPresent(self.`video_approval_id`, forKey: .`video_approval_id`)
     }
 }
 public struct Quote: Codable, Sendable {
@@ -1121,6 +1129,7 @@ public struct Quote: Codable, Sendable {
     public let `text_profile_sha256`: String?
     public let `tool_profile`: CalculatorToolProfile?
     public let `tool_profile_sha256`: String?
+    public let `video_planning`: VideoPlanningReceipt?
     public let `native_private_pins`: [String: JSONValue]?
 }
 extension Quote {
@@ -1174,6 +1183,7 @@ extension Quote {
         case `text_profile_sha256`
         case `tool_profile`
         case `tool_profile_sha256`
+        case `video_planning`
         case `native_private_pins`
     }
     public init(from decoder: Decoder) throws {
@@ -1227,6 +1237,7 @@ extension Quote {
         self.`text_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`text_profile_sha256`)
         self.`tool_profile` = try c.decodeIfPresent(CalculatorToolProfile.self, forKey: .`tool_profile`)
         self.`tool_profile_sha256` = try c.decodeIfPresent(String.self, forKey: .`tool_profile_sha256`)
+        self.`video_planning` = try c.decodeIfPresent(VideoPlanningReceipt.self, forKey: .`video_planning`)
         self.`native_private_pins` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`native_private_pins`)
     }
     public func encode(to encoder: Encoder) throws {
@@ -1280,6 +1291,7 @@ extension Quote {
         try c.encodeIfPresent(self.`text_profile_sha256`, forKey: .`text_profile_sha256`)
         try c.encodeIfPresent(self.`tool_profile`, forKey: .`tool_profile`)
         try c.encodeIfPresent(self.`tool_profile_sha256`, forKey: .`tool_profile_sha256`)
+        try c.encodeIfPresent(self.`video_planning`, forKey: .`video_planning`)
         try c.encodeIfPresent(self.`native_private_pins`, forKey: .`native_private_pins`)
     }
 }
@@ -5733,6 +5745,506 @@ extension VideoPromptGuidance {
         try c.encode(self.`original_prompt_preserved`, forKey: .`original_prompt_preserved`)
         try c.encode(self.`requires_user_approval`, forKey: .`requires_user_approval`)
         try c.encode(self.`selected_sources`, forKey: .`selected_sources`)
+        try c.encode(self.`quality_qualified`, forKey: .`quality_qualified`)
+    }
+}
+public struct VideoPlanningContext: Codable, Sendable {
+    public let `kind`: String
+    public let `entities`: [String]
+    public let `research_queries`: [String]
+    public let `user_constraints`: [String]
+    public let `explicit_alternate_history`: Bool
+    public let `uncertainties`: [String]
+}
+extension VideoPlanningContext {
+    private enum CodingKeys: String, CodingKey {
+        case `kind`
+        case `entities`
+        case `research_queries`
+        case `user_constraints`
+        case `explicit_alternate_history`
+        case `uncertainties`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`kind` = try c.decode(String.self, forKey: .`kind`)
+        self.`entities` = try c.decode([String].self, forKey: .`entities`)
+        self.`research_queries` = try c.decode([String].self, forKey: .`research_queries`)
+        self.`user_constraints` = try c.decode([String].self, forKey: .`user_constraints`)
+        self.`explicit_alternate_history` = try c.decode(Bool.self, forKey: .`explicit_alternate_history`)
+        self.`uncertainties` = try c.decode([String].self, forKey: .`uncertainties`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`kind`, forKey: .`kind`)
+        try c.encode(self.`entities`, forKey: .`entities`)
+        try c.encode(self.`research_queries`, forKey: .`research_queries`)
+        try c.encode(self.`user_constraints`, forKey: .`user_constraints`)
+        try c.encode(self.`explicit_alternate_history`, forKey: .`explicit_alternate_history`)
+        try c.encode(self.`uncertainties`, forKey: .`uncertainties`)
+    }
+}
+public struct VideoPlanningCritic: Codable, Sendable {
+    public let `verdict`: String
+    public let `issues`: [[String: JSONValue]]
+    public let `checked_fact_ids`: [String]
+}
+extension VideoPlanningCritic {
+    private enum CodingKeys: String, CodingKey {
+        case `verdict`
+        case `issues`
+        case `checked_fact_ids`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`verdict` = try c.decode(String.self, forKey: .`verdict`)
+        self.`issues` = try c.decode([[String: JSONValue]].self, forKey: .`issues`)
+        self.`checked_fact_ids` = try c.decode([String].self, forKey: .`checked_fact_ids`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`verdict`, forKey: .`verdict`)
+        try c.encode(self.`issues`, forKey: .`issues`)
+        try c.encode(self.`checked_fact_ids`, forKey: .`checked_fact_ids`)
+    }
+}
+public struct VideoPlanningSource: Codable, Sendable {
+    public let `id`: String
+    public let `url`: String
+    public let `title`: String
+    public let `captured_at`: String
+    public let `expires_at`: String
+    public let `license`: String
+    public let `source_kind`: String
+}
+extension VideoPlanningSource {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `url`
+        case `title`
+        case `captured_at`
+        case `expires_at`
+        case `license`
+        case `source_kind`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`url` = try c.decode(String.self, forKey: .`url`)
+        self.`title` = try c.decode(String.self, forKey: .`title`)
+        self.`captured_at` = try c.decode(String.self, forKey: .`captured_at`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`license` = try c.decode(String.self, forKey: .`license`)
+        self.`source_kind` = try c.decode(String.self, forKey: .`source_kind`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`url`, forKey: .`url`)
+        try c.encode(self.`title`, forKey: .`title`)
+        try c.encode(self.`captured_at`, forKey: .`captured_at`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`license`, forKey: .`license`)
+        try c.encode(self.`source_kind`, forKey: .`source_kind`)
+    }
+}
+public struct VideoPlanningFact: Codable, Sendable {
+    public let `id`: String
+    public let `source_id`: String
+    public let `quote`: String
+    public let `quote_sha256`: String
+}
+extension VideoPlanningFact {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `source_id`
+        case `quote`
+        case `quote_sha256`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`source_id` = try c.decode(String.self, forKey: .`source_id`)
+        self.`quote` = try c.decode(String.self, forKey: .`quote`)
+        self.`quote_sha256` = try c.decode(String.self, forKey: .`quote_sha256`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`source_id`, forKey: .`source_id`)
+        try c.encode(self.`quote`, forKey: .`quote`)
+        try c.encode(self.`quote_sha256`, forKey: .`quote_sha256`)
+    }
+}
+public struct VideoPlanningScene: Codable, Sendable {
+    public let `index`: Int64
+    public let `duration_seconds`: Int64
+    public let `description`: String
+    public let `fact_ids`: [String]
+    public let `creative_choice_ids`: [String]
+}
+extension VideoPlanningScene {
+    private enum CodingKeys: String, CodingKey {
+        case `index`
+        case `duration_seconds`
+        case `description`
+        case `fact_ids`
+        case `creative_choice_ids`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`index` = try c.decode(Int64.self, forKey: .`index`)
+        self.`duration_seconds` = try c.decode(Int64.self, forKey: .`duration_seconds`)
+        self.`description` = try c.decode(String.self, forKey: .`description`)
+        self.`fact_ids` = try c.decode([String].self, forKey: .`fact_ids`)
+        self.`creative_choice_ids` = try c.decode([String].self, forKey: .`creative_choice_ids`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`index`, forKey: .`index`)
+        try c.encode(self.`duration_seconds`, forKey: .`duration_seconds`)
+        try c.encode(self.`description`, forKey: .`description`)
+        try c.encode(self.`fact_ids`, forKey: .`fact_ids`)
+        try c.encode(self.`creative_choice_ids`, forKey: .`creative_choice_ids`)
+    }
+}
+public struct VideoGroundedProposal: Codable, Sendable {
+    public let `schema_version`: String
+    public let `original_prompt`: String
+    public let `context`: VideoPlanningContext
+    public let `verified_facts`: [VideoPlanningFact]
+    public let `sources`: [VideoPlanningSource]
+    public let `corrections`: [[String: JSONValue]]
+    public let `creative_choices`: [[String: JSONValue]]
+    public let `scenes`: [VideoPlanningScene]
+    public let `compiled_prompt`: String
+    public let `grounding_sha256`: String
+    public let `proposal_sha256`: String
+    public let `requires_user_approval`: Bool
+    public let `quality_qualified`: Bool
+    public let `unresolved_questions`: [String]
+}
+extension VideoGroundedProposal {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `original_prompt`
+        case `context`
+        case `verified_facts`
+        case `sources`
+        case `corrections`
+        case `creative_choices`
+        case `scenes`
+        case `compiled_prompt`
+        case `grounding_sha256`
+        case `proposal_sha256`
+        case `requires_user_approval`
+        case `quality_qualified`
+        case `unresolved_questions`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`original_prompt` = try c.decode(String.self, forKey: .`original_prompt`)
+        self.`context` = try c.decode(VideoPlanningContext.self, forKey: .`context`)
+        self.`verified_facts` = try c.decode([VideoPlanningFact].self, forKey: .`verified_facts`)
+        self.`sources` = try c.decode([VideoPlanningSource].self, forKey: .`sources`)
+        self.`corrections` = try c.decode([[String: JSONValue]].self, forKey: .`corrections`)
+        self.`creative_choices` = try c.decode([[String: JSONValue]].self, forKey: .`creative_choices`)
+        self.`scenes` = try c.decode([VideoPlanningScene].self, forKey: .`scenes`)
+        self.`compiled_prompt` = try c.decode(String.self, forKey: .`compiled_prompt`)
+        self.`grounding_sha256` = try c.decode(String.self, forKey: .`grounding_sha256`)
+        self.`proposal_sha256` = try c.decode(String.self, forKey: .`proposal_sha256`)
+        self.`requires_user_approval` = try c.decode(Bool.self, forKey: .`requires_user_approval`)
+        self.`quality_qualified` = try c.decode(Bool.self, forKey: .`quality_qualified`)
+        self.`unresolved_questions` = try c.decode([String].self, forKey: .`unresolved_questions`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`original_prompt`, forKey: .`original_prompt`)
+        try c.encode(self.`context`, forKey: .`context`)
+        try c.encode(self.`verified_facts`, forKey: .`verified_facts`)
+        try c.encode(self.`sources`, forKey: .`sources`)
+        try c.encode(self.`corrections`, forKey: .`corrections`)
+        try c.encode(self.`creative_choices`, forKey: .`creative_choices`)
+        try c.encode(self.`scenes`, forKey: .`scenes`)
+        try c.encode(self.`compiled_prompt`, forKey: .`compiled_prompt`)
+        try c.encode(self.`grounding_sha256`, forKey: .`grounding_sha256`)
+        try c.encode(self.`proposal_sha256`, forKey: .`proposal_sha256`)
+        try c.encode(self.`requires_user_approval`, forKey: .`requires_user_approval`)
+        try c.encode(self.`quality_qualified`, forKey: .`quality_qualified`)
+        try c.encode(self.`unresolved_questions`, forKey: .`unresolved_questions`)
+    }
+}
+public struct VideoPlanCreate: Codable, Sendable {
+    public let `prompt`: String
+    public let `capability_id`: String
+    public let `parameters`: [String: JSONValue]?
+    public let `project_id`: String?
+    public let `reference_asset_id`: String?
+    public let `master_asset_id`: String?
+    public let `master_offset_ms`: Int64?
+}
+extension VideoPlanCreate {
+    private enum CodingKeys: String, CodingKey {
+        case `prompt`
+        case `capability_id`
+        case `parameters`
+        case `project_id`
+        case `reference_asset_id`
+        case `master_asset_id`
+        case `master_offset_ms`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`prompt` = try c.decode(String.self, forKey: .`prompt`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`parameters` = try c.decodeIfPresent([String: JSONValue].self, forKey: .`parameters`)
+        self.`project_id` = try c.decodeIfPresent(String.self, forKey: .`project_id`)
+        self.`reference_asset_id` = try c.decodeIfPresent(String.self, forKey: .`reference_asset_id`)
+        self.`master_asset_id` = try c.decodeIfPresent(String.self, forKey: .`master_asset_id`)
+        self.`master_offset_ms` = try c.decodeIfPresent(Int64.self, forKey: .`master_offset_ms`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`prompt`, forKey: .`prompt`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encodeIfPresent(self.`parameters`, forKey: .`parameters`)
+        try c.encodeIfPresent(self.`project_id`, forKey: .`project_id`)
+        try c.encodeIfPresent(self.`reference_asset_id`, forKey: .`reference_asset_id`)
+        try c.encodeIfPresent(self.`master_asset_id`, forKey: .`master_asset_id`)
+        try c.encodeIfPresent(self.`master_offset_ms`, forKey: .`master_offset_ms`)
+    }
+}
+public struct VideoPlanApprove: Codable, Sendable {
+    public let `prompt`: String
+    public let `draft_sha256`: String
+}
+extension VideoPlanApprove {
+    private enum CodingKeys: String, CodingKey {
+        case `prompt`
+        case `draft_sha256`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`prompt` = try c.decode(String.self, forKey: .`prompt`)
+        self.`draft_sha256` = try c.decode(String.self, forKey: .`draft_sha256`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`prompt`, forKey: .`prompt`)
+        try c.encode(self.`draft_sha256`, forKey: .`draft_sha256`)
+    }
+}
+public struct VideoPlanStage: Codable, Sendable {
+    public let `id`: String
+    public let `agent`: String
+    public let `label`: String
+    public let `status`: String
+    public let `summary`: String
+}
+extension VideoPlanStage {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `agent`
+        case `label`
+        case `status`
+        case `summary`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`agent` = try c.decode(String.self, forKey: .`agent`)
+        self.`label` = try c.decode(String.self, forKey: .`label`)
+        self.`status` = try c.decode(String.self, forKey: .`status`)
+        self.`summary` = try c.decode(String.self, forKey: .`summary`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`agent`, forKey: .`agent`)
+        try c.encode(self.`label`, forKey: .`label`)
+        try c.encode(self.`status`, forKey: .`status`)
+        try c.encode(self.`summary`, forKey: .`summary`)
+    }
+}
+public struct VideoPlanBudget: Codable, Sendable {
+    public let `max_model_calls`: Int64
+    public let `model_calls_used`: Int64
+    public let `max_credits`: Int64
+    public let `charged_credits`: Int64
+    public let `reserved_credits`: Int64
+    public let `source_pages_limit`: Int64
+}
+extension VideoPlanBudget {
+    private enum CodingKeys: String, CodingKey {
+        case `max_model_calls`
+        case `model_calls_used`
+        case `max_credits`
+        case `charged_credits`
+        case `reserved_credits`
+        case `source_pages_limit`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`max_model_calls` = try c.decode(Int64.self, forKey: .`max_model_calls`)
+        self.`model_calls_used` = try c.decode(Int64.self, forKey: .`model_calls_used`)
+        self.`max_credits` = try c.decode(Int64.self, forKey: .`max_credits`)
+        self.`charged_credits` = try c.decode(Int64.self, forKey: .`charged_credits`)
+        self.`reserved_credits` = try c.decode(Int64.self, forKey: .`reserved_credits`)
+        self.`source_pages_limit` = try c.decode(Int64.self, forKey: .`source_pages_limit`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`max_model_calls`, forKey: .`max_model_calls`)
+        try c.encode(self.`model_calls_used`, forKey: .`model_calls_used`)
+        try c.encode(self.`max_credits`, forKey: .`max_credits`)
+        try c.encode(self.`charged_credits`, forKey: .`charged_credits`)
+        try c.encode(self.`reserved_credits`, forKey: .`reserved_credits`)
+        try c.encode(self.`source_pages_limit`, forKey: .`source_pages_limit`)
+    }
+}
+public struct VideoPlan: Codable, Sendable {
+    public let `schema_version`: String
+    public let `id`: String
+    public let `workspace_id`: String
+    public let `project_id`: String
+    public let `capability_id`: String
+    public let `duration_seconds`: Int64
+    public let `original_prompt`: String
+    public let `draft_sha256`: String
+    public let `created_at`: String
+    public let `expires_at`: String
+    public let `state`: String
+    public let `proposal`: VideoGroundedProposal?
+    public let `critic`: VideoPlanningCritic?
+    public let `stages`: [VideoPlanStage]
+    public let `budget`: VideoPlanBudget
+    public let `error`: PreparationError?
+    public let `approved_prompt`: String?
+    public let `approval_id`: String?
+    public let `approved_at`: String?
+    public let `quality_qualified`: Bool
+}
+extension VideoPlan {
+    private enum CodingKeys: String, CodingKey {
+        case `schema_version`
+        case `id`
+        case `workspace_id`
+        case `project_id`
+        case `capability_id`
+        case `duration_seconds`
+        case `original_prompt`
+        case `draft_sha256`
+        case `created_at`
+        case `expires_at`
+        case `state`
+        case `proposal`
+        case `critic`
+        case `stages`
+        case `budget`
+        case `error`
+        case `approved_prompt`
+        case `approval_id`
+        case `approved_at`
+        case `quality_qualified`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`schema_version` = try c.decode(String.self, forKey: .`schema_version`)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`capability_id` = try c.decode(String.self, forKey: .`capability_id`)
+        self.`duration_seconds` = try c.decode(Int64.self, forKey: .`duration_seconds`)
+        self.`original_prompt` = try c.decode(String.self, forKey: .`original_prompt`)
+        self.`draft_sha256` = try c.decode(String.self, forKey: .`draft_sha256`)
+        self.`created_at` = try c.decode(String.self, forKey: .`created_at`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`state` = try c.decode(String.self, forKey: .`state`)
+        self.`proposal` = try c.decode(VideoGroundedProposal?.self, forKey: .`proposal`)
+        self.`critic` = try c.decode(VideoPlanningCritic?.self, forKey: .`critic`)
+        self.`stages` = try c.decode([VideoPlanStage].self, forKey: .`stages`)
+        self.`budget` = try c.decode(VideoPlanBudget.self, forKey: .`budget`)
+        self.`error` = try c.decode(PreparationError?.self, forKey: .`error`)
+        self.`approved_prompt` = try c.decode(String?.self, forKey: .`approved_prompt`)
+        self.`approval_id` = try c.decode(String?.self, forKey: .`approval_id`)
+        self.`approved_at` = try c.decode(String?.self, forKey: .`approved_at`)
+        self.`quality_qualified` = try c.decode(Bool.self, forKey: .`quality_qualified`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`schema_version`, forKey: .`schema_version`)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`capability_id`, forKey: .`capability_id`)
+        try c.encode(self.`duration_seconds`, forKey: .`duration_seconds`)
+        try c.encode(self.`original_prompt`, forKey: .`original_prompt`)
+        try c.encode(self.`draft_sha256`, forKey: .`draft_sha256`)
+        try c.encode(self.`created_at`, forKey: .`created_at`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`state`, forKey: .`state`)
+        try c.encode(self.`proposal`, forKey: .`proposal`)
+        try c.encode(self.`critic`, forKey: .`critic`)
+        try c.encode(self.`stages`, forKey: .`stages`)
+        try c.encode(self.`budget`, forKey: .`budget`)
+        try c.encode(self.`error`, forKey: .`error`)
+        try c.encode(self.`approved_prompt`, forKey: .`approved_prompt`)
+        try c.encode(self.`approval_id`, forKey: .`approval_id`)
+        try c.encode(self.`approved_at`, forKey: .`approved_at`)
+        try c.encode(self.`quality_qualified`, forKey: .`quality_qualified`)
+    }
+}
+public struct VideoPlanningReceipt: Codable, Sendable {
+    public let `id`: String
+    public let `approval_id`: String
+    public let `original_prompt`: String
+    public let `approved_prompt`: String
+    public let `proposal_sha256`: String
+    public let `grounding_sha256`: String
+    public let `approved_at`: String
+    public let `expires_at`: String
+    public let `source_urls`: [String]
+    public let `quality_qualified`: Bool
+}
+extension VideoPlanningReceipt {
+    private enum CodingKeys: String, CodingKey {
+        case `id`
+        case `approval_id`
+        case `original_prompt`
+        case `approved_prompt`
+        case `proposal_sha256`
+        case `grounding_sha256`
+        case `approved_at`
+        case `expires_at`
+        case `source_urls`
+        case `quality_qualified`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`id` = try c.decode(String.self, forKey: .`id`)
+        self.`approval_id` = try c.decode(String.self, forKey: .`approval_id`)
+        self.`original_prompt` = try c.decode(String.self, forKey: .`original_prompt`)
+        self.`approved_prompt` = try c.decode(String.self, forKey: .`approved_prompt`)
+        self.`proposal_sha256` = try c.decode(String.self, forKey: .`proposal_sha256`)
+        self.`grounding_sha256` = try c.decode(String.self, forKey: .`grounding_sha256`)
+        self.`approved_at` = try c.decode(String.self, forKey: .`approved_at`)
+        self.`expires_at` = try c.decode(String.self, forKey: .`expires_at`)
+        self.`source_urls` = try c.decode([String].self, forKey: .`source_urls`)
+        self.`quality_qualified` = try c.decode(Bool.self, forKey: .`quality_qualified`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`id`, forKey: .`id`)
+        try c.encode(self.`approval_id`, forKey: .`approval_id`)
+        try c.encode(self.`original_prompt`, forKey: .`original_prompt`)
+        try c.encode(self.`approved_prompt`, forKey: .`approved_prompt`)
+        try c.encode(self.`proposal_sha256`, forKey: .`proposal_sha256`)
+        try c.encode(self.`grounding_sha256`, forKey: .`grounding_sha256`)
+        try c.encode(self.`approved_at`, forKey: .`approved_at`)
+        try c.encode(self.`expires_at`, forKey: .`expires_at`)
+        try c.encode(self.`source_urls`, forKey: .`source_urls`)
         try c.encode(self.`quality_qualified`, forKey: .`quality_qualified`)
     }
 }

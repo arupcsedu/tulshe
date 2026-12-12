@@ -5991,6 +5991,9 @@
               }
             ]
           },
+          "video_planning": {
+            "$ref": "#/components/schemas/VideoPlanningReceipt"
+          },
           "workspace_id": {
             "type": "string"
           },
@@ -6124,6 +6127,12 @@
               "video",
               "research"
             ],
+            "type": "string"
+          },
+          "video_approval_id": {
+            "type": "string"
+          },
+          "video_plan_id": {
             "type": "string"
           }
         },
@@ -7612,6 +7621,742 @@
           "id",
           "email",
           "name"
+        ],
+        "type": "object"
+      },
+      "VideoGroundedProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "compiled_prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "context": {
+            "$ref": "#/components/schemas/VideoPlanningContext"
+          },
+          "corrections": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "explanation": {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "original_text": {
+                  "maxLength": 400,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "replacement_fact_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "original_text",
+                "replacement_fact_id",
+                "explanation"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "creative_choices": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "grounding_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "original_prompt": {
+            "maxLength": 32000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "proposal_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "quality_qualified": {
+            "const": false,
+            "type": "boolean"
+          },
+          "requires_user_approval": {
+            "const": true,
+            "type": "boolean"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPlanningScene"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "enum": [
+              "video-grounded-proposal-v1"
+            ],
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPlanningSource"
+            },
+            "type": "array"
+          },
+          "unresolved_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "verified_facts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPlanningFact"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "schema_version",
+          "original_prompt",
+          "context",
+          "verified_facts",
+          "sources",
+          "corrections",
+          "creative_choices",
+          "scenes",
+          "compiled_prompt",
+          "grounding_sha256",
+          "proposal_sha256",
+          "requires_user_approval",
+          "quality_qualified",
+          "unresolved_questions"
+        ],
+        "type": "object"
+      },
+      "VideoPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approved_prompt": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "$ref": "#/components/schemas/VideoPlanBudget"
+          },
+          "capability_id": {
+            "enum": [
+              "video-wan22",
+              "video-ltx25"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "critic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoPlanningCritic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreparationError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "original_prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoGroundedProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality_qualified": {
+            "const": false,
+            "type": "boolean"
+          },
+          "schema_version": {
+            "enum": [
+              "video-plan-v1"
+            ],
+            "type": "string"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/VideoPlanStage"
+            },
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "resolving",
+              "researching",
+              "planning",
+              "critiquing",
+              "repairing",
+              "ready",
+              "blocked",
+              "failed",
+              "uncertain",
+              "approved",
+              "expired",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "id",
+          "workspace_id",
+          "project_id",
+          "capability_id",
+          "duration_seconds",
+          "original_prompt",
+          "draft_sha256",
+          "created_at",
+          "expires_at",
+          "state",
+          "proposal",
+          "critic",
+          "stages",
+          "budget",
+          "error",
+          "approved_prompt",
+          "approval_id",
+          "approved_at",
+          "quality_qualified"
+        ],
+        "type": "object"
+      },
+      "VideoPlanApprove": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "draft_sha256"
+        ],
+        "type": "object"
+      },
+      "VideoPlanBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "charged_credits": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_credits": {
+            "const": 120,
+            "type": "integer"
+          },
+          "max_model_calls": {
+            "const": 6,
+            "type": "integer"
+          },
+          "model_calls_used": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reserved_credits": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "source_pages_limit": {
+            "const": 3,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_model_calls",
+          "model_calls_used",
+          "max_credits",
+          "charged_credits",
+          "reserved_credits",
+          "source_pages_limit"
+        ],
+        "type": "object"
+      },
+      "VideoPlanCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "enum": [
+              "video-wan22",
+              "video-ltx25"
+            ],
+            "type": "string"
+          },
+          "master_asset_id": {
+            "type": "string"
+          },
+          "master_offset_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reference_asset_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "capability_id"
+        ],
+        "type": "object"
+      },
+      "VideoPlanStage": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "blocked"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "agent",
+          "label",
+          "status",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "VideoPlanningContext": {
+        "additionalProperties": false,
+        "properties": {
+          "entities": {
+            "items": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "explicit_alternate_history": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "factual",
+              "creative"
+            ],
+            "type": "string"
+          },
+          "research_queries": {
+            "items": {
+              "maxLength": 240,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "uncertainties": {
+            "items": {
+              "maxLength": 240,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "user_constraints": {
+            "items": {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "kind",
+          "entities",
+          "research_queries",
+          "user_constraints",
+          "explicit_alternate_history",
+          "uncertainties"
+        ],
+        "type": "object"
+      },
+      "VideoPlanningCritic": {
+        "additionalProperties": false,
+        "properties": {
+          "checked_fact_ids": {
+            "items": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "issues": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "enum": [
+                    "unsupported_fact",
+                    "anachronism",
+                    "intent_changed",
+                    "constraint_missing",
+                    "date_conflict",
+                    "incoherent_scene",
+                    "unsupported_source",
+                    "too_long",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "message": {
+                  "maxLength": 400,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "scene_index": {
+                  "maximum": 5,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "revise",
+              "block"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "issues",
+          "checked_fact_ids"
+        ],
+        "type": "object"
+      },
+      "VideoPlanningFact": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 1200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "quote_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "quote",
+          "quote_sha256"
+        ],
+        "type": "object"
+      },
+      "VideoPlanningReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "type": "string"
+          },
+          "approved_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "approved_prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "grounding_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "original_prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "proposal_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "quality_qualified": {
+            "const": false,
+            "type": "boolean"
+          },
+          "source_urls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "approval_id",
+          "original_prompt",
+          "approved_prompt",
+          "proposal_sha256",
+          "grounding_sha256",
+          "approved_at",
+          "expires_at",
+          "source_urls",
+          "quality_qualified"
+        ],
+        "type": "object"
+      },
+      "VideoPlanningScene": {
+        "additionalProperties": false,
+        "properties": {
+          "creative_choice_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "maxLength": 700,
+            "minLength": 1,
+            "type": "string"
+          },
+          "duration_seconds": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "fact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "duration_seconds",
+          "description",
+          "fact_ids",
+          "creative_choice_ids"
+        ],
+        "type": "object"
+      },
+      "VideoPlanningSource": {
+        "additionalProperties": false,
+        "properties": {
+          "captured_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "license": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "primary",
+              "encyclopedia"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "title",
+          "captured_at",
+          "expires_at",
+          "license",
+          "source_kind"
         ],
         "type": "object"
       },

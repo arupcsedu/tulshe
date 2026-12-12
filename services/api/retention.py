@@ -15,7 +15,7 @@ def expired(job):
 
 def erased_payload(payload):
     # Accepted route, release, hashes, price and limits remain for accounting.
-    return {**{key:value for key,value in payload.items() if key not in {'input','consent'}},
+    return {**{key:value for key,value in payload.items() if key not in {'input','consent','video_planning'}},
             'input':{'prompt':'','asset_ids':[]},'content_removed':True}
 
 def cleanup(limit=100):

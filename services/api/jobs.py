@@ -362,14 +362,27 @@ def _retention_days(workspace,capability):
     plan_days=config.PLANS[workspace['plan']]['retention_days']
     return min(plan_days,workspace.get('retention_days') or plan_days,capability.get('retention_days') or plan_days)
 
-def quote(conn,workspace,user,body):
+def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None):
     # Guidance is a NEW-quote boundary only. validate_quote() is also used by
     # admission of immutable accepted quotes and must not acquire this policy.
     from .video_prompt_guidance import explicit_video_request,assert_video_prompt
     video_intent=explicit_video_request(body)
-    if video_intent:assert_video_prompt(body)
+    planning=None
+    planned_story=body.get('capability_id')in{'video-wan22','video-ltx25'}or body.get('capability_id')=='auto'and(body.get('mode_group')=='video'or body.get('task_type')=='video')
+    if planned_story:
+        from .video_planning import assert_for_quote
+        planning=assert_for_quote(conn,workspace,user,body)
+        from .video_planning import existing_quote
+        recovered=existing_quote(conn,workspace,user,body)
+        if recovered is not None:return recovered
+    elif video_intent:assert_video_prompt(body)
     cap,resolution=validate_quote(conn,workspace,body,with_routing=True)
-    if not video_intent and cap.get('mode')=='video':assert_video_prompt(body)
+    if planning is not None:
+        planning=assert_for_quote(conn,workspace,user,body,cap)
+    elif cap.get('route')=='native-story-video':
+        from .video_planning import assert_for_quote
+        planning=assert_for_quote(conn,workspace,user,body,cap)
+    elif not video_intent and cap.get('mode')=='video':assert_video_prompt(body)
     if cap['route']!='editor-export':
         from .safety import check_input
         decision=check_input(conn,workspace['id'],body,cap)
@@ -384,6 +397,12 @@ def quote(conn,workspace,user,body):
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=_retention_days(workspace,cap)
+    if retention_ceiling is not None:
+        if type(retention_ceiling)is not int or not 1<=retention_ceiling<=180:raise ValueError('Invalid server retention ceiling')
+        payload['retention_days']=min(payload['retention_days'],retention_ceiling)
+    if planning_stage is not None:
+        if planning_stage not in {'context','planner','critic','repair','finalcritic','approval_critic'}:raise ValueError('Invalid internal planning stage')
+        payload.update(internal_purpose='video_prompt_plan',planning_stage=planning_stage)
     if cap.get('native_private_pins')is not None:payload['native_private_pins']=deepcopy(cap['native_private_pins'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
@@ -411,8 +430,15 @@ def quote(conn,workspace,user,body):
     if cap['route']=='editor-export':
         from .editing import source_expiry
         payload['export_source_expires_at']=source_expiry(conn,workspace['id'],payload).isoformat()
+    if planning is not None:
+        payload['video_planning']=planning
+        from datetime import datetime
+        payload['expires_at']=min(datetime.fromisoformat(payload['expires_at']),datetime.fromisoformat(planning['expires_at'])).isoformat()
     assert_text_quote(cap)
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
+    if planning is not None:
+        from .video_planning import bind_quote
+        bind_quote(conn,planning['id'],ident)
     return payload
 
 def admit(conn,workspace,user,quote_id,key):
@@ -434,6 +460,9 @@ def admit(conn,workspace,user,quote_id,key):
     assert_writer(conn)
     row=conn.execute("SELECT * FROM quotes WHERE workspace_id=%s AND id=%s AND user_id=%s",(workspace["id"],quote_id,user["user_id"])).fetchone()
     if not row: fail(404,"not_found","Quote is unavailable.")
+    if row['payload'].get('video_planning'):
+        accepted=conn.execute('SELECT * FROM jobs WHERE workspace_id=%s AND quote_id=%s',(workspace['id'],quote_id)).fetchone()
+        if accepted:return public_job(accepted,conn=conn)
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
     from . import native_temporal
@@ -663,5 +692,6 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
     current=public_job(internal_job(conn,workspace,ident),conn=conn)
     cursor=emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
     from .notifications import service as notification_service
-    notification_service().enqueue_job_state(conn,ident,int(cursor.rsplit(':',1)[1]),state)
+    if job['payload'].get('internal_purpose')!='video_prompt_plan':
+        notification_service().enqueue_job_state(conn,ident,int(cursor.rsplit(':',1)[1]),state)
     return public_job(internal_job(conn,workspace,ident),conn=conn)

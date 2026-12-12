@@ -25,6 +25,7 @@ SERVICES={
     "worker-provider":([str(PY),"-m","services.api.worker","--queue","provider"],ROOT,{}),
     "worker-encoding":([str(PY),"-m","services.api.worker","--queue","encoding"],ROOT,{}),
     "model-preparation":([str(PY),"-m","services.api.model_preparation_worker","--watch"],ROOT,{}),
+    "video-planning":([str(PY),"-m","services.api.video_planning_worker"],ROOT,{}),
     "cleanup":([str(PY),"-m","services.api.cleanup","--watch"],ROOT,{}),
     "admin-worker":([str(PY),"-m","services.api.admin"],ROOT,{}),
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
