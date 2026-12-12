@@ -200,6 +200,10 @@ def _consume(p,stage,text):
         p['context']=protocol.parse_context(text,request['prompt']);p['next_stage']='research';return 'researching'
     if stage in {'planner','repair'}:
         p['proposal']=protocol.parse_plan(text,request['prompt'],p['context'],p['grounding'],p['settings']['duration_seconds'],request['capability_id'])
+        # The preceding critic reviewed the preceding proposal. Publish the
+        # repaired proposal without that stale verdict while its own check runs.
+        # The original assessment remains in its immutable stage job receipt.
+        p['critic']=None
         p['next_stage']='finalcritic'if stage=='repair'else'critic';return 'critiquing'
     p['critic']=protocol.parse_critic(text,p['proposal'],p['grounding']);verdict=p['critic']['verdict']
     if verdict=='pass':

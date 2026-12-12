@@ -15,12 +15,17 @@ function freshPlan():VideoPlan{
  plan.created_at=created;plan.expires_at=expiry;for(const source of plan.proposal!.sources){source.captured_at=created;source.expires_at=expiry;}
  return resignVideoProposal(plan);
 }
-async function studio(page:Page,{cold=false,editedCritic=false,blocked=false,uncertain=false,delayed=false,retainedQuote=false,viewer=false,capability=CAP,auto=false,duration=5,expiredTombstone=false}={}){
+async function studio(page:Page,{cold=false,editedCritic=false,blocked=false,uncertain=false,delayed=false,retainedQuote=false,viewer=false,capability=CAP,auto=false,duration=5,expiredTombstone=false,repairChangedFacts=false}={}){
  let loggedIn=false,workspace=W,warm=!cold,plan=freshPlan(),planGets=0,approvedEdit:string|null=null;
  plan.capability_id=capability;plan.duration_seconds=duration;
  plan.proposal!.scenes=Array.from({length:Math.ceil(duration/5)},(_,index)=>({...plan.proposal!.scenes[0],index,duration_seconds:Math.min(5,duration-index*5)}));
  plan.proposal!.compiled_prompt=capability==='video-wan22'?plan.proposal!.scenes.map(scene=>`Scene ${scene.index+1}: ${scene.description}`).join('\n')+'\nNo text.':plan.proposal!.scenes.map((scene,index)=>index?'The view cuts to '+scene.description:scene.description).join(' ')+'\n\nNo text.';
  resignVideoProposal(plan);
+ const previousPlan:VideoPlan=structuredClone(plan);
+ if(repairChangedFacts){
+  previousPlan.state='repairing';previousPlan.proposal!.verified_facts.push({...previousPlan.proposal!.verified_facts[0],id:'fact_previous_scene'});previousPlan.proposal!.scenes[0].fact_ids.push('fact_previous_scene');
+  previousPlan.critic={verdict:'revise',issues:[{code:'scene_intent',message:'Revise the proposed scene while retaining supported action.'}],checked_fact_ids:['fact_date','fact_previous_scene']};resignVideoProposal(previousPlan);
+ }
  let release:()=>void=()=>{};const waiting=new Promise<void>(resolve=>{release=resolve;});
  const counts={plan:0,planGet:0,approve:0,cancel:0,prepare:0,quote:0,job:0},planBodies:any[]=[],approvalBodies:any[]=[],quoteBodies:any[]=[],jobBodies:any[]=[],jobKeys:string[]=[],unexpected:string[]=[],order:string[]=[];
  const session={user:{id:U,name:'Alice',email:'synthetic-video-plan@example.test'},csrf_token:'synthetic-grounded-video-csrf',workspaces:[{id:W,name:'Alpha',plan:'creator',role:viewer?'viewer':'owner'},{id:B,name:'Beta',plan:'creator',role:'owner'}]};
@@ -63,6 +68,8 @@ async function studio(page:Page,{cold=false,editedCritic=false,blocked=false,unc
     if(expiredTombstone)return reply({...plan,state:'expired',original_prompt:'[Expired video draft]',proposal:null,critic:null,stages:[],expires_at:new Date(Date.now()-50).toISOString(),error:{code:'video_plan_expired',message:'This plan expired and its retained evidence was removed.'}});
     if(uncertain){plan={...plan,state:'uncertain',proposal:null,critic:null,error:{code:'stage_uncertain',message:'The original planning stage needs reconciliation.'}};return reply(plan);}
     if(blocked){plan={...plan,state:'blocked',critic:{verdict:'block',issues:[{code:'source_missing',message:'No approved source passage supports a requested historical detail.'}],checked_fact_ids:['fact_date']},error:{code:'evidence_unavailable',message:'Edit your request before creating a video.'}};return reply(plan);}
+    if(repairChangedFacts&&planGets===1)return reply(previousPlan);
+    if(repairChangedFacts&&planGets===2)return reply({...plan,state:'critiquing',critic:null,stages:[...plan.stages,{id:'finalcritic',agent:'Scene critic',label:'Check the revised plan',status:'running',summary:'Checking the revised scene and its current captured facts.'}]});
     if(planGets===1)return reply({...plan,state:'researching',proposal:null,critic:null,stages:plan.stages.map((s,i)=>({...s,status:i===0?'completed':i===1?'running':'pending'}))});
     return reply(plan);
    }
@@ -110,6 +117,14 @@ test('only explicit unchanged approval creates one quote and video bound to the 
 test('editing the proposal requires the exact edited-prompt critic result before video admission',async({page})=>{
  const api=await studio(page,{editedCritic:true});await api.create.click();const proposed=api.panel.getByLabel('Proposed video prompt',{exact:true});await expect(proposed).toBeEnabled({timeout:20000});await proposed.fill(EDITED);noVideo(api);await expect(page.getByLabel('Prompt',{exact:true})).toHaveValue(originalVideoRequest);
  await api.panel.getByRole('button',{name:'Approve and create',exact:true}).click();await expect.poll(()=>api.counts.job,{timeout:20000}).toBe(1);expect(api.approvalBodies).toEqual([{prompt:EDITED,draft_sha256:'b'.repeat(64)}]);expect(api.quoteBodies[0].input.prompt).toBe(EDITED);expect(api.counts.plan).toBe(1);expect(api.counts.approve).toBe(1);expect(api.unexpected).toEqual([]);
+});
+test('a repaired proposal with changed facts waits for a fresh critic and then approves without a stale receipt error',async({page})=>{
+ const api=await studio(page,{repairChangedFacts:true,editedCritic:true});await api.create.click();
+ await expect(api.panel).toContainText('Revise the proposed scene',{timeout:20000});noVideo(api);
+ await expect(api.panel).toContainText('Checking the revised scene and its current captured facts.',{timeout:20000});await expect(page.getByRole('alert')).toHaveCount(0);noVideo(api);
+ const approve=api.panel.getByRole('button',{name:'Approve and create',exact:true});await expect(approve).toBeEnabled({timeout:20000});await expect(page.getByRole('alert')).toHaveCount(0);
+ await api.panel.getByLabel('Proposed video prompt',{exact:true}).fill(EDITED);await approve.click();await expect.poll(()=>api.counts.job,{timeout:20000}).toBe(1);
+ expect(api.counts.plan).toBe(1);expect(api.counts.approve).toBe(1);expect(api.counts.quote).toBe(1);expect(api.quoteBodies[0].input.prompt).toBe(EDITED);await expect(page.getByRole('alert')).toHaveCount(0);expect(api.unexpected).toEqual([]);
 });
 test('a cold video model is prepared only after the explicit approved proposal',async({page})=>{
  const api=await studio(page,{cold:true});await api.create.click();await expect(api.panel.getByRole('button',{name:'Approve and create',exact:true})).toBeEnabled({timeout:20000});noVideo(api);

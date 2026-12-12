@@ -294,6 +294,31 @@ def test_owned_final_critic_failure_blocks_without_a_second_repair(world):
     assert value['approved_prompt'] is None
 
 
+def test_owned_repair_publishes_no_stale_critic_when_captured_fact_selection_changes(world):
+    created = create(world);assert created.status_code == 202;ident = created.json()['id']
+    finish_stage(world, ident, 'context');assert planning._advance(ident)
+    finish_stage(world, ident, 'planner');finish_stage(world, ident, 'critic', verdict='revise')
+    previous = status(world, ident);old_fact = previous['proposal']['verified_facts'][0]['id']
+    replacement = next(f['id'] for f in row(ident)['payload']['grounding']['facts'] if f['id'] != old_fact and '1944' in f['quote'])
+    revised = output(world, ident, 'repair')
+    revised['selected_fact_ids'] = [replacement];revised['scenes'][0]['fact_ids'] = [replacement]
+    finish_stage(world, ident, 'repair', malformed=json.dumps(revised))
+    pending = status(world, ident)
+    assert pending['state'] == 'critiquing' and pending['critic'] is None
+    assert [f['id'] for f in pending['proposal']['verified_facts']] == [replacement]
+    with db.transaction() as conn:
+        stored = conn.execute("SELECT j.output_text FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s AND s.stage='critic'", (ident,)).fetchone()
+        assert json.loads(stored['output_text'])['checked_fact_ids'] == [old_fact]
+    finish_stage(world, ident, 'finalcritic')
+    checked = status(world, ident);assert checked['state'] == 'ready'
+    edited = checked['proposal']['compiled_prompt']+' Keep consistent lighting.'
+    assert approve(world, checked, edited).status_code == 200
+    finish_stage(world, ident, 'approval_critic')
+    final = status(world, ident)
+    assert final['state'] == 'approved' and final['approved_prompt'] == edited
+    assert final['budget']['model_calls_used'] == 6 and counts(ident)['jobs'] == 6
+
+
 def test_owned_stale_draft_source_and_duration_changes_cannot_reuse_approval(world):
     value = ready(world)
     response = world['client'].post('/v1/video-plans/'+value['id']+'/approve', headers=world['headers'](),

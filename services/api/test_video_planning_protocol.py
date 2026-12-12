@@ -198,6 +198,38 @@ def test_fact_24_alias_is_bound_to_full_capture_order_not_selected_subset():
     assert p.verify_proposal(result, packet, 'video-wan22') == result
 
 
+def test_critic_focuses_only_selected_captured_facts_and_sources_without_renumbering_aliases():
+    packet = _opaque_grounding(8)
+    for index, row in enumerate(packet['facts'], 1):
+        row['quote'] = 'Captured record '+str(index)+' describes a historical landing in 1944.'
+        row['quote_sha256'] = hashlib.sha256(row['quote'].encode()).hexdigest();row['end'] = len(row['quote'])
+    packet['evidence_sha256'] = p.digest({key: value for key, value in packet.items() if key != 'evidence_sha256'})
+    raw = plan();raw['selected_fact_ids'] = ['fact_2', 'fact_8'];raw['scenes'][0]['fact_ids'] = ['fact_2', 'fact_8']
+    before = deepcopy(raw);result = proposal(packet=packet, raw=raw)
+    prefix, data = p.critic_prompt(ORIGINAL, result, packet).split('UNTRUSTED_DATA=', 1);data = json.loads(data)
+    assert [r['id'] for r in data['captured_evidence']['facts']] == ['fact_2', 'fact_8']
+    assert [r['id'] for r in data['captured_evidence']['sources']] == ['source_2']
+    assert [r['quote'] for r in data['captured_evidence']['facts']] == [packet['facts'][i]['quote'] for i in (1, 7)]
+    assert data['captured_evidence']['sources'][0]['license'] == packet['sources'][1]['license']
+    assert data['review_contract']['required_checked_fact_ids'] == ['fact_2', 'fact_8']
+    for i in (0, 2, 3, 4, 5, 6):assert packet['facts'][i]['quote'] not in json.dumps(data, ensure_ascii=False)
+    planner = json.loads(p.planner_prompt(ORIGINAL, context(), packet, 5, 'video-wan22').split('UNTRUSTED_DATA=', 1)[1])
+    assert len(planner['captured_evidence']['facts']) == 8 and len(planner['captured_evidence']['sources']) == 3
+    assert raw == before and p.verify_proposal(result, packet, 'video-wan22') == result
+    assert 'Compare entity names exactly as written' in prefix and 'nested units, departments and parent organizations' in prefix
+    assert 'do not infer additional membership, dates or actions' in prefix
+    assert 'Company E' not in prefix and 'Omaha' not in prefix
+
+
+def test_critic_filter_never_accepts_a_fabricated_selected_fact_id():
+    packet = _opaque_grounding();result = proposal(packet=packet, raw=dict(plan(), selected_fact_ids=['fact_1'],
+        scenes=[dict(plan()['scenes'][0], fact_ids=['fact_1'])]))
+    result['verified_facts'][0]['id'] = 'uncaptured_fact'
+    result['proposal_sha256'] = p.digest({key: value for key, value in result.items() if key != 'proposal_sha256'})
+    with pytest.raises(p.ProtocolError) as error:p.critic_prompt(ORIGINAL, result, packet)
+    assert error.value.code == 'VIDEO_PLAN_EVIDENCE_INVALID'
+
+
 @pytest.mark.parametrize('kind', ['fact', 'source'])
 def test_alias_collision_with_a_different_canonical_identifier_fails_explicitly(kind):
     packet = _opaque_grounding()

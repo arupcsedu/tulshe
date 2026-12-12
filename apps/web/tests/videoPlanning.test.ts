@@ -89,6 +89,13 @@ describe('durable plan approval display gates',()=>{
   const plan=videoPlanFixture();plan.state='resolving';plan.proposal=null;plan.critic=null;plan.stages[0].status='running';
   const parsed=parseVideoPlan({...plan,private_extra:'ignored untrusted metadata'});expect(parsed).toEqual(plan);expect(error(parsed!)).toMatch(/Wait/);
  });
+ it('rejects a previous proposal critic after repair and accepts the pending replacement without approving it',()=>{
+  const plan=videoPlanFixture();plan.state='critiquing';plan.critic={verdict:'revise',issues:[{code:'scene_intent',message:'The previous scene needed a revision.'}],checked_fact_ids:['fact_date','fact_from_previous_proposal']};
+  expect(parseVideoPlan(plan)).toBeNull();
+  plan.critic=null;
+  expect(parseVideoPlan(plan)).toEqual(plan);expect(error(plan)).toMatch(/Wait/);
+  expect(parseVideoPlan({...plan,state:'ready'})).toBeNull();
+ });
  it.each(['ready','approved'] as const)('refuses %s without complete critic and evidence',state=>{
   for(const change of [{proposal:null},{critic:null},{critic:{verdict:'revise',issues:[],checked_fact_ids:['fact_date']}}]){
    expect(parseVideoPlan({...videoPlanFixture(),state,...change})).toBeNull();
