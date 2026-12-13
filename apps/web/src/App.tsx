@@ -65,6 +65,7 @@ export default function App(){
  const [recentChats,setRecentChats]=useState<ChatSummary[]>([]),[historyChats,setHistoryChats]=useState<ChatSummary[]>([]),[historyCursor,setHistoryCursor]=useState<string|null>(null);
  const [chatDetail,setChatDetail]=useState<ChatDetail|null>(null),[chatLoading,setChatLoading]=useState(false),[historyLoading,setHistoryLoading]=useState(false),[historyMore,setHistoryMore]=useState(false);
  const chatEpoch=useRef(0),chatPending=useRef(false),chatSend=useRef(false),[chatSendVersion,setChatSendVersion]=useState(0);
+ const chatBinding=useRef<ChatDetail|null>(null),chatOpening=useRef<string|null>(null);
  const chatTurn=useRef<{chatID:string;turnID:string;key:string;prompt:string;projectID:string}|null>(null);
 
  const [catalog,setCatalog]=useState<Capabilities|null>(null),[difficulty,setDifficulty]=useState<Difficulty>('standard');
@@ -183,39 +184,84 @@ export default function App(){
  }
  async function refreshChats(all=false,more=false){
   if(!chatEnabled||!session||!workspaceID)return;
-  const epoch=chatEpoch.current;
-  try{if(all){more?setHistoryMore(true):setHistoryLoading(true);const page=await chatAPI.list({limit:30,cursor:more?historyCursor:null});if(epoch!==chatEpoch.current)return;setHistoryChats(items=>more?[...items,...page.items.filter(x=>!items.some(v=>v.id===x.id))]:page.items);setHistoryCursor(page.next_cursor);}else{const page=await chatAPI.list({limit:7});if(epoch===chatEpoch.current)setRecentChats(page.items);}}
+  const epoch=chatEpoch.current;const visible=(chat:ChatSummary)=>chat.turn_count>0||chat.title_source==='custom';
+  try{if(all){more?setHistoryMore(true):setHistoryLoading(true);const page=await chatAPI.list({limit:30,cursor:more?historyCursor:null});if(epoch!==chatEpoch.current)return;setHistoryChats(items=>more?[...items,...page.items.filter(x=>visible(x)&&!items.some(v=>v.id===x.id))]:page.items.filter(visible));setHistoryCursor(page.next_cursor);}else{const found:ChatSummary[]=[];let cursor:string|null=null;const seen=new Set<string>();do{const page=await chatAPI.list({limit:100,cursor});if(epoch!==chatEpoch.current)return;found.push(...page.items.filter(visible));cursor=page.next_cursor;if(cursor&&seen.has(cursor))throw new Error('Chat history cursor did not advance.');if(cursor)seen.add(cursor);}while(cursor&&found.length<7);setRecentChats(found.slice(0,7));}}
   catch(error){if(epoch===chatEpoch.current)report(error);}finally{if(epoch===chatEpoch.current){setHistoryLoading(false);setHistoryMore(false);}}
  }
- function clearChatComposer(){invalidateQuote();chatTurn.current=null;setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setConditioning(emptyConditioning());setDraftOrigin(null);setActiveJob(null);}
- async function newChat(){
-  if(!session||!workspaceID||chatPending.current||composerLocked)return;
-  const epoch=chatEpoch.current;chatPending.current=true;setChatLoading(true);setError('');
-  const key=`tulshe:chat-create:${session.user.id}:${workspaceID}`;const intent=sessionStorage.getItem(key)??crypto.randomUUID();storeAccountValue(session.user.id,key,intent,{workspaceID,projectID:''});
-  try{const chat=await chatAPI.create({},intent);if(epoch!==chatEpoch.current)return;sessionStorage.removeItem(key);clearChatComposer();setChatDetail({chat,turns:[]});setProjectID(chat.project_id??'');setProjects(items=>chat.project_id&&!items.some(p=>p.id===chat.project_id)?[{id:chat.project_id,workspace_id:workspaceID,name:'New chat',created_at:chat.created_at} as Project,...items]:items);navigate('create',chat.id);setRecentChats(items=>[chat,...items.filter(c=>c.id!==chat.id)].slice(0,7));}
-  catch(error){if(epoch===chatEpoch.current)report(error);}finally{chatPending.current=false;if(epoch===chatEpoch.current)setChatLoading(false);}
+ function clearChatComposer(){invalidateQuote();chatTurn.current=null;setPrompt('');setLyrics('');setStyle('');setAttachments([]);setMissingAttachments([]);setConditioning(emptyConditioning());setDraftOrigin(null);setActiveJob(null);setUploadStatus('');resumeFile.current=null;}
+ function newChat(){
+  if(!session||!workspaceID||chatPending.current||composerLocked||!!uploadStatus)return;
+  chatEpoch.current+=1;chatOpening.current=null;chatBinding.current=null;chatSend.current=false;
+  clearChatComposer();setChatDetail(null);setChatLoading(false);setProjectID('');navigate('create');
+ }
+ async function ensureChat(epoch:number):Promise<ChatDetail|null>{
+  if(chatBinding.current)return chatBinding.current;
+  const key=`tulshe:chat-create:${session!.user.id}:${workspaceID}`;
+  const intent=sessionStorage.getItem(key)??crypto.randomUUID();storeAccountValue(session!.user.id,key,intent,{workspaceID,projectID:''});
+  const chat=await chatAPI.create(draftOrigin?{project_id:draftOrigin.project_id}:{},intent);
+  if(epoch!==chatEpoch.current)return null;
+  sessionStorage.removeItem(key);const detail={chat,turns:[]};chatBinding.current=detail;setChatDetail(detail);setProjectID(chat.project_id??'');
+  setProjects(items=>chat.project_id&&!items.some(p=>p.id===chat.project_id)?[{id:chat.project_id,workspace_id:workspaceID,name:chat.title,created_at:chat.created_at} as Project,...items]:items);
+  navigate('create',chat.id);return detail;
  }
  async function openChat(id:string){
-  const epoch=++chatEpoch.current;setChatLoading(true);setError('');clearChatComposer();setChatDetail(null);
-  try{const detail=await chatAPI.open(id);if(epoch!==chatEpoch.current)return;setChatDetail(detail);setProjectID(detail.chat.project_id??'');const loaded=await Promise.allSettled(detail.turns.filter(t=>t.job_id).map(t=>api.job(t.job_id!)));if(epoch!==chatEpoch.current)return;const values=loaded.flatMap(v=>v.status==='fulfilled'?[v.value]:[]);setJobs(items=>[...values,...items.filter(j=>!values.some(v=>v.id===j.id))]);setActiveJob([...values].reverse().find(j=>!terminal(j.state))??null);void refreshChats();}
-  catch(error){if(epoch===chatEpoch.current)report(error);}finally{if(epoch===chatEpoch.current)setChatLoading(false);}
+  if(chatOpening.current===id)return;
+  const epoch=++chatEpoch.current;chatOpening.current=id;chatBinding.current=null;setChatLoading(true);setError('');
+  const recovery=preparedRef.current?.quote.chat?.chat_id===id?preparedRef.current:null;
+  if(!recovery)clearChatComposer();setChatDetail(null);
+  try{
+   const detail=await chatAPI.open(id);if(epoch!==chatEpoch.current)return;
+   chatBinding.current=detail;setChatDetail(detail);setProjectID(detail.chat.project_id??'');
+   if(recovery){
+    const turn=detail.turns.find(turn=>turn.id===recovery.quote.chat?.turn_id);
+    if(!turn)throw new Error('The pending response is unavailable in this conversation.');
+    if(turn.job_id){
+     const job=await api.job(turn.job_id);if(epoch!==chatEpoch.current)return;
+     if(job.quote_id!==recovery.quote.id||job.chat_id!==id||job.chat_turn_id!==turn.id||job.project_id!==detail.chat.project_id)throw new Error('The saved response could not be verified for this conversation.');
+     clearChatComposer();sessionStorage.removeItem(`tulshe:chat-turn:${session!.user.id}:${workspaceID}:${id}`);
+     setJobs(items=>[job,...items.filter(item=>item.id!==job.id)]);setActiveJob(job);
+     setNotice('Your earlier response was recovered. Continue this conversation with a new message.');
+    }else{
+     setPrompt(turn.prompt);chatTurn.current={chatID:id,turnID:turn.id,key:'recovered-submission',prompt:turn.prompt,projectID:detail.chat.project_id!};
+    }
+    setGroup(turn.mode);setCapabilityID(recovery.quote.routing?.selection==='auto'?'auto':recovery.quote.capability_id);
+   }else{
+    const last=detail.turns.at(-1);if(last){setGroup(last.mode);setCapabilityID(last.capability_id&&last.capability_id!=='auto'&&capabilities.some(cap=>cap.id===last.capability_id)?last.capability_id:'auto');setParameters({});}
+    // Old clients retained completed turn intents. An uncertain admission is
+    // recovered from its saved quote above, rather than treated as a new turn.
+    const storageKey=`tulshe:chat-turn:${session!.user.id}:${workspaceID}:${id}`;
+    try{const saved=JSON.parse(sessionStorage.getItem(storageKey)??'null');if(saved?.version!==2||detail.turns.some(turn=>turn.id===saved.turnID&&turn.job_id))sessionStorage.removeItem(storageKey);}catch{sessionStorage.removeItem(storageKey);}
+   }
+   setChatLoading(false);
+   const loaded=await Promise.allSettled(detail.turns.filter(t=>t.job_id).map(t=>api.job(t.job_id!)));if(epoch!==chatEpoch.current)return;
+   const values=loaded.flatMap(v=>v.status==='fulfilled'?[v.value]:[]);
+   setJobs(items=>[...values.map(job=>mergeJobSnapshot(items.find(old=>old.id===job.id)??null,job)),...items.filter(j=>!values.some(v=>v.id===j.id))]);
+   setActiveJob(current=>current??[...values].reverse().find(j=>!terminal(j.state))??null);void refreshChats();
+  }catch(error){if(epoch===chatEpoch.current)report(error);}finally{if(epoch===chatEpoch.current){chatOpening.current=null;setChatLoading(false);}}
  }
  async function renameChat(id:string,title:string){const epoch=chatEpoch.current;const value=await chatAPI.rename(id,title);if(epoch!==chatEpoch.current)return;setRecentChats(items=>items.map(c=>c.id===id?value:c));setHistoryChats(items=>items.map(c=>c.id===id?value:c));setChatDetail(current=>current?.chat.id===id?{...current,chat:value}:current);}
- async function deleteChat(id:string){const epoch=chatEpoch.current;await chatAPI.remove(id);if(epoch!==chatEpoch.current)return;setRecentChats(items=>items.filter(c=>c.id!==id));setHistoryChats(items=>items.filter(c=>c.id!==id));if(chatDetail?.chat.id===id){clearChatComposer();setChatDetail(null);navigate('history');}void refreshChats();}
- function chatIntentKey(){const original=semanticApproved.current?.plan.approved_prompt===prompt?semanticApproved.current.plan.original_prompt:prompt;return JSON.stringify({chatID:chatDetail?.chat.id,prompt:original,group,capabilityID,difficulty,parameters,lyrics,style,conditioning,assets:attachments.map(a=>a.id)});}
+ async function deleteChat(id:string){const epoch=chatEpoch.current;await chatAPI.remove(id);if(epoch!==chatEpoch.current)return;setRecentChats(items=>items.filter(c=>c.id!==id));setHistoryChats(items=>items.filter(c=>c.id!==id));if(chatDetail?.chat.id===id){chatEpoch.current+=1;chatBinding.current=null;chatOpening.current=null;clearChatComposer();setChatDetail(null);navigate('history');}void refreshChats();}
+ function chatIntentKey(chatID=chatDetail?.chat.id){const original=semanticApproved.current?.plan.approved_prompt===prompt?semanticApproved.current.plan.original_prompt:prompt;return JSON.stringify({chatID,prompt:original,group,capabilityID,difficulty,parameters,lyrics,style,conditioning,assets:attachments.map(a=>a.id)});}
  async function prepareChatTurn(){
-  if(!chatDetail||!prompt.trim())return;
-  const key=chatIntentKey();if(chatTurn.current?.key===key)return;
+  if(!prompt.trim())return;
   const epoch=chatEpoch.current;chatPending.current=true;creatingRef.current=true;setBusy('chat-message');setError('');
-  const storageKey=`tulshe:chat-turn:${session!.user.id}:${workspaceID}:${chatDetail.chat.id}`;
-  let saved:{key:string;idempotency:string}|null=null;try{saved=JSON.parse(sessionStorage.getItem(storageKey)??'null');}catch{}
-  const idempotency=saved?.key===key?saved.idempotency:crypto.randomUUID();storeAccountValue(session!.user.id,storageKey,JSON.stringify({key,idempotency}),{workspaceID,projectID:chatDetail.chat.project_id??''});
-  try{const value=await chatAPI.appendTurn(chatDetail.chat.id,{prompt,mode:group,capability_id:capabilityID},idempotency);if(epoch!==chatEpoch.current)return;chatTurn.current={chatID:value.chat.id,turnID:value.turn.id,key,prompt,projectID:value.chat.project_id!};setChatDetail(current=>current?.chat.id===value.chat.id?{chat:value.chat,turns:[...current.turns.filter(t=>t.id!==value.turn.id),value.turn]}:current);setRecentChats(items=>[value.chat,...items.filter(c=>c.id!==value.chat.id)].slice(0,7));chatSend.current=true;setChatSendVersion(v=>v+1);}
-  catch(error){if(epoch===chatEpoch.current)report(error);}finally{chatPending.current=false;creatingRef.current=false;if(epoch===chatEpoch.current)setBusy('');}
+  try{
+   const detail=await ensureChat(epoch);if(!detail||epoch!==chatEpoch.current)return;
+   const key=chatIntentKey(detail.chat.id);if(chatTurn.current?.key===key)return;
+   const storageKey=`tulshe:chat-turn:${session!.user.id}:${workspaceID}:${detail.chat.id}`;
+   let saved:{version?:number;key:string;idempotency:string}|null=null;try{saved=JSON.parse(sessionStorage.getItem(storageKey)??'null');}catch{}
+   const idempotency=saved?.version===2&&saved.key===key?saved.idempotency:crypto.randomUUID();
+   storeAccountValue(session!.user.id,storageKey,JSON.stringify({version:2,key,idempotency}),{workspaceID,projectID:detail.chat.project_id??''});
+   const value=await chatAPI.appendTurn(detail.chat.id,{prompt,mode:group,capability_id:capabilityID},idempotency);if(epoch!==chatEpoch.current)return;
+   storeAccountValue(session!.user.id,storageKey,JSON.stringify({version:2,key,idempotency,turnID:value.turn.id}),{workspaceID,projectID:detail.chat.project_id??''});
+   chatTurn.current={chatID:value.chat.id,turnID:value.turn.id,key,prompt,projectID:value.chat.project_id!};
+   const next={chat:value.chat,turns:[...detail.turns.filter(t=>t.id!==value.turn.id),value.turn]};chatBinding.current=next;setChatDetail(next);
+   setRecentChats(items=>[value.chat,...items.filter(c=>c.id!==value.chat.id)].slice(0,7));chatSend.current=true;setChatSendVersion(v=>v+1);
+  }catch(error){if(epoch===chatEpoch.current)report(error);}finally{chatPending.current=false;creatingRef.current=false;if(epoch===chatEpoch.current)setBusy('');}
  }
  useEffect(()=>{if(!chatEnabled||!session||!workspaceID)return;void refreshChats();},[chatEnabled,session?.user.id,workspaceID]);
  useEffect(()=>{if(chatEnabled&&section==='history')void refreshChats(true);},[chatEnabled,section,session?.user.id,workspaceID]);
- useEffect(()=>{if(!chatEnabled||!session||!workspaceID||section!=='create')return;let id='';try{id=decodeURIComponent(window.location.hash.split('/')[2]??'');}catch{}if(id){if(chatDetail?.chat.id!==id)void openChat(id);}else if(!chatPending.current)void newChat();},[chatEnabled,session?.user.id,workspaceID,section,routeVersion]);
+ useEffect(()=>{if(!chatEnabled||!session||!workspaceID||section!=='create')return;let id='';try{id=decodeURIComponent(window.location.hash.split('/')[2]??'');}catch{}if(id){if(chatBinding.current?.chat.id!==id)void openChat(id);}else if(chatBinding.current||chatOpening.current){chatEpoch.current+=1;chatOpening.current=null;chatBinding.current=null;clearChatComposer();setChatDetail(null);setChatLoading(false);setProjectID('');}},[chatEnabled,session?.user.id,workspaceID,section,routeVersion]);
  useEffect(()=>{if(!chatSend.current)return;chatSend.current=false;void Promise.resolve().then(()=>create());},[chatSendVersion]);
  function navigate(next:Section,resourceID?:string){setSection(next);setRouteVersion(value=>value+1);window.history.pushState({},'',`#/${next}${resourceID?'/'+encodeURIComponent(resourceID):''}`);}
  function openSource(value:Source){setSource(value);if(activeJob)window.history.replaceState({},'',`#/jobs/${encodeURIComponent(activeJob.id)}/sources/${encodeURIComponent(value.id)}`);}
@@ -238,7 +284,7 @@ export default function App(){
   if(generation!==scope.current)return;
   setCapabilities(results[0].capabilities);setCatalog(results[0]);setProjects(results[1].items);setProjectsScope(loadedScope);setJobs(results[2].items);setWallet(results[3]);
   setActiveJob(current=>{if(!current)return null;const snapshot=results[2].items.find(job=>job.id===current.id);return snapshot?mergeJobSnapshot(current,snapshot):null;});setSource(null);
-  setProjectID(current=>composerProjectAfterLoad(results[1].items,workspaceID,current,window.location.hash,preparedRef.current?.quote.project_id,creatingRef.current||!!uploadStatus||!!resumeFile.current));
+  setProjectID(current=>chatBinding.current?.chat.project_id??composerProjectAfterLoad(results[1].items,workspaceID,current,window.location.hash,preparedRef.current?.quote.project_id,creatingRef.current||!!uploadStatus||!!resumeFile.current));
  }
  function acceptSession(value:Session){setSession(value);configureSession(value);const preferred=sessionStorage.getItem(`tulshe:workspace:${value.user.id}`);const id=value.workspaces.some(item=>item.id===preferred)?preferred!:value.workspaces[0]?.id??'';configureWorkspace(id);setWorkspaceID(id);setLoginOpen(false);setSessionChecked(true);setNotice('Workspace connected. Your work stays private.');}
  useEffect(()=>{const address=new URL(location.href);const identityError=identityErrorMessage(address.searchParams.get('auth_error'));if(identityError){setError(identityError);address.searchParams.delete('auth_error');window.history.replaceState({},'',address.pathname+address.search+address.hash);}request<AuthConfig>('/v1/auth/config').then(setAuthConfig).catch(()=>{});api.me().then(acceptSession).catch(()=>setSessionChecked(true));const hash=window.location.hash.split('/')[1] as Section;if(['create','history','projects','jobs','account','staff'].includes(hash))setSection(hash);},[]);
@@ -270,7 +316,7 @@ export default function App(){
  },[routeVersion,workspaceID,session?.user.id,projects,projectsScope,workspaceProjectsScope,projectID,busy,submissionPhase,uploadStatus]);
  useLayoutEffect(()=>{
   if(!session||!workspaceID)return;
-  chatEpoch.current+=1;chatPending.current=false;chatTurn.current=null;chatSend.current=false;setChatDetail(null);setRecentChats([]);setHistoryChats([]);setHistoryCursor(null);setChatLoading(false);
+  chatEpoch.current+=1;chatBinding.current=null;chatOpening.current=null;chatPending.current=false;chatTurn.current=null;chatSend.current=false;setChatDetail(null);setRecentChats([]);setHistoryChats([]);setHistoryCursor(null);setChatLoading(false);
   scope.current+=1;configureWorkspace(workspaceID);if(session.workspaces.some(item=>item.id===workspaceID))storeAccountValue(session.user.id,`tulshe:workspace:${session.user.id}`,workspaceID);draftRevision.current+=1;
   setCapabilities([]);setCatalog(null);setProjects([]);setProjectsScope('');setJobs([]);setWallet(null);setActiveJob(null);setProjectID('');
   setAttachments([]);setMissingAttachments([]);setDraftOrigin(null);setPendingFiles([]);setConditioning(emptyConditioning());setProjectAssets([]);setSafetyCaseID('');resumeFile.current=null;setProviderConsent(false);setQuote(null);preparedRef.current=null;setSubmissionPhase(null);setError('');
@@ -401,7 +447,7 @@ export default function App(){
  async function create(){
   if(!session){setLoginOpen(true);return;}
   if(creatingRef.current||videoPromptCheck.current)return;
-  if(chatEnabled){if(chatLoading||chatPending.current||!chatDetail)return;if(!preparedRef.current&&chatTurn.current?.key!==chatIntentKey()){await prepareChatTurn();return;}}
+  if(chatEnabled){if(chatLoading||chatPending.current)return;if(!preparedRef.current&&chatTurn.current?.key!==chatIntentKey()){await prepareChatTurn();return;}}
   if(group==='video'&&videoDurations.length>0&&!videoDurationState.current.state.valid){setError(videoDurationState.current.state.error??'Choose a supported duration in whole seconds.');return;}
   // Accepted/uncertain admissions recover their original quote and key. New
   // video drafts are checked before loading a model, creating a quote or holding credits.
@@ -454,7 +500,8 @@ export default function App(){
    if(prepared&&preparedNeedsRefresh(prepared,admissionNow,displayedModel)){unseenAvailability=!preparedAvailabilityValid(prepared.quote,admissionNow,displayedModel);clear();prepared=null;}
    if(!prepared){
     if(!selected)throw new APIError(409,'route_unavailable','The previous price is no longer usable. Choose an available model for a fresh price.');
-    let id=projectID;
+    let id=chatEnabled?(chatTurn.current?.projectID??chatBinding.current?.chat.project_id??''):projectID;
+    if(chatEnabled&&!id)throw new Error('Open the conversation again before sending a message.');
     if(!id){const project=await api.createProject(prompt.trim().split(/\s+/).slice(0,5).join(' '));if(!isCurrent())return;setProjects(items=>[project,...items]);setProjectID(project.id);id=project.id;}
     const consent=selected!.external?{accepted:providerConsent,provider:selected!.provider??'',region:String(selected!.provider_details?.region??''),policy_version:String(selected!.provider_details?.policy_version??''),retention_policy:String(selected!.provider_details?.retention??''),accepted_at:new Date().toISOString()}:undefined;
     const task=capabilityID==='auto'?defaultTask(group):creationTask(selected!.mode);
@@ -483,7 +530,7 @@ export default function App(){
    clear();if(!isCurrent())return;
    semantic.reset(false);semanticApproved.current=null;
    setActiveJob(job);setJobs(items=>[job,...items.filter(item=>item.id!==job.id)]);
-   if(chatEnabled&&chatTurn.current){const intent=chatTurn.current;if(job.chat_id!==intent.chatID||job.chat_turn_id!==intent.turnID)throw new Error('The response belongs to another conversation. Refresh this chat.');setChatDetail(current=>current?.chat.id===intent.chatID?{...current,turns:current.turns.map(t=>t.id===intent.turnID?{...t,job_id:job.id}:t)}:current);chatTurn.current=null;setPrompt('');setLyrics('');setStyle('');void refreshChats();}else navigate('jobs',job.id);
+   if(chatEnabled&&chatTurn.current){const intent=chatTurn.current;if(job.chat_id!==intent.chatID||job.chat_turn_id!==intent.turnID)throw new Error('The response belongs to another conversation. Refresh this chat.');const detail=chatBinding.current;if(detail?.chat.id===intent.chatID){const next={...detail,turns:detail.turns.map(t=>t.id===intent.turnID?{...t,job_id:job.id}:t)};chatBinding.current=next;setChatDetail(next);}sessionStorage.removeItem(`tulshe:chat-turn:${session.user.id}:${workspaceID}:${intent.chatID}`);chatTurn.current=null;setPrompt('');setLyrics('');setStyle('');void refreshChats();}else navigate('jobs',job.id);
    setNotice('Creation started. You can return to this job at any time.');
    api.credits().then(value=>{if(generation===scope.current)setWallet(value);}).catch(error=>{if(generation===scope.current)report(error);});
   }catch(error){
@@ -536,15 +583,17 @@ export default function App(){
   }
   if(group==='image'&&(!supportsImageReferences(selected)||!['image/png','image/jpeg'].includes(file.type))){setError(supportsImageReferences(selected)?'Choose a PNG or JPEG reference image.':'This model accepts text prompts only. Choose a compatible reference-edit model to use an image.');return;}
   const pairUpload=pairUploadError(selected,attachments,file,resumeFile.current?.reservation.asset.id);if(pairUpload){setError(pairUpload);return;}
-  const generation=scope.current;setError('');
+  const generation=scope.current,chatGeneration=chatEpoch.current;setError('');
   const policy=selected?.conditioning;if(policy&&!((policy.reference_image!=='unsupported'&&['image/png','image/jpeg'].includes(file.type))||(policy.master_audio!=='unsupported'&&['audio/wav','audio/x-wav','audio/wave'].includes(file.type)))){setError('This model accepts a PNG/JPEG reference image or a supported PCM WAV master as declared below.');return;}
   try{
    let id=resumeFile.current?.reservation.asset.project_id??projectID;
+   if(chatEnabled&&!resumeFile.current){const epoch=chatEpoch.current;setUploadStatus('Preparing upload…');const detail=await ensureChat(epoch);if(!detail||epoch!==chatEpoch.current)return;id=detail.chat.project_id??'';}
    if(!id){const project=await api.createProject('Untitled creation');if(generation!==scope.current)return;setProjects(items=>[project,...items]);setProjectID(project.id);id=project.id;}
-   const asset=await uploadFile(file,id,status=>{if(generation===scope.current)setUploadStatus(status);},catalog?.uploads,resumeFile.current??undefined);
-   if(generation!==scope.current)return;if(policy){setProjectAssets(items=>[...items.filter(item=>item.id!==asset.id),asset]);setConditioning(current=>({...current,...(asset.mime_type.startsWith('image/')?{reference:asset.id,acceptedAt:''}:{master:asset.id,offset:0,acceptedAt:''})}));}else setAttachments(items=>[...items.filter(item=>item.id!==asset.id),asset]);if(group==='research'&&capabilityID==='auto')setParameters({});invalidateQuote();
-  }catch(error){if(generation===scope.current){if(error instanceof APIError&&['upload_aborted','upload_paused'].includes(error.code))setNotice(error.message);else report(error);}}
-  finally{if(generation===scope.current){setUploadStatus('');setPendingFiles(pendingUploads());resumeFile.current=null;if(fileRef.current)fileRef.current.value='';}}
+   const current=()=>generation===scope.current&&(!chatEnabled||chatGeneration===chatEpoch.current);
+   const asset=await uploadFile(file,id,status=>{if(current())setUploadStatus(status);},catalog?.uploads,resumeFile.current??undefined);
+   if(!current())return;if(policy){setProjectAssets(items=>[...items.filter(item=>item.id!==asset.id),asset]);setConditioning(current=>({...current,...(asset.mime_type.startsWith('image/')?{reference:asset.id,acceptedAt:''}:{master:asset.id,offset:0,acceptedAt:''})}));}else setAttachments(items=>[...items.filter(item=>item.id!==asset.id),asset]);if(group==='research'&&capabilityID==='auto')setParameters({});invalidateQuote();
+  }catch(error){if(generation===scope.current&&(!chatEnabled||chatGeneration===chatEpoch.current)){if(error instanceof APIError&&['upload_aborted','upload_paused'].includes(error.code))setNotice(error.message);else report(error);}}
+  finally{if(generation===scope.current&&(!chatEnabled||chatGeneration===chatEpoch.current)){setUploadStatus('');setPendingFiles(pendingUploads());resumeFile.current=null;if(fileRef.current)fileRef.current.value='';}}
  }
  function chooseGroup(value:ModeGroup){if(!['text','research'].includes(value))setDraftOrigin(null);else setDraftOrigin(value=>value?{...value,confirm_model:false}:null);setProviderConsent(false);setGroup(value);setCapabilityID('auto');setParameters({});invalidateQuote();promptRef.current?.focus();}
  async function useInputDraft(id:string){
@@ -599,7 +648,7 @@ export default function App(){
        {isPairImage(selected)&&<p className="composer-message" id="pair-reference-help">Add two images in order as Reference 1 and Reference 2 to guide one new image. Originals stay unchanged. Reference matching has not been independently reviewed.</p>}
        <div className="composer-toolbar">
         <div className="composer-options" hidden={!filesAllowed||(group==='image'&&!supportsImageReferences(selected))}><input ref={fileRef} aria-label="Attach a file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined} accept={isPairImage(selected)?'image/png,image/jpeg':group==='research'?'text/plain,.txt':catalog?.uploads?.allowed_mime_types.join(',')} type="file" className="sr-only" tabIndex={-1} onChange={e=>attach(e.target.files?.[0])}/><button className="icon-button" disabled={composerLocked||!session||!!uploadStatus||!canCreate(workspace?.role)||(isPairImage(selected)&&attachments.length>=2)} onClick={()=>fileRef.current?.click()} aria-label="Attach file" aria-describedby={isPairImage(selected)?'pair-reference-help':undefined}><Icon name="paperclip"/></button><span className="attach-label">{isPairImage(selected)?'Add a reference':'Add a file'}</span></div>
-        <button className="primary-button" disabled={chatEnabled&&(chatLoading||!chatDetail)||!!busy||semantic.busy||(semanticVideo&&!!semantic.plan&&!preparedRef.current)||preparingModel||invalidVideoDuration||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?(submissionLocked||continueAfterPreparation&&(!prompt.trim()||!!freshInputError)):(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID,creationParameters(selected,parameters)))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{chatEnabled&&!busy&&!semantic.busy&&!preparingModel&&submissionPhase!=='uncertain'?'Send':semantic.busy?'Checking plan…':busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':busy==='check-video-prompt'?'Checking prompt…':session?(preparationAction?(group==='video'?(preparationRecovery?'Retry creation':'Create'):preparable?(continueAfterPreparation?'Create':'Prepare model'):'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
+        <button className="primary-button" disabled={chatEnabled&&chatLoading||!!busy||semantic.busy||(semanticVideo&&!!semantic.plan&&!preparedRef.current)||preparingModel||invalidVideoDuration||!!uploadStatus||(!!session&&!canCreate(workspace?.role))||(preparationAction?(submissionLocked||continueAfterPreparation&&(!prompt.trim()||!!freshInputError)):(!prompt.trim()||(!preparedRef.current&&(!!promptFileError(selected,attachments,parameters)||!!promptEnvelopeError(selected,prompt)))||(!!session&&!preparedRef.current&&(!available||!!originError||selectedProject?.is_archived||(selected?.external&&!providerConsent)))||(!preparedRef.current&&!!conditioningError(selected,conditioning,projectAssets,projectID,creationParameters(selected,parameters)))||(!pairRecovery&&isPairImage(selected)&&!!imageError)||(!pairRecovery&&(missingAttachments.length>0||(!selected?.conditioning&&attachments.some(asset=>asset.state!=='ready'||asset.project_id!==projectID))))))} onClick={create}>{chatEnabled&&!busy&&!semantic.busy&&!preparingModel&&submissionPhase!=='uncertain'?'Send':semantic.busy?'Checking plan…':busy==='prepare-model'||preparingModel?'Preparing…':busy==='create'?'Creating…':busy==='check-video-prompt'?'Checking prompt…':session?(preparationAction?(group==='video'?(preparationRecovery?'Retry creation':'Create'):preparable?(continueAfterPreparation?'Create':'Prepare model'):'Check preparation'):submissionPhase==='uncertain'?'Retry creation':'Create'):'Connect to create'}<Icon name="arrow" size={18}/></button>
        </div>
       </div>
       <div className="creation-details" role="region" aria-label="Creation details" aria-live="polite">
