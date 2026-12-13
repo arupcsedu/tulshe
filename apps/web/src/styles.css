@@ -44,7 +44,7 @@ html[data-text-size=large]{font-size:32px}html[data-text-size=large] .main-shell
 /* Conversation chrome reuses the existing multimodal composer and output controls. */
 .chat-workspace .main-shell main {max-width:1120px;margin:0 auto;width:100%;padding-bottom:40px}
 .chat-workspace .chat-conversation {min-height:35vh}
-.chat-workspace .simple-studio {position:sticky;bottom:12px;z-index:3;margin-top:24px;box-shadow:0 8px 30px #151d2d12;background:var(--paper,#fff)}
+.chat-workspace .simple-studio {position:relative;bottom:auto;margin-top:24px;box-shadow:0 8px 30px #151d2d12;background:var(--paper,#fff)}
 .chat-workspace .simple-studio textarea {min-height:84px;max-height:240px}
 .chat-workspace .chat-assistant-text {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .chat-workspace .chat-response-details {margin-top:12px;color:var(--muted,#667085);font-size:.85rem}
