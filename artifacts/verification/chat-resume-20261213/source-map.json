@@ -1,0 +1,10 @@
+{
+  "baseline_commit": "432466510e81d63dd2ce253edfb80e46615335cd",
+  "files": {
+    "apps/web/src/App.tsx": "6610154192b74b8ede362eb29911db0d2da40726ecf80e869eeb507e1974d7a6",
+    "apps/web/tests/browser/chat-app.spec.ts": "b9266cfb17c6168daddedde279372453d44a2d2f6d11bc5254be70bd43f836de"
+  },
+  "implementation_commit": "9104da0daf03491d72671e0ee8935a34a0ce182b",
+  "schema_version": "1",
+  "scope": "Frontend implementation and regression fixture; no API/schema/model changes."
+}
