@@ -33,10 +33,21 @@ html[data-text-size=large]{font-size:32px}html[data-text-size=large] .main-shell
 
 .job-progress{margin:18px 0;padding:14px;border:1px solid #dce6cd;border-radius:8px;background:#f5f9ed;overflow-wrap:anywhere}.job-progress p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;margin:0 0 8px}.job-progress progress{width:100%;height:1rem;accent-color:#5f6e4d}.job-progress small{display:block;font-size:10px;line-height:1.7}.generation-limit{overflow-wrap:anywhere}
 
-.draft-origin{padding:.75rem 1rem;margin-bottom:.75rem;border:1px solid var(--border,#ddd);border-radius:.75rem;background:var(--surface,#fff)}
+.draft-origin{padding:.75rem 1rem;margin-bottom:.75rem;border:1px solid var(--border,#ddd);border-radius:.75rem;background:var(--paper,#fff)}
 .draft-origin p{margin:0 0 .4rem}.draft-origin button+button{margin-left:1rem}
 
 /* Keep native Staff disclosure and checkbox hit areas usable at standard text size. */
 .staff-workspace summary{min-height:24px;line-height:1.5;padding-block:2px;cursor:pointer}.staff-workspace input[type=checkbox]{width:24px;height:24px;min-width:24px;min-height:24px;flex:none;margin:0}.staff-workspace .check-label{gap:.6rem}
 
 .agent-activity{margin:20px 0;padding:16px;border:1px solid #dce6cd;border-radius:8px;background:#f5f9ed;overflow-wrap:anywhere}.agent-activity h3{font-size:16px;margin:0 0 6px}.agent-activity-list{padding-left:22px;margin:14px 0 0}.agent-activity-list li{padding:12px 0;border-top:1px solid #dce6cd}.agent-activity-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.agent-activity h4{font-size:12px;margin:8px 0 4px}.agent-activity p{font-size:12px;line-height:1.7;margin:6px 0;white-space:pre-wrap}.activity-state{font-size:11px;border:1px solid #cad8b9;border-radius:5px;padding:3px 7px}.activity-failed{border-color:#b98c76}.activity-decision{padding-left:10px;border-left:2px solid #b6c69f}.agent-activity .claim-sources{margin:9px 0}.agent-activity .claim-sources button{min-height:36px;font-size:12px;text-align:left}
+
+/* Conversation chrome reuses the existing multimodal composer and output controls. */
+.chat-workspace .main-shell main {max-width:1120px;margin:0 auto;width:100%;padding-bottom:40px}
+.chat-workspace .chat-conversation {min-height:35vh}
+.chat-workspace .simple-studio {position:sticky;bottom:12px;z-index:3;margin-top:24px;box-shadow:0 8px 30px #151d2d12;background:var(--paper,#fff)}
+.chat-workspace .simple-studio textarea {min-height:84px;max-height:240px}
+.chat-workspace .chat-assistant-text {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.chat-workspace .chat-response-details {margin-top:12px;color:var(--muted,#667085);font-size:.85rem}
+.chat-workspace .chat-response-details summary {cursor:pointer}
+.chat-workspace .chat-job-response .job-progress {margin:8px 0}
+@media(max-width:760px){.chat-workspace .simple-studio{bottom:0;margin-top:16px}.chat-workspace .main-shell main{padding-bottom:16px}}

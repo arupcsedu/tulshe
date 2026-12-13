@@ -44,6 +44,12 @@ def assert_safe(conn,row):
     assert_asset_current(conn,row)
     manifest=row['metadata'].get('manifest') or {}
     if manifest.get('job_id'):
+        origin=conn.execute('SELECT * FROM jobs WHERE id=%s',(manifest['job_id'],)).fetchone()
+        if origin and (origin['payload'].get('chat')or 'private_chat_ids'in origin['payload']):
+            from .chat_jobs import assert_context
+            assert_context(conn,origin['payload'])
+            from .retention import expired
+            if origin['payload'].get('content_removed')or expired(origin):fail(410,'asset_expired','The original generation content has expired.')
         job=conn.execute('SELECT payload FROM jobs WHERE id=%s AND workspace_id=%s',(manifest['job_id'],row['workspace_id'])).fetchone()
         cap=job['payload'] if job else manifest
     else:cap=manifest

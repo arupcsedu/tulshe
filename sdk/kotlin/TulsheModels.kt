@@ -194,6 +194,7 @@ data class Capabilities(
     val `capabilities`: List<Capability>,
     val `routing`: RoutingPreview? = null,
     val `uploads`: UploadPolicy? = null,
+    val `chat`: ChatFeature? = null,
 )
 @Serializable
 data class Consent(
@@ -280,6 +281,8 @@ data class QuoteRequest(
     val `parent_job_id`: String? = null,
     val `video_plan_id`: String? = null,
     val `video_approval_id`: String? = null,
+    val `chat_id`: String? = null,
+    val `chat_turn_id`: String? = null,
 )
 @Serializable
 data class Quote(
@@ -332,6 +335,10 @@ data class Quote(
     val `text_profile_sha256`: String? = null,
     val `tool_profile`: CalculatorToolProfile? = null,
     val `tool_profile_sha256`: String? = null,
+    val `chat`: ChatQuoteMetadata? = null,
+    val `chat_context_expires_at`: String? = null,
+    val `private_chat_ids`: List<String>? = null,
+    val `private_source_job_ids`: List<String>? = null,
     val `video_planning`: VideoPlanningReceipt? = null,
     val `native_private_pins`: Map<String, JsonElement>? = null,
 )
@@ -582,6 +589,9 @@ data class Job(
     val `text_profile_sha256`: String? = null,
     val `tool_profile`: CalculatorToolProfile? = null,
     val `tool_profile_sha256`: String? = null,
+    val `chat_id`: String? = null,
+    val `chat_turn_id`: String? = null,
+    val `chat_context_expires_at`: String? = null,
 )
 @Serializable
 data class JobEvent(
@@ -1534,6 +1544,8 @@ data class VideoPlanCreate(
     val `reference_asset_id`: String? = null,
     val `master_asset_id`: String? = null,
     val `master_offset_ms`: Long? = null,
+    val `chat_id`: String? = null,
+    val `chat_turn_id`: String? = null,
 )
 @Serializable
 data class VideoPlanApprove(
@@ -1592,6 +1604,80 @@ data class VideoPlanningReceipt(
     val `expires_at`: String,
     val `source_urls`: List<String>,
     val `quality_qualified`: Boolean,
+)
+@Serializable
+data class ChatFeature(
+    val `enabled`: Boolean,
+    val `version`: String,
+)
+@Serializable
+data class ChatSummary(
+    val `id`: String,
+    val `workspace_id`: String,
+    val `user_id`: String,
+    val `project_id`: String?,
+    val `title`: String,
+    val `title_source`: String,
+    val `created_at`: String,
+    val `updated_at`: String,
+    val `last_used_at`: String,
+    val `memory_tier`: String,
+    val `turn_count`: Long,
+    val `revision`: Long,
+)
+@Serializable
+data class ChatTurn(
+    val `id`: String,
+    val `ordinal`: Long,
+    val `prompt`: String,
+    val `mode`: String,
+    val `capability_id`: String?,
+    val `job_id`: String?,
+    val `created_at`: String,
+    val `content_state`: String,
+)
+@Serializable
+data class ChatDetail(
+    val `chat`: ChatSummary,
+    val `turns`: List<ChatTurn>,
+)
+@Serializable
+data class ChatList(
+    val `items`: List<ChatSummary>,
+    val `next_cursor`: String?,
+    val `policy`: Map<String, JsonElement>,
+)
+@Serializable
+data class ChatCreate(
+    val `project_id`: String? = null,
+)
+@Serializable
+data class ChatRename(
+    val `title`: String,
+)
+@Serializable
+data class ChatTurnCreate(
+    val `prompt`: String,
+    val `mode`: String,
+    val `capability_id`: String? = null,
+)
+@Serializable
+data class ChatTurnReceipt(
+    val `chat`: ChatSummary,
+    val `turn`: ChatTurn,
+)
+@Serializable
+data class ChatDeleted(
+    val `id`: String,
+    val `deleted`: Boolean,
+)
+@Serializable
+data class ChatQuoteMetadata(
+    val `chat_id`: String,
+    val `turn_id`: String,
+    val `prompt_sha256`: String,
+    val `request_sha256`: String? = null,
+    val `context`: Map<String, JsonElement>? = null,
 )
 @Serializable
 data class NativeTrainingOverview(

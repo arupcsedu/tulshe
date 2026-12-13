@@ -64,6 +64,8 @@ class QuoteCreate(StrictModel):
 
     video_plan_id:str|None=Field(default=None,min_length=1,max_length=160)
     video_approval_id:str|None=Field(default=None,min_length=1,max_length=160)
+    chat_id:str|None=Field(default=None,min_length=1,max_length=160)
+    chat_turn_id:str|None=Field(default=None,min_length=1,max_length=160)
 
 class JobCreate(StrictModel):
     quote_id: str
@@ -315,7 +317,9 @@ def catalog(request:Request):
         _,workspace=identity.scoped(conn,request)
         from .operations import filter_capabilities
         from .model_preparation import decorate
-        return apply_workspace_retention(decorate(conn,workspace,filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))),workspace.get('retention_days'))
+        result=apply_workspace_retention(decorate(conn,workspace,filter_capabilities(conn,capabilities(workspace["plan"],workspace_id=workspace['id']))),workspace.get('retention_days'))
+        result['chat']={'enabled':True,'version':'chat-v1'}
+        return result
 
 @app.get("/v1/projects")
 def projects_list(request:Request,cursor:str|None=None,limit:int=Query(30,ge=1,le=100),include_archived:bool=False):
@@ -378,7 +382,10 @@ def project_delete(ident:str,request:Request):
 def create_quote(body:QuoteCreate,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
-        try:return jobs.quote(conn,workspace,user,body.model_dump(exclude_none=True))
+        raw=body.model_dump(exclude_none=True)
+        for ident in set([*raw['input'].get('asset_ids',[]),*(raw['input'].get(k)for k in ('reference_asset_id','master_asset_id')if raw['input'].get(k))]):_chat_asset(conn,user,workspace['id'],ident)
+        if raw.get('parent_job_id'):_chat_job(conn,user,workspace['id'],raw['parent_job_id'])
+        try:return jobs.quote(conn,workspace,user,raw)
         except jobs.SafetyInputDenied as error:return error.response()
 
 @app.post('/v1/video-prompts/analyze')
@@ -399,45 +406,56 @@ def create_job(body:JobCreate,request:Request):
         try:return jobs.admit(conn,workspace,user,body.quote_id,request.headers.get("idempotency-key"))
         except jobs.SafetyInputDenied as error:return error.response()
 
+def _chat_job(conn,user,workspace_id,ident,lock=False):
+    from .chat_access import assert_job
+    return assert_job(conn,workspace_id,user['user_id'],jobs.get_job(conn,workspace_id,ident,lock))
+
+def _chat_asset(conn,user,workspace_id,ident):
+    from .chat_access import assert_asset
+    assert_asset(conn,workspace_id,user['user_id'],ident)
+    return assets.get_asset(conn,workspace_id,ident)
+
 @app.get("/v1/jobs")
 def list_jobs(request:Request,project_id:str|None=None,cursor:str|None=None,limit:int=Query(30,ge=1,le=100)):
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request)
-        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND NOT EXISTS (SELECT 1 FROM video_prompt_plan_stages vps WHERE vps.job_id=j.id) AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],project_id,project_id,cursor,cursor,limit+1)).fetchall()
+        user,workspace=identity.scoped(conn,request)
+        from .chat_access import visible_job_sql
+        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND "+visible_job_sql('j')+" AND NOT EXISTS (SELECT 1 FROM video_prompt_plan_stages vps WHERE vps.job_id=j.id) AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],user['user_id'],project_id,project_id,cursor,cursor,limit+1)).fetchall()
         return {"items":[jobs.public_job(j,conn=conn) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
 
 @app.get("/v1/jobs/{ident}")
 def job_get(ident:str,request:Request):
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request)
-        return jobs.public_job(jobs.get_job(conn,workspace["id"],ident),conn=conn)
+        user,workspace=identity.scoped(conn,request)
+        return jobs.public_job(_chat_job(conn,user,workspace["id"],ident),conn=conn)
 
 @app.get('/v1/jobs/{ident}/draft')
 def job_input_draft(ident:str,request:Request,response:Response):
     response.headers['Cache-Control']='no-store'
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request,write=True)
+        user,workspace=identity.scoped(conn,request,write=True)
+        _chat_job(conn,user,workspace['id'],ident)
         return jobs.input_draft(conn,workspace['id'],ident)
 
 @app.post("/v1/jobs/{ident}/cancel")
 def job_cancel(ident:str,request:Request):
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request,write=True)
+        user,workspace=identity.scoped(conn,request,write=True)
         conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
-        job=jobs.get_job(conn,workspace["id"],ident,True)
+        job=_chat_job(conn,user,workspace["id"],ident,True)
         if job["state"] in config.TERMINAL:return jobs.public_job(job,conn=conn)
         conn.execute("UPDATE jobs SET cancel_requested=true WHERE id=%s",(ident,))
         if job["reconciling"]:
             jobs.emit(conn,ident,"state",{"cancel_requested":True,"reconciling":True})
-            return jobs.public_job(jobs.get_job(conn,workspace["id"],ident),conn=conn)
+            return jobs.public_job(_chat_job(conn,user,workspace["id"],ident),conn=conn)
         return jobs.terminal(conn,workspace["id"],ident,"cancelled")
 
 @app.post("/v1/jobs/{ident}/stop")
 def job_stop(ident:str,request:Request):
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request,write=True)
+        user,workspace=identity.scoped(conn,request,write=True)
         conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
-        job=jobs.get_job(conn,workspace["id"],ident,True)
+        job=_chat_job(conn,user,workspace["id"],ident,True)
         if job["payload"]["mode"]!="text": fail(422,"unsupported_action","Stop is only available for text streams.")
         if job["state"] in config.TERMINAL:return jobs.public_job(job,conn=conn)
         if job['payload']['route']=='trained-private-smollm-cpu':
@@ -450,8 +468,10 @@ def job_stop(ident:str,request:Request):
 @app.get("/v1/jobs/{ident}/events")
 def events(ident:str,request:Request,follow:bool=True):
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request)
-        job=jobs.get_job(conn,workspace["id"],ident)
+        user,workspace=identity.scoped(conn,request)
+        job=_chat_job(conn,user,workspace["id"],ident)
+        from .chat_jobs import assert_context
+        assert_context(conn,job['payload'])
         from .retention import expired
         if job['payload'].get('content_removed') or expired(job):fail(410,'job_content_expired','Hosted job content has expired. Charge history remains available.')
         from .document_lifecycle import assert_live as assert_document_live
@@ -471,8 +491,10 @@ def events(ident:str,request:Request,follow:bool=True):
         for _ in range(120 if follow else 1):
             if await request.is_disconnected():return
             with transaction() as conn:
-                _,current_ws=identity.scoped(conn,request)
-                current=jobs.get_job(conn,current_ws["id"],ident)
+                current_user,current_ws=identity.scoped(conn,request)
+                current=_chat_job(conn,current_user,current_ws["id"],ident)
+                from .chat_jobs import context_live
+                if not context_live(conn,current['payload']):return
                 from .document_lifecycle import live as documents_live
                 if not documents_live(conn,current['payload']):return
                 from .operations import control
@@ -581,13 +603,14 @@ def asset_pending_uploads(request:Request):
 @app.get("/v1/assets/{ident}")
 def asset_get(ident:str,request:Request):
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request)
-        return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
+        user,workspace=identity.scoped(conn,request)
+        return assets.public_asset(_chat_asset(conn,user,workspace["id"],ident))
 
 @app.get("/v1/assets/{ident}/download")
 def asset_download(ident:str,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request)
+        _chat_asset(conn,user,workspace["id"],ident)
         return assets.download(conn,workspace["id"],ident,str(request.base_url).rstrip("/"),user=user)
 
 @app.get('/v1/artifact-signing-key')
@@ -599,8 +622,8 @@ def artifact_signing_key():
 def artifact_manifest(ident:str,request:Request):
     from .artifact_signing import manifest
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request)
-        row=assets.get_asset(conn,workspace['id'],ident)
+        user,workspace=identity.scoped(conn,request)
+        row=_chat_asset(conn,user,workspace['id'],ident)
         if row['status']!='ready':fail(409,'asset_not_ready','A manifest is available after artifact validation.')
         return manifest(row)
 
@@ -610,7 +633,10 @@ def download_content(ident:str,expires:int,token:str,sid:str=Query(min_length=64
     with transaction() as conn:
         row=conn.execute("SELECT * FROM assets WHERE id=%s AND status='ready' AND expires_at>now()",(ident,)).fetchone()
         if not row:fail(404,"not_found","Asset is unavailable.")
-        if not conn.execute('SELECT 1 FROM sessions s JOIN memberships m ON m.user_id=s.user_id WHERE s.token_hash=%s AND s.revoked_at IS NULL AND s.expires_at>now() AND m.workspace_id=%s',(sid,row['workspace_id'])).fetchone():fail(403,'asset_link_revoked','This download permission was revoked. Request a fresh authorized link.')
+        signed=conn.execute('SELECT s.user_id FROM sessions s JOIN memberships m ON m.user_id=s.user_id JOIN users u ON u.id=s.user_id WHERE s.token_hash=%s AND s.revoked_at IS NULL AND s.expires_at>now() AND m.workspace_id=%s AND u.deleted_at IS NULL',(sid,row['workspace_id'])).fetchone()
+        if not signed:fail(403,'asset_link_revoked','This download permission was revoked. Request a fresh authorized link.')
+        from .chat_access import assert_asset
+        assert_asset(conn,row['workspace_id'],signed['user_id'],row)
         assets.assert_safe(conn,row)
     from starlette.background import BackgroundTask
     context=assets.plaintext(row)
@@ -624,7 +650,7 @@ def asset_delete(ident:str,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request,write=True)
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace['id'],))
-        row=assets.get_asset(conn,workspace["id"],ident)
+        row=_chat_asset(conn,user,workspace["id"],ident)
         removed=assets.tombstone(conn,workspace['id'],ident)
         audit(conn,workspace["id"],user["user_id"],"asset.deleted",ident,{'assets_revoked':len(removed)})
     assets.path_for(row).unlink(missing_ok=True)
@@ -666,7 +692,8 @@ def report_output(body:dict,request:Request):
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request)
         ident=body.get("resource_id","")
-        if not(conn.execute("SELECT 1 FROM jobs WHERE id=%s AND workspace_id=%s",(ident,workspace["id"])).fetchone() or conn.execute("SELECT 1 FROM assets WHERE id=%s AND workspace_id=%s",(ident,workspace["id"])).fetchone()):fail(404,"not_found","Resource unavailable.")
+        if conn.execute('SELECT 1 FROM jobs WHERE id=%s AND workspace_id=%s',(ident,workspace['id'])).fetchone():_chat_job(conn,user,workspace['id'],ident)
+        else:_chat_asset(conn,user,workspace['id'],ident)
         reason=body.get("reason","")
         if not isinstance(reason,str) or not 1<=len(reason)<=2000:fail(422,"invalid_report","Describe the issue in up to 2,000 characters.")
         report_id=uid("report")
@@ -698,6 +725,7 @@ def account_delete(request:Request):
         user=identity.authenticate(conn,request)
         from .teams import require_stepup
         require_stepup(conn,user)
+        conn.execute('SELECT id FROM workspaces WHERE id IN (SELECT workspace_id FROM memberships WHERE user_id=%s UNION SELECT workspace_id FROM chat_sessions WHERE user_id=%s) ORDER BY id FOR UPDATE',(user['user_id'],user['user_id'])).fetchall()
         for workspace in sorted(identity.workspaces(conn,user["user_id"]),key=lambda value:value['id']):
             if workspace["role"]=="owner":
                 conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace["id"],))
@@ -709,6 +737,8 @@ def account_delete(request:Request):
                 affected=conn.execute("UPDATE assets SET status='deleted',metadata=metadata||jsonb_build_object('deleted_at',now()::text) WHERE workspace_id=%s RETURNING id",(workspace["id"],)).fetchall()
                 enqueue_asset(conn,workspace['id'],[row['id'] for row in affected])
                 conn.execute("UPDATE projects SET archived=true WHERE workspace_id=%s",(workspace["id"],))
+        from .chats import erase_user
+        erase_user(conn,user['user_id'])
         conn.execute("UPDATE users SET deleted_at=now(),email=%s,name='Deleted account' WHERE id=%s",(f"deleted-{uid('subject')}@example.invalid",user["user_id"]))
         conn.execute("UPDATE sessions SET revoked_at=now() WHERE user_id=%s",(user["user_id"],))
         from .notifications import service as notification_service
@@ -753,3 +783,5 @@ app.include_router(model_preparation_router)
 # Factual prompt planning is a separate, explicitly approved pre-generation flow.
 from .video_planning_api import router as video_planning_router
 app.include_router(video_planning_router)
+from .chats_api import router as chats_router
+app.include_router(chats_router)

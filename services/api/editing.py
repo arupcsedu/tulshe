@@ -10,17 +10,18 @@ router=APIRouter()
 @router.get('/v1/projects/{ident}/assets')
 def project_assets(ident:str,request:Request,include_unready:bool=False,cursor:str|None=None,limit:int=Query(100,ge=1,le=100)):
     from .assets import public_asset,assert_safe
+    from .chat_access import visible_asset_sql
     from . import asset_cursor
     from fastapi import HTTPException
     with transaction() as conn:
-        _,workspace=identity.scoped(conn,request)
+        user,workspace=identity.scoped(conn,request)
         jobs.project(conn,workspace['id'],ident)
         position=asset_cursor.decode(cursor,workspace['id'],ident,include_unready) if cursor is not None else None
-        boundary=" AND (created_at<%s OR (created_at=%s AND id>%s))" if position else ""
-        parameters=[workspace['id'],ident,include_unready]
+        boundary=" AND (a.created_at<%s OR (a.created_at=%s AND a.id>%s))" if position else ""
+        parameters=[workspace['id'],ident,include_unready,user['user_id']]
         if position:parameters.extend([position[0],position[0],position[1]])
         parameters.append(limit+1)
-        rows=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND (status='ready' OR (%s AND status IN ('uploading','scanning','rejected'))) AND expires_at>now()"+boundary+" ORDER BY created_at DESC,id ASC LIMIT %s",parameters).fetchall()
+        rows=conn.execute("SELECT a.* FROM assets a WHERE a.workspace_id=%s AND a.project_id=%s AND (a.status='ready' OR (%s AND a.status IN ('uploading','scanning','rejected'))) AND a.expires_at>now() AND "+visible_asset_sql('a')+boundary+" ORDER BY a.created_at DESC,a.id ASC LIMIT %s",parameters).fetchall()
         visible=[]
         scanned=rows[:limit]
         for row in scanned:
@@ -95,6 +96,16 @@ def source(conn,workspace,project_id,asset_id):
     assert_safe(conn,row)
     return row
 
+def assert_timeline_access(conn,workspace,user_id,timeline):
+    """Apply current private-chat ownership before reading editorial sources."""
+    from .chat_access import assert_asset
+    if not isinstance(timeline,dict):return
+    clips=timeline.get('clips',[])
+    identifiers={clip['asset_id'] for clip in clips if isinstance(clip,dict) and isinstance(clip.get('asset_id'),str)} if isinstance(clips,list) else set()
+    if isinstance(timeline.get('master_asset_id'),str) and timeline['master_asset_id']:identifiers.add(timeline['master_asset_id'])
+    for ident in sorted(identifiers):
+        assert_asset(conn,workspace,user_id,ident)
+
 def validate_timeline(conn,workspace,project_id,value,*,require_clips=False):
     try:timeline=Timeline.model_validate(value).model_dump()
     except ValueError:fail(422,'invalid_timeline','The timeline contains unsupported or out-of-range settings.')
@@ -138,6 +149,7 @@ def save_timeline(ident:str,body:TimelineUpdate,request:Request):
         row=conn.execute('SELECT * FROM projects WHERE id=%s AND workspace_id=%s AND archived=false FOR UPDATE',(ident,workspace['id'])).fetchone()
         if not row:fail(404,'not_found','Project is unavailable.')
         if row['revision']!=body.base_revision:fail(409,'revision_conflict','This project changed on another device. Reload its timeline before saving.')
+        assert_timeline_access(conn,workspace['id'],user['user_id'],body.timeline.model_dump())
         timeline=validate_timeline(conn,workspace['id'],ident,body.timeline.model_dump())
         revision=row['revision']+1
         conn.execute('UPDATE projects SET timeline=%s,revision=%s,updated_at=now() WHERE id=%s',(jsonb(timeline),revision,ident))
@@ -187,5 +199,10 @@ def quote_export(ident:str,body:ExportCreate,request:Request):
         user,workspace=identity.scoped(conn,request,write=True)
         row=jobs.project(conn,workspace['id'],ident)
         if body.timeline_revision is not None and body.timeline_revision!=row['revision']:fail(409,'revision_conflict','Reload the latest project timeline before exporting.')
+        if body.format in {'html','md','pdf'}:
+            from .chat_access import assert_job
+            assert_job(conn,workspace['id'],user['user_id'],body.report_job_id)
+        else:
+            assert_timeline_access(conn,workspace['id'],user['user_id'],row['timeline'])
         inputs={'prompt':'Export project','timeline':row['timeline'],'timeline_revision':row['revision'],'report_job_id':body.report_job_id}
         return jobs.quote(conn,workspace,user,{'project_id':ident,'capability_id':'export-'+body.format,'input':inputs,'parameters':{},'consent':None})

@@ -29,11 +29,15 @@ def branch(ident:str,body:BranchCreate,request:Request):
             latest_timeline=conn.execute("SELECT snapshot->'timeline' AS timeline FROM project_history WHERE project_id=%s AND revision<=%s AND snapshot?'timeline' ORDER BY revision DESC LIMIT 1",(ident,revision)).fetchone()
             timeline=latest_timeline['timeline'] if latest_timeline else {'clips':[],'captions':[],'master_asset_id':None,'master_offset_ms':0,'width':1280,'height':720}
             validate_timeline(conn,workspace['id'],ident,timeline)
+            from .editing import assert_timeline_access
+            assert_timeline_access(conn,workspace['id'],user['user_id'],timeline)
             originals=conn.execute("SELECT * FROM assets WHERE workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now() ORDER BY id LIMIT 101",(workspace['id'],ident)).fetchall()
             if len(originals)>100 or sum(row['size_bytes'] for row in originals)>268435456:fail(413,'project_copy_too_large','This bounded project copy supports 100 assets and 256 MiB.')
             new_id=uid('project');mapping={row['id']:uid('asset') for row in originals};started=time.monotonic()
             conn.execute('INSERT INTO projects(id,workspace_id,name,timeline,parent_project_id,parent_revision) VALUES(%s,%s,%s,%s,%s,%s)',(new_id,workspace['id'],body.name.strip(),jsonb(timeline),ident,revision))
             for original in originals:
+                from .chat_access import assert_asset
+                assert_asset(conn,workspace['id'],user['user_id'],original)
                 if time.monotonic()-started>120:fail(503,'project_copy_deadline','The bounded project copy deadline elapsed.')
                 assets.assert_safe(conn,original)
                 asset_id=mapping[original['id']]

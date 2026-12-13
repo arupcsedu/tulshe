@@ -14,8 +14,12 @@ from .db import transaction,now,uid,jsonb
 
 def cancelled(ident):
     with transaction() as conn:
-        row=conn.execute("SELECT state,cancel_requested FROM jobs WHERE id=%s",(ident,)).fetchone()
-        return not row or row["cancel_requested"] or row["state"] in config.TERMINAL
+        row=conn.execute("SELECT state,cancel_requested,payload FROM jobs WHERE id=%s",(ident,)).fetchone()
+        if not row or row["cancel_requested"] or row["state"] in config.TERMINAL:return True
+        if row['payload'].get('chat')or 'private_chat_ids'in row['payload']:
+            from .chat_jobs import runtime_live
+            return not runtime_live(conn,row['payload'])
+        return False
 
 class LeaseLost(RuntimeError):pass
 class _ClaimWindowClosed(Exception):pass
@@ -55,7 +59,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -148,6 +152,12 @@ def _token(ident,piece,job=None):
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
         row=conn.execute("SELECT state,payload FROM jobs WHERE id=%s AND workspace_id=%s FOR UPDATE",(ident,workspace)).fetchone()
         if not row or row["state"] in config.TERMINAL:return False
+        if row['payload'].get('chat')or 'private_chat_ids'in row['payload']:
+            from .chat_jobs import runtime_live
+            if not runtime_live(conn,row['payload']):
+                conn.execute("UPDATE jobs SET output_text='',result=NULL WHERE id=%s",(ident,))
+                if job:job['_held_chunks']=[]
+                return False
         if job and not _owns(conn,job):raise LeaseLost('A newer worker owns this attempt')
         if not jobs.text_profile_current(row['payload']):
             if job:job['_held_chunks']=[]
@@ -611,6 +621,8 @@ def _publish(job,result,path,mime,metadata):
                 from .conditioning import validate_accepted,source_expiry
                 validate_accepted(conn,q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
+            if q.get('chat_context_expires_at'):
+                manifest['expires_at']=min(datetime.fromisoformat(manifest['expires_at'].replace('Z','+00:00')),datetime.fromisoformat(q['chat_context_expires_at'].replace('Z','+00:00'))).isoformat()
             decision=safety.check_output(conn,job,artifact_path=path,metadata=manifest)
             if decision.status=='block':
                 jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
@@ -651,6 +663,9 @@ def _publish(job,result,path,mime,metadata):
                 from .conditioning import validate_accepted,source_expiry
                 validate_accepted(conn,q)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
+            if q.get('chat_context_expires_at'):
+                manifest['expires_at']=min(datetime.fromisoformat(manifest['expires_at'].replace('Z','+00:00')),datetime.fromisoformat(q['chat_context_expires_at'].replace('Z','+00:00'))).isoformat()
+            stored_metadata['manifest']=manifest
             conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",(asset_id,workspace,q['project_id'],'ready' if decision.status=='allow' else 'scanning',f"{q['mode']}-{ident}{path.suffix}",mime,manifest['size_bytes'],manifest['sha256'],object_key,jsonb(stored_metadata),manifest['expires_at']))
             result['assets']=[manifest]
             safety.bind_artifact(conn,decision,asset_id)
@@ -663,7 +678,19 @@ def _publish(job,result,path,mime,metadata):
             if target and object_store.enabled():object_store.S3Store().delete(object_key)
         shutil.rmtree(attempt_folder(job),ignore_errors=True)
 
+def _cancel_chat_result(conn,job,result):
+    if not _owns(conn,job):raise LeaseLost('A stale worker cannot refund a conversation result')
+    for manifest in result.get('assets',[]):
+        if isinstance(manifest,dict)and manifest.get('asset_id'):
+            row=conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s AND metadata->'manifest'->>'job_id'=%s",(manifest['asset_id'],job['workspace_id'],job['id'])).fetchone()
+            if row:assets.tombstone(conn,job['workspace_id'],row['id'])
+    conn.execute("UPDATE jobs SET output_text='',result=NULL WHERE id=%s",(job['id'],))
+    return jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job))
+
 def _hold_result(conn,job,result,decision,asset_id=None):
+    from .chat_jobs import runtime_live
+    if (job['payload'].get('chat')or 'private_chat_ids'in job['payload'])and not runtime_live(conn,job['payload']):
+        return _cancel_chat_result(conn,job,result)
     from . import crypto
     from .operations import assert_writer
     assert_writer(conn)
@@ -682,6 +709,14 @@ def _hold_result(conn,job,result,decision,asset_id=None):
     jobs.emit(conn,job['id'],'state',{'state':'validating','step':'Safety decision pending','case_id':decision.case_id})
 
 def _finish(conn,job,result,*,safety_decision=None):
+    from .chat_jobs import ChatContextUnavailable
+    try:
+        with conn.transaction():
+            return _finish_safety(conn,job,result,safety_decision=safety_decision)
+    except ChatContextUnavailable:
+        return _cancel_chat_result(conn,job,result)
+
+def _finish_safety(conn,job,result,*,safety_decision=None):
     """Rollback a stale automatic publication, then retain the same validated result."""
     # Explicit staff/recheck recovery already has a typed current-policy guard;
     # its 409 must roll back the caller's transaction rather than manufacture a
@@ -717,6 +752,10 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     if current["state"] in config.TERMINAL:return
     if current['cancel_requested']:
         jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
+    if current['payload'].get('chat')or 'private_chat_ids'in current['payload']:
+        from .chat_jobs import runtime_live
+        if not runtime_live(conn,current['payload']):
+            jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
     from . import image_edit,image_pair,native_private
     from fastapi import HTTPException
     reference_policy=image_pair if image_pair.selected(current['payload']) else image_edit
@@ -820,6 +859,8 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     from . import safety
     if _automatic:job['_automatic_validated_result']=deepcopy(result)
     decision=safety_decision or safety.check_output(conn,job,text=result.get('text') if 'text' in result else json.dumps(result.get('report',{}),sort_keys=True,ensure_ascii=False))
+    from .chat_jobs import publication_guard as chat_guard
+    chat_guard(conn,current['payload'])
     if private_model:
         try:private_guard()
         except native_private.ERRORS:
@@ -966,6 +1007,13 @@ def _withdrawn_text(conn,job):
         'code':'text_profile_withdrawn','message':'The accepted text profile changed. Your hold was released.','details':{}},**_terminal_options(job))
 
 def _complete_text_result(conn,job,current,result,*,structured=False,publication_guard=None):
+    if current['payload'].get('chat')or 'private_chat_ids'in current['payload']:
+        previous_chat_guard=publication_guard
+        def publication_guard():
+            from .chat_jobs import publication_guard as chat_guard
+            if not _owns(conn,job):raise LeaseLost('The conversation publication lease was superseded')
+            chat_guard(conn,current['payload'])
+            if previous_chat_guard:previous_chat_guard()
     safety_guard=job.get('_safety_publication_guard')
     if safety_guard:
         previous_guard=publication_guard

@@ -12,6 +12,7 @@ MAX_BYTES=512*1024*1024
 MAX_JSON=16*1024*1024
 
 def snapshot(conn,user,*,workspace_id=None,project_id=None):
+    from .chat_access import visible_job_sql,visible_asset_sql
     workspaces=identity.workspaces(conn,user['user_id']);allowed=[w['id'] for w in workspaces]
     if workspace_id:
         if workspace_id not in allowed:fail(404,'workspace_access_removed','Workspace is unavailable.')
@@ -21,13 +22,13 @@ def snapshot(conn,user,*,workspace_id=None,project_id=None):
         if not row:fail(404,'not_found','Project is unavailable.')
     projects=conn.execute('SELECT * FROM projects WHERE workspace_id=ANY(%s) AND archived=false AND (%s::text IS NULL OR id=%s) ORDER BY id LIMIT %s',(allowed,project_id,project_id,MAX_ENTRIES+1)).fetchall()
     identifiers=[p['id'] for p in projects]
-    rows=conn.execute('SELECT * FROM jobs WHERE user_id=%s AND workspace_id=ANY(%s) AND project_id=ANY(%s) ORDER BY id LIMIT %s',(user['user_id'],allowed,identifiers,MAX_ENTRIES+1)).fetchall()
-    artifact_rows=conn.execute("SELECT * FROM assets WHERE workspace_id=ANY(%s) AND project_id=ANY(%s) AND status='ready' AND expires_at>now() ORDER BY id LIMIT %s",(allowed,identifiers,MAX_ENTRIES+1)).fetchall()
+    rows=conn.execute('SELECT j.* FROM jobs j WHERE j.user_id=%s AND j.workspace_id=ANY(%s) AND j.project_id=ANY(%s) AND '+visible_job_sql('j')+' ORDER BY j.id LIMIT %s',(user['user_id'],allowed,identifiers,user['user_id'],MAX_ENTRIES+1)).fetchall()
+    artifact_rows=conn.execute("SELECT a.* FROM assets a WHERE a.workspace_id=ANY(%s) AND a.project_id=ANY(%s) AND a.status='ready' AND a.expires_at>now() AND "+visible_asset_sql('a')+" ORDER BY a.id LIMIT %s",(allowed,identifiers,user['user_id'],MAX_ENTRIES+1)).fetchall()
     if any(len(group)>MAX_ENTRIES for group in (projects,rows,artifact_rows)):fail(413,'data_export_too_large','Export one workspace or project at a time.')
     output=[];events=[]
     for row in rows:
         public=jobs.public_job(row,conn=conn)
-        removed=public.get('error',{}).get('code') in {'job_content_expired','result_withdrawn'} if public.get('error') else False
+        removed=public.get('error',{}).get('code') in {'job_content_expired','result_withdrawn','chat_context_unavailable'} if public.get('error') else False
         output.append({**public,'input':None if removed or row['payload'].get('content_removed') else row['payload'].get('input'),'accepted_terms':{k:v for k,v in row['payload'].items() if k not in {'input','consent'}}})
         if not removed:
             remaining=MAX_EVENTS-len(events)
@@ -46,6 +47,13 @@ def snapshot(conn,user,*,workspace_id=None,project_id=None):
     history=conn.execute('SELECT * FROM project_history WHERE project_id=ANY(%s) ORDER BY project_id,revision LIMIT %s',(identifiers,MAX_ENTRIES+1)).fetchall()
     if len(history)>MAX_ENTRIES:fail(413,'data_export_too_large','Export one project at a time.')
     result={'schema_version':'1.0.0','user':{'id':user['user_id'],**{key:user[key] for key in ['email','name']}},'user_id':user['user_id'],'workspaces':workspaces,'projects':projects,'project_history':history,'jobs':output,'job_events':events,'assets':visible,'training_opt_in':False,'scope':'Currently authorized, unexpired retained content. Financial IDs/charges remain in job metadata. Original asset bytes are included in the ZIP archive.'}
+    base_size=len(json.dumps(jsonable_encoder(result),ensure_ascii=False).encode())
+    if base_size>MAX_JSON:fail(413,'data_export_too_large','Export one workspace or project at a time to stay within the metadata bound.')
+    from .chats import export_chats
+    # Loading a cold transcript for portability must not promote it or refresh
+    # last_used_at. Bound the additional data before reading the next archive.
+    result['chats']=export_chats(conn,user['user_id'],workspace_id=workspace_id,project_id=project_id,
+                                 limit=MAX_ENTRIES,max_bytes=max(0,MAX_JSON-base_size-32))
     if len(json.dumps(jsonable_encoder(result),ensure_ascii=False).encode())>MAX_JSON:fail(413,'data_export_too_large','Export one workspace or project at a time to stay within the metadata bound.')
     return result,artifact_rows
 
@@ -85,15 +93,29 @@ def prepare(request,*,workspace_id=None,project_id=None):
             expected_projects={project['id'] for project in content['projects']}
             present_projects={project['id'] for project in conn.execute('SELECT id FROM projects WHERE id=ANY(%s) AND archived=false',(list(expected_projects),)).fetchall()}
             if present_projects!=expected_projects:fail(409,'export_resource_changed','A project changed while preparing the export. Try again.')
+            chat_versions={entry['chat']['id']:entry['chat']['revision'] for entry in content.get('chats',[])}
+            if chat_versions:
+                current_chats=conn.execute('''SELECT c.id,c.revision FROM chat_sessions c
+                    JOIN users u ON u.id=c.user_id AND u.deleted_at IS NULL
+                    JOIN memberships m ON m.user_id=c.user_id AND m.workspace_id=c.workspace_id
+                    JOIN projects p ON p.id=c.project_id AND p.workspace_id=c.workspace_id AND p.archived=false
+                    WHERE c.id=ANY(%s) AND c.user_id=%s AND c.deleted_at IS NULL''',
+                    (list(chat_versions),user['user_id'])).fetchall()
+                if {row['id']:row['revision'] for row in current_chats}!=chat_versions:
+                    fail(409,'export_resource_changed','A conversation changed while preparing the export. Try again.')
             for row in rows:
                 fresh=assets.get_asset(conn,row['workspace_id'],row['id'])
+                from .chat_access import assert_asset
+                assert_asset(conn,row['workspace_id'],user['user_id'],fresh)
                 if fresh['checksum']!=row['checksum'] or fresh['status']!='ready':fail(409,'export_resource_changed','An asset changed while preparing the export. Try again.')
             from .operations import assert_route
             for job in content['jobs']:
                 assert_route(conn,job,accepted=True)
-                if job.get('result') is not None:
+                if job.get('result') is not None or job.get('input') is not None or job.get('output_text'):
                     fresh=conn.execute('SELECT payload FROM jobs WHERE id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
                     if not fresh:fail(409,'export_resource_changed','A report changed while preparing the export. Try again.')
+                    from .chat_jobs import assert_context
+                    assert_context(conn,fresh['payload'])
                     from .document_lifecycle import assert_live as assert_document_live
                     assert_document_live(conn,fresh['payload'])
             audit(conn,None,user['user_id'],'account.content_exported',detail={'asset_count':len(rows),'size_bytes':path.stat().st_size})

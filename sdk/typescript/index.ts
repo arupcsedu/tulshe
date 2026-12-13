@@ -160,6 +160,7 @@ export interface Capabilities {
   capabilities: Array<Capability>;
   routing?: RoutingPreview;
   uploads?: UploadPolicy;
+  chat?: ChatFeature;
 }
 export interface Consent {
   accepted: boolean;
@@ -238,6 +239,8 @@ export interface QuoteRequest {
   parent_job_id?: string;
   video_plan_id?: string;
   video_approval_id?: string;
+  chat_id?: string;
+  chat_turn_id?: string;
 }
 export interface Quote {
   conditioning?: ConditioningRequirements;
@@ -289,6 +292,10 @@ export interface Quote {
   text_profile_sha256?: string;
   tool_profile?: CalculatorToolProfile;
   tool_profile_sha256?: string;
+  chat?: ChatQuoteMetadata;
+  chat_context_expires_at?: string;
+  private_chat_ids?: Array<string>;
+  private_source_job_ids?: Array<string>;
   video_planning?: VideoPlanningReceipt;
   native_private_pins?: Record<string, unknown>;
 }
@@ -521,6 +528,9 @@ export interface Job {
   text_profile_sha256?: string;
   tool_profile?: CalculatorToolProfile;
   tool_profile_sha256?: string;
+  chat_id?: string;
+  chat_turn_id?: string;
+  chat_context_expires_at?: string;
 }
 export interface JobEvent {
   id: string;
@@ -1351,6 +1361,8 @@ export interface VideoPlanCreate {
   reference_asset_id?: string;
   master_asset_id?: string;
   master_offset_ms?: number;
+  chat_id?: string;
+  chat_turn_id?: string;
 }
 export interface VideoPlanApprove {
   prompt: string;
@@ -1404,6 +1416,69 @@ export interface VideoPlanningReceipt {
   expires_at: string;
   source_urls: Array<string>;
   quality_qualified: boolean;
+}
+export interface ChatFeature {
+  enabled: boolean;
+  version: string;
+}
+export interface ChatSummary {
+  id: string;
+  workspace_id: string;
+  user_id: string;
+  project_id: string | null;
+  title: string;
+  title_source: "automatic" | "custom";
+  created_at: string;
+  updated_at: string;
+  last_used_at: string;
+  memory_tier: "short_term" | "intermediate" | "long_term";
+  turn_count: number;
+  revision: number;
+}
+export interface ChatTurn {
+  id: string;
+  ordinal: number;
+  prompt: string;
+  mode: "text" | "music" | "image" | "video" | "research";
+  capability_id: string | null;
+  job_id: string | null;
+  created_at: string;
+  content_state: "available" | "expired" | "removed";
+}
+export interface ChatDetail {
+  chat: ChatSummary;
+  turns: Array<ChatTurn>;
+}
+export interface ChatList {
+  items: Array<ChatSummary>;
+  next_cursor: string | null;
+  policy: Record<string, unknown>;
+}
+export interface ChatCreate {
+  project_id?: string;
+}
+export interface ChatRename {
+  title: string;
+}
+export interface ChatTurnCreate {
+  prompt: string;
+  mode: "text" | "music" | "image" | "video" | "research";
+  capability_id?: string | null;
+}
+export interface ChatTurnReceipt {
+  chat: ChatSummary;
+  turn: ChatTurn;
+}
+export interface ChatDeleted {
+  id: string;
+  deleted: boolean;
+}
+export interface ChatQuoteMetadata {
+  chat_id: string;
+  turn_id: string;
+  prompt_sha256: string;
+  request_sha256?: string;
+  context?: Record<string, unknown>;
 }
 export interface NativeTrainingOverview {
   profiles: Array<Record<string, unknown>>;

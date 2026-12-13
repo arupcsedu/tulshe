@@ -1,0 +1,142 @@
+/** Actual App with explicit synthetic chat/API receipts. No real service calls. */
+import {expect,test,type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import type {ChatSummary,ChatTurn} from '../../src/chat/types';
+import {creativeVideoPlanFixture,resignVideoProposal} from '../videoPlanningFixture';
+import type {VideoPlan} from '../../src/videoPlanning';
+test.skip(process.env.TULSHE_CHAT_UI_REGRESSION!=='1','Use the owned5196 chat configuration.');
+const WEB='http://127.0.0.1:5196',U='user_alice',W='workspace_alpha',B='workspace_beta';
+const baseFeed=JSON.parse(readFileSync(new URL('../../../../contracts/fixtures/capabilities.json',import.meta.url),'utf8'));
+const baseJob=JSON.parse(readFileSync(new URL('../../../../contracts/fixtures/job.json',import.meta.url),'utf8'));
+const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
+const stable=(value:any):any=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
+const hash=(value:unknown)=>sha(JSON.stringify(stable(value)));
+const id=(n:number)=>'chat_'+n.toString(16).padStart(32,'0');
+const first=(prompt:string)=>prompt.trim().match(/^[\s\S]*?(?:[.!?।](?=\s|$)|$)/u)?.[0].trim().slice(0,160)||'New chat';
+type FixtureOptions={count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean};
+async function chatApp(page:Page,{count=9,delayOpen=false,longTerm=false,video=false}:FixtureOptions={}){
+ const now=Date.now();let loggedIn=false,workspace=W,next=count+1,quoteNumber=0,jobNumber=0,releaseOpen=()=>{};
+ const waiting=new Promise<void>(resolve=>{releaseOpen=resolve;});
+ const counts={create:0,open:0,get:0,rename:0,turn:0,quote:0,job:0,plan:0,approval:0};const unexpected:string[]=[],opened:string[]=[],quoteBodies:any[]=[],created:string[]=[];let plan:VideoPlan|null=null;
+ const chats:ChatSummary[]=Array.from({length:count},(_,index)=>({id:id(index+1),workspace_id:W,user_id:U,project_id:'project_chat_'+(index+1),title:`Private Alpha conversation ${index+1}.`,title_source:'automatic',created_at:new Date(now-40*86400000).toISOString(),updated_at:new Date(now-index*86400000).toISOString(),last_used_at:new Date(now-index*86400000).toISOString(),memory_tier:longTerm&&index===0?'long_term':index>7?'intermediate':'short_term',turn_count:1,revision:0}));
+ const turns=new Map<string,ChatTurn[]>(),jobs=new Map<string,any>(),quotes=new Map<string,any>(),keys=new Map<string,string>();
+ const cap={...baseFeed.capabilities[0],id:video?'video-wan22':'text-qwen35-9b',name:video?'Synthetic chat video model':'Synthetic chat text model',model_id:'synthetic-chat-model',release_id:'synthetic-chat-release',mode:video?'video':'text',route:video?'native-story-video':'native-ui-test',environment_profile:'gpu-staging',available:true,readiness:'dev_ready',inputs:video?['text','reference_image','master_audio']:['text'],outputs:[video?'video':'text'],price_credits:video?225:20,auto_eligible:true,qualified:false,
+  ...(video?{checkpoint_digest:'a'.repeat(64),runtime_image_digest:'sha256:'+'b'.repeat(64),adapter_digest:'c'.repeat(64),conditioning:{target:'wan22-ti2v',reference_image:'optional',master_audio:'optional',model_conditions_on_audio:false,performer_consent_required:false}}:{}),
+  parameters:video?{duration_seconds:{type:'integer',minimum:1,maximum:30,default:1,title:'Video duration (seconds)'}}:{max_output_tokens:{type:'integer',minimum:1,maximum:2000,default:512,title:'Maximum output tokens'}},limits:video?{max_input_characters:2000,max_duration_seconds:30,min_duration_seconds:1,master_clip_duration_parameter:'duration_seconds',master_max_duration_seconds:120,master_max_offset_ms:120000}:{max_input_tokens:8000,max_output_tokens:2000}};
+ const feed={...baseFeed,chat:{enabled:true,version:'chat-v1'},deployment_profile:'two-a100',capabilities:[cap],routing:{version:'synthetic-chat-ui-v1',difficulty_levels:baseFeed.routing.difficulty_levels,auto_routes:[{mode_group:video?'video':'text',task_type:video?'video':'text',difficulty:'standard',capability_id:cap.id,available:true,reason:'Owned synthetic chat route',limitation:null}]}};
+ const session={user:{id:U,name:'Alice',email:'chat-fixture@example.test'},csrf_token:'synthetic-chat-csrf',workspaces:[{id:W,name:'Alpha',plan:'creator',role:'owner'},{id:B,name:'Beta',plan:'creator',role:'owner'}]};
+ const makeJob=(chat:ChatSummary,turn:ChatTurn,quoteID:string,answer:string)=>({...baseJob,id:'job_chat_'+(++jobNumber),quote_id:quoteID,workspace_id:chat.workspace_id,project_id:chat.project_id,chat_id:chat.id,chat_turn_id:turn.id,capability_id:cap.id,model_id:cap.model_id,release_id:cap.release_id,route:cap.route,mode:cap.mode,state:'completed',output_text:answer,result:{text:answer,assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},created_at:new Date().toISOString(),updated_at:new Date().toISOString(),event_cursor:''});
+ for(const chat of chats){const turn:ChatTurn={id:'turn_seed_'+chat.id,ordinal:1,prompt:chat.title+' Private second sentence.',mode:'text',capability_id:cap.id,job_id:null,created_at:chat.created_at,content_state:'available'};const job=makeJob(chat,turn,'quote_seed_'+chat.id,'Synthetic historical answer '+chat.id);turn.job_id=job.id;turns.set(chat.id,[turn]);jobs.set(job.id,job);}
+ const own=(chatID:string)=>chats.find(chat=>chat.id===chatID&&chat.workspace_id===workspace);
+ const detail=(chat:ChatSummary)=>({chat,turns:turns.get(chat.id)??[]});
+ const ordered=()=>chats.filter(chat=>chat.workspace_id===workspace).slice().sort((a,b)=>Date.parse(b.last_used_at)-Date.parse(a.last_used_at)||b.id.localeCompare(a.id));
+ await page.addInitScript(()=>{sessionStorage.clear();localStorage.clear();});
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url()),method=req.method(),path=url.pathname;
+  if(!['http:','https:'].includes(url.protocol))return route.continue();
+  if(url.origin!==WEB){unexpected.push(method+' foreign origin');return route.abort('blockedbyclient');}
+  if(!path.startsWith('/v1/'))return route.continue();
+  if(req.headers()['x-workspace-id'])workspace=req.headers()['x-workspace-id'];
+  const reply=(value:unknown,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(value)});
+  const missing=()=>reply({detail:{code:'chat_not_found',message:'This conversation is unavailable.'}},404);
+  if(method==='GET'){
+   if(path==='/v1/auth/config')return reply({fixture_login_enabled:true});
+   if(path==='/v1/me')return loggedIn?reply(session):reply({detail:{code:'unauthenticated',message:'Synthetic login required'}},401);
+   if(path==='/v1/capabilities')return reply(feed);
+   if(path==='/v1/projects')return reply({items:chats.filter(chat=>chat.workspace_id===workspace).map(chat=>({id:chat.project_id,workspace_id:workspace,name:chat.title,is_archived:false,created_at:chat.created_at})),next_cursor:null});
+   if(/^\/v1\/projects\/[^/]+\/assets$/.test(path)||['/v1/assets/uploads','/v1/notifications'].includes(path))return reply({items:[],next_cursor:null});
+   if(path==='/v1/notifications/unread-count')return reply({count:0,unread_count:0});
+   if(path==='/v1/billing/credits')return reply({workspace_id:workspace,available_credits:50000,held_credits:0});
+   if(path==='/v1/jobs')return reply({items:[...jobs.values()].filter(job=>job.workspace_id===workspace),next_cursor:null});
+   if(path.startsWith('/v1/jobs/')){const job=jobs.get(path.slice('/v1/jobs/'.length));if(job&&job.workspace_id===workspace)return reply(job);return missing();}
+   if(path==='/v1/chats'){const limit=Number(url.searchParams.get('limit')??30),offset=Number(url.searchParams.get('cursor')?.replace('offset_','')??0),items=ordered();return reply({items:items.slice(offset,offset+limit),next_cursor:offset+limit<items.length?'offset_'+(offset+limit):null,policy:{short_term_idle_days:7,long_term_idle_days:15}});}
+   if(plan&&path==='/v1/video-plans/'+plan.id)return reply(plan);
+   if(path.startsWith('/v1/chats/')){counts.get++;const chat=own(path.slice('/v1/chats/'.length));return chat?reply(detail(chat)):missing();}
+  }
+  if(method==='POST'&&path==='/v1/auth/dev-session'){loggedIn=true;return reply(session);}
+  if(video&&method==='POST'&&path==='/v1/video-plans'){
+   counts.plan++;const body=req.postDataJSON(),chat=own(body.chat_id);expect(chat).toBeTruthy();expect(turns.get(chat!.id)?.find(turn=>turn.id===body.chat_turn_id)?.prompt).toBe(body.prompt);
+   const value=creativeVideoPlanFixture();value.workspace_id=workspace;value.project_id=chat!.project_id;value.capability_id=cap.id;value.duration_seconds=body.parameters.duration_seconds;value.original_prompt=value.proposal!.original_prompt=body.prompt;value.created_at=new Date().toISOString();value.expires_at=new Date(Date.now()+1800000).toISOString();value.proposal!.context.user_constraints=[body.prompt];value.proposal!.creative_choices=[];value.proposal!.scenes=[{index:0,duration_seconds:value.duration_seconds,description:body.prompt,fact_ids:[],creative_choice_ids:[]}];value.proposal!.compiled_prompt='Scene 1: '+body.prompt;plan=resignVideoProposal(value);return reply(plan,202);
+  }
+  if(video&&plan&&method==='POST'&&path==='/v1/video-plans/'+plan.id+'/approve'){
+   counts.approval++;const body=req.postDataJSON();expect(body.prompt).toBe(plan.proposal!.compiled_prompt);expect(body.draft_sha256).toBe(plan.draft_sha256);plan={...plan,state:'approved',approved_prompt:body.prompt,approval_id:'vapproval_'+'7'.repeat(32),approved_at:new Date().toISOString()};return reply(plan);
+  }
+  if(video&&plan&&method==='POST'&&path==='/v1/video-plans/'+plan.id+'/cancel')return reply({...plan,state:'cancelled'});
+  if(method==='POST'&&path==='/v1/chats'){
+   counts.create++;const key=req.headers()['idempotency-key'];expect(key).toBeTruthy();const previous=keys.get('create:'+key);if(previous){const saved=own(previous);return saved?reply(saved):missing();}
+   const n=next++,chat:ChatSummary={id:id(n),workspace_id:workspace,user_id:U,project_id:'project_chat_'+n,title:'New chat',title_source:'automatic',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),last_used_at:new Date().toISOString(),memory_tier:'short_term',turn_count:0,revision:0};chats.push(chat);turns.set(chat.id,[]);keys.set('create:'+key,chat.id);created.push(chat.id);return reply(chat,201);
+  }
+  const match=path.match(/^\/v1\/chats\/([^/]+)(?:\/(open|turns))?$/);
+  if(match){const chat=own(match[1]);if(!chat)return missing();
+   if(method==='POST'&&match[2]==='open'){counts.open++;opened.push(chat.id);if(delayOpen&&chat.id===id(1))await waiting;chat.last_used_at=new Date().toISOString();chat.memory_tier='short_term';return reply(detail(chat));}
+   if(method==='PATCH'&&!match[2]){counts.rename++;chat.title=req.postDataJSON().title;chat.title_source='custom';chat.updated_at=new Date().toISOString();chat.revision++;return reply(chat);}
+   if(method==='DELETE'&&!match[2]){chats.splice(chats.indexOf(chat),1);return reply({deleted:true,id:chat.id});}
+   if(method==='POST'&&match[2]==='turns'){
+    counts.turn++;const body=req.postDataJSON(),key=req.headers()['idempotency-key'];expect(key).toBeTruthy();const existing=keys.get('turn:'+chat.id+':'+key);if(existing)return reply({chat,turn:(turns.get(chat.id)??[]).find(turn=>turn.id===existing)});
+    const list=turns.get(chat.id)??[],turn:ChatTurn={id:'turn_chat_'+chat.id+'_'+(list.length+1),ordinal:list.length+1,prompt:body.prompt,mode:body.mode,capability_id:body.capability_id??null,job_id:null,created_at:new Date().toISOString(),content_state:'available'};list.push(turn);turns.set(chat.id,list);chat.turn_count=list.length;chat.last_used_at=new Date().toISOString();chat.memory_tier='short_term';chat.revision++;if(chat.title_source==='automatic'&&list.length===1)chat.title=first(body.prompt);keys.set('turn:'+chat.id+':'+key,turn.id);return reply({chat,turn},201);
+   }
+  }
+  if(method==='POST'&&path==='/v1/quotes'){
+   counts.quote++;const body=req.postDataJSON();quoteBodies.push(body);const chat=own(body.chat_id);expect(chat).toBeTruthy();const turn=turns.get(chat!.id)?.find(turn=>turn.id===body.chat_turn_id);expect(turn).toBeTruthy();if(video){expect(plan?.state).toBe('approved');expect(body.input.prompt).toBe(plan!.approved_prompt);expect(turn!.prompt).toBe(plan!.original_prompt);expect(body.video_plan_id).toBe(plan!.id);}else expect(body.input.prompt).toBe(turn!.prompt);
+   const prior=(turns.get(chat!.id)??[]).filter(value=>value.ordinal<turn!.ordinal),compiled=video?body.input.prompt:prior.length?'Prior conversation: '+prior.map(value=>value.prompt+' '+jobs.get(value.job_id!)?.output_text).join('\n')+'\nCurrent request: '+turn!.prompt:turn!.prompt;
+   const quote={schema_version:'1.0.0',id:'quote_chat_'+(++quoteNumber),workspace_id:workspace,project_id:chat!.project_id,capability_id:cap.id,model_id:cap.model_id,release_id:cap.release_id,route:cap.route,mode:cap.mode,input:{...body.input,prompt:compiled},parameters:body.parameters,limits:cap.limits,retention_days:30,max_credits:cap.price_credits,price_version:baseFeed.price_version,cancel_terms:cap.cancel_terms,partial_terms:cap.partial_terms,expires_at:new Date(Date.now()+600000).toISOString(),routing:{...feed.routing.auto_routes[0],selection:body.selection??'auto',version:feed.routing.version},chat:{chat_id:chat!.id,turn_id:turn!.id,prompt_sha256:sha(turn!.prompt),request_sha256:hash(body)}};quotes.set(quote.id,quote);return reply(quote);
+  }
+  if(method==='POST'&&path==='/v1/jobs'){
+   counts.job++;const quote=quotes.get(req.postDataJSON().quote_id);expect(quote).toBeTruthy();const chat=own(quote.chat.chat_id)!;const turn=turns.get(chat.id)!.find(turn=>turn.id===quote.chat.turn_id)!;const job=makeJob(chat,turn,quote.id,'Synthetic response '+turn.ordinal+' for '+turn.prompt);turn.job_id=job.id;jobs.set(job.id,job);return reply(job,202);
+  }
+  unexpected.push(method+' '+path);return reply({detail:{code:'unexpected_fixture_request',message:'No real API calls are allowed.'}},418);
+ });
+ await page.goto(WEB);await page.getByRole('button',{name:'Connect workspace',exact:true}).click();await page.getByRole('button',{name:/^Alice /}).click();
+ await expect(page.getByRole('button',{name:'History',exact:true})).toBeVisible();await expect.poll(()=>created.length).toBe(1);await expect(page.getByLabel('Prompt',{exact:true})).toBeEnabled();
+ return {counts,unexpected,opened,quoteBodies,created,chats,turns,finishOpen:releaseOpen};
+}
+
+test('actual App creates separate chats and preserves two user turns and canonical responses',async({page})=>{
+ const f=await chatApp(page,{count:0});const main=page.getByRole('main');const original=f.created[0];
+ await page.getByLabel('Prompt',{exact:true}).fill('Explain the blue sky. Add an example.');await main.getByRole('button',{name:'Send',exact:true}).click();await expect.poll(()=>f.counts.job).toBe(1);
+ await expect(page.getByRole('article',{name:'Your message 1',exact:true})).toContainText('Explain the blue sky. Add an example.');await expect(page.getByRole('article',{name:'Assistant response 1',exact:true})).toContainText('Synthetic response 1');
+ await page.getByLabel('Prompt',{exact:true}).fill('How does that change at sunset?');await main.getByRole('button',{name:'Send',exact:true}).click();await expect.poll(()=>f.counts.job).toBe(2);
+ await expect(page.getByRole('article',{name:'Your message 2',exact:true})).toContainText('How does that change at sunset?');await expect(page.getByRole('article',{name:'Assistant response 2',exact:true})).toContainText('Synthetic response 2');
+ expect(f.quoteBodies.map(body=>body.chat_id)).toEqual([original,original]);expect(new Set(f.quoteBodies.map(body=>body.chat_turn_id)).size).toBe(2);await expect(page).toHaveURL(new RegExp('#/create/'+original+'$'));
+ await page.getByRole('navigation').locator('button[aria-label="New chat"]').click();await expect.poll(()=>f.created.length).toBe(2);expect(f.created[1]).not.toBe(original);await expect(main).not.toContainText('Synthetic response 1');await expect(page.getByRole('complementary',{name:'Primary navigation'}).getByRole('button',{name:'Jobs',exact:true})).toHaveCount(0);expect(f.unexpected).toEqual([]);
+});
+test('actual App sends with Enter and preserves Shift+Enter as a newline',async({page})=>{
+ const f=await chatApp(page,{count:0}),prompt=page.getByLabel('Prompt',{exact:true});
+ await prompt.fill('Explain a rainbow.');await prompt.press('Shift+Enter');await prompt.press('A');
+ await expect(prompt).toHaveValue('Explain a rainbow.\nA');expect(f.counts.turn).toBe(0);expect(f.counts.job).toBe(0);
+ await prompt.press('Enter');await expect.poll(()=>f.counts.job).toBe(1);
+ await expect(page.getByRole('article',{name:'Your message 1',exact:true})).toContainText('Explain a rainbow.');
+ expect(f.quoteBodies[0].input.prompt).toBe('Explain a rainbow.\nA');expect(f.counts.turn).toBe(1);expect(f.unexpected).toEqual([]);
+});
+test('actual App History lists all chat IDs, shows seven recent titles and renames without an LRU open',async({page})=>{
+ const f=await chatApp(page);const recent=page.getByRole('list',{name:'Recent chats'});await expect(recent.getByRole('button')).toHaveCount(7);
+ await page.getByRole('button',{name:'History',exact:true}).click();const all=page.getByRole('list',{name:'All chats'});await expect(all.getByRole('listitem')).toHaveCount(10);await expect(all).toContainText(id(9));
+ const row=all.getByRole('listitem').filter({hasText:id(9)});const oldUsed=f.chats.find(chat=>chat.id===id(9))!.last_used_at;const opens=f.counts.open;
+ await row.getByRole('button',{name:'Rename Private Alpha conversation 9.',exact:true}).click();await row.getByLabel('Chat title',{exact:true}).fill('Renamed history title');await row.getByRole('button',{name:'Save title',exact:true}).click();await expect(row).toContainText('Renamed history title');expect(f.chats.find(chat=>chat.id===id(9))!.last_used_at).toBe(oldUsed);expect(f.counts.open).toBe(opens);
+ await row.getByRole('button',{name:/^Renamed history title/}).click();await expect(page.getByRole('heading',{name:'Renamed history title',exact:true})).toBeVisible();await expect(recent.getByRole('button',{name:'Renamed history title',exact:true})).toBeVisible();expect(f.opened).toContain(id(9));expect(f.unexpected).toEqual([]);
+});
+test('actual App rehydrates an archived chat only on explicit open',async({page})=>{
+ const f=await chatApp(page,{longTerm:true});await expect(page.getByRole('list',{name:'Recent chats'})).toBeVisible();expect(f.counts.open).toBe(0);
+ await page.getByRole('list',{name:'Recent chats'}).getByRole('button',{name:'Private Alpha conversation 1.',exact:true}).click();await expect(page.getByRole('article',{name:'Your message 1',exact:true})).toContainText('Private Alpha conversation 1.');await expect.poll(()=>f.counts.open).toBe(1);expect(f.chats[0].memory_tier).toBe('short_term');expect(f.unexpected).toEqual([]);
+});
+test('actual App paginates all chat IDs beyond the seven-item sidebar',async({page})=>{
+ const f=await chatApp(page,{count:31});await page.getByRole('button',{name:'History',exact:true}).click();const all=page.getByRole('list',{name:'All chats'});await expect(all.getByRole('listitem')).toHaveCount(30);await page.getByRole('button',{name:'Load more chats',exact:true}).click();await expect(all.getByRole('listitem')).toHaveCount(32);await expect(all).toContainText(id(31));await expect(page.getByRole('list',{name:'Recent chats'}).getByRole('button')).toHaveCount(7);expect(f.unexpected).toEqual([]);
+});
+test('actual App ignores a delayed Alpha chat after workspace changes',async({page})=>{
+ const f=await chatApp(page,{delayOpen:true});await page.getByRole('list',{name:'Recent chats'}).getByRole('button',{name:'Private Alpha conversation 1.',exact:true}).click();await expect.poll(()=>f.counts.open).toBe(1);
+ await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption(B);f.finishOpen();
+ await expect(page.getByRole('button',{name:'Choose workspace',exact:true})).toContainText('Beta');await expect(page.getByRole('main')).not.toContainText('Private Alpha');await expect(page.getByRole('list',{name:'Recent chats'})).toHaveCount(0);expect(f.unexpected).toEqual([]);
+});
+test('actual App preserves one original chat turn through a transformed video proposal and approval',async({page})=>{
+ const f=await chatApp(page,{count:0,video:true}),main=page.getByRole('main'),prompt='A blue cube slowly rotates on a plain studio floor.';
+ await expect.poll(()=>f.created.length).toBe(1);await page.getByLabel('Creation type',{exact:true}).selectOption('video');await page.getByLabel('Prompt',{exact:true}).fill(prompt);await main.getByRole('button',{name:'Send',exact:true}).click();
+ const proposal=page.getByRole('region',{name:'Video scene proposal',exact:true});await expect(proposal).toBeVisible();expect(f.counts.turn).toBe(1);expect(f.counts.quote).toBe(0);expect(f.counts.job).toBe(0);
+ await proposal.getByRole('button',{name:'Approve and create',exact:true}).click();await expect.poll(()=>f.counts.job).toBe(1);expect(f.counts).toMatchObject({turn:1,plan:1,approval:1,quote:1,job:1});
+ await expect(page.getByRole('article',{name:'Your message 1',exact:true})).toContainText(prompt);expect(f.quoteBodies[0].input.prompt).toBe('Scene 1: '+prompt);expect(f.quoteBodies[0].chat_turn_id).toBe(f.turns.get(f.created[0])![0].id);expect(f.unexpected).toEqual([]);
+});
+test('actual App keeps History accessible and chat IDs within a narrow viewport',async({page})=>{
+ await page.setViewportSize({width:375,height:812});const f=await chatApp(page,{count:3});await page.getByRole('button',{name:'History',exact:true}).click();await expect(page.getByRole('heading',{name:'History',exact:true})).toBeVisible();await expect(page.getByRole('list',{name:'All chats'}).getByRole('listitem')).toHaveCount(4);
+ expect(await page.getByRole('main').evaluate(element=>element.scrollWidth<=element.clientWidth+2)).toBe(true);expect(f.unexpected).toEqual([]);
+ await page.screenshot({path:'/raid/arup/tulshe/.data/worktrees/chat-workspace-20261212/.data/chat-ui/history-mobile.png',fullPage:true});
+});

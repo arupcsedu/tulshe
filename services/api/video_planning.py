@@ -29,6 +29,10 @@ def _row(conn,workspace_id,ident,lock=False):
 
 def _access(conn,row,user_id):
     from . import jobs
+    if row['user_id']!=user_id:fail(404,'video_plan_not_found','This video draft belongs to its creator.')
+    chat=row['payload'].get('chat')
+    if chat and not conn.execute('SELECT 1 FROM chat_sessions WHERE id=%s AND workspace_id=%s AND user_id=%s AND deleted_at IS NULL',(chat['chat_id'],row['workspace_id'],user_id)).fetchone():
+        fail(404,'video_plan_not_found','This conversation draft is unavailable.')
     project=jobs.project(conn,row['workspace_id'],row['project_id'])
     if project.get('is_archived'):fail(409,'project_archived','Restore this project before continuing the plan.')
     membership=conn.execute('SELECT m.role FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.user_id=%s AND u.deleted_at IS NULL',(row['workspace_id'],user_id)).fetchone()
@@ -94,9 +98,14 @@ def create(conn,user,workspace,body,key):
         if ident:
             asset=conn.execute("SELECT id FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>now()",(ident,workspace['id'],project_id)).fetchone()
             if not asset:fail(422,'video_plan_source','Select a ready, unexpired source in this project.')
+            from .chat_access import assert_asset
+            assert_asset(conn,workspace['id'],user['user_id'],ident)
     # Individual stage admission independently enforces the actual available balance.
     payload={'request':deepcopy(body),'settings':normalized,'activities':[],'next_stage':'context','repair_used':False,
              'proposal':None,'critic':None,'grounding':None,'context':None,'error':None,'initial_credit_ceiling':MAX_CREDITS}
+    if body.get('chat_id')or body.get('chat_turn_id'):
+        from . import chats
+        payload['chat']=chats.bind_quote(conn,user,workspace,body.get('chat_id'),body.get('chat_turn_id'),{'project_id':project_id,'capability_id':body['capability_id'],'mode_group':'video','input':{'prompt':body['prompt']}})
     ident=uid('vplan')
     conn.execute('INSERT INTO video_prompt_plans(id,workspace_id,user_id,project_id,idempotency_key,request_hash,state,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                  (ident,workspace['id'],user['user_id'],project_id,key,request_hash,'queued',jsonb(payload),now()+timedelta(minutes=30)))
@@ -229,6 +238,8 @@ def _advance(ident):
             _cancel_stages(conn,row);_save(conn,row,p,'expired');return True
         membership=conn.execute('SELECT m.role FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.user_id=%s AND u.deleted_at IS NULL',(row['workspace_id'],row['user_id'])).fetchone()
         project=conn.execute('SELECT archived,is_archived FROM projects WHERE id=%s AND workspace_id=%s',(row['project_id'],row['workspace_id'])).fetchone()
+        if p.get('chat') and not conn.execute('SELECT 1 FROM chat_sessions WHERE id=%s AND workspace_id=%s AND user_id=%s AND deleted_at IS NULL',(p['chat']['chat_id'],row['workspace_id'],row['user_id'])).fetchone():
+            p['error']={'code':'video_plan_chat_removed','message':'The conversation was removed.'};_cancel_stages(conn,row);_save(conn,row,p,'cancelled');return True
         if not membership or membership['role']not in {'owner','admin','editor'}or not project or project['archived']or project['is_archived']:
             p['error']={'code':'video_plan_access_changed','message':'Project or workspace access changed.'};_cancel_stages(conn,row);_save(conn,row,p,'blocked');return True
         stage=p.get('next_stage')
@@ -302,6 +313,7 @@ def erase_expired(conn):
         safe={'request':{'prompt':'[Expired video draft]','capability_id':request['capability_id']},'settings':p['settings'],
               'activities':[],'proposal':None,'critic':None,'error':{'code':'video_plan_expired','message':'This plan expired and its retained evidence was removed.'},
               'content_removed':True,'retained_hashes':{k:(p.get('proposal')or{}).get(k)for k in('proposal_sha256','grounding_sha256')}}
+        if p.get('chat'):safe['chat']=p['chat']
         _save(conn,row,safe,'expired');erased+=1
     return erased
 

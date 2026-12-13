@@ -16,6 +16,8 @@ class PlanCreate(BaseModel):
     reference_asset_id:str|None=Field(default=None,min_length=1,max_length=160)
     master_asset_id:str|None=Field(default=None,min_length=1,max_length=160)
     master_offset_ms:int=Field(default=0,strict=True,ge=0)
+    chat_id:str|None=Field(default=None,min_length=1,max_length=160)
+    chat_turn_id:str|None=Field(default=None,min_length=1,max_length=160)
 
 class PlanApprove(BaseModel):
     model_config=ConfigDict(extra='forbid')

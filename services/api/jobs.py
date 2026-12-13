@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime,timedelta
 from copy import deepcopy
 from .db import now, uid, jsonb, digest, audit
 from .errors import fail
@@ -61,13 +61,16 @@ def internal_job(conn,workspace,ident,lock=False):
     if not row:fail(404,'not_found','Job is unavailable.')
     return row
 
-def public_job(row,*,conn=None):
+def public_job(row,*,conn=None,chat_context=True):
     quote=row["payload"]
     from . import fixed_tools
     result={k:v for k,v in row.items() if k not in {"payload","idempotency_key","request_hash","user_id"}}
     result.update({k:quote[k] for k in ("capability_id","mode","model_id","route","release_id","price_version","limits")})
     if "routing" in quote: result["routing"]=quote["routing"]
     if quote.get('parent_job_id'):result['parent_job_id']=quote['parent_job_id']
+    if quote.get('chat'):
+        result.update(chat_id=quote['chat']['chat_id'],chat_turn_id=quote['chat']['turn_id'])
+    if quote.get('chat_context_expires_at'):result['chat_context_expires_at']=quote['chat_context_expires_at']
     if quote.get('output_profile') is not None:result['output_profile']=deepcopy(quote['output_profile'])
     for key in ('tool_profile','tool_profile_sha256'):
         if quote.get(key) is not None:result[key]=deepcopy(quote[key])
@@ -92,6 +95,12 @@ def public_job(row,*,conn=None):
         activity_allowed=False
         result.update(result=None,output_text='',error={'code':'result_withdrawn','message':'A referenced workspace document is no longer available. Charge history remains visible.'})
     if conn:
+        if (chat_context and quote.get('chat',{}).get('context')or 'private_chat_ids'in quote) and not quote.get('content_removed') and not expired(row):
+            from .chat_jobs import context_live
+            from .chat_access import lineage_live
+            if not (context_live(conn,quote)if chat_context else lineage_live(conn,quote)):
+                activity_allowed=False
+                result.update(result=None,output_text='',error={'code':'chat_context_unavailable','message':'Earlier conversation output expired or became unavailable. Charge history remains visible.'})
         from .operations import control
         from .rights import withdrawn
         if withdrawn(conn,quote) or control(conn,quote,accepted=True):
@@ -132,6 +141,8 @@ def draft_parent(conn,workspace,ident,project_id=None):
     if accepted.get('mode') not in {'text','research_brief','deep_research'}:fail(422,'unsupported_parent','Only text and research jobs can be reused as input drafts.')
     from .retention import expired
     if accepted.get('content_removed') or expired(parent):fail(410,'parent_content_unavailable','The original input is no longer retained.')
+    from .chat_jobs import assert_context
+    assert_context(conn,accepted)
     from .document_lifecycle import assert_live as assert_document_live
     assert_document_live(conn,accepted)
     from .operations import control
@@ -374,7 +385,12 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
         planning=assert_for_quote(conn,workspace,user,body)
         from .video_planning import existing_quote
         recovered=existing_quote(conn,workspace,user,body)
-        if recovered is not None:return recovered
+        if recovered is not None:
+            if body.get('chat_id')or body.get('chat_turn_id'):
+                from . import chat_jobs
+                linked=chat_jobs.binding(conn,user,workspace,body,approved_original_prompt=planning['original_prompt'])
+                if (recovered.get('chat')or{}).get('turn_id')!=linked['turn_id']:fail(409,'chat_turn_submitted','This video approval already belongs to another message.')
+            return recovered
     elif video_intent:assert_video_prompt(body)
     cap,resolution=validate_quote(conn,workspace,body,with_routing=True)
     if planning is not None:
@@ -383,6 +399,17 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
         from .video_planning import assert_for_quote
         planning=assert_for_quote(conn,workspace,user,body,cap)
     elif not video_intent and cap.get('mode')=='video':assert_video_prompt(body)
+    from . import chat_jobs
+    chat_meta=chat_jobs.binding(conn,user,workspace,body,approved_original_prompt=planning['original_prompt']if planning else None)
+    prior=chat_jobs.existing_quote(conn,user,workspace,chat_meta)
+    if prior is not None:return prior
+    private_chat_ids,private_source_job_ids,private_source_deadline=chat_jobs.private_sources(conn,user,workspace,body,chat_meta)
+    original_body=body
+    body,chat_meta=chat_jobs.compile_context(conn,user,workspace,body,cap,chat_meta)
+    if body is not original_body:
+        actual,resolution=validate_quote(conn,workspace,body,with_routing=True)
+        if (actual['id'],actual['route'],actual['release_id'])!=(cap['id'],cap['route'],cap['release_id']):fail(409,'chat_model_changed','Conversation context changed the selected route. Choose a fresh message.')
+        cap=actual
     if cap['route']!='editor-export':
         from .safety import check_input
         decision=check_input(conn,workspace['id'],body,cap)
@@ -397,6 +424,16 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
     payload['partial_terms']=cap.get('partial_terms',routing.PARTIAL_TERMS)
     payload['cancel_terms']=cap.get('cancel_terms',routing.CANCEL_TERMS)
     payload['retention_days']=_retention_days(workspace,cap)
+    if private_chat_ids:payload['private_chat_ids']=private_chat_ids
+    if private_source_job_ids:payload['private_source_job_ids']=private_source_job_ids
+    if private_source_deadline:payload['chat_context_expires_at']=private_source_deadline.isoformat()
+    if chat_meta is not None:
+        payload['chat']=chat_meta
+        if chat_meta.get('context',{}).get('expires_at'):
+            payload['chat_context_expires_at']=min(datetime.fromisoformat(payload.get('chat_context_expires_at',chat_meta['context']['expires_at'])),datetime.fromisoformat(chat_meta['context']['expires_at'])).isoformat()
+            payload['expires_at']=min(datetime.fromisoformat(payload['expires_at']),datetime.fromisoformat(payload['chat_context_expires_at'])).isoformat()
+    if private_source_deadline:
+        payload['expires_at']=min(datetime.fromisoformat(payload['expires_at']),private_source_deadline).isoformat()
     if retention_ceiling is not None:
         if type(retention_ceiling)is not int or not 1<=retention_ceiling<=180:raise ValueError('Invalid server retention ceiling')
         payload['retention_days']=min(payload['retention_days'],retention_ceiling)
@@ -424,7 +461,6 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
     if cap.get('research_document_pins'):
         payload['research_document_pins']=cap['research_document_pins']
         payload['document_sources']=cap['document_sources']
-        from datetime import datetime
         deadlines=[datetime.fromisoformat(source['expires_at'].replace('Z','+00:00')) for source in payload['document_sources']]
         payload['document_source_expires_at']=min([datetime.fromisoformat(payload['created_at'])+timedelta(days=payload['retention_days']),*deadlines]).isoformat()
     if cap['route']=='editor-export':
@@ -432,7 +468,6 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
         payload['export_source_expires_at']=source_expiry(conn,workspace['id'],payload).isoformat()
     if planning is not None:
         payload['video_planning']=planning
-        from datetime import datetime
         payload['expires_at']=min(datetime.fromisoformat(payload['expires_at']),datetime.fromisoformat(planning['expires_at'])).isoformat()
     assert_text_quote(cap)
     conn.execute("INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at) VALUES(%s,%s,%s,%s,%s,%s)",(ident,workspace["id"],user["user_id"],body["project_id"],jsonb(payload),payload["expires_at"]))
@@ -455,16 +490,36 @@ def admit(conn,workspace,user,quote_id,key):
     existing=conn.execute("SELECT * FROM jobs WHERE workspace_id=%s AND idempotency_key=%s",(workspace["id"],key)).fetchone()
     if existing:
         if existing["request_hash"]!=body_hash: fail(409,"idempotency_conflict","This submission key already belongs to different inputs.")
+        from .chat_access import assert_job
+        assert_job(conn,workspace['id'],user['user_id'],existing)
         return public_job(existing,conn=conn)
     from .operations import assert_writer
     assert_writer(conn)
     row=conn.execute("SELECT * FROM quotes WHERE workspace_id=%s AND id=%s AND user_id=%s",(workspace["id"],quote_id,user["user_id"])).fetchone()
     if not row: fail(404,"not_found","Quote is unavailable.")
+    if row['payload'].get('chat'):
+        from . import chats,chat_jobs
+        chats.validate_admission(conn,user,workspace,row['payload'])
+        meta=row['payload']['chat'];bound=chats.bound_job(conn,user,workspace,meta['chat_id'],meta['turn_id'])
+        if bound:
+            original=get_job(conn,workspace['id'],bound)
+            if original['payload'].get('chat',{}).get('request_sha256')!=meta.get('request_sha256'):fail(409,'chat_turn_submitted','This message already has a response. Send a new message for different inputs.')
+            return public_job(original,conn=conn)
+    if row['payload'].get('chat')or 'private_chat_ids'in row['payload']:
+        from .chat_jobs import assert_context
+        assert_context(conn,row['payload'])
     if row['payload'].get('video_planning'):
         accepted=conn.execute('SELECT * FROM jobs WHERE workspace_id=%s AND quote_id=%s',(workspace['id'],quote_id)).fetchone()
         if accepted:return public_job(accepted,conn=conn)
     if row["expires_at"]<=now(): fail(409,"stale_quote","Your quote expired. Review a fresh quote to continue.")
     q=row["payload"]
+    from .chat_access import assert_asset,assert_job
+    if q.get('parent_job_id'):assert_job(conn,workspace['id'],user['user_id'],q['parent_job_id'])
+    for asset_id in set([*q['input'].get('asset_ids',[]),*(q['input'].get(k)for k in ('reference_asset_id','master_asset_id')if q['input'].get(k))]):assert_asset(conn,workspace['id'],user['user_id'],asset_id)
+    if q.get('route')=='editor-export':
+        from .editing import assert_timeline_access
+        if q['input'].get('report_job_id'):assert_job(conn,workspace['id'],user['user_id'],q['input']['report_job_id'])
+        elif q['input'].get('timeline'):assert_timeline_access(conn,workspace['id'],user['user_id'],q['input']['timeline'])
     from . import native_temporal
     temporal_dispatch=native_temporal.admission(q)
     assert_text_quote(q,(q.get('text_profile_sha256') or '') if public_text_profile(q) is not None else None)
@@ -592,6 +647,9 @@ def admit(conn,workspace,user,quote_id,key):
     if image_pair.selected(q):image_pair.validate_accepted(conn,q)
     ident=uid("job")
     conn.execute("INSERT INTO jobs(id,workspace_id,user_id,project_id,quote_id,idempotency_key,request_hash,payload,state,charge_state,max_credits) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'queued','reserved',%s)",(ident,workspace["id"],user["user_id"],q["project_id"],quote_id,key,body_hash,jsonb(q),q["max_credits"]))
+    if q.get('chat'):
+        from . import chats
+        chats.bind_job(conn,q,ident)
     billing.reserve(conn,workspace["id"],ident,q["max_credits"],is_external(q))
     queue=resource['task_queue']
     conn.execute("INSERT INTO outbox(job_id,task_queue,workflow_id) VALUES(%s,%s,%s)",(ident,queue,native_temporal.workflow_id(ident,temporal_dispatch)))
@@ -605,13 +663,25 @@ def admit(conn,workspace,user,quote_id,key):
     return public_job(get_job(conn,workspace["id"],ident),conn=conn)
 
 def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None,publication_guard=None):
+    from .chat_jobs import ChatContextUnavailable
+    try:
+        with conn.transaction():
+            return _terminal_core(conn,workspace,ident,state,charged,result,error,expected_worker_lease=expected_worker_lease,publication_guard=publication_guard)
+    except ChatContextUnavailable:
+        # A worker publication guard owns its earlier result/event savepoint.
+        # Direct Stop has no publication writes; roll back the debit and cancel.
+        if publication_guard:raise
+        conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
+        return _terminal_core(conn,workspace,ident,'cancelled',expected_worker_lease=expected_worker_lease)
+
+def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None,publication_guard=None):
     conn.execute("SELECT id FROM workspaces WHERE id=%s FOR UPDATE",(workspace,))
     job=internal_job(conn,workspace,ident,True)
     if job["state"] in config.TERMINAL: return public_job(job,conn=conn)
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(job['payload'].get('chat')or 'private_chat_ids'in job['payload']or fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
@@ -666,7 +736,11 @@ def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expec
         from .story_video import validate_result
         validate_result(conn,job['payload'],result)
     if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
+    if state in {'completed','partial'}:
+        from .chat_jobs import publication_guard as chat_guard
+        chat_guard(conn,job['payload'])
     billing.settle(conn,job,charged)
+    if state in {'completed','partial'}:chat_guard(conn,job['payload'])
     if worker_refund_fenced:check_worker_lease()
     if publication_guard:publication_guard()
     if state=='completed' and job['payload'].get('route')=='native-story-video':
