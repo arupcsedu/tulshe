@@ -66,6 +66,7 @@ def length_failure(env, capability):
     value = status(env, ident);payload = row(ident)['payload']
     assert value['state'] == 'repairing' and value['proposal'] is None and value['error'] is None
     assert payload['repair_used'] is True and payload['next_stage'] == 'repair'
+    assert payload['length_repair_scenes'] == [scene['description'] for scene in synthetic_plan(over_limit=True)['scenes']]
     assert value['critic']['verdict'] == 'revise'
     assert value['critic']['issues'][0]['code'] == 'video_prompt_length'
     assert value['critic']['checked_fact_ids'] == []
@@ -89,6 +90,12 @@ def test_overlong_initial_plan_gets_one_new_repair_and_final_critic_before_appro
     pending = status(env, ident)
     assert pending['state'] == 'critiquing' and pending['critic'] is None
     assert row(ident)['payload']['next_stage'] == 'finalcritic'
+    assert 'length_repair_scenes' not in row(ident)['payload']
+    with db.transaction() as conn:
+        repair = conn.execute("SELECT j.payload FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s AND s.stage='repair'", (ident,)).fetchone()['payload']
+        repair_prompt = repair['input']['prompt']
+        assert 'previous_scene_descriptions' in repair_prompt
+        assert synthetic_plan(over_limit=True)['scenes'][0]['description'].strip() in repair_prompt
     assert len(pending['proposal']['compiled_prompt']) <= 2000
     assert 'No still shots' in pending['proposal']['compiled_prompt']
     assert approve(env, pending).status_code == 409

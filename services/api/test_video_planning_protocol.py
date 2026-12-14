@@ -565,9 +565,12 @@ def test_long_creative_brief_exposes_profile_specific_remaining_scene_budget(cap
     assert budget == {'maximum_characters': 2000, 'literal_constraint_characters': len('\n'.join(constraints)),
                       'formatting_characters': expected_formatting, 'reserve_characters': 32}
     assert data['max_total_scene_description_characters'] == 2000 - budget['literal_constraint_characters'] - expected_formatting - 32
-    assert data['target_scene_description_characters'] == data['max_total_scene_description_characters'] // 6
+    assert data['target_total_scene_description_characters'] == data['max_total_scene_description_characters'] * 65 // 100
+    assert data['target_scene_description_characters'] == data['target_total_scene_description_characters'] // 6
+    assert data['max_scene_description_words'] == data['target_scene_description_characters'] // 8
     assert data['original_request'] == original and data['required_scene_durations'] == [5] * 6
     assert 'do not silently truncate requirements' in prefix
+    assert 'one short sentence per scene' in prefix and 'no more than max_scene_description_words words' in prefix
     raw = plan(30, factual=False)
     for scene in raw['scenes']:
         scene['description'] = 'A hero evades a monster.'.ljust(data['target_scene_description_characters'])
@@ -587,6 +590,85 @@ def test_short_creative_and_factual_planner_routes_keep_existing_contract_withou
         data = json.loads(p.planner_prompt(original, ctx, packet, 5, 'video-ltx25').split('UNTRUSTED_DATA=', 1)[1])
         assert 'max_total_scene_description_characters' not in data
         assert 'compiled_prompt_budget' not in data
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_repair_prompt_carries_bounded_unverified_previous_timeline_with_exact_counts(capability):
+    original = 'A fictional robot moves. '+('Keep the camera low while debris falls. '*30)
+    ctx = dict(context('creative'), user_constraints=['paraphrased requirements'])
+    previous = ['A robot jumps over debris.'] * 6
+    before = deepcopy(previous)
+    args = (original, ctx, empty_grounding(), 30, capability)
+    kwargs = {'critique': {'verdict': 'revise', 'issues': [], 'checked_fact_ids': []},
+              'previous_scene_descriptions': previous}
+    prompt = p.planner_prompt(*args, **kwargs)
+    prefix, encoded = prompt.split('UNTRUSTED_DATA=', 1);data = json.loads(encoded)
+    assert data['previous_scene_descriptions'] == previous and previous == before
+    assert data['previous_scene_descriptions_status'] == 'unverified_model_output'
+    assert data['previous_scene_description_character_counts'] == [len(text) for text in previous]
+    assert data['previous_scene_description_word_counts'] == [len(text.split()) for text in previous]
+    assert data['previous_total_scene_description_characters'] == sum(map(len, previous))
+    assert data['target_total_scene_description_characters'] <= data['max_total_scene_description_characters'] * .65
+    assert 'Shorten this existing timeline without dropping' in prefix
+    assert p.planner_prompt(*args, **kwargs) == prompt
+    assert 'previous_scene_descriptions' not in json.loads(p.planner_prompt(*args).split('UNTRUSTED_DATA=', 1)[1])
+    assert p.planner_prompt(*args) == p.planner_prompt(*args, previous_scene_descriptions=None)
+
+
+@pytest.mark.parametrize('previous', [
+    ['short'] * 5, ['short'] * 7, ['short'] * 5 + ['x'*701], ['short'] * 5 + [30],
+    ['short'] * 5 + [''], ['short'] * 5 + ['bad\0text'], ('short',) * 6, {'description': 'not an array'},
+])
+def test_previous_repair_timeline_rejects_wrong_count_type_and_unbounded_descriptions(previous):
+    with pytest.raises(p.ProtocolError) as error:
+        p.planner_prompt(ORIGINAL, context(), grounding(), 30, 'video-ltx25',
+                         previous_scene_descriptions=previous)
+    assert error.value.code == 'VIDEO_PLAN_INPUT'
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_compiler_deduplicates_only_constraints_already_literal_in_rendered_scenes(capability):
+    original = 'An unnamed robot runs. No still shots.'
+    ctx = dict(context('creative'), user_constraints=['An unnamed robot runs.', 'No still shots'])
+    raw = plan(factual=False);raw['scenes'][0]['description'] = original
+    packet = empty_grounding()
+    result = proposal(capability=capability, original=original, ctx=ctx, packet=packet, raw=raw)
+    assert result['compiled_prompt'].count('An unnamed robot runs.') == 1
+    assert result['compiled_prompt'].count('No still shots') == 1
+    assert result['context']['user_constraints'] == ctx['user_constraints']
+    assert p.verify_proposal(result, packet, capability) == result
+    assert p.validate_edited_prompt(result['compiled_prompt'], result, packet) == result['compiled_prompt']
+    with pytest.raises(p.ProtocolError):
+        p.validate_edited_prompt(result['compiled_prompt'].replace('No still shots', 'No static shots'), result, packet)
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+@pytest.mark.parametrize('near_match', ['No still shot.', 'no still shots.', 'No still'])
+def test_compiler_keeps_full_exclusion_when_scene_contains_only_near_match_or_truncation(capability, near_match):
+    original = 'An unnamed robot runs. No still shots.'
+    ctx = dict(context('creative'), user_constraints=['No still shots'])
+    raw = plan(factual=False);raw['scenes'][0]['description'] = 'An unnamed robot runs. '+near_match
+    packet = empty_grounding()
+    result = proposal(capability=capability, original=original, ctx=ctx, packet=packet, raw=raw)
+    assert result['compiled_prompt'].endswith('No still shots')
+    assert near_match in result['compiled_prompt']
+    with pytest.raises(p.ProtocolError):
+        p.validate_edited_prompt(result['compiled_prompt'].rsplit('No still shots', 1)[0], result, packet)
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_compiler_does_not_deduplicate_a_constraint_broken_by_scene_join_format(capability):
+    span = 'A robot runs. A robot jumps.'
+    original = span+' No still shots.'
+    ctx = dict(context('creative'), user_constraints=[span])
+    raw = plan(10, factual=False)
+    raw['scenes'][0]['description'] = 'A robot runs.'
+    raw['scenes'][1]['description'] = 'A robot jumps. No still shots.'
+    result = proposal(10, capability, original, ctx, empty_grounding(), raw)
+    # Flattening descriptions would contain span, but neither renderer's
+    # actual scene formatting does. Its complete literal must still be added.
+    assert result['compiled_prompt'].endswith(span)
+    assert 'No still shots' in result['compiled_prompt']
 
 
 @pytest.mark.parametrize('selected', [{'reference_image': True, 'master_audio': False},

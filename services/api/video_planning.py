@@ -7,7 +7,7 @@ Only an explicit approval authorizes the exact subsequent video quote input.
 from __future__ import annotations
 from copy import deepcopy
 from datetime import timedelta,datetime,timezone
-import os,re,secrets,time
+import json,os,re,secrets,time
 from .db import transaction,uid,digest,jsonb,now,audit
 from .errors import fail
 
@@ -256,7 +256,9 @@ def _stage_prompt(p,stage):
     request=p['request'];args=(request['prompt'],p['settings']['duration_seconds'],request['capability_id'])
     selected_sources={'reference_image':bool(request.get('reference_asset_id')),'master_audio':bool(request.get('master_asset_id'))}
     if stage=='context':return protocol.context_prompt(*args,selected_sources=selected_sources)
-    if stage in {'planner','repair'}:return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None,selected_sources=selected_sources)
+    if stage in {'planner','repair'}:
+        repair_args={'previous_scene_descriptions':p['length_repair_scenes']}if stage=='repair'and p.get('length_repair_scenes')else{}
+        return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None,selected_sources=selected_sources,**repair_args)
     return protocol.critic_prompt(request['prompt'],p['proposal'],p['grounding'],edited_prompt=p.get('approval_requested_prompt')if stage=='approval_critic'else None,selected_sources=selected_sources)
 
 def _consume(p,stage,text):
@@ -266,6 +268,7 @@ def _consume(p,stage,text):
         p['context']=protocol.parse_context(text,request['prompt']);p['next_stage']='research';return 'researching'
     if stage in {'planner','repair'}:
         p['proposal']=protocol.parse_plan(text,request['prompt'],p['context'],p['grounding'],p['settings']['duration_seconds'],request['capability_id'])
+        p.pop('length_repair_scenes',None)
         # The preceding critic reviewed the preceding proposal. Publish the
         # repaired proposal without that stale verdict while its own check runs.
         # The original assessment remains in its immutable stage job receipt.
@@ -324,6 +327,10 @@ def _advance(ident):
                         # literal constraints and the final critic stay intact.
                         message='The first proposal exceeded the video prompt limit. Preparing one shorter scene plan while preserving the original request.'
                         p.update(next_stage='repair',repair_used=True,error=None,critic={'verdict':'revise','issues':[{'code':'video_prompt_length','message':'Shorten the proposed scene descriptions to the supplied total character budget; preserve every original constraint.'}],'checked_fact_ids':[]})
+                        # Parsing already validated the closed scene schema
+                        # before the renderer length check. Repair the original
+                        # timeline rather than generating an unrelated long plan.
+                        p['length_repair_scenes']=[scene['description']for scene in json.loads(job['output_text'])['scenes']]
                         _activity(p,stage,'failed',message);_save(conn,row,p,'repairing');return True
                     p['error']={'code':getattr(error,'code','video_plan_invalid_model_output'),'message':'The model response could not be verified. Generation remains blocked.'};_activity(p,stage,'failed',p['error']['message']);_save(conn,row,p,'blocked');return True
                 _activity(p,stage,'completed','The bounded stage completed; source checks and creative proposals remain explicit.');_save(conn,row,p,state);return True
