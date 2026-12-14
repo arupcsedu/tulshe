@@ -354,12 +354,14 @@ def parse_context(output, original):
     value = _json(output)
     _need(_closed(value, CONTEXT_SCHEMA['properties']) and type(value['kind']) is str and value['kind'] in {'factual', 'creative'})
     _need(_texts(value['entities'], 8, 160) and _texts(value['research_queries'], 4, 240)
-          and _texts(value['user_constraints'], 12, 400) and _texts(value['uncertainties'], 6, 240)
+          and _texts(value['user_constraints'], 64, 400) and _texts(value['uncertainties'], 6, 240)
           and type(value['explicit_alternate_history']) is bool)
-    if any(span not in original for span in value['user_constraints']):
+    if len(value['user_constraints']) > 12 or any(span not in original for span in value['user_constraints']):
         # Model-selected spans are advisory. If any was paraphrased or
-        # invented, discard that selection completely and recover verbatim
-        # intent from the authoritative request, never from model prose.
+        # invented, or the bounded advisory selection exceeds the canonical
+        # twelve slots, recover the FULL authoritative request verbatim.
+        # Never take only the first twelve items or copy model-added duration,
+        # source flags or other prose into the retained user requirements.
         chunks = []
         start = None
         end = None
@@ -515,7 +517,10 @@ def context_prompt(original, duration, capability, *, selected_sources=None):
             'Production headings such as Action & Camera Movement or Environment & Lighting are labels, not named factual subjects. '
             'Science fiction is a genre, not an assertion of scientific fact; real named people, places, dates and events still need research. '
             'Research queries should contain only public entity/topic terms, not private incidental instructions. '
-            'User constraints must be exact substrings. Do not correct a requested year silently. '
+            'Return at most twelve user_constraints strings, each at most 400 characters and an exact substring of original_request. '
+            'Do not split the request into a long keyword list or paraphrase its requirements. '
+            'Duration and selected-source presence flags are separate request settings; do not add them to user_constraints unless literally present in original_request. '
+            'Do not correct a requested year silently. '
             'Only explicit alternate-history/counterfactual/what-if wording authorizes alternate history.'}
     _selected_sources(data, selected_sources)
     return _base_prompt('context resolver', data, CONTEXT_SCHEMA)

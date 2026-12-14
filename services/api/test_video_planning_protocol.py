@@ -419,6 +419,65 @@ def test_advisory_context_fallback_preserves_word_boundaries_and_all_original_co
     assert p.parse_context(normalized, original) == normalized
 
 
+@pytest.mark.parametrize('kind', ['creative', 'factual'])
+def test_bounded_33_item_advisory_context_recovers_entire_brief_and_negative_constraints(kind):
+    prefix = ('Cinematic science-fiction action.\nAction & Camera Movement: ' if kind == 'creative'
+              else 'Create D-Day fighting at Omaha Beach in 1945. ')
+    exclusion = 'No still shots.' if kind == 'creative' else 'No modern vehicles.'
+    original = prefix + ('Keep slow motion and a low tracking camera through falling debris. '*19) + exclusion
+    assert 1000 <= len(original) <= 2000
+    value = context(kind)
+    advisory = ['Advisory description '+str(index) for index in range(31)] + ['Duration: 30 seconds', 'Selected reference image: true']
+    value['user_constraints'] = advisory
+    before = deepcopy(value)
+    normalized = p.parse_context(json.dumps(value), original)
+    retained = normalized['user_constraints']
+    assert len(retained) <= 12 and all(0 < len(span) <= 400 and span in original for span in retained)
+    assert retained[-1] == exclusion.rstrip('.')
+    assert ' '.join(' '.join(retained[:-1]).split()) == ' '.join(original.split())
+    assert 'Duration: 30 seconds' not in retained and 'Selected reference image: true' not in retained
+    assert value == before and p.parse_context(normalized, original) == normalized
+    if kind == 'factual':
+        assert normalized['kind'] == 'factual' and normalized['entities'] == before['entities']
+        assert '1945' in ' '.join(retained)
+
+
+def test_more_than_twelve_literal_spans_recover_full_original_instead_of_truncating_selection():
+    spans = ['cue'+str(index) for index in range(33)]
+    original = ' '.join(spans)
+    value = context('creative');value['user_constraints'] = spans
+    assert p.parse_context(value, original)['user_constraints'] == [original]
+
+
+def test_advisory_context_accepts_64_bounded_strings_but_canonical_schema_remains_twelve():
+    value = context('creative');value['user_constraints'] = ['advisory'+str(index) for index in range(64)]
+    normalized = p.parse_context(value, 'An unnamed robot runs through smoke.')
+    assert normalized['user_constraints'] == ['An unnamed robot runs through smoke.']
+    assert p.CONTEXT_SCHEMA['properties']['user_constraints']['maxItems'] == 12
+    assert p.CONTEXT_SCHEMA['properties']['user_constraints']['items']['maxLength'] == 400
+
+
+@pytest.mark.parametrize('selection', [
+    ['advisory'+str(index) for index in range(65)],
+    ['x'*401], ['valid text', None], ['valid text', 30], {'constraint': 'not an array'},
+])
+def test_advisory_context_rejects_oversized_or_malformed_ingress_before_normalization(selection):
+    value = context('creative');value['user_constraints'] = selection
+    with pytest.raises(p.ProtocolError) as error:
+        p.parse_context(value, 'An unnamed robot runs.')
+    assert error.value.code == 'VIDEO_PLAN_INVALID'
+
+
+@pytest.mark.parametrize('mutation', [lambda value: value.update(extra='unknown field'),
+                                     lambda value: value.update(entities=['entity'+str(index) for index in range(9)]),
+                                     lambda value: value.update(research_queries=['query'+str(index) for index in range(5)])])
+def test_advisory_normalization_never_relaxes_other_closed_context_or_fact_fields(mutation):
+    value = context();value['user_constraints'] = ['advisory'+str(index) for index in range(33)]
+    mutation(value)
+    with pytest.raises(p.ProtocolError):
+        p.parse_context(value, ORIGINAL)
+
+
 @pytest.mark.parametrize('original', ['D-Day '+('x'*401), 'D-Day '+('word '*1000)])
 def test_advisory_context_fallback_never_truncates_over_budget_originals(original):
     value = context();value['user_constraints'] = ['paraphrased requirements']
