@@ -195,12 +195,69 @@ def _activity(p,stage,status,summary):
     if existing is None:p['activities'].append(row)
     else:p['activities'][existing]=row
 
+def _stage_state(stage):
+    return {'context':'resolving','planner':'planning','repair':'repairing'}.get(stage,'critiquing')
+
+def _stage_error(conn,row,p,stage,error):
+    """Publish bounded operator-independent errors, never raw exception data."""
+    detail=getattr(error,'detail',None)
+    code=detail.get('code')if isinstance(detail,dict)else None
+    if code=='insufficient_credits':
+        reason='video_plan_insufficient_credits';message='There are not enough credits for the next scene-planning pass. Add credits or change the request, then try again. No video was started.'
+    elif code in {'route_unavailable','tokenizer_unavailable','release_withdrawn','model_preparation_unavailable','model_preparation_disabled','model_preparation_policy_unavailable'}:
+        reason='video_plan_planner_unavailable';message='The local scene planner could not become ready. Edit the original request and try again after the model is available. No video was started.'
+    elif code=='model_preparation_rate_limited':
+        reason='video_plan_planner_rate_limited';message='The model-loading limit was reached. Wait before trying this request again. No video was started.'
+    else:
+        reason='video_plan_admission_blocked';message='The scene-planning pass could not be admitted under the current model, workspace or input limits. Edit the original request and try again. No video was started.'
+    p['error']={'code':reason,'message':message};_activity(p,stage,'blocked',message);_save(conn,row,p,'blocked')
+
+def _ensure_planner(conn,row,p,stage,workspace,*,force=False):
+    """Cold planning is an internal dependency, using the ordinary safe loader.
+
+    The intent is persisted before any text quote/admission. Polling does not
+    repeat a load, model inference or charge. Fixture-only planning stays local.
+    """
+    if TEXT_CAPABILITY!='text-qwen35-9b':return True
+    from . import jobs,model_preparation
+    from fastapi import HTTPException
+    cap=next((cap for cap in jobs.capabilities(workspace['plan'],workspace_id=workspace['id'],capability_id=TEXT_CAPABILITY)['capabilities']if cap['id']==TEXT_CAPABILITY),None)
+    if cap and cap.get('available')is True and not force:return True
+    try:
+        saved=p.get('planner_preparation')
+        if saved and saved.get('stage')==stage:
+            receipt=conn.execute('SELECT * FROM model_preparations WHERE id=%s AND workspace_id=%s AND user_id=%s AND capability_id=%s',
+                (saved['id'],row['workspace_id'],row['user_id'],TEXT_CAPABILITY)).fetchone()
+            if not receipt:raise ValueError('Missing planner preparation')
+            preparation=model_preparation.public(receipt)
+        else:
+            preparation=model_preparation.accept(conn,workspace,{'user_id':row['user_id']},{'capability_id':TEXT_CAPABILITY},'video-plan:'+row['id']+':planner:'+stage)
+            p['planner_preparation']={'stage':stage,'id':preparation['id']}
+        state=preparation['state']
+        if state in {'failed','expired','uncertain'}:
+            raise ValueError('Original planner preparation did not complete')
+        if state=='ready':
+            # Catalog health has a short cache. A ready load may need one more
+            # poll, but a subsequently withdrawn service must not wait forever.
+            first=p['planner_preparation'].setdefault('ready_wait_started_at',now().timestamp())
+            if now().timestamp()-first>15:raise ValueError('Planner readiness changed')
+    except HTTPException as error:
+        code=error.detail.get('code')if isinstance(error.detail,dict)else None
+        if code not in {'model_preparation_pending','model_preparation_overloaded'}:
+            _stage_error(conn,row,p,stage,error);return False
+    except ValueError:
+        p['error']={'code':'video_plan_planner_unavailable','message':'The original local planner load did not become ready. Edit the original request and try again. No video was started.'}
+        _activity(p,stage,'blocked',p['error']['message']);_save(conn,row,p,'blocked');return False
+    p['error']=None;_activity(p,stage,'pending','Loading the local scene planner automatically. Video generation has not started and no planning credits are reserved yet.')
+    _save(conn,row,p,_stage_state(stage));return False
+
 def _stage_prompt(p,stage):
     from . import video_planning_protocol as protocol
     request=p['request'];args=(request['prompt'],p['settings']['duration_seconds'],request['capability_id'])
-    if stage=='context':return protocol.context_prompt(*args)
-    if stage in {'planner','repair'}:return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None)
-    return protocol.critic_prompt(request['prompt'],p['proposal'],p['grounding'],edited_prompt=p.get('approval_requested_prompt')if stage=='approval_critic'else None)
+    selected_sources={'reference_image':bool(request.get('reference_asset_id')),'master_audio':bool(request.get('master_asset_id'))}
+    if stage=='context':return protocol.context_prompt(*args,selected_sources=selected_sources)
+    if stage in {'planner','repair'}:return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None,selected_sources=selected_sources)
+    return protocol.critic_prompt(request['prompt'],p['proposal'],p['grounding'],edited_prompt=p.get('approval_requested_prompt')if stage=='approval_critic'else None,selected_sources=selected_sources)
 
 def _consume(p,stage,text):
     from . import video_planning_protocol as protocol
@@ -261,22 +318,35 @@ def _advance(ident):
                     p['error']={'code':'video_plan_model_failed','message':'The original planning pass did not complete. No inference was retried.'};_activity(p,stage,'failed',p['error']['message']);_save(conn,row,p,'failed');return True
                 try:state=_consume(p,stage,job['output_text'])
                 except (ValueError,TypeError,KeyError)as error:
+                    if stage=='planner'and getattr(error,'code',None)=='VIDEO_PLAN_PROMPT_LIMIT'and not p['repair_used']:
+                        # This is a new, budgeted repair pass, never a repeat
+                        # of the already completed original inference. Facts,
+                        # literal constraints and the final critic stay intact.
+                        message='The first proposal exceeded the video prompt limit. Preparing one shorter scene plan while preserving the original request.'
+                        p.update(next_stage='repair',repair_used=True,error=None,critic={'verdict':'revise','issues':[{'code':'video_prompt_length','message':'Shorten the proposed scene descriptions to the supplied total character budget; preserve every original constraint.'}],'checked_fact_ids':[]})
+                        _activity(p,stage,'failed',message);_save(conn,row,p,'repairing');return True
                     p['error']={'code':getattr(error,'code','video_plan_invalid_model_output'),'message':'The model response could not be verified. Generation remains blocked.'};_activity(p,stage,'failed',p['error']['message']);_save(conn,row,p,'blocked');return True
                 _activity(p,stage,'completed','The bounded stage completed; source checks and creative proposals remain explicit.');_save(conn,row,p,state);return True
             records=conn.execute('SELECT j.max_credits FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s',(row['id'],)).fetchall()
             if len(records)>=MAX_CALLS or sum(r['max_credits']for r in records)>MAX_CREDITS-20:
                 p['error']={'code':'video_plan_budget','message':'The bounded planning budget ended. Generation remains blocked.'};_save(conn,row,p,'blocked');return True
             workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s',(row['workspace_id'],)).fetchone();workspace={**workspace,'role':membership['role']}
+            if not _ensure_planner(conn,row,p,stage,workspace):return True
             body={'project_id':row['project_id'],'capability_id':TEXT_CAPABILITY,'input':{'prompt':_stage_prompt(p,stage),'asset_ids':[]},
                   'parameters':{'max_output_tokens':2000},'mode_group':'text','task_type':'text','difficulty':'standard','selection':'explicit'}
-            quote=jobs.quote(conn,workspace,{'user_id':row['user_id']},body,retention_ceiling=1,planning_stage=stage)
-            if quote['route']not in TEXT_ROUTES or quote['max_credits']>20:
-                # An unexpected route is never admitted; transaction rolls back its quote.
-                raise ValueError('Planning requires the exact ordinary native GPU0 text route and <=20credits per pass.')
-            # Source excerpts in planning prompts expire sooner than their7-day capture policy.
-            job=jobs.admit(conn,workspace,{'user_id':row['user_id']},quote['id'],'video-plan:'+row['id']+':'+stage)
+            from fastapi import HTTPException
+            try:
+                with conn.transaction():
+                    quote=jobs.quote(conn,workspace,{'user_id':row['user_id']},body,retention_ceiling=1,planning_stage=stage)
+                    if quote['route']not in TEXT_ROUTES or quote['max_credits']>20:
+                        raise ValueError('Planning requires the exact ordinary native GPU0 text route and <=20credits per pass.')
+                    job=jobs.admit(conn,workspace,{'user_id':row['user_id']},quote['id'],'video-plan:'+row['id']+':'+stage)
+            except HTTPException as error:
+                detail=error.detail if isinstance(error.detail,dict)else{}
+                if detail.get('code')in {'route_unavailable','tokenizer_unavailable'}and not _ensure_planner(conn,row,p,stage,workspace,force=True):return True
+                _stage_error(conn,row,p,stage,error);return True
             conn.execute('INSERT INTO video_prompt_plan_stages(plan_id,stage,job_id) VALUES(%s,%s,%s)',(row['id'],stage,job['id']))
-            _activity(p,stage,'running','Running one admitted local text pass; video generation has not started.');_save(conn,row,p,{'context':'resolving','planner':'planning','repair':'repairing'}.get(stage,'critiquing'));return True
+            _activity(p,stage,'running','Running one admitted local text pass; video generation has not started.');_save(conn,row,p,_stage_state(stage));return True
     if research:
         ident,workspace_id,token,context=research
         try:

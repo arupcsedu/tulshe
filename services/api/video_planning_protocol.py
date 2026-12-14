@@ -322,15 +322,30 @@ def _alternate_history(original):
     return bool(re.search(r'\b(?:alternate|alternative)\s+history\b|\bcounterfactual\b|\bwhat\s+if\b|বিকল্প ইতিহাস', original, re.I))
 
 
+def _factual_subject_text(original):
+    """Remove genre/production labels from the conservative factual witness.
+
+    Only recognized heading prefixes are ignored, never the subject after
+    their colon. Real names, dates and events keep their ordinary checks even
+    when a brief asks for a science-fiction style.
+    """
+    headings = (r'action(?:[ \t]+(?:and|&)[ \t]+camera(?:[ \t]+movement)?)?',
+                r'camera[ \t]+movement', r'environment(?:[ \t]+(?:and|&)[ \t]+lighting)?',
+                r'lighting', r'visual[ \t]+style', r'sound[ \t]+design')
+    text = re.sub(r'(?im)^[ \t]*(?:'+'|'.join(headings)+r')[ \t]*:', '', original)
+    return re.sub(r'\bscience[\s\u2010-\u2015-]+fiction\b', '', text, flags=re.I)
+
+
 def _factual_cue(original):
     # Conservative fail-closed witness for obvious factual/history/date
     # requests. Semantic entity resolution still belongs to the model.
-    explicit = re.search(r'\b(?:d[- ]?day|world\s+war|wwii|ww2|historical|history|battle\s+of|scientific|science|actual\s+event|real\s+event)\b|\b(?:1[0-9]{3}|20[0-9]{2})\b', original, re.I)
+    subjects = _factual_subject_text(original)
+    explicit = re.search(r'\b(?:d[- ]?day|world\s+war|wwii|ww2|historical|history|battle\s+of|scientific|science|actual\s+event|real\s+event)\b|\b(?:1[0-9]{3}|20[0-9]{2})\b', subjects, re.I)
     fictional = re.search(r'\b(?:fictional|imaginary|invented|fantasy)\b', original, re.I)
     # Names such as "Albert Einstein" or "Omaha Beach" must not silently
     # bypass research. This is only a conservative name witness; the semantic
     # resolver and critic still need to detect lowercase/other-script entities.
-    proper_name = re.search(r'\b[A-Z][a-z]+(?:[ -][A-Z][a-z]+)+\b', original)
+    proper_name = re.search(r'\b[A-Z][a-z]+(?:[ -][A-Z][a-z]+)+\b', subjects)
     return bool(explicit or proper_name and not fictional)
 
 
@@ -454,6 +469,21 @@ def _base_prompt(role, data, schema):
     return policy+'\nROLE_REQUIREMENTS='+instructions+'\nOUTPUT_SCHEMA='+packed(schema).decode()+'\nUNTRUSTED_DATA='+packed(data).decode()
 
 
+def _selected_sources(data, selected_sources):
+    if selected_sources is None:
+        return
+    _need(type(selected_sources) is dict and set(selected_sources) == {'reference_image', 'master_audio'}
+          and all(type(value) is bool for value in selected_sources.values()), 'VIDEO_PLAN_INPUT',
+          'Use the validated selected-source presence flags.')
+    data['selected_sources'] = dict(selected_sources)
+    data['instructions'] += (
+        ' selected_sources contains server-bound presence flags for sources selected for this request and native conditioning. '
+        'The text planner does not inspect image pixels or listen to recordings. '
+        'Do not claim a selected reference image or master recording is missing merely because its contents are not in this text. '
+        'Do not invent an identity or appearance from an uninspected image, claim to have inspected a recording, or guarantee exact likeness. '
+        'Treat an unselected source as absent; a user mention alone does not provide it.')
+
+
 def _model_evidence(grounding, sources, facts, selected_fact_ids=None):
     """Only semantic evidence enters the model; full authority remains sealed outside."""
     source_aliases, _ = _alias_maps(sources, 'source')
@@ -474,20 +504,24 @@ def _model_evidence(grounding, sources, facts, selected_fact_ids=None):
                   for row in facts.values()]}
 
 
-def context_prompt(original, duration, capability):
+def context_prompt(original, duration, capability, *, selected_sources=None):
     _request(original, duration, capability)
     data = {'original_request': original, 'duration_seconds': duration, 'capability_id': capability,
             'instructions': 'Resolve named entities and whether historical/scientific/geographical facts need verification. '
             'Creative requests have no asserted real-world event. Factual named events require research. '
             'For creative requests without named real-world entities, entities and research_queries must be empty arrays; '
             'generic subjects such as a cat or cube are not named factual entities. '
+            'An unnamed superhero or invented monster is likewise a generic creative subject. '
+            'Production headings such as Action & Camera Movement or Environment & Lighting are labels, not named factual subjects. '
+            'Science fiction is a genre, not an assertion of scientific fact; real named people, places, dates and events still need research. '
             'Research queries should contain only public entity/topic terms, not private incidental instructions. '
             'User constraints must be exact substrings. Do not correct a requested year silently. '
             'Only explicit alternate-history/counterfactual/what-if wording authorizes alternate history.'}
+    _selected_sources(data, selected_sources)
     return _base_prompt('context resolver', data, CONTEXT_SCHEMA)
 
 
-def planner_prompt(original, context, grounding, duration, capability, critique=None):
+def planner_prompt(original, context, grounding, duration, capability, critique=None, *, selected_sources=None):
     _request(original, duration, capability)
     context = parse_context(context, original)
     sources, facts = _evidence(grounding)
@@ -513,6 +547,33 @@ def planner_prompt(original, context, grounding, duration, capability, critique=
             + ('The selected WAN profile is silent; propose visual camera and style choices only, without sound design.'
                if capability == 'video-wan22' else
                'The selected LTX profile supports ordinary native audio; do not imply that an unprovided reference voice or recording is available.')}
+    if context['kind'] == 'creative' and len(original) >= MAX_COMPILED_CHARACTERS // 2:
+        # Creative constraints have no factual corrections/anchors. Account for
+        # their exact appended bytes and each profile's existing scene joins;
+        # these are planning hints, never a relaxation of compile_prompt().
+        count = len(scene_durations(duration))
+        constraint_characters = len('\n'.join(context['user_constraints']))
+        if capability == 'video-wan22':
+            formatting = sum(len('Scene '+str(index + 1)+': ') for index in range(count)) + count - 1
+            formatting += 1 if constraint_characters else 0
+        else:
+            formatting = (count - 1) * len(' The view cuts to ')
+            formatting += 2 if constraint_characters else 0
+        reserve = 32
+        available = max(0, MAX_COMPILED_CHARACTERS - constraint_characters - formatting - reserve)
+        maximum = min(count * 700, available)
+        data.update(max_total_scene_description_characters=maximum,
+                    target_scene_description_characters=min(700, maximum // count),
+                    compiled_prompt_budget={'maximum_characters': MAX_COMPILED_CHARACTERS,
+                        'literal_constraint_characters': constraint_characters,
+                        'formatting_characters': formatting, 'reserve_characters': reserve})
+        data['instructions'] += (
+            ' The server appends the retained literal user constraints to the scene descriptions. '
+            'For this long creative brief, keep the sum of all scene description lengths within '
+            'max_total_scene_description_characters and aim for target_scene_description_characters per scene. '
+            'Use concise chronological action descriptions; do not repeat the full character, environment or style brief in every scene. '
+            'Preserve requested actions and exclusions in the resulting plan; do not silently truncate requirements to fit.')
+    _selected_sources(data, selected_sources)
     return _base_prompt('visual scene planner' if critique is None else 'single bounded repair planner', data, PLAN_SCHEMA)
 
 
@@ -637,7 +698,7 @@ def verify_proposal(proposal, grounding, capability):
     return deepcopy(rebuilt)
 
 
-def critic_prompt(original, proposal, grounding, edited_prompt=None):
+def critic_prompt(original, proposal, grounding, edited_prompt=None, *, selected_sources=None):
     _need(_text(original, 32000) and original == proposal.get('original_prompt'), 'VIDEO_PLAN_INTENT_CHANGED')
     sources, facts = _evidence(grounding)
     _need(proposal.get('proposal_sha256') == digest({k: v for k, v in proposal.items() if k != 'proposal_sha256'}), 'VIDEO_PLAN_CHANGED')
@@ -684,6 +745,7 @@ def critic_prompt(original, proposal, grounding, edited_prompt=None):
             'Never replace requested fighting/motion with stillness. '
             'Independent rendered-media fidelity remains unqualified; do not turn the absence of future perceptual verification into a defect in the present prompt. '
             'Do not claim independent historical or perceptual verification; this is a model critique.'}
+    _selected_sources(data, selected_sources)
     return _base_prompt('grounded prompt critic', data, CRITIC_SCHEMA)
 
 

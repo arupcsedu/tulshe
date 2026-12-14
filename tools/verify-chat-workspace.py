@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TESTS = ['test_chats_owned.py', 'test_operations.py', 'test_safety_auto_publication.py',
          'test_safety_recovery.py', 'test_chat_access.py', 'test_chat_jobs_owned.py',
          'test_chat_privacy_derivatives.py', 'test_chat_lineage_retention.py',
-         'test_video_planning_owned.py']
+         'test_video_planning_owned.py', 'test_video_planning_dependencies_owned.py',
+         'test_video_planning_budget_repair_owned.py']
 
 
 def main():

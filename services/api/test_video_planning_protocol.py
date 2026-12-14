@@ -447,6 +447,132 @@ def test_obvious_names_and_dates_cannot_be_downgraded_by_a_creative_context(orig
         p.parse_context(context('creative'), original)
 
 
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+@pytest.mark.parametrize('heading', ['Action & Camera Movement', 'Environment & Lighting', 'Visual Style'])
+@pytest.mark.parametrize('genre', ['sci-fi', 'Science Fiction'])
+def test_production_headings_and_genre_do_not_turn_an_unnamed_hero_scene_into_a_factual_request(capability, heading, genre):
+    original = ('Photorealistic '+genre+' action.\n'+heading+': An unnamed hero leaps past a three-headed monster. '
+                'No still shots.')
+    ctx = context('creative');ctx['user_constraints'] = ['No still shots']
+    raw = plan(factual=False)
+    raw['scenes'][0]['description'] = 'An unnamed hero leaps past a three-headed monster in a ruined city.'
+    result = proposal(capability=capability, original=original, ctx=ctx, packet=empty_grounding(), raw=raw)
+    assert result['context']['kind'] == 'creative'
+    assert result['original_prompt'] == original
+    assert 'No still shots' in result['compiled_prompt']
+    assert result['verified_facts'] == result['sources'] == []
+    assert p.verify_proposal(result, empty_grounding(), capability) == result
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+@pytest.mark.parametrize('subject', ['Albert Einstein gives a speech.', 'An expedition lands on Omaha Beach.',
+                                    'D-Day fighting in Normandy.', 'A real event in 1969.'])
+def test_production_heading_and_science_fiction_style_do_not_hide_real_subjects_or_dates(capability, subject):
+    original = 'Science-fiction cinematography.\nAction & Camera Movement: '+subject
+    ctx = context('creative');ctx['user_constraints'] = []
+    # Both public model paths must keep the same factual witness; genre and
+    # a recognized heading never remove the actual subject after the colon.
+    p.context_prompt(original, 5, capability)
+    with pytest.raises(p.ProtocolError) as error:
+        p.parse_context(ctx, original)
+    assert error.value.code == 'VIDEO_PLAN_CONTEXT_UNRESOLVED'
+
+
+@pytest.mark.parametrize('original', ['Science-fiction monster battle.', 'science fiction monster battle.',
+                                      'Science\u2011Fiction monster battle.'])
+def test_science_fiction_genre_alone_does_not_assert_scientific_facts(original):
+    ctx = context('creative');ctx['user_constraints'] = []
+    assert p.parse_context(ctx, original)['kind'] == 'creative'
+
+
+def test_unrecognized_heading_does_not_suppress_factual_terms_or_names():
+    for original in ('Scientific Notes: A robot moves.', 'Camera Movement at Omaha Beach: a tracking shot.',
+                     'Battle of Omaha Beach: troops approach.'):
+        with pytest.raises(p.ProtocolError):
+            p.parse_context(context('creative'), original)
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_long_creative_brief_exposes_profile_specific_remaining_scene_budget(capability):
+    original = ('Cinematic science-fiction action.\nAction & Camera Movement: '+
+                'An unnamed hero evades a biomechanical monster while debris falls. '*19+'No still shots.')
+    assert 1000 <= len(original) <= 2000
+    ctx = context('creative');ctx['user_constraints'] = ['paraphrased scene requirements']
+    prefix, encoded = p.planner_prompt(original, ctx, empty_grounding(), 30, capability).split('UNTRUSTED_DATA=', 1)
+    data = json.loads(encoded);budget = data['compiled_prompt_budget']
+    constraints = data['resolved_context']['user_constraints']
+    expected_formatting = (6 * len('Scene 1: ') + 5 + 1 if capability == 'video-wan22'
+                           else 5 * len(' The view cuts to ') + 2)
+    assert budget == {'maximum_characters': 2000, 'literal_constraint_characters': len('\n'.join(constraints)),
+                      'formatting_characters': expected_formatting, 'reserve_characters': 32}
+    assert data['max_total_scene_description_characters'] == 2000 - budget['literal_constraint_characters'] - expected_formatting - 32
+    assert data['target_scene_description_characters'] == data['max_total_scene_description_characters'] // 6
+    assert data['original_request'] == original and data['required_scene_durations'] == [5] * 6
+    assert 'do not silently truncate requirements' in prefix
+    raw = plan(30, factual=False)
+    for scene in raw['scenes']:
+        scene['description'] = 'A hero evades a monster.'.ljust(data['target_scene_description_characters'])
+    result = proposal(30, capability, original, ctx, empty_grounding(), raw)
+    assert len(result['compiled_prompt']) <= p.MAX_COMPILED_CHARACTERS
+    # The model-facing estimate does not weaken the authoritative hard limit.
+    for scene in raw['scenes']:
+        scene['description'] = 'A hero evades a monster. ' * 25
+    with pytest.raises(p.ProtocolError) as error:
+        proposal(30, capability, original, ctx, empty_grounding(), raw)
+    assert error.value.code == 'VIDEO_PLAN_PROMPT_LIMIT'
+
+
+def test_short_creative_and_factual_planner_routes_keep_existing_contract_without_budget_hints():
+    for original, ctx, packet in [(ORIGINAL, context(), grounding()),
+                                  ('A science-fiction monster runs.', dict(context('creative'), user_constraints=[]), empty_grounding())]:
+        data = json.loads(p.planner_prompt(original, ctx, packet, 5, 'video-ltx25').split('UNTRUSTED_DATA=', 1)[1])
+        assert 'max_total_scene_description_characters' not in data
+        assert 'compiled_prompt_budget' not in data
+
+
+@pytest.mark.parametrize('selected', [{'reference_image': True, 'master_audio': False},
+                                     {'reference_image': False, 'master_audio': True}])
+def test_all_planning_roles_receive_validated_source_flags_without_inspection_or_identity_claims(selected):
+    packet = grounding();value = proposal(packet=packet);before = deepcopy(selected)
+    prompts = [p.context_prompt(ORIGINAL, 5, 'video-ltx25', selected_sources=selected),
+               p.planner_prompt(ORIGINAL, context(), packet, 5, 'video-ltx25', selected_sources=selected),
+               p.critic_prompt(ORIGINAL, value, packet, selected_sources=selected)]
+    for prompt in prompts:
+        prefix, encoded = prompt.split('UNTRUSTED_DATA=', 1)
+        assert json.loads(encoded)['selected_sources'] == selected
+        assert 'does not inspect image pixels or listen' in prefix
+        assert 'Do not claim a selected reference image or master recording is missing' in prefix
+        assert 'or guarantee exact likeness' in prefix
+        assert 'instructions' not in json.loads(encoded)
+    assert selected == before
+
+
+def test_invalid_selected_source_shapes_fail_for_every_planning_role():
+    packet = grounding();value = proposal(packet=packet)
+    for selected in ({}, {'reference_image': True}, {'reference_image': 1, 'master_audio': False},
+                     {'reference_image': True, 'master_audio': 'false'},
+                     {'reference_image': False, 'master_audio': False, 'image_pixels': 'invented'}):
+        calls = [lambda: p.context_prompt(ORIGINAL, 5, 'video-ltx25', selected_sources=selected),
+                 lambda: p.planner_prompt(ORIGINAL, context(), packet, 5, 'video-ltx25', selected_sources=selected),
+                 lambda: p.critic_prompt(ORIGINAL, value, packet, selected_sources=selected)]
+        for call in calls:
+            with pytest.raises(p.ProtocolError) as error:
+                call()
+            assert error.value.code == 'VIDEO_PLAN_INPUT'
+
+
+def test_omitted_selected_source_flags_preserve_existing_model_data_and_false_flags_remain_explicit():
+    packet = grounding();value = proposal(packet=packet)
+    calls = [lambda **kwargs: p.context_prompt(ORIGINAL, 5, 'video-ltx25', **kwargs),
+             lambda **kwargs: p.planner_prompt(ORIGINAL, context(), packet, 5, 'video-ltx25', **kwargs),
+             lambda **kwargs: p.critic_prompt(ORIGINAL, value, packet, **kwargs)]
+    for call in calls:
+        assert call() == call(selected_sources=None)
+        assert 'selected_sources' not in json.loads(call().split('UNTRUSTED_DATA=', 1)[1])
+        explicit = json.loads(call(selected_sources={'reference_image': False, 'master_audio': False}).split('UNTRUSTED_DATA=', 1)[1])
+        assert explicit['selected_sources'] == {'reference_image': False, 'master_audio': False}
+
+
 def test_resolved_named_entities_need_evidence_even_when_the_original_uses_lowercase():
     value = context('creative');value['entities'] = ['Albert Einstein']
     with pytest.raises(p.ProtocolError):
