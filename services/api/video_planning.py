@@ -15,8 +15,10 @@ CAPABILITIES={'video-wan22','video-ltx25'}
 ACTIVE={'queued','resolving','researching','planning','critiquing','repairing'}
 MAX_CALLS=6
 MAX_CREDITS=120
-TEXT_CAPABILITY='text-qwen35-9b'
-TEXT_ROUTES={'native-vllm-text'}
+# Use the installed stronger profile for scene and critic consistency. The
+# ordinary loader activates it before any internal planning quote is admitted.
+TEXT_CAPABILITY='text-qwen38-27b-64k-bf16'
+TEXT_ROUTES={'native-vllm-text','native-sglang-text-64k-bf16'}
 
 def _save(conn,row,payload,state=None):
     conn.execute('UPDATE video_prompt_plans SET payload=%s,state=%s,updated_at=now() WHERE id=%s',
@@ -218,7 +220,7 @@ def _ensure_planner(conn,row,p,stage,workspace,*,force=False):
     The intent is persisted before any text quote/admission. Polling does not
     repeat a load, model inference or charge. Fixture-only planning stays local.
     """
-    if TEXT_CAPABILITY!='text-qwen35-9b':return True
+    if TEXT_CAPABILITY not in {'text-qwen35-9b','text-qwen38-27b-64k-bf16'}:return True
     from . import jobs,model_preparation
     from fastapi import HTTPException
     cap=next((cap for cap in jobs.capabilities(workspace['plan'],workspace_id=workspace['id'],capability_id=TEXT_CAPABILITY)['capabilities']if cap['id']==TEXT_CAPABILITY),None)

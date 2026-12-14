@@ -15,25 +15,26 @@ from . import billing, config, db, jobs, model_preparation as prep
 from . import video_planning as planning
 from .test_operations import environment
 from .test_video_planning_owned import (
-    _owned_database_boundary, _capability, world, create, request, row, status,
+    _owned_database_boundary, _capability, world, create, request as plan_request, row, status,
 )
 
 
-CAPABILITY = 'text-qwen35-9b'
+PLANNER_CAPABILITIES = ('text-qwen35-9b', 'text-qwen38-27b-64k-bf16')
 RENDER_REQUEST = 'A fictional armored explorer raises a blue gauntlet toward a three-headed mechanical creature.'
 SECRET = 'synthetic-private-service-token-MUST-NOT-LEAK'
 
 
-@pytest.fixture
-def dependency(world, monkeypatch):
+@pytest.fixture(params=PLANNER_CAPABILITIES, ids=('qwen-9b', 'qwen-27b-64k'))
+def dependency(world, monkeypatch, request):
+    capability = request.param
     state = SimpleNamespace(available=False, live=False, live_checks=0, fail_live_on=None)
-    text = _capability(CAPABILITY, 'text', 'fixture-vllm', 20,
+    text = _capability(capability, 'text', 'fixture-vllm', 20,
                        {'max_input_tokens': 32000, 'max_output_tokens': 2000})
     video = _capability('video-ltx25', 'video', 'native-codec-fixture', 225,
                         {'max_duration_seconds': 30})
     profile = {
-        'profile_id': prep.PROFILES[CAPABILITY][0], 'capability_id': CAPABILITY,
-        'controller_key': 'text', 'physical_device': 0, 'route': 'fixture-vllm',
+        'profile_id': prep.PROFILES[capability][0], 'capability_id': capability,
+        'controller_key': prep.PROFILES[capability][1], 'physical_device': 0, 'route': 'fixture-vllm',
         'pins': {'model_id': text['model_id'], 'release_id': text['release_id']},
         'cell': {'id': 'a' * 64, 'image': 'sha256:' + 'b' * 64, 'fingerprint': 'c' * 64},
     }
@@ -52,16 +53,16 @@ def dependency(world, monkeypatch):
         if state.fail_live_on == state.live_checks:
             state.available = state.live = False
         return state.live
-    monkeypatch.setattr(planning, 'TEXT_CAPABILITY', CAPABILITY)
+    monkeypatch.setattr(planning, 'TEXT_CAPABILITY', capability)
     monkeypatch.setattr(planning, 'TEXT_ROUTES', {'fixture-vllm'})
     monkeypatch.setattr(jobs, 'capabilities', feed)
     monkeypatch.setattr(prep, 'enabled', lambda: True)
     monkeypatch.setattr(prep, 'resolve', lambda *_args, **_kwargs: (deepcopy(profile), 'd' * 64))
     monkeypatch.setattr(prep, 'requests_per_hour', lambda: 64)
     monkeypatch.setattr(prep, 'live', live)
-    created = create(world, body=request(prompt=RENDER_REQUEST, capability_id='video-ltx25'))
+    created = create(world, body=plan_request(prompt=RENDER_REQUEST, capability_id='video-ltx25'))
     assert created.status_code == 202, created.text
-    yield {**world, 'state': state, 'id': created.json()['id']}
+    yield {**world, 'state': state, 'id': created.json()['id'], 'capability_id': capability}
 
 
 def financials():
@@ -91,7 +92,7 @@ def test_cold_hidden_planner_queues_only_one_zero_credit_dependency(dependency):
     assert planning._advance(env['id']) is True
     values = preparations(); assert len(values) == 1
     receipt = prep.public(values[0])
-    assert receipt['capability_id'] == CAPABILITY and receipt['state'] == 'queued'
+    assert receipt['capability_id'] == env['capability_id'] and receipt['state'] == 'queued'
     assert receipt['generation_calls'] == receipt['credits_reserved'] == 0
     assert values[0]['physical_device'] == 0
     assert financials() == before
@@ -127,7 +128,7 @@ def test_ready_planner_admits_original_context_once_under_normal_hold(dependency
         stages = conn.execute('SELECT s.stage,j.payload,j.state FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s',
                               (env['id'],)).fetchall()
     assert len(stages) == 1 and stages[0]['stage'] == 'context' and stages[0]['state'] == 'queued'
-    assert stages[0]['payload']['capability_id'] == CAPABILITY
+    assert stages[0]['payload']['capability_id'] == env['capability_id']
     assert stages[0]['payload']['retention_days'] == 1
     assert stages[0]['payload']['internal_purpose'] == 'video_prompt_plan'
     for _ in range(3):
@@ -203,7 +204,7 @@ def test_original_preparation_acceptance_remains_same_key_under_repeated_schedul
     planning._advance(env['id'])
     for _ in range(4):planning._advance(env['id'])
     assert len(calls) == 1
-    assert calls[0][:3] == ('workspaceA', 'owner', {'capability_id': CAPABILITY})
+    assert calls[0][:3] == ('workspaceA', 'owner', {'capability_id': env['capability_id']})
     assert calls[0][3] == 'video-plan:' + env['id'] + ':planner:context'
     assert len(preparations()) == 1
 
