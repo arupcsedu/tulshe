@@ -34,6 +34,10 @@ def _public_text(ident,retention_days):
     else:
         from services.workers.sglang64k_text import capability
     cap=capability(retention_days)
+    # Preparation publishes this model revision under the public checkpoint
+    # name. Preserve an explicit checkpoint field (e.g. vLLM) when provided.
+    if ident=='text-qwen38-27b-64k-bf16'and 'checkpoint_revision'not in cap and isinstance(cap.get('upstream_revision'),str):
+        cap['checkpoint_revision']=cap['upstream_revision']
     partial=routing.NATIVE_TEXT_PARTIAL_TERMS
     if ident=='text-qwen38-27b-64k-bf16':partial+=' The separate long-context execution is bounded to ten minutes; queue time is separate.'
     cap.update(cancel_terms=routing.CANCEL_TERMS,partial_terms=partial)

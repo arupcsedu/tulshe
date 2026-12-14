@@ -109,3 +109,30 @@ def test_targeted_capability_still_passes_identical_operational_and_rights_filte
     with pytest.raises(HTTPException)as error:routing.resolve(filtered['capabilities'],{'capability_id':PUBLIC[0][0]})
     assert error.value.status_code in{403,503}
     assert error.value.detail['code']in{'route_unavailable','route_suspended','release_retired'}
+
+
+@pytest.mark.parametrize('ident,module,route', PUBLIC[2:])
+def test_prepared_sglang_revision_matches_catalog_and_mismatches_still_block(monkeypatch, constructors, ident, module, route):
+    from services.api import model_preparation as preparation
+    raw = {**cap(ident, route), 'upstream_revision': 'c'*40}
+    monkeypatch.setattr(import_module(module), 'capability', lambda days: deepcopy(raw))
+    monkeypatch.setattr(preparation, 'enabled', lambda: True)
+    monkeypatch.setattr(preparation, 'resolve', lambda *args: ({'pins': {'upstream_revision': 'c'*40}}, 'd'*64))
+    monkeypatch.setattr(preparation, 'live', lambda profile: True)
+    for kwargs in ({}, {'capability_id': ident}):
+        selected = next(item for item in catalog.capabilities('pro', **kwargs)['capabilities'] if item['id'] == ident)
+        assert selected['upstream_revision'] == selected['checkpoint_revision'] == 'c'*40
+        preparation.assert_live_for_quote(None, {'plan': 'pro'}, selected)
+        changed = {**selected, 'checkpoint_revision': 'e'*40}
+        with pytest.raises(HTTPException) as error:
+            preparation.assert_live_for_quote(None, {'plan': 'pro'}, changed)
+        assert error.value.status_code == 503 and error.value.detail['code'] == 'release_retired'
+    assert 'checkpoint_revision' not in raw
+
+
+def test_existing_explicit_checkpoint_revision_is_preserved(monkeypatch, constructors):
+    ident, module, route = PUBLIC[0]
+    raw = {**cap(ident, route), 'upstream_revision': 'engine-revision', 'checkpoint_revision': 'model-revision'}
+    monkeypatch.setattr(import_module(module), 'capability', lambda days: deepcopy(raw))
+    selected = catalog.capabilities('pro', capability_id=ident)['capabilities'][0]
+    assert selected['upstream_revision'] == 'engine-revision' and selected['checkpoint_revision'] == 'model-revision'
