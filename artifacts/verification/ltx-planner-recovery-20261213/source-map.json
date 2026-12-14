@@ -1,0 +1,188 @@
+{
+  "baseline_source_commit": "b0dbfbe40199da4b265894962611d61f802b5252",
+  "catalog_pin_alias": {
+    "capability_id": "text-qwen38-27b-64k-bf16",
+    "public_field": "checkpoint_revision",
+    "source_field": "upstream_revision",
+    "strict_mismatch_rejection_preserved": true
+  },
+  "files": [
+    {
+      "git_blob": "862c969222a1a045efa82792d228968fbaf220e5",
+      "path": "apps/web/src/App.tsx",
+      "sha256": "21462bf3632871a964b93e815175f0aa25dcef73457cebc5add287d95724f802"
+    },
+    {
+      "git_blob": "ec6bb070c1f839c7c2dd415b381f1784d481d0b7",
+      "path": "apps/web/src/api.ts",
+      "sha256": "677dbc67d0559e7bb5b6b8a431610a63a86432e8e1c130d8201fc459062c5500"
+    },
+    {
+      "git_blob": "1197dfe009feb197b7a211409607af79ebbe1b92",
+      "path": "apps/web/src/conditioning.ts",
+      "sha256": "62ded449a54d3f013ce0da456106dbd60712d7e018aad0dc80f76130f63c81bf"
+    },
+    {
+      "git_blob": "d749d8c0833f5e9b2446b54405b16231bee7ec3f",
+      "path": "apps/web/tests/browser/chat-app.spec.ts",
+      "sha256": "686d2b50363a0cfa1c02f9082f3e270666b5923b23f1cece9210757b5d5fd060"
+    },
+    {
+      "git_blob": "6fccdf9547f2973c9eddbc1806e131149a02656e",
+      "path": "apps/web/tests/conditioning.test.ts",
+      "sha256": "f0836e012e9f150c81457a64efcaf36f5daad11f6dbbe0bda1cb83f6b67d112b"
+    },
+    {
+      "git_blob": "5964467b0de68f99a5712569738152e283ca584b",
+      "path": "apps/web/tests/videoReferenceCopy.test.ts",
+      "sha256": "861f1df143c2ca0c298b964a84ba30181ea6dc2038382bf622738140747ab6d6"
+    },
+    {
+      "git_blob": "b61bf2d657e6eb139099080f5e067788d5bac24f",
+      "path": "contracts/internal/model-release.schema.json",
+      "sha256": "5fdbbd05414e005d988af5a69918c66fdb45affffcb056295c30e3d5be660ac1"
+    },
+    {
+      "git_blob": "a7372c63d96c9dedc5ae10a792aab6077518c842",
+      "path": "contracts/internal/provider-envelope.schema.json",
+      "sha256": "90db57d7a6f45405914ddfdafd836364d4bbd39542494c05b82dd240fcdc7de1"
+    },
+    {
+      "git_blob": "e1d2ab1ba6cebea860737a616a1430b5763285bf",
+      "path": "contracts/internal/worker-envelope.schema.json",
+      "sha256": "64cf9782793cc62779c3aefbff2d894f5b2a1921dd491f06ab43b764cb1003fd"
+    },
+    {
+      "git_blob": "47464667cb4a19dba13fbe6df59b63724cf46e03",
+      "path": "contracts/openapi.json",
+      "sha256": "c8637812a5ebf4b472e9a521992ea09bab00da5679e0d29bb52a2857fd56a75f"
+    },
+    {
+      "git_blob": "c5a527ff621c955a560af28d091b6dc4a877ae8e",
+      "path": "sdk/kotlin/TulsheModels.kt",
+      "sha256": "8d34b6a2137da22208b356c6c09f1f8e82f0cda1b33855bfac3681a150c2b870"
+    },
+    {
+      "git_blob": "6a78fc0d3c4f4b81fb7b5837137310713a4adf78",
+      "path": "sdk/swift/TulsheModels.swift",
+      "sha256": "e2ec783f4a3fa2bcaa1986e272da3a156b2230fe6c6922bf6c2d55a65414b1e8"
+    },
+    {
+      "git_blob": "833590631b47de1e1f5bd5017a28b84f3c07dd60",
+      "path": "sdk/typescript/index.ts",
+      "sha256": "e11f7d8ff2f65e48ba40d058d056e87ec697b904d944bed6977ed12ced9d2071"
+    },
+    {
+      "git_blob": "134ab514e44e3593a6260f24381f2716b29bcb49",
+      "path": "services/api/assets.py",
+      "sha256": "1bb608b40f43e27b526934740587a41145a56d1147b230e4a2459ee02fb8db5d"
+    },
+    {
+      "git_blob": "a9bf6a5e54e2507e7de6fb3fa56ba59c2e0bbcb6",
+      "path": "services/api/catalog.py",
+      "sha256": "dde19078a1d3a0e2c2559ce91a879f4a06b9cc058857f4ef782d7701a7a8bb4f"
+    },
+    {
+      "git_blob": "dc04a78be40d1488aab47502510284bfbc47c295",
+      "path": "services/api/main.py",
+      "sha256": "db9912e2f82585765ce6448ad840c2c04cde9d9f3a1e6c63dd117727284d06ac"
+    },
+    {
+      "git_blob": "1dea0ec12725238de9ee7a4abbbe57d79e496052",
+      "path": "services/api/reference_copy.py",
+      "sha256": "7f5aa73423b80d1a0a70d2c2e48b196ce27d795353b76f1241f41363e5e20f87"
+    },
+    {
+      "git_blob": "12ad3e6dbfee51e9f878ffa67e87ab2d354ad146",
+      "path": "services/api/test_chat_jobs_owned.py",
+      "sha256": "629f6d737f94ae78768f90227f0389bc93254a74e5fd6c39d22fd239c9225e2c"
+    },
+    {
+      "git_blob": "a7cab94687e25e9297d192d9279f0391cefd0f7a",
+      "path": "services/api/test_reference_copy_owned.py",
+      "sha256": "5d75272999d3d1876ee151cffd552f2561e1ecab0b242be449da0aeab07fb037"
+    },
+    {
+      "git_blob": "09818dfdf493b7b9f4edf66bf48c938efcf7d404",
+      "path": "services/api/test_targeted_catalog.py",
+      "sha256": "3be29807e411b87043c2b28169f94d6c0be4acb0dc16771d167ed7b5fd28936b"
+    },
+    {
+      "git_blob": "b322bda1b68e315ca90c37c85c61ac25909030ce",
+      "path": "services/api/test_video_planning_budget_repair_owned.py",
+      "sha256": "b4cc3371ca35003c016daf041a48fce36c529c5c511b02ef8ac8847bd5af21e1"
+    },
+    {
+      "git_blob": "2043ebb356889f244efe6bdb9d529e1551008eb6",
+      "path": "services/api/test_video_planning_dependencies_owned.py",
+      "sha256": "520fd48bde90253073773ea43daf56a4ee2294b5fdb8e0fe67867ec5c4dbc1ea"
+    },
+    {
+      "git_blob": "4803eb7d654eff7b5102ddf9d0a4b8174026145b",
+      "path": "services/api/test_video_planning_owned.py",
+      "sha256": "3dd14f80708a4f2130e86000cf4aa571fb88578580df3f991928440c38dc7814"
+    },
+    {
+      "git_blob": "c02b3a3ae4abeaa629ba08ca177529bc1396d895",
+      "path": "services/api/test_video_planning_protocol.py",
+      "sha256": "f297a2e6c5453669039b7fad73800e01221d3c650f2a54e9f05a16a84ec5edd7"
+    },
+    {
+      "git_blob": "2d9f9839e1fe1866ce7ae5de606927aa7776bfd2",
+      "path": "services/api/video_planning.py",
+      "sha256": "93e0ded68f87963e6d13f14b8edba86329a3140f9fbbea9ececb5d3e6de0b84d"
+    },
+    {
+      "git_blob": "6cb83849c99dd215adb11c2cd97d0682b7265655",
+      "path": "services/api/video_planning_protocol.py",
+      "sha256": "0eb11fb7c27438298e1bddce86219faff9e4dd024d14eeb6dc6902a62543d3a0"
+    },
+    {
+      "git_blob": "3ca45dd381256f0752bcf24b232e67b1b51fc588",
+      "path": "tools/contracts.py",
+      "sha256": "719a5753a09d88f5cf850d4d121f4683f861c9bb11658e21975d5ec945495544"
+    },
+    {
+      "git_blob": "91a85570b02bea0dc7c40fa3ebf3e545d79c136f",
+      "path": "tools/verify-chat-workspace.py",
+      "sha256": "f1dbe7e261b49b72b19c0aafe0c5c4ddc950fdcbe6c64249364acbcf94df6ede"
+    }
+  ],
+  "implementation_commits": [
+    "d93a87599f50cb29db5fa1af824e6ae2c2190182",
+    "ea28401155b91633c7d7ba675e9277e841cecbaa",
+    "66af55848f019e410567ec56b751e56f2f85ea76",
+    "c36a525d44d8ae2034248c0087a7759dcdf50cb4",
+    "8829c6d2cfccff6251658860f04daf2925eed16f",
+    "8e5b551dd0f1ce9775888b1ea6d637a07a9d1f81",
+    "840135421efee961554602aff7736381bec02ae6"
+  ],
+  "native_engine_source_unchanged": true,
+  "native_source_digest": "3c0810f454637425a7c7d06a508c47e0385aca15270a3561700f65c6b08b2239",
+  "reference_copy": {
+    "encoder_threads": 2,
+    "encrypted_under_existing_policy": true,
+    "explicit_action": true,
+    "maximum_copy_dimension": 2048,
+    "maximum_source_dimension": 4096,
+    "maximum_source_pixels": 16000000,
+    "native_recipe_changed": false,
+    "no_crop": true,
+    "orientation_preserved": true,
+    "original_uploads_only": true,
+    "source_withdrawal_and_retention_bound": true
+  },
+  "runtime_configuration_changed": false,
+  "schema_migration_added": false,
+  "schema_version": "ltx-planner-recovery-source-map-v1",
+  "source_commit": "840135421efee961554602aff7736381bec02ae6",
+  "video_planner": {
+    "automatic_preparation": true,
+    "capability_id": "text-qwen38-27b-64k-bf16",
+    "max_credits_per_pass": 20,
+    "max_model_calls_per_plan": 6,
+    "max_planning_credits_per_plan": 120,
+    "physical_device": 0,
+    "route": "native-sglang-text-64k-bf16"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "accounting": {
+    "baseline_available": 54605,
+    "completed_prior_calls_preserved_without_replay_or_refund": true,
+    "counts_after": {
+      "fiat_events": 252,
+      "jobs": 999,
+      "journals": 4125,
+      "postings": 8424,
+      "quotes": 1368
+    },
+    "fiat_events_changed": false,
+    "final_27B_planning_calls": 6,
+    "final_available": 53920,
+    "final_held": 0,
+    "final_planning_credits": 120,
+    "maximum_declared_campaign_credits": 805,
+    "new_credit_grants": 0,
+    "prior_blocked_9B_text_calls": 11,
+    "prior_blocked_planning_credits": 220,
+    "prior_successful_27B_planning_credits_before_source_bound_rejection": 120,
+    "total_campaign_credits": 685,
+    "video_credits": 225
+  },
+  "implementation_source_commit": "840135421efee961554602aff7736381bec02ae6",
+  "inventory_sha256": "b260191d41cb4dada22650db7ef69806d9ae0e1bb7fcda381a9fcc6878fc3153",
+  "limitations": [
+    "The complete supplied30-second proposal was verified; a separately abbreviated1-second technical clip was rendered.",
+    "Actual output is768x512 at24fps; this is not8K generation.",
+    "Exact likeness, independent visual/audio/lip-sync quality, actual operating costs and broader original193/external/human/fleet acceptance remain separately unqualified.",
+    "Private source images, prompts, credentials, runtime files, raw receipts and licensed weights are excluded fromGit."
+  ],
+  "native": {
+    "original_30_second_proposal": {
+      "compiled_characters": 1620,
+      "credits": 60,
+      "critic": "pass",
+      "model_calls": 3,
+      "ready": true,
+      "scene_seconds": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "scenes": 6,
+      "unresolved_questions": 0,
+      "video_dispatched_before_approval": false
+    },
+    "physical_devices": [
+      0,
+      4
+    ],
+    "planner_capability_id": "text-qwen38-27b-64k-bf16",
+    "planner_engine": "sglang",
+    "reference": {
+      "copy_bytes": 6737171,
+      "copy_credits": 0,
+      "copy_dimensions": [
+        1536,
+        2048
+      ],
+      "copy_encrypted": true,
+      "copy_sha256": "91d0fb9ce2c3641692e7f3746833b714ab3bb301d3e95786a023206b6b068a0f",
+      "explicit_copy_action": true,
+      "no_crop": true,
+      "original_dimensions": [
+        4032,
+        3024
+      ],
+      "original_exif_orientation": 6,
+      "oversized_input_guard_zero_work": true,
+      "parent_scope_hash_safety_expiry_bound": true,
+      "source_original_row_and_file_unchanged": true,
+      "unchanged_offline_codec_cell": true
+    },
+    "render": {
+      "abbreviated_technical_canary": true,
+      "audio": true,
+      "audio_codec": "aac",
+      "browser_playback_download_hash": true,
+      "bytes": 158913,
+      "completed": true,
+      "fps": 24,
+      "frames": 24,
+      "full_original_30_second_video_rendered": false,
+      "generation_jobs": 1,
+      "generation_retries": 0,
+      "height": 512,
+      "native_execution_verified": true,
+      "native_process_drained": true,
+      "physical_device": 4,
+      "quality_qualified": false,
+      "seconds": 1,
+      "sha256": "6921c5716bcd1685d3f7a8129b49373e262168e9bc8ecd05dcba529e8bc5bb8e",
+      "strict_full_CPU_decode": true,
+      "synthetic": false,
+      "video_codec": "h264",
+      "width": 768
+    }
+  },
+  "native_source_digest": "3c0810f454637425a7c7d06a508c47e0385aca15270a3561700f65c6b08b2239",
+  "passed": true,
+  "preservation": {
+    "GPU0_redundant_restore_POSTs": 0,
+    "GPU4_music_restore_POSTs": 1,
+    "docker_mount_list_order_normalized_without_relaxing_fields": true,
+    "eighteen_services_healthy": true,
+    "expired_plan_content_only_exact_authorized_tombstones": true,
+    "fourteen_invariants_zero": true,
+    "native_images_and_configuration_contents_unchanged": true,
+    "native_profile_states_restored": {
+      "GPU0": "text-qwen38-27b-64k-bf16",
+      "GPU4": "song-acestep15"
+    },
+    "new_assets": 2,
+    "new_chats": 0,
+    "new_projects": 0,
+    "new_user_turns": 4,
+    "new_user_turns_before_explicit_copy_scope_extension": 2,
+    "normal_chat_LRU_updates_disclosed": true,
+    "original_chat_turns_preserved": true,
+    "original_history_prefix_and_rows_preserved": true,
+    "schema_migrations_unchanged": true,
+    "unrelated_listener_and_stash_preserved": true
+  },
+  "private_evidence_sha256": {
+    "activation-v8.json": "fc01de22ab97e18f7ccc02aeea84b42c0f5219b5f6925807e55ede4f55032909",
+    "baseline.json": "b3ba4a18341d8ab241395872bc38846eadbb56001b7a821bdc69794c164974f4",
+    "contracts-final-v8.log": "85930463a492323c1bfafeb57ec003c70783830ded021d3998acfaf02ab874d1",
+    "native-mount-order-reconciliation.json": "ffcf45ae41dd304faef96cfcb1347bb3a6d42a1f7c4af56a40cd85b88d4c2c9a",
+    "owned-copy-encoder-final/proof.json": "cd4d06424f5cd03b652586ad5fc41004e2da1b8f1d187ca230472ba01912f091",
+    "owned-final-v8c/proof.json": "ff47eb915828337efd0c7c8d22e55c76fed62923b6d891622d98847e707d4c5f",
+    "protocol-catalog-final-v7b.xml": "1121b65020c47c3acc9479c25870dbe5223d8677fa7c31b3a3c0f6b89be72f20",
+    "reference-copy-codec-preflight-encoder2.json": "75ed2ae130b645fa4c075e8e2e13ffd139fe4e035ef1a618c8b3515ff787af3c",
+    "restore-main-v8/result.json": "b552ff42a9f0b8eb299661db09bd0d4f0884b92565eca32acbc437e8b6513651",
+    "root-supplement.json": "cde1c0219257126bd9e988c83a0c579681fcae933ebd51216ed44f9bde598b1e",
+    "source-orientation-preflight.json": "f207f63c934f5e8f96ac4784cb84880cc10b11dbcb166097ffdf87dce639f96d",
+    "sql-postflight-v8.json": "41b157b315cb43a1d2ffabde8aa5209b502ed1b4a0d3d41b0c3a7a3847b16fcb",
+    "v1-no-generation-reconciliation.json": "900abc7e74ba9224d4a8425d1aa7cf533c73d20b7a0e2208a1c241b554c45a33",
+    "v2-failed-context-reconciliation.json": "303167c854101d6b445b10247b8937589a59e24fdaf2445c9c41c5d4d760c1bb",
+    "v3-failed-budget-reconciliation.json": "f813b982e96cb04a0680831698fde2044aa252a262a7821e082c587281a15711",
+    "v4-failed-critic-reconciliation.json": "3c71245f91501a64cb6027dfd839344db3effa4de9f38702ea0849a17d8451b7",
+    "v5-failed-finalcritic-reconciliation.json": "b7efae1df583b3f9b84c2a9ad42d43a7214eb7cbbc567401ab09de3c97977fe5",
+    "v6-blocked-admission-reconciliation.json": "917c0d2d3c5d24a2d5d27afc8a66b4166bbaf0ef065333096ed59638954fba61",
+    "v7-source-bounds-reconciliation.json": "0ece22b1ddfaf5ca95f859fd7a3fabc549a8fda595b24be542b48dff74767611",
+    "v8-scope-extension.json": "a9e2cc5699da501fcc1294e982a8e1eaf5fce1532b31f906b601a1bf905991aa",
+    "web-build-final-v8b.log": "92a1ab404a280d9e50c37d9a6986541b572f3a51454938804c591efbfe285e44",
+    "web-chat-final-v8b.json": "0bfb6d7f37c81a9dec926cd60d1296aa2ded00101e277ad36c93148b2ea24a6e",
+    "web-legacy-final-v8b.json": "435a271840248db79840ba50bb9014dfcc76200f95b73323eed85e5cbf439779",
+    "web-main-v8/cpu-decode.json": "832bbe95cf1f4e8f9e1e08e15f0e186963a7624e0441e00e63c19be4a019ca70",
+    "web-main-v8/result.json": "70558c31ef1d32cfab370f9621cb0c0c4f9d8ed9ec184b9f6efcd452964e710f",
+    "web-unit-final-v8b.json": "7bd851758cc36535a8f13bedfb38b63e1a7bc4bd7c9250f2d3686ec453d8dbfb"
+  },
+  "runtime_sha256": "3537cd793702464a914c963a76da24a616fd172d6c5b9bfa64137eb31ab6984e",
+  "schema_version": "ltx-planner-recovery-verification-v1",
+  "tests": {
+    "contracts": {
+      "canonical_fixtures": 14,
+      "generation_clean": true,
+      "schemas": 159,
+      "shared_snapshots": 157
+    },
+    "copy_cases_repeated_after_encoder_limit_fix": 20,
+    "intercepted_chat_browser_cases": 32,
+    "isolated_test_model_codec_outputs_are_synthetic": true,
+    "legacy_browser_cases": 54,
+    "owned_database_is_main": false,
+    "owned_postgresql_cases": 207,
+    "owned_resources_removed": true,
+    "protocol_and_catalog_cpu_cases": 218,
+    "typescript_and_production_build": true,
+    "web_unit_cases": 1120
+  },
+  "timezone": "America/New_York",
+  "user_facing_date": "2026-12-13"
+}
