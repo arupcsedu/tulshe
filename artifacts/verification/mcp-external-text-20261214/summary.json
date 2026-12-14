@@ -1,0 +1,76 @@
+{
+  "schema_version": "tulshe-mcp-text-verification-v1",
+  "date": "2026-12-14",
+  "implementation_source": "32b124a1c235675ce7d3f97652a67abca965a92f",
+  "passed": true,
+  "scope": "Private MCP backend and one actual existing self-hosted Qwen API response. External hosted supplier credentials and public web-model integration were not exercised.",
+  "tests": {
+    "total_passed": 118,
+    "new_backend_and_real_mcp_transport": 78,
+    "new_cli": 35,
+    "existing_mcp_regression": 5,
+    "upstream_HTTP_in_unit_tests": "synthetic MockTransport"
+  },
+  "native": {
+    "mcp_protocol_version": "2025-06-18",
+    "model_id": "Qwen/Qwen3.8-27B",
+    "answer": "MCP connection verified.",
+    "usage": {
+      "prompt_tokens": 20,
+      "completion_tokens": 6,
+      "total_tokens": 26
+    },
+    "duration_seconds": 0.395,
+    "upstream_POSTs": 1,
+    "operations": 1,
+    "independent_status_matches": true,
+    "generation_retries": 0,
+    "model_activation": false,
+    "main_app_writes": false,
+    "main_ledger_writes": false,
+    "gpu0_only": true,
+    "gpu4_unchanged": true
+  },
+  "preservation": {
+    "passed": true,
+    "runtime_unchanged": true,
+    "native_cells_unchanged": true,
+    "gpu0_model_unchanged": true,
+    "gpu4_music_unchanged": true,
+    "no_model_activation_or_restart": true,
+    "dedicated_test_server_stopped_after_requested_SIGTERM": true,
+    "server_exit_code": -15,
+    "forced_kill": false,
+    "server_error_log_bytes": 0,
+    "test_port_released": true,
+    "original_stash_preserved": true,
+    "tests_passed": 118,
+    "audit_correction": "The first observer expected exit 0. Uvicorn intentionally re-raises captured SIGTERM after shutdown, so the observed -15 is expected. No model call was repeated."
+  },
+  "source_files_sha256": {
+    "docs/dev/runbooks/mcp-external-text.md": "f6025be59237b43310ce8ea7c1b2bc355429c5f090bef5318379a54065bd4d32",
+    "services/provider_gateway/test_text_mcp.py": "fe9cb9ccaa22425b28fd57f45ed3beee5be8609272350b7cb51a6a283041dfe1",
+    "services/provider_gateway/test_text_models.py": "21ef6f59ae081d38f4edba3937e853ea8192bf937ffb1165577f81aaae99d8b7",
+    "services/provider_gateway/text_mcp.py": "30ab9040edb40ae772f937be371fc587b27101667d815718324fc15a203e2fb3",
+    "services/provider_gateway/text_models.py": "e158632312a247285e5028c2b20fede06caa1046c81990c13b6e80dd67dd66c3",
+    "tools/mcp-text.py": "b94e9d0391bf920ae031289833dc8775c4b64f3b59f0bba446f75ea44b704a7b",
+    "tools/test_mcp_text.py": "c3e9f66e47dca216cafbbe50f4f577ed46e87bc9630ffb4d9bcae5ea6cd4c7a5"
+  },
+  "private_evidence_sha256": {
+    "baseline.json": "829bafa8bf5da0da6cf0fa0190267637143dc501aa897e12680ba3747c234099",
+    "tests-final.xml": "8f22e9c8d623df08d6a5268d50662a280b3ad091d51e6170adc2142dcb2a5f66",
+    "discovery.json": "f14e59668d2d82d8e836de678e3860859e0cbf26c112bb3c452eb5a9cfbcda95",
+    "simple-prompt.json": "063d37059a2b15edd7122850c7e31e59de5b825af291cfbb86165a7d2d0a1de8",
+    "status.json": "5d45d973b52002aede9fbcb7db92c0293c25d381a356f9333106936d9c81938c",
+    "native-result.json": "4ab0091ec01b64e9addd9fd2d324346aa6b1e0433ff8ce2c6a1a953a18c09be9",
+    "postflight.json": "76eac61628eb50eca50f118c93fd387d4d582461ed4ca082f52276a91279d181",
+    "verify-native.py": "33fdb0112be507f243383de2ba4c5c9bb53e994c19b26c4804199f955265b82d",
+    "audit-native.py": "6ca73f4d7f31f1babbbb7c5b4738597f7e938e36097df01021b2d74b5ad3eeb8"
+  },
+  "remaining_dependencies": [
+    "Approved external provider/model endpoint and private API credential profile for authentic hosted-supplier verification.",
+    "Public web model catalog, quote/consent, admission and customer credit integration remain a separate feature; this implementation is a private service backend."
+  ],
+  "sensitive_data_committed": false,
+  "GitHub_CI_repair_or_wait_performed": false
+}
