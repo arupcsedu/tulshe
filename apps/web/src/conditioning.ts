@@ -3,6 +3,31 @@ import type {Asset,Capability,JobInput} from '../../../sdk/typescript';
 export interface ConditionedDraft {reference:string;master:string;offset:number;subject:string;evidence:string;acceptedAt:string}
 export const emptyConditioning=():ConditionedDraft=>({reference:'',master:'',offset:0,subject:'',evidence:'',acceptedAt:''});
 
+export const storyReferenceModel=(capability:Capability|undefined):boolean=>capability?.route==='native-story-video'&&['video-ltx25','video-wan22'].includes(capability.id)&&capability.conditioning?.reference_image!=='unsupported';
+export function referenceDimensions(asset:Asset):{width:number;height:number}|null {
+ const width=asset.technical?.width??asset.manifest?.width,height=asset.technical?.height??asset.manifest?.height;
+ return typeof width==='number'&&typeof height==='number'&&Number.isSafeInteger(width)&&Number.isSafeInteger(height)&&width>0&&height>0?{width,height}:null;
+}
+export function storyReferenceError(capability:Capability|undefined,asset:Asset):string|null {
+ if(!storyReferenceModel(capability))return null;
+ const dimensions=referenceDimensions(asset);
+ if(!dimensions)return 'Choose a reference image with validated dimensions. Refresh source files if its dimensions are unavailable.';
+ if(dimensions.width<32||dimensions.height<32||dimensions.width>2048||dimensions.height>2048||dimensions.width*dimensions.height>4194304)return `This reference is ${dimensions.width} × ${dimensions.height} pixels. Video references must be 32–2048 pixels per side and at most 4,194,304 pixels. Create a compatible copy or choose another image.`;
+ if(!Number.isSafeInteger(asset.size_bytes)||asset.size_bytes<1||asset.size_bytes>20971520)return 'Video references must be no larger than 20 MiB. Choose a smaller validated PNG or JPEG.';
+ return null;
+}
+export function canCreateReferenceCopy(capability:Capability|undefined,asset:Asset|undefined,projectID:string,workspaceID:string):boolean {
+ if(!asset||!storyReferenceModel(capability)||(asset as Asset&{reference_copy_eligible?:boolean}).reference_copy_eligible!==true||asset.manifest||(asset as Asset&{reference_copy?:unknown}).reference_copy||asset.state!=='ready'||asset.project_id!==projectID||asset.workspace_id!==workspaceID||!['image/png','image/jpeg'].includes(asset.mime_type))return false;
+ if(asset.expires_at&&(!Number.isFinite(Date.parse(asset.expires_at))||Date.parse(asset.expires_at)<=Date.now()))return false;
+ const dimensions=referenceDimensions(asset);
+ return !!dimensions&&dimensions.width>=32&&dimensions.height>=32&&dimensions.width<=4096&&dimensions.height<=4096&&dimensions.width*dimensions.height<=16000000&&Math.floor(Math.min(dimensions.width,dimensions.height)*Math.min(2048,Math.max(dimensions.width,dimensions.height))/Math.max(dimensions.width,dimensions.height))>=32&&Number.isSafeInteger(asset.size_bytes)&&asset.size_bytes>0&&asset.size_bytes<=20971520&&!!storyReferenceError(capability,asset);
+}
+export function compatibleReferenceCopy(capability:Capability|undefined,original:Asset,copy:Asset):boolean {
+ const manifest=(copy as Asset&{reference_copy?:{purpose?:string;policy_version?:string;original_sources_unchanged?:boolean;no_crop?:boolean;source_assets?:Array<{asset_id?:string;workspace_id?:string;project_id?:string;sha256?:string;mime_type?:string;size_bytes?:number}>}}).reference_copy;
+ const parent=manifest?.source_assets;
+ return copy.id!==original.id&&copy.workspace_id===original.workspace_id&&copy.project_id===original.project_id&&copy.mime_type==='image/png'&&manifest?.purpose==='video-reference-copy-v1'&&manifest.policy_version==='video-reference-copy-v1'&&manifest.original_sources_unchanged===true&&manifest.no_crop===true&&copy.manifest==null&&parent?.length===1&&parent[0].asset_id===original.id&&parent[0].workspace_id===original.workspace_id&&parent[0].project_id===original.project_id&&parent[0].sha256===original.sha256&&parent[0].mime_type===original.mime_type&&parent[0].size_bytes===original.size_bytes&&['ready','scanning','rejected'].includes(copy.state)&&(copy.state!=='ready'||!storyReferenceError(capability,copy));
+}
+
 export function conditioningInput(capability:Capability|undefined,draft:ConditionedDraft):Omit<JobInput,'prompt'|'asset_ids'> {
  const policy=capability?.conditioning;
  if(!policy)return {};
@@ -61,7 +86,7 @@ export function conditioningError(capability:Capability|undefined,draft:Conditio
  if(policy.reference_image!=='unsupported'&&draft.reference&&!reference||policy.master_audio!=='unsupported'&&draft.master&&!master)return 'The selected source is not available in this project. Upload or choose an accepted source.';
  for(const asset of [reference,master])if(asset&&(asset.project_id!==projectID||asset.state!=='ready'||(asset.expires_at&&(!Number.isFinite(Date.parse(asset.expires_at))||Date.parse(asset.expires_at)<=Date.now()))))return 'The selected source is not available in this project. Upload or choose an accepted source.';
  if(reference&&!['image/png','image/jpeg'].includes(reference.mime_type))return 'Use a validated PNG or JPEG reference image.';
- if(reference&&capability){const error=imageEditReferenceError(capability,reference);if(error)return error;}
+ if(reference&&capability){const error=imageEditReferenceError(capability,reference)??storyReferenceError(capability,reference);if(error)return error;}
  if(master&&master.mime_type!=='audio/wav')return 'Use a validated PCM WAV master audio file.';
  const masterDuration=master?.technical?.duration_ms??master?.manifest?.duration_ms;
  const clipDuration=conditioningClipMilliseconds(capability,parameters);

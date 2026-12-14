@@ -81,6 +81,7 @@ export const api={
   capabilities:()=>request<Capabilities>('/v1/capabilities'),
   prepareModel:(capability_id:string,key:string)=>request<import('../../../sdk/typescript').ModelPreparation>('/v1/model-preparations',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({capability_id})}),
   modelPreparation:(id:string)=>request<import('../../../sdk/typescript').ModelPreparation>('/v1/model-preparations/'+encodeURIComponent(id)),
+  referenceCopy:(id:string,key:string)=>request<Asset>('/v1/assets/'+encodeURIComponent(id)+'/reference-copy',{method:'POST',headers:{'Idempotency-Key':key},body:'{}'}),
   projects:()=>allPages<Project>('/v1/projects?include_archived=true'),
   createProject:(name:string)=>request<Project>('/v1/projects',{method:'POST',body:JSON.stringify({name})}),
   jobs:()=>allPages<Job>('/v1/jobs'),

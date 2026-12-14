@@ -294,6 +294,9 @@ def test_multimodal_quotes_preserve_exact_prompt_without_text_history_injection(
 
 
 def test_approved_video_binds_original_user_turn_but_sends_only_exact_approved_prompt(studio):
+    # This fixture uses bytes rather than native tokens. The binding test needs
+    # room for the planning schema; other context-budget cases keep 8K.
+    studio['caps'][0]['limits']={'max_input_tokens':32000,'max_output_tokens':2000}
     chat = new(studio)
     response = turn(studio, chat, prompt=VIDEO_ORIGINAL, mode='video', capability_id='video-wan22')
     assert response.status_code == 201, response.text

@@ -646,6 +646,8 @@ export interface Asset {
   rejection_reason?: string | null;
   manifest?: ArtifactManifest | null;
   safety_case_id?: string | null;
+  reference_copy_eligible?: boolean;
+  reference_copy?: AssetReferenceCopy | null;
 }
 export interface UploadReservation {
   asset: Asset;
@@ -879,6 +881,21 @@ export interface ResearchDocumentPins {
   pipeline_digest: string;
   verifier: "workspace-text-byte-range-sha256-v1";
   source_scope: "selected-workspace-text-v1";
+}
+export interface ReferenceCopySource {
+  asset_id: string;
+  workspace_id: string;
+  project_id: string;
+  sha256: string;
+  mime_type: "image/png" | "image/jpeg";
+  size_bytes: number;
+}
+export interface AssetReferenceCopy {
+  purpose: "video-reference-copy-v1";
+  policy_version: "video-reference-copy-v1";
+  source_assets: Array<ReferenceCopySource>;
+  original_sources_unchanged: boolean;
+  no_crop: boolean;
 }
 export interface ProjectList {
   items: Array<Project>;

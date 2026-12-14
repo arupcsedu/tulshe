@@ -30,6 +30,11 @@ def public_asset(row):
     metadata=row['metadata'];probe=metadata.get('probe',{});streams=probe.get('streams',[])
     video=next((s for s in streams if s.get('codec_type')=='video'),{})
     result['technical']={key:value for key,value in {'duration_ms':round(float(probe.get('format',{}).get('duration',0))*1000) or None,'width':metadata.get('width',video.get('width')),'height':metadata.get('height',video.get('height'))}.items() if value is not None}
+    from .reference_copy import POLICY,eligible
+    result['reference_copy_eligible']=eligible(row)
+    if isinstance(result['manifest'],dict) and result['manifest'].get('purpose')==POLICY:
+        result['reference_copy']=result['manifest']
+        result['manifest']=None
     return result
 
 def get_asset(conn,workspace,ident):
@@ -63,6 +68,8 @@ def assert_safe(conn,row):
     assert_asset_live(conn,row)
     from .image_pair import assert_asset_sources
     assert_asset_sources(conn,row)
+    from .reference_copy import assert_current
+    assert_current(conn,row)
 
 def tombstone(conn,workspace,ident):
     """Revoke an original and its recorded derivative lineage in one transaction."""

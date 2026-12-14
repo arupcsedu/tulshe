@@ -102,6 +102,13 @@ def create(conn,user,workspace,body,key):
             if not asset:fail(422,'video_plan_source','Select a ready, unexpired source in this project.')
             from .chat_access import assert_asset
             assert_asset(conn,workspace['id'],user['user_id'],ident)
+    # Source admission is independent of model health. Reject corrupt, oversized
+    # or incomplete conditioning before a draft, text job, hold or model load.
+    from .story_video import resolve
+    inputs={'prompt':body['prompt'],'master_offset_ms':body.get('master_offset_ms',0)}
+    for field in ('reference_asset_id','master_asset_id'):
+        if body.get(field):inputs[field]=body[field]
+    resolve(conn,workspace['id'],project_id,inputs,{'capability_id':capability,'parameters':normalized})
     # Individual stage admission independently enforces the actual available balance.
     payload={'request':deepcopy(body),'settings':normalized,'activities':[],'next_stage':'context','repair_used':False,
              'proposal':None,'critic':None,'grounding':None,'context':None,'error':None,'initial_credit_ceiling':MAX_CREDITS}

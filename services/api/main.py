@@ -595,6 +595,13 @@ def upload_complete(ident:str,request:Request,completion:UploadComplete|None=Bod
         conn.execute("UPDATE assets SET status=%s,metadata=%s WHERE id=%s",(state,jsonb({**row['metadata'],**metadata}),ident))
         return assets.public_asset(assets.get_asset(conn,workspace["id"],ident))
 
+@app.post('/v1/assets/{ident}/reference-copy')
+def asset_reference_copy(ident:str,request:Request):
+    from .reference_copy import create
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        return create(conn,user,workspace,ident)
+
 @app.get('/v1/assets/uploads')
 def asset_pending_uploads(request:Request):
     from .multipart import pending_uploads

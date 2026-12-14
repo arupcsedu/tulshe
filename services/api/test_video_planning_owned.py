@@ -10,6 +10,8 @@ from datetime import timedelta
 import json
 import os
 from types import SimpleNamespace
+import hashlib,io
+from PIL import Image
 
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -17,7 +19,7 @@ from psycopg.conninfo import conninfo_to_dict
 import pytest
 
 from .test_operations import environment
-from . import billing, config, db, jobs, notifications, retention, routing, safety
+from . import assets, billing, config, db, jobs, notifications, retention, routing, safety
 from . import video_planning as planning
 from .video_planning_api import router
 from services.research import video_grounding
@@ -80,8 +82,10 @@ def world(environment, monkeypatch):
     with db.transaction() as conn:
         conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES('planning_project','workspaceA','Planning fixture'),('foreign_project','workspaceB','Foreign fixture')")
         billing.grant(conn, 'workspaceA', 'allowance', 10000, 'planning-owned-fixture')
+        image=io.BytesIO();Image.new('RGB',(64,64),'navy').save(image,format='PNG');raw=image.getvalue()
         for ident, workspace, project in [('imageA', 'workspaceA', 'planning_project'), ('imageB', 'workspaceB', 'foreign_project')]:
-            conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,expires_at) VALUES(%s,%s,%s,'ready','synthetic.png','image/png',1,%s,%s,now()+interval '1 day')", (ident, workspace, project, 'a' * 64, workspace+'/'+ident))
+            conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,'ready','synthetic.png','image/png',%s,%s,%s,%s,now()+interval '1 day')", (ident, workspace, project, len(raw), hashlib.sha256(raw).hexdigest(), workspace+'/'+ident, db.jsonb({'width':64,'height':64,'full_decode':True})))
+            target=assets.path_for({'object_key':workspace+'/'+ident});target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
         initial = billing.credits(conn, 'workspaceA', 'creator')['available_credits']
     app = FastAPI();app.include_router(router)
     client = TestClient(app)

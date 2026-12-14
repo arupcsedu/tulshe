@@ -14,11 +14,14 @@ const stable=(value:any):any=>Array.isArray(value)?value.map(stable):value&&type
 const hash=(value:unknown)=>sha(JSON.stringify(stable(value)));
 const id=(n:number)=>'chat_'+n.toString(16).padStart(32,'0');
 const first=(prompt:string)=>prompt.trim().match(/^[\s\S]*?(?:[.!?।](?=\s|$)|$)/u)?.[0].trim().slice(0,160)||'New chat';
-type FixtureOptions={count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean;activity?:boolean;startHash?:string;initiallySignedIn?:boolean;omitProject?:boolean;delayProjects?:boolean;delayCreate?:boolean;blankCount?:number;uncertainJob?:boolean;namedBlank?:boolean;delayJob?:boolean};
-async function chatApp(page:Page,{count=9,delayOpen=false,longTerm=false,video=false,activity=false,startHash='',initiallySignedIn=false,omitProject=false,delayProjects=false,delayCreate=false,blankCount=0,uncertainJob=false,namedBlank=false,delayJob=false}:FixtureOptions={}){
+type FixtureOptions={referenceImage?:boolean;copyState?:'ready'|'scanning'|'rejected';delayCopy?:boolean;count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean;activity?:boolean;startHash?:string;initiallySignedIn?:boolean;omitProject?:boolean;delayProjects?:boolean;delayCreate?:boolean;blankCount?:number;uncertainJob?:boolean;namedBlank?:boolean;delayJob?:boolean};
+async function chatApp(page:Page,{referenceImage=false,copyState='ready',delayCopy=false,count=9,delayOpen=false,longTerm=false,video=false,activity=false,startHash='',initiallySignedIn=false,omitProject=false,delayProjects=false,delayCreate=false,blankCount=0,uncertainJob=false,namedBlank=false,delayJob=false}:FixtureOptions={}){
  const now=Date.now();let loggedIn=initiallySignedIn,workspace=W,next=count+blankCount+1,quoteNumber=0,jobNumber=0,releaseOpen=()=>{},releaseProjects=()=>{},releaseCreate=()=>{},releaseJob=()=>{},jobAborted=false;
  const waiting=new Promise<void>(resolve=>{releaseOpen=resolve;}),waitingProjects=new Promise<void>(resolve=>{releaseProjects=resolve;}),waitingCreate=new Promise<void>(resolve=>{releaseCreate=resolve;}),waitingJob=new Promise<void>(resolve=>{releaseJob=resolve;});
- const counts={create:0,open:0,get:0,rename:0,turn:0,quote:0,job:0,plan:0,approval:0};const unexpected:string[]=[],opened:string[]=[],quoteBodies:any[]=[],created:string[]=[],turnRecords:{key:string;value:string}[]=[];let plan:VideoPlan|null=null;
+ let releaseCopy=()=>{};const waitingCopy=new Promise<void>(resolve=>{releaseCopy=resolve;});
+ const originalReference={id:'asset_original_reference',workspace_id:W,project_id:'project_chat_1',filename:'original.jpg',mime_type:'image/jpeg',size_bytes:8421930,sha256:'d'.repeat(64),state:'ready',technical:{width:4032,height:3024},expires_at:new Date(now+3600000).toISOString(),manifest:null,reference_copy_eligible:true};
+ const copiedReference={...originalReference,id:'asset_compatible_reference',filename:'compatible.png',mime_type:'image/png',size_bytes:1024,sha256:'e'.repeat(64),technical:{width:2048,height:1536},state:copyState,rejection_reason:copyState==='rejected'?'Synthetic safety rejection':null,reference_copy_eligible:false,reference_copy:{purpose:'video-reference-copy-v1',policy_version:'video-reference-copy-v1',original_sources_unchanged:true,no_crop:true,source_assets:[{asset_id:originalReference.id,workspace_id:W,project_id:originalReference.project_id,sha256:originalReference.sha256,mime_type:originalReference.mime_type,size_bytes:originalReference.size_bytes}]}};let copyCreated=false;
+ const counts={create:0,open:0,get:0,rename:0,turn:0,quote:0,job:0,plan:0,approval:0,copy:0,prepare:0};const unexpected:string[]=[],opened:string[]=[],quoteBodies:any[]=[],created:string[]=[],turnRecords:{key:string;value:string}[]=[];let plan:VideoPlan|null=null;
  const chats:ChatSummary[]=Array.from({length:count},(_,index)=>({id:id(index+1),workspace_id:W,user_id:U,project_id:'project_chat_'+(index+1),title:`Private Alpha conversation ${index+1}.`,title_source:'automatic',created_at:new Date(now-40*86400000).toISOString(),updated_at:new Date(now-index*86400000).toISOString(),last_used_at:new Date(now-index*86400000).toISOString(),memory_tier:longTerm&&index===0?'long_term':index>7?'intermediate':'short_term',turn_count:1,revision:0}));
  for(let index=0;index<blankCount;index++)chats.push({id:id(count+index+1),workspace_id:W,user_id:U,project_id:'project_chat_'+(count+index+1),title:namedBlank&&index===0?'My named empty chat':'New chat',title_source:namedBlank&&index===0?'custom':'automatic',created_at:new Date(now+index+1).toISOString(),updated_at:new Date(now+index+1).toISOString(),last_used_at:new Date(now+index+1).toISOString(),memory_tier:'short_term',turn_count:0,revision:0});
  const turns=new Map<string,ChatTurn[]>(),jobs=new Map<string,any>(),quotes=new Map<string,any>(),keys=new Map<string,string>();
@@ -47,7 +50,9 @@ async function chatApp(page:Page,{count=9,delayOpen=false,longTerm=false,video=f
    if(path==='/v1/me')return loggedIn?reply(session):reply({detail:{code:'unauthenticated',message:'Synthetic login required'}},401);
    if(path==='/v1/capabilities')return reply(feed);
    if(path==='/v1/projects'){if(delayProjects)await waitingProjects;return reply({items:chats.filter(chat=>chat.workspace_id===workspace&&(!omitProject||chat.id!==id(1))).map(chat=>({id:chat.project_id,workspace_id:workspace,name:chat.title,is_archived:false,created_at:chat.created_at})),next_cursor:null});}
-   if(/^\/v1\/projects\/[^/]+\/assets$/.test(path)||['/v1/assets/uploads','/v1/notifications'].includes(path))return reply({items:[],next_cursor:null});
+   if(/^\/v1\/projects\/[^/]+\/assets$/.test(path)||['/v1/assets/uploads','/v1/notifications'].includes(path))return reply({items:referenceImage&&workspace===W&&path===`/v1/projects/${originalReference.project_id}/assets`?[originalReference,...(copyCreated?[copiedReference]:[])]:[],next_cursor:null});
+   if(referenceImage&&path==='/v1/assets/'+originalReference.id)return reply(originalReference);
+   if(referenceImage&&copyCreated&&path==='/v1/assets/'+copiedReference.id)return reply(copiedReference);
    if(path==='/v1/notifications/unread-count')return reply({count:0,unread_count:0});
    if(path==='/v1/billing/credits')return reply({workspace_id:workspace,available_credits:50000,held_credits:0});
    if(path==='/v1/jobs')return reply({items:[...jobs.values()].filter(job=>job.workspace_id===workspace),next_cursor:null});
@@ -57,6 +62,8 @@ async function chatApp(page:Page,{count=9,delayOpen=false,longTerm=false,video=f
    if(path.startsWith('/v1/chats/')){counts.get++;const chat=own(path.slice('/v1/chats/'.length));return chat?reply(detail(chat)):missing();}
   }
   if(method==='POST'&&path==='/v1/auth/dev-session'){loggedIn=true;return reply(session);}
+  if(referenceImage&&method==='POST'&&path===`/v1/assets/${originalReference.id}/reference-copy`){counts.copy++;expect(req.headers()['idempotency-key']).toBeTruthy();expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);expect(req.postDataJSON()).toEqual({});if(delayCopy)await waitingCopy;copyCreated=true;return reply(copiedReference);}
+  if(method==='POST'&&path==='/v1/model-preparations'){counts.prepare++;unexpected.push('unexpected model preparation');return reply({detail:{code:'unexpected_fixture_request',message:'No live preparation'}},418);}
   if(video&&method==='POST'&&path==='/v1/video-plans'){
    counts.plan++;const body=req.postDataJSON(),chat=own(body.chat_id);expect(chat).toBeTruthy();expect(turns.get(chat!.id)?.find(turn=>turn.id===body.chat_turn_id)?.prompt).toBe(body.prompt);
    const value=creativeVideoPlanFixture();value.workspace_id=workspace;value.project_id=chat!.project_id;value.capability_id=cap.id;value.duration_seconds=body.parameters.duration_seconds;value.original_prompt=value.proposal!.original_prompt=body.prompt;value.created_at=new Date().toISOString();value.expires_at=new Date(Date.now()+1800000).toISOString();value.proposal!.context.user_constraints=[body.prompt];value.proposal!.creative_choices=[];value.proposal!.scenes=[{index:0,duration_seconds:value.duration_seconds,description:body.prompt,fact_ids:[],creative_choice_ids:[]}];value.proposal!.compiled_prompt='Scene 1: '+body.prompt;plan=resignVideoProposal(value);return reply(plan,202);
@@ -91,7 +98,7 @@ async function chatApp(page:Page,{count=9,delayOpen=false,longTerm=false,video=f
  });
  await page.goto(WEB+startHash);if(!initiallySignedIn){await page.getByRole('button',{name:'Connect workspace',exact:true}).click();await page.getByRole('button',{name:/^Alice /}).click();}
  if(!delayProjects){await expect(page.getByRole('button',{name:'History',exact:true})).toBeVisible();await expect(page.getByLabel('Prompt',{exact:true})).toBeEnabled();if(!video)await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();expect(created).toHaveLength(0);}
- return {counts,unexpected,opened,quoteBodies,created,chats,turns,turnRecords,jobs,finishOpen:releaseOpen,finishProjects:releaseProjects,finishCreate:releaseCreate,finishJob:releaseJob};
+ return {counts,unexpected,opened,quoteBodies,created,chats,turns,turnRecords,jobs,originalReference,copiedReference,finishCopy:releaseCopy,finishOpen:releaseOpen,finishProjects:releaseProjects,finishCreate:releaseCreate,finishJob:releaseJob};
 }
 
 test('actual App creates separate chats and preserves two user turns and canonical responses',async({page})=>{
@@ -251,4 +258,29 @@ test('actual App enables continuation before old reply hydration and ignores its
  await recent.getByRole('button',{name:'Private Alpha conversation 2.',exact:true}).click();await expect(page.getByRole('heading',{name:'Private Alpha conversation 2.',exact:true})).toBeVisible();f.finishJob();
  await page.getByLabel('Prompt',{exact:true}).fill('Continue the current chat after slow history hydration.');await page.getByRole('main').getByRole('button',{name:'Send',exact:true}).click();await expect.poll(()=>f.counts.job).toBe(1);
  expect(f.quoteBodies[0].chat_id).toBe(id(2));expect(f.counts.create).toBe(0);await expect(page.getByRole('main')).not.toContainText('Private Alpha conversation 1. Private second sentence.');expect(f.unexpected).toEqual([]);
+});
+
+async function referenceChat(page:Page,options:FixtureOptions={}){
+ const f=await chatApp(page,{count:1,video:true,referenceImage:true,initiallySignedIn:true,startHash:'#/create/'+id(1),...options});
+ await page.getByLabel('Creation type',{exact:true}).selectOption('video');
+ const reference=page.getByLabel('Reference image',{exact:true});await expect(reference.locator('option[value="'+f.originalReference.id+'"]')).toHaveCount(1);await reference.selectOption(f.originalReference.id);
+ await page.getByLabel('Prompt',{exact:true}).fill('A fictional armored explorer slowly raises a blue gauntlet.');
+ return {...f,reference,send:page.getByRole('region',{name:'Creation studio',exact:true}).getByRole('button',{name:'Send',exact:true}),copy:page.getByRole('button',{name:'Create compatible copy',exact:true})};
+}
+test('an oversized video reference blocks Send and Enter before any chat turn or model work',async({page})=>{
+ const f=await referenceChat(page);await expect(f.send).toBeDisabled();await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('4032 × 3024');await expect(f.copy).toBeEnabled();
+ await page.getByLabel('Prompt',{exact:true}).press('Enter');await expect(page.getByRole('alert')).toContainText('4032 × 3024');
+ expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0,copy:0});expect(f.unexpected).toEqual([]);
+});
+test('an explicit compatible copy sends once, preserves the original and waits for Send to plan',async({page})=>{
+ const f=await referenceChat(page,{delayCopy:true});await f.copy.evaluate((button:HTMLButtonElement)=>{button.click();button.click();});await expect.poll(()=>f.counts.copy).toBe(1);await expect(f.copy).toBeDisabled();expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0});
+ f.finishCopy();await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('2048 × 1536');await expect(page.getByText('Compatible copy selected. The original file is preserved.',{exact:true})).toBeVisible();
+ expect(f.originalReference.sha256).toBe('d'.repeat(64));expect(f.counts.copy).toBe(1);expect(f.counts.plan).toBe(0);await f.send.click();await expect.poll(()=>f.counts.plan).toBe(1);expect(f.counts.turn).toBe(1);expect(f.counts).toMatchObject({prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
+test('a compatible copy response from a previous workspace cannot select or reveal that source',async({page})=>{
+ const f=await referenceChat(page,{delayCopy:true});await f.copy.click();await expect.poll(()=>f.counts.copy).toBe(1);await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption(B);f.finishCopy();
+ await expect(page.getByRole('button',{name:'Choose workspace',exact:true})).toContainText('Beta');await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toHaveCount(0);await expect(page.getByText('Compatible copy selected. The original file is preserved.',{exact:true})).toHaveCount(0);expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0,copy:1});expect(f.unexpected).toEqual([]);
+});
+for(const state of['scanning','rejected']as const)test(`a ${state} compatible copy stays visible without selecting or generating`,async({page})=>{
+ const f=await referenceChat(page,{copyState:state});await f.copy.click();await expect.poll(()=>f.counts.copy).toBe(1);await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText(state==='scanning'?'copy is scanning':'copy was rejected');await expect(f.reference).toHaveValue(f.originalReference.id);await expect(f.send).toBeDisabled();await expect(f.copy).toBeDisabled();expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });

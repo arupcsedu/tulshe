@@ -2808,6 +2808,8 @@ public struct Asset: Codable, Sendable {
     public let `rejection_reason`: String?
     public let `manifest`: ArtifactManifest?
     public let `safety_case_id`: String?
+    public let `reference_copy_eligible`: Bool?
+    public let `reference_copy`: AssetReferenceCopy?
 }
 extension Asset {
     private enum CodingKeys: String, CodingKey {
@@ -2825,6 +2827,8 @@ extension Asset {
         case `rejection_reason`
         case `manifest`
         case `safety_case_id`
+        case `reference_copy_eligible`
+        case `reference_copy`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -2842,6 +2846,8 @@ extension Asset {
         self.`rejection_reason` = try c.decodeIfPresent(String.self, forKey: .`rejection_reason`)
         self.`manifest` = try c.decodeIfPresent(ArtifactManifest.self, forKey: .`manifest`)
         self.`safety_case_id` = try c.decodeIfPresent(String.self, forKey: .`safety_case_id`)
+        self.`reference_copy_eligible` = try c.decodeIfPresent(Bool.self, forKey: .`reference_copy_eligible`)
+        self.`reference_copy` = try c.decodeIfPresent(AssetReferenceCopy.self, forKey: .`reference_copy`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -2859,6 +2865,8 @@ extension Asset {
         try c.encodeIfPresent(self.`rejection_reason`, forKey: .`rejection_reason`)
         try c.encodeIfPresent(self.`manifest`, forKey: .`manifest`)
         try c.encodeIfPresent(self.`safety_case_id`, forKey: .`safety_case_id`)
+        try c.encodeIfPresent(self.`reference_copy_eligible`, forKey: .`reference_copy_eligible`)
+        try c.encodeIfPresent(self.`reference_copy`, forKey: .`reference_copy`)
     }
 }
 public struct UploadReservation: Codable, Sendable {
@@ -3895,6 +3903,74 @@ extension ResearchDocumentPins {
         try c.encode(self.`pipeline_digest`, forKey: .`pipeline_digest`)
         try c.encode(self.`verifier`, forKey: .`verifier`)
         try c.encode(self.`source_scope`, forKey: .`source_scope`)
+    }
+}
+public struct ReferenceCopySource: Codable, Sendable {
+    public let `asset_id`: String
+    public let `workspace_id`: String
+    public let `project_id`: String
+    public let `sha256`: String
+    public let `mime_type`: String
+    public let `size_bytes`: Int64
+}
+extension ReferenceCopySource {
+    private enum CodingKeys: String, CodingKey {
+        case `asset_id`
+        case `workspace_id`
+        case `project_id`
+        case `sha256`
+        case `mime_type`
+        case `size_bytes`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`asset_id` = try c.decode(String.self, forKey: .`asset_id`)
+        self.`workspace_id` = try c.decode(String.self, forKey: .`workspace_id`)
+        self.`project_id` = try c.decode(String.self, forKey: .`project_id`)
+        self.`sha256` = try c.decode(String.self, forKey: .`sha256`)
+        self.`mime_type` = try c.decode(String.self, forKey: .`mime_type`)
+        self.`size_bytes` = try c.decode(Int64.self, forKey: .`size_bytes`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`asset_id`, forKey: .`asset_id`)
+        try c.encode(self.`workspace_id`, forKey: .`workspace_id`)
+        try c.encode(self.`project_id`, forKey: .`project_id`)
+        try c.encode(self.`sha256`, forKey: .`sha256`)
+        try c.encode(self.`mime_type`, forKey: .`mime_type`)
+        try c.encode(self.`size_bytes`, forKey: .`size_bytes`)
+    }
+}
+public struct AssetReferenceCopy: Codable, Sendable {
+    public let `purpose`: String
+    public let `policy_version`: String
+    public let `source_assets`: [ReferenceCopySource]
+    public let `original_sources_unchanged`: Bool
+    public let `no_crop`: Bool
+}
+extension AssetReferenceCopy {
+    private enum CodingKeys: String, CodingKey {
+        case `purpose`
+        case `policy_version`
+        case `source_assets`
+        case `original_sources_unchanged`
+        case `no_crop`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`purpose` = try c.decode(String.self, forKey: .`purpose`)
+        self.`policy_version` = try c.decode(String.self, forKey: .`policy_version`)
+        self.`source_assets` = try c.decode([ReferenceCopySource].self, forKey: .`source_assets`)
+        self.`original_sources_unchanged` = try c.decode(Bool.self, forKey: .`original_sources_unchanged`)
+        self.`no_crop` = try c.decode(Bool.self, forKey: .`no_crop`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`purpose`, forKey: .`purpose`)
+        try c.encode(self.`policy_version`, forKey: .`policy_version`)
+        try c.encode(self.`source_assets`, forKey: .`source_assets`)
+        try c.encode(self.`original_sources_unchanged`, forKey: .`original_sources_unchanged`)
+        try c.encode(self.`no_crop`, forKey: .`no_crop`)
     }
 }
 public struct ProjectList: Codable, Sendable {

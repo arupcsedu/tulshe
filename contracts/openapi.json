@@ -843,6 +843,19 @@
           "project_id": {
             "type": "string"
           },
+          "reference_copy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetReferenceCopy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_copy_eligible": {
+            "type": "boolean"
+          },
           "rejection_reason": {
             "anyOf": [
               {
@@ -944,6 +957,47 @@
         "required": [
           "items",
           "next_cursor"
+        ],
+        "type": "object"
+      },
+      "AssetReferenceCopy": {
+        "additionalProperties": false,
+        "properties": {
+          "no_crop": {
+            "const": true,
+            "type": "boolean"
+          },
+          "original_sources_unchanged": {
+            "const": true,
+            "type": "boolean"
+          },
+          "policy_version": {
+            "enum": [
+              "video-reference-copy-v1"
+            ],
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "video-reference-copy-v1"
+            ],
+            "type": "string"
+          },
+          "source_assets": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceCopySource"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "purpose",
+          "policy_version",
+          "source_assets",
+          "original_sources_unchanged",
+          "no_crop"
         ],
         "type": "object"
       },
@@ -6531,6 +6585,45 @@
           "project_id",
           "capability_id",
           "input"
+        ],
+        "type": "object"
+      },
+      "ReferenceCopySource": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "mime_type": {
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 20971520,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "workspace_id",
+          "project_id",
+          "sha256",
+          "mime_type",
+          "size_bytes"
         ],
         "type": "object"
       },
@@ -12422,6 +12515,148 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PartURL"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient eligible credits"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict or stale quote"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Expired resource or event cursor"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bounded transfer or object count exceeded"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Incompatible input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or overload; honor Retry-After"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unqualified dependency"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerSession": []
+          }
+        ]
+      }
+    },
+    "/v1/assets/{asset_id}/reference-copy": {
+      "post": {
+        "description": "Create or recover one zero-credit bounded PNG copy of a ready original image upload for native video conditioning. The original remains unchanged; scope, safety, lineage and expiry are preserved. Generated/private-image origins cannot be copied by this endpoint. No model loading, quote or generation is admitted.",
+        "operationId": "createReferenceCopy",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceId"
+          },
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
                 }
               }
             },

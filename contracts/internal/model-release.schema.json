@@ -827,6 +827,19 @@
           "project_id": {
             "type": "string"
           },
+          "reference_copy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetReferenceCopy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_copy_eligible": {
+            "type": "boolean"
+          },
           "rejection_reason": {
             "anyOf": [
               {
@@ -928,6 +941,47 @@
         "required": [
           "items",
           "next_cursor"
+        ],
+        "type": "object"
+      },
+      "AssetReferenceCopy": {
+        "additionalProperties": false,
+        "properties": {
+          "no_crop": {
+            "const": true,
+            "type": "boolean"
+          },
+          "original_sources_unchanged": {
+            "const": true,
+            "type": "boolean"
+          },
+          "policy_version": {
+            "enum": [
+              "video-reference-copy-v1"
+            ],
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "video-reference-copy-v1"
+            ],
+            "type": "string"
+          },
+          "source_assets": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceCopySource"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "purpose",
+          "policy_version",
+          "source_assets",
+          "original_sources_unchanged",
+          "no_crop"
         ],
         "type": "object"
       },
@@ -6515,6 +6569,45 @@
           "project_id",
           "capability_id",
           "input"
+        ],
+        "type": "object"
+      },
+      "ReferenceCopySource": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "mime_type": {
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 20971520,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "workspace_id",
+          "project_id",
+          "sha256",
+          "mime_type",
+          "size_bytes"
         ],
         "type": "object"
       },

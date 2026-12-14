@@ -201,6 +201,9 @@ for name in ["Session","SessionSnapshot"]:
     fields=schemas[name]["properties"]
     fields["is_staff"]=fields.pop("is_staff")
 schemas["Asset"]["properties"]["safety_case_id"]=nullable(S)
+schemas['ReferenceCopySource']=obj({'asset_id':S,'workspace_id':S,'project_id':S,'sha256':{'type':'string','pattern':'^[a-f0-9]{64}$'},'mime_type':enum(['image/png','image/jpeg']),'size_bytes':{'type':'integer','minimum':1,'maximum':20971520}},['asset_id','workspace_id','project_id','sha256','mime_type','size_bytes'],additionalProperties=False)
+schemas['AssetReferenceCopy']=obj({'purpose':enum(['video-reference-copy-v1']),'policy_version':enum(['video-reference-copy-v1']),'source_assets':{'type':'array','items':ref('ReferenceCopySource'),'minItems':1,'maxItems':1},'original_sources_unchanged':{'type':'boolean','const':True},'no_crop':{'type':'boolean','const':True}},['purpose','policy_version','source_assets','original_sources_unchanged','no_crop'],additionalProperties=False)
+schemas['Asset']['properties'].update(reference_copy_eligible=B,reference_copy=nullable(ref('AssetReferenceCopy')))
 
 for item in ["Capability", "Quote"]:
     schemas[item]["properties"].update({"cache_profile_id":S,"cache_profile_digest":S,"deployment_cell_id":S,"resource_pool_id":S})
@@ -485,6 +488,7 @@ operation("/v1/assets/uploads", "post", "reserveUpload", "UploadReservation", "U
 operation("/v1/assets/uploads", "get", "listPendingUploads", "PendingUploadList", params=pageparams)
 operation("/v1/assets/{asset_id}", "get", "getAsset", "Asset")
 operation("/v1/assets/{asset_id}/complete", "post", "completeUpload", "Asset", "CompleteUploadRequest")
+operation('/v1/assets/{asset_id}/reference-copy','post','createReferenceCopy','Asset',description='Create or recover one zero-credit bounded PNG copy of a ready original image upload for native video conditioning. The original remains unchanged; scope, safety, lineage and expiry are preserved. Generated/private-image origins cannot be copied by this endpoint. No model loading, quote or generation is admitted.')
 paths["/v1/assets/{asset_id}/complete"]["post"]["requestBody"]["required"]=False
 operation("/v1/assets/{asset_id}/parts", "get", "listUploadParts", "UploadParts")
 operation("/v1/assets/{asset_id}/parts/{part_number}/url", "post", "createPartUploadURL", "PartURL")

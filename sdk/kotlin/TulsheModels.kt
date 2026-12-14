@@ -723,6 +723,8 @@ data class Asset(
     val `rejection_reason`: String? = null,
     val `manifest`: ArtifactManifest? = null,
     val `safety_case_id`: String? = null,
+    val `reference_copy_eligible`: Boolean? = null,
+    val `reference_copy`: AssetReferenceCopy? = null,
 )
 @Serializable
 data class UploadReservation(
@@ -982,6 +984,23 @@ data class ResearchDocumentPins(
     val `pipeline_digest`: String,
     val `verifier`: String,
     val `source_scope`: String,
+)
+@Serializable
+data class ReferenceCopySource(
+    val `asset_id`: String,
+    val `workspace_id`: String,
+    val `project_id`: String,
+    val `sha256`: String,
+    val `mime_type`: String,
+    val `size_bytes`: Long,
+)
+@Serializable
+data class AssetReferenceCopy(
+    val `purpose`: String,
+    val `policy_version`: String,
+    val `source_assets`: List<ReferenceCopySource>,
+    val `original_sources_unchanged`: Boolean,
+    val `no_crop`: Boolean,
 )
 @Serializable
 data class ProjectList(
