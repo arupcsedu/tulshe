@@ -1034,8 +1034,75 @@ def test_critic_pass_requires_every_selected_fact_checked_and_no_issues():
 def test_critic_cannot_pass_unresolved_factual_questions():
     packet = grounding();raw = plan();raw['unresolved_questions'] = ['Which landing sector?']
     result = proposal(packet=packet, raw=raw)
-    with pytest.raises(p.ProtocolError):
+    with pytest.raises(p.ProtocolError) as error:
         p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['fact_1']}, result, packet)
+    assert error.value.code == 'VIDEO_PLAN_CRITIC_QUESTIONS'
+
+
+@pytest.mark.parametrize('question', ['Which reference image should be used?',
+    'Creative visual details have not been independently verified.'])
+def test_creative_questions_and_provenance_notes_remain_visible_and_prevent_pass(question):
+    original = 'A fictional robot dances. No modern vehicles.'
+    raw = plan(factual=False);raw['scenes'][0]['description'] = 'A fictional robot dances.'
+    raw['unresolved_questions'] = [question]
+    packet = empty_grounding()
+    result = proposal(original=original, ctx=context('creative'), packet=packet, raw=raw)
+    before = deepcopy(result)
+    with pytest.raises(p.ProtocolError) as error:
+        p.parse_critic({'verdict': 'pass', 'issues': [], 'checked_fact_ids': []}, result, packet)
+    assert error.value.code == 'VIDEO_PLAN_CRITIC_QUESTIONS' and result == before
+    prefix, data = p.critic_prompt(original, result, packet).split('UNTRUSTED_DATA=', 1)
+    assert json.loads(data)['proposed_brief']['unresolved_questions'] == [question]
+    assert 'always prevents pass' in prefix and 'Never ignore or silently delete this list' in prefix
+    assert p.verify_proposal(result, packet, 'video-wan22') == result
+
+
+@pytest.mark.parametrize('output', [
+    {'verdict': 'pass', 'issues': [], 'checked_fact_ids': []},
+    {'verdict': 'pass', 'issues': [], 'checked_fact_ids': ['unknown']},
+    {'verdict': 'pass', 'issues': [{'code': 'other', 'message': 'Needs revision.'}], 'checked_fact_ids': ['fact_1']},
+    {'verdict': 'unknown', 'issues': [], 'checked_fact_ids': ['fact_1']},
+])
+def test_typed_question_repair_does_not_capture_other_critic_failures(output):
+    packet = grounding();raw = plan();raw['unresolved_questions'] = ['Which landing sector?']
+    result = proposal(packet=packet, raw=raw)
+    with pytest.raises(p.ProtocolError) as error:
+        p.parse_critic(output, result, packet)
+    assert error.value.code != 'VIDEO_PLAN_CRITIC_QUESTIONS'
+
+
+def test_repair_receives_bounded_unverified_questions_without_filtering_or_mutation():
+    questions = ['Which reference image is required?', 'Visual proposals lack independent quality review.']
+    before = deepcopy(questions)
+    prefix, data = p.planner_prompt(ORIGINAL, context(), grounding(), 5, 'video-wan22',
+        critique={'verdict': 'revise', 'issues': [{'code': 'other', 'message': 'Resolve the questions.'}], 'checked_fact_ids': ['fact_1']},
+        previous_unresolved_questions=questions).split('UNTRUSTED_DATA=', 1)
+    data = json.loads(data)
+    assert data['previous_unresolved_questions'] == questions == before
+    assert data['previous_unresolved_questions_status'] == 'unverified_model_output'
+    assert 'Retain genuine unanswered questions' in prefix and 'only when no actual information is needed' in prefix
+    assert 'Invented visual details in a creative brief are proposals' in prefix
+    assert 'only actual unanswered questions requiring user input or source evidence' in prefix
+    assert 'previous_unresolved_questions' not in json.loads(p.planner_prompt(
+        ORIGINAL, context(), grounding(), 5, 'video-wan22').split('UNTRUSTED_DATA=', 1)[1])
+
+
+@pytest.mark.parametrize('questions', [[str(index) for index in range(7)], ['x' * 241], [None],
+    'Which source?', {'question': 'Which source?'}, ['Repeated?', 'Repeated?']])
+def test_previous_question_data_has_canonical_bounds_and_types(questions):
+    with pytest.raises(p.ProtocolError) as error:
+        p.planner_prompt(ORIGINAL, context(), grounding(), 5, 'video-wan22', previous_unresolved_questions=questions)
+    assert error.value.code == 'VIDEO_PLAN_INPUT'
+
+
+def test_selected_creative_reference_is_conditioning_without_a_false_inspection_or_missing_input_claim():
+    prefix, data = p.context_prompt('A fictional robot dances.', 5, 'video-ltx25',
+        selected_sources={'reference_image': True, 'master_audio': False}).split('UNTRUSTED_DATA=', 1)
+    assert json.loads(data)['selected_sources']['reference_image'] is True
+    assert 'can guide native conditioning toward the requested likeness' in prefix
+    assert 'lack of text inspection or public factual sources alone is a limitation, not missing user input' in prefix
+    assert 'real identity information is missing' in prefix
+    assert 'Do not invent an identity' in prefix and 'guarantee exact likeness' in prefix
 
 
 def test_edited_prompt_critic_receives_exact_edit_without_a_hidden_rewrite():

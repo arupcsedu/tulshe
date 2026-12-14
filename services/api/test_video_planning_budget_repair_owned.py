@@ -66,7 +66,7 @@ def length_failure(env, capability):
     value = status(env, ident);payload = row(ident)['payload']
     assert value['state'] == 'repairing' and value['proposal'] is None and value['error'] is None
     assert payload['repair_used'] is True and payload['next_stage'] == 'repair'
-    assert payload['length_repair_scenes'] == [scene['description'] for scene in synthetic_plan(over_limit=True)['scenes']]
+    assert payload['repair_scene_descriptions'] == [scene['description'] for scene in synthetic_plan(over_limit=True)['scenes']]
     assert value['critic']['verdict'] == 'revise'
     assert value['critic']['issues'][0]['code'] == 'video_prompt_length'
     assert value['critic']['checked_fact_ids'] == []
@@ -90,7 +90,7 @@ def test_overlong_initial_plan_gets_one_new_repair_and_final_critic_before_appro
     pending = status(env, ident)
     assert pending['state'] == 'critiquing' and pending['critic'] is None
     assert row(ident)['payload']['next_stage'] == 'finalcritic'
-    assert 'length_repair_scenes' not in row(ident)['payload']
+    assert 'repair_scene_descriptions' not in row(ident)['payload']
     with db.transaction() as conn:
         repair = conn.execute("SELECT j.payload FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s AND s.stage='repair'", (ident,)).fetchone()['payload']
         repair_prompt = repair['input']['prompt']
@@ -147,5 +147,45 @@ def test_other_invalid_planner_output_does_not_get_a_length_repair(creative_worl
     value = status(env, ident)
     assert value['state'] == 'blocked' and row(ident)['payload']['repair_used'] is False
     assert value['budget']['model_calls_used'] == 2 and value['budget']['charged_credits'] == 40
+    before = counts(ident)
+    assert planning._advance(ident) is False and counts(ident) == before
+
+
+@pytest.mark.parametrize('question_resolved', [True, False])
+def test_critic_cannot_waive_questions_and_only_one_repair_can_resolve_them(creative_world, question_resolved):
+    env = creative_world
+    created = create(env, body=request(prompt=BRIEF, capability_id='video-ltx25', parameters={'duration_seconds': 30}))
+    ident = created.json()['id']
+    finish_stage(env, ident, 'context', malformed=json.dumps(CREATIVE_CONTEXT))
+    assert planning._advance(ident) is True
+    candidate = synthetic_plan(over_limit=False)
+    question = 'Is additional reference information required?'
+    candidate['unresolved_questions'] = [question]
+    finish_stage(env, ident, 'planner', malformed=json.dumps(candidate))
+    finish_stage(env, ident, 'critic', malformed=json.dumps({'verdict': 'pass', 'issues': [], 'checked_fact_ids': []}))
+    current = status(env, ident)
+    assert current['state'] == 'repairing' and current['budget']['charged_credits'] == 60
+    assert current['proposal']['unresolved_questions'] == [question]
+    assert current['critic']['verdict'] == 'revise' and row(ident)['payload']['repair_used'] is True
+    assert approve(env, current).status_code == 409
+    repaired = synthetic_plan(over_limit=False)
+    repaired['unresolved_questions'] = [] if question_resolved else [question]
+    finish_stage(env, ident, 'repair', malformed=json.dumps(repaired))
+    current = status(env, ident)
+    assert current['state'] == 'critiquing' and current['critic'] is None
+    assert approve(env, current).status_code == 409
+    with db.transaction() as conn:
+        repair = conn.execute("SELECT j.payload FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s AND s.stage='repair'", (ident,)).fetchone()['payload']
+        assert 'previous_unresolved_questions' in repair['input']['prompt'] and question in repair['input']['prompt']
+    finish_stage(env, ident, 'finalcritic', malformed=json.dumps({'verdict': 'pass', 'issues': [], 'checked_fact_ids': []}))
+    current = status(env, ident)
+    assert current['state'] == ('ready' if question_resolved else 'blocked')
+    assert current['budget']['model_calls_used'] == 5 and current['budget']['charged_credits'] == 100
+    assert current['budget']['reserved_credits'] == 0
+    assert counts(ident) == {'stages': 5, 'jobs': 5, 'quotes': 5}
+    if not question_resolved:
+        assert current['error']['code'] == 'VIDEO_PLAN_CRITIC_QUESTIONS'
+        assert current['proposal']['unresolved_questions'] == [question]
+        assert approve(env, current).status_code == 409
     before = counts(ident)
     assert planning._advance(ident) is False and counts(ident) == before

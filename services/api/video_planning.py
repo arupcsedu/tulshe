@@ -257,7 +257,9 @@ def _stage_prompt(p,stage):
     selected_sources={'reference_image':bool(request.get('reference_asset_id')),'master_audio':bool(request.get('master_asset_id'))}
     if stage=='context':return protocol.context_prompt(*args,selected_sources=selected_sources)
     if stage in {'planner','repair'}:
-        repair_args={'previous_scene_descriptions':p['length_repair_scenes']}if stage=='repair'and p.get('length_repair_scenes')else{}
+        repair_args={'previous_scene_descriptions':p['repair_scene_descriptions']}if stage=='repair'and p.get('repair_scene_descriptions')else{}
+        if stage=='repair'and p.get('proposal'):
+            repair_args['previous_unresolved_questions']=p['proposal']['unresolved_questions']
         return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None,selected_sources=selected_sources,**repair_args)
     return protocol.critic_prompt(request['prompt'],p['proposal'],p['grounding'],edited_prompt=p.get('approval_requested_prompt')if stage=='approval_critic'else None,selected_sources=selected_sources)
 
@@ -268,7 +270,7 @@ def _consume(p,stage,text):
         p['context']=protocol.parse_context(text,request['prompt']);p['next_stage']='research';return 'researching'
     if stage in {'planner','repair'}:
         p['proposal']=protocol.parse_plan(text,request['prompt'],p['context'],p['grounding'],p['settings']['duration_seconds'],request['capability_id'])
-        p.pop('length_repair_scenes',None)
+        p.pop('repair_scene_descriptions',None)
         # The preceding critic reviewed the preceding proposal. Publish the
         # repaired proposal without that stale verdict while its own check runs.
         # The original assessment remains in its immutable stage job receipt.
@@ -280,6 +282,7 @@ def _consume(p,stage,text):
         if stage=='approval_critic':_approve_payload(p,p['creator'],p['approval_requested_prompt']);return 'approved'
         return 'ready'
     if verdict=='revise'and stage=='critic'and not p['repair_used']:
+        p['repair_scene_descriptions']=[scene['description']for scene in p['proposal']['scenes']]
         p.update(next_stage='repair',repair_used=True);return 'repairing'
     p.update(next_stage=None,error={'code':'video_plan_critic_blocked','message':'The scene check found unresolved factual or intent problems. Edit the original request to prepare a new plan.'});return 'blocked'
 
@@ -321,6 +324,14 @@ def _advance(ident):
                     p['error']={'code':'video_plan_model_failed','message':'The original planning pass did not complete. No inference was retried.'};_activity(p,stage,'failed',p['error']['message']);_save(conn,row,p,'failed');return True
                 try:state=_consume(p,stage,job['output_text'])
                 except (ValueError,TypeError,KeyError)as error:
+                    if stage=='critic'and getattr(error,'code',None)=='VIDEO_PLAN_CRITIC_QUESTIONS'and not p['repair_used']:
+                        # The critic cannot waive open questions. One ordinary
+                        # repair may resolve them from existing inputs, followed
+                        # by a new final critic; actual missing facts still block.
+                        p.update(next_stage='repair',repair_used=True,error=None,critic={'verdict':'revise','issues':[{'code':'other','message':'The proposed plan retains unresolved questions. Resolve them using the original request, selected-source flags and available evidence; retain any question that still needs input. A general provenance limitation alone is not a question.'}],'checked_fact_ids':[fact['id']for fact in p['proposal']['verified_facts']]})
+                        p['repair_scene_descriptions']=[scene['description']for scene in p['proposal']['scenes']]
+                        _activity(p,stage,'failed','The critic returned pass while the proposal still had open questions. One bounded revision must resolve them before a final critic check.')
+                        _save(conn,row,p,'repairing');return True
                     if stage=='planner'and getattr(error,'code',None)=='VIDEO_PLAN_PROMPT_LIMIT'and not p['repair_used']:
                         # This is a new, budgeted repair pass, never a repeat
                         # of the already completed original inference. Facts,
@@ -330,7 +341,7 @@ def _advance(ident):
                         # Parsing already validated the closed scene schema
                         # before the renderer length check. Repair the original
                         # timeline rather than generating an unrelated long plan.
-                        p['length_repair_scenes']=[scene['description']for scene in json.loads(job['output_text'])['scenes']]
+                        p['repair_scene_descriptions']=[scene['description']for scene in json.loads(job['output_text'])['scenes']]
                         _activity(p,stage,'failed',message);_save(conn,row,p,'repairing');return True
                     p['error']={'code':getattr(error,'code','video_plan_invalid_model_output'),'message':'The model response could not be verified. Generation remains blocked.'};_activity(p,stage,'failed',p['error']['message']);_save(conn,row,p,'blocked');return True
                 _activity(p,stage,'completed','The bounded stage completed; source checks and creative proposals remain explicit.');_save(conn,row,p,state);return True
