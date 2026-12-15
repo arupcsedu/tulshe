@@ -1,3 +1,7 @@
+## Simple chat composer — December 14, 2026
+
+[Deployed and verified](chat-composer-20261214.md) at `d409469`: rounded prompt bar, + menu for image/video/Deep Research/music/files, compatible model pill and collapsed settings. Advanced research routing, explicit selection, chat continuation/idempotency, reference/approval guards, keyboard and mobile/large-text accessibility are covered. Passed 43 chat browser and 54 legacy browser cases, 1,120 web units and build. All 18 service identities and native runtime/GPU profiles remain preserved. No native model call, customer credit charge or main database write. Earlier entries are historical.
+
 ## Private external text MCP backend — December 14, 2026
 
 [Implemented and verified](mcp-external-text-20261214.md) at `32b124a`: authenticated private MCP discovery, configured OpenAI-compatible text generation, strict usage/model validation, durable single-dispatch recovery and bounded retention. All 118 targeted cases passed; one actual self-hosted Qwen call on A100 0 returned the expected answer with 20 input / 6 output tokens and a matching status-only read. Native model cells/runtime are preserved and the dedicated test server is stopped. Authentic hosted-provider testing needs an approved model/endpoint and private credential profile. Public web-model selection, consent/quote/admission and customer credit integration remain separate. See the [setup runbook](runbooks/mcp-external-text.md). Earlier dated entries retain their historical scopes.

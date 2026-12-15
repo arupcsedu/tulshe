@@ -1,0 +1,71 @@
+{
+  "schema_version": "tulshe-chat-composer-verification-v1",
+  "date": "2026-12-14",
+  "implementation_source": "d409469dad47cd901473a716f220c6ca53cdd297",
+  "passed": true,
+  "scope": "Chat composer presentation and existing submission/recovery behavior; browser API/model receipts are intercepted synthetic fixtures. Main deployment source/CSS reads are real and read-only.",
+  "reference_image_sha256": "ec593cec2c25ee34225bdcbdf0a4bfaba663fc3e45f20b5f44606fff408c09f0",
+  "changes": [
+    "One rounded dark input bar, native model pill and accessible icon Send.",
+    "Integrated + menu for Text, Create image, Create video, Deep research, Create music and compatible file attachments.",
+    "Task difficulty and detailed provenance/settings remain under collapsed Options.",
+    "Deep research selects advanced routing; brief fallback is labeled visibly.",
+    "Autosizing, keyboard dismissal, validation deduplication and responsive/large-text layout."
+  ],
+  "tests": {
+    "chat_browser_passed": 43,
+    "new_composer_browser_cases": 11,
+    "existing_chat_and_history_cases": 32,
+    "legacy_auto_and_video_guidance_browser_passed": 54,
+    "browser_engine": "Chromium",
+    "web_unit_passed": 1120,
+    "TypeScript": "passed",
+    "production_build": "passed",
+    "automated_WCAG_2A_2AA_composer_scan": "passed",
+    "mobile_width_px": 390,
+    "enlarged_root_text_px": 32,
+    "native_model_calls": 0,
+    "main_database_writes": false,
+    "customer_credits_spent": 0
+  },
+  "deployment": {
+    "passed": true,
+    "deployed_source": "d409469dad47cd901473a716f220c6ca53cdd297",
+    "web_serves_new_component_App_and_CSS": true,
+    "service_processes_preserved": 18,
+    "all_original_processes_alive": true,
+    "native_cells_and_runtime_unchanged": true,
+    "user_stash_preserved": true,
+    "main_database_writes": false,
+    "native_model_calls": 0,
+    "GPU_profile_changes": 0
+  },
+  "screenshots": {
+    "provenance": "Actual App rendered with intercepted synthetic fixtures; no private chat content.",
+    "files": {
+      "default.png": "bf0aa16cf8395bcc66f8ec9ac3b5fcec3b263276afca43fc20fddfa56e4692ac",
+      "tools-menu.png": "d36360600126d9d4095cdf04e6c436048d896007c96cb0358c02e095487c89f0"
+    }
+  },
+  "source_files_sha256": {
+    "apps/web/src/App.tsx": "cf0f6dfeec3c24d5cd7c4f487f80dfa3fd0efa3e763d4ddd3e3388f57faef7c6",
+    "apps/web/src/chat/ChatComposerBar.css": "4a97ec4a48a237bfe3e2c8a27bd6a84479f8e63c2c13d9d91b12651989cd757f",
+    "apps/web/src/chat/ChatComposerBar.tsx": "042774af133cdbdf6d24142dcb7ac0dde97f0947bc7cfe546a9abd168fb97d3f",
+    "apps/web/src/styles.css": "574ea850258c58f2801fe8d0149d0da98235b70362f039c72805967e9fa64520",
+    "apps/web/tests/browser/chat-app.spec.ts": "1b63241794f08cabc17d71e1ef5703afbd3fed251d6ad5cc92cc1050b76ea5c9",
+    "apps/web/tests/browser/chat-composer.spec.ts": "4bc0746cb1d012a925d6f9760d433fe50e22b1f6f077fd053e5306a2d32c83d2"
+  },
+  "private_evidence_sha256": {
+    "baseline.json": "09ed58f7d2122ac809ad41b5a4a23a3593742daa0cba2bbf7ea384b6b4c4b95d",
+    "chat-browser-accepted.json": "4e166c062a4de81049333121ff83d845b75a44e644b801183b5eecba01cdff6e",
+    "chat-browser-accepted.log": "2365a8068222d3589a216a47bc4f6d77a671a3078e09592f0823e4ce9c1e3f14",
+    "legacy-browser.json": "7497ca1edc271f59a59939d673b7583e0b38342f05e290aee653c30b2b520844",
+    "web-units-final-v3.json": "551a9206626d10257224724b6b72a27005cd4dda6f2be4b0652eaa35019b9185",
+    "build-v3.log": "6840ccab5d64dcf10e35afb7bc0d4f71d49fafa1c06b64e41068c098e714b602",
+    "deployment-proof.json": "75fda56c3826bdaebf2067f0e1fc90264e0065fba6847173e4184e25a94f1237"
+  },
+  "GitHub_CI_repair_or_wait_performed": false,
+  "separate_qualifications": [
+    "No new native model-quality, hosted-provider or human screen-reader qualification was performed."
+  ]
+}
