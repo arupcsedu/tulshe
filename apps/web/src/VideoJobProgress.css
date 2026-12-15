@@ -1,0 +1,22 @@
+.video-job-progress{display:flex;align-items:center;gap:18px;padding:16px;border-color:#d7e1ed;background:#f3f6fb;min-width:0}
+.video-job-progress .video-progress-ring{position:relative;display:grid;place-items:center;flex:0 0 92px;width:92px;height:92px;color:#385b86}
+.video-job-progress .video-progress-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.video-job-progress .video-progress-track{stroke:#dae3ef}
+.video-job-progress .video-progress-arc,.video-job-progress .video-progress-pulse{stroke:currentColor;stroke-linecap:round;transform-origin:42px 42px}
+.video-job-progress .video-progress-ring.is-active .video-progress-arc,.video-job-progress .video-progress-ring.is-active .video-progress-pulse{animation:video-progress-turn 2.4s linear infinite}
+.video-job-progress .video-progress-center{position:relative;padding:8px;text-align:center;font-size:16px;font-weight:650;line-height:1.3}
+.video-job-progress .video-progress-center.is-indeterminate{font-size:11px;font-weight:550}
+.video-job-progress .video-progress-copy{min-width:0;flex:1}
+.video-job-progress .video-progress-copy strong{display:block;font-size:14px;line-height:1.5;color:#29415f}
+.video-job-progress .video-progress-copy p{display:block;margin:4px 0;font-size:12px;line-height:1.65;color:#4d6076}
+.video-job-progress .video-progress-copy small{font-size:11px;color:#556a82;line-height:1.6}
+.video-job-progress.is-completed{background:#f1f7ed;border-color:#d7e4ce}
+.video-job-progress.is-completed .video-progress-ring,.video-job-progress.is-completed .video-progress-copy strong{color:#3e652d}
+.video-job-progress.is-stopped{background:#f8f4f1;border-color:#e7d8cb}
+.video-job-progress.is-stopped .video-progress-ring,.video-job-progress.is-stopped .video-progress-copy strong{color:#7c5343}
+@keyframes video-progress-turn{to{transform:rotate(360deg)}}
+@media(max-width:420px){.video-job-progress{gap:12px;padding:12px}.video-job-progress .video-progress-ring{flex-basis:76px;width:76px;height:76px}.video-job-progress .video-progress-center{font-size:14px}.video-job-progress .video-progress-center.is-indeterminate{font-size:10px}}
+html[data-text-size=large] .video-job-progress{flex-wrap:wrap}
+html[data-text-size=large] .video-job-progress .video-progress-copy{flex-basis:100%}
+html[data-text-size=large] .video-job-progress .video-progress-copy strong{font-size:1rem}
+@media(prefers-reduced-motion:reduce){.video-job-progress .video-progress-ring.is-active .video-progress-arc,.video-job-progress .video-progress-ring.is-active .video-progress-pulse{animation:none}}

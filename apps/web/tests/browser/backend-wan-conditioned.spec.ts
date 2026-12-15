@@ -39,14 +39,28 @@ test('one scheduled original synthetic subject animation binds scoped rights and
  console.log('NATIVE_WAN_JOB '+job.id);
  const deadline=Date.now()+(budget+90)*1000;let terminal:any;
  const current=async()=>{const response=await page.request.get(api+`/v1/jobs/${job.id}`,{headers:{'X-Workspace-ID':actor.workspace}});expect(response.ok()).toBe(true);terminal=await response.json();return terminal;};
+ const progressRegion=page.getByRole('region',{name:'Video generation progress',exact:true}),progressCircle=progressRegion.getByRole('progressbar');
+ await expect(progressCircle).toBeVisible();
+ const firstObserved=await current();
+ if(['queued','processing','validating'].includes(firstObserved.state)&&!firstObserved.progress){
+  // No native count means an indeterminate circle, never a timer-derived percent.
+  const initialPercentage=await progressCircle.getAttribute('aria-valuenow');
+  if(initialPercentage===null){await expect(progressRegion.locator('.video-progress-center')).toHaveText('Working');}
+  else{const newer=await current();expect(newer.progress,'The model may report its first passes between the API and UI reads.').toBeTruthy();expect(Number(initialPercentage)).toBeLessThanOrEqual(99);}
+ }
+
  await expect.poll(async()=>{const value=await current();return ['completed','partial','failed','cancelled'].includes(value.state)?'terminal':value.progress?.completed_units>0?'progress':'waiting';},{timeout:Math.min(budget,600)*1000}).not.toBe('waiting');
  expect(['processing','validating'],JSON.stringify(terminal.error)).toContain(terminal.state);const beforeReload=terminal.progress;expect(beforeReload.total_units).toBe(80);
- await expect(page.getByRole('progressbar',{name:'Native generation passes',exact:true})).toBeVisible();await page.reload();await expect(page.getByRole('progressbar',{name:'Native generation passes',exact:true})).toBeVisible();
+ await expect(progressCircle).toHaveAttribute('aria-valuemax','100');await expect(progressRegion).toContainText('of 80 native generation passes completed');
+ await expect(progressCircle).toHaveAttribute('aria-valuenow',/^\d{1,2}$/);const nativePercentage=Number(await progressCircle.getAttribute('aria-valuenow'));expect(Number.isInteger(nativePercentage)).toBe(true);expect(nativePercentage).toBeGreaterThanOrEqual(0);expect(nativePercentage).toBeLessThanOrEqual(99);
+ await expect(progressRegion.locator('.video-progress-ring')).toHaveClass(/is-active/);await expect(progressRegion.locator('.video-progress-center')).not.toHaveText('100%');
+ await page.reload();await expect(progressCircle).toBeVisible();
  const restored=await current();expect(restored.id).toBe(job.id);expect(restored.progress.completed_units).toBeGreaterThanOrEqual(beforeReload.completed_units);
- await context.setOffline(true);await expect(page.getByRole('status').filter({hasText:'You are offline'})).toBeVisible();await page.waitForTimeout(1200);await context.setOffline(false);await page.reload();await expect(page.getByRole('progressbar',{name:'Native generation passes',exact:true})).toBeVisible();const afterReconnect=(await current()).progress;expect(afterReconnect.completed_units).toBeGreaterThanOrEqual(beforeReload.completed_units);expect(submits).toBe(1);
- writeFileSync(path.join(root,'.data/run/web-native-wan-progress.json'),JSON.stringify({job_id:job.id,declared_budget_seconds:budget,before_reload:beforeReload,after_reconnect:afterReconnect,post_submissions:submits,source:'Actual server-reported forward returns; no ETA or whole-job percentage.'},null,2)+'\n',{mode:0o600});
+ await context.setOffline(true);await expect(page.getByRole('status').filter({hasText:'You are offline'})).toBeVisible();await page.waitForTimeout(1200);await context.setOffline(false);await page.reload();await expect(progressCircle).toBeVisible();const afterReconnect=(await current()).progress;expect(afterReconnect.completed_units).toBeGreaterThanOrEqual(beforeReload.completed_units);expect(submits).toBe(1);
+ writeFileSync(path.join(root,'.data/run/web-native-wan-progress.json'),JSON.stringify({job_id:job.id,declared_budget_seconds:budget,before_reload:beforeReload,after_reconnect:afterReconnect,post_submissions:submits,source:'Actual server-reported passes; circular pass percentage capped99 until authoritative completion. No timer-derived percentage or ETA.'},null,2)+'\n',{mode:0o600});
  await expect.poll(async()=>['completed','partial','failed','cancelled'].includes((await current()).state),{timeout:Math.max(1,deadline-Date.now())}).toBe(true);expect(terminal.state,JSON.stringify(terminal.error)).toBe('completed');await expect(page.getByRole('region',{name:'Job result'})).toContainText('Ready');expect(submits).toBe(1);
  const canonical=await (await page.request.get(api+`/v1/jobs/${job.id}`,{headers:{'X-Workspace-ID':actor.workspace}})).json();expect(canonical.state).toBe('completed');
+ await expect(progressCircle).toHaveAttribute('aria-valuenow','100');await expect(progressRegion.locator('.video-progress-center')).toHaveText('100%');await expect(progressRegion.locator('.video-progress-ring')).not.toHaveClass(/is-active/);
  const asset=canonical.result.assets[0];expect(asset.synthetic).toBe(false);expect(asset.conditioning_target).toBe('wan22-performer');expect(asset.reference_asset_id).toBe(referenceID);expect(asset.reference_source_sha256).toBe(createHash('sha256').update(reference).digest('hex'));expect(asset.performer_consent_digest).toMatch(/^[0-9a-f]{64}$/);expect(asset.master_asset_id).toBe(masterID);expect(asset.master_offset_ms).toBe(1000);expect(asset.master_audio_preserved).toBe(false);expect(asset.master_source_sha256).toBe(createHash('sha256').update(audio).digest('hex'));expect(asset.width).toBe(1024);expect(asset.height).toBe(704);
  const player=page.locator('video[aria-label="Generated video preview"]');await expect.poll(()=>player.evaluate((element:HTMLVideoElement)=>element.readyState)).toBeGreaterThanOrEqual(1);expect(await player.evaluate((element:HTMLVideoElement)=>element.duration)).toBeGreaterThanOrEqual(4.9);
  await player.evaluate(async(element:HTMLVideoElement)=>{element.muted=true;await element.play();});await expect.poll(()=>player.evaluate((element:HTMLVideoElement)=>element.ended),{timeout:15000}).toBe(true);

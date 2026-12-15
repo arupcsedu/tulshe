@@ -15,6 +15,16 @@ test('an existing active native job restores actual progress through reload and 
  test.skip(process.env.TULSHE_WEB_PROGRESS_ONLY!=='1','Read-only opt-in for the one coordinator-scheduled active Wan job.');test.setTimeout(660000);
  const saved=JSON.parse(readFileSync(path.join(root,'.data/run/web-native-wan-job.json'),'utf8'));await connect(page,{user:saved.user_id,workspace:saved.workspace_id,name:'Active native progress'});let posts=0;page.on('request',request=>{if(new URL(request.url()).pathname==='/v1/jobs'&&request.method()==='POST')posts++;});await page.goto(`/#/jobs/${saved.job_id}`);
  let before:any;await expect.poll(async()=>{const response=await page.request.get(api+`/v1/jobs/${saved.job_id}`,{headers:{'X-Workspace-ID':saved.workspace_id}});expect(response.ok()).toBe(true);before=await response.json();return before.progress?.completed_units??0;},{timeout:600000}).toBeGreaterThan(0);
- const bar=page.getByRole('progressbar',{name:'Native generation passes',exact:true});await expect(bar).toHaveAttribute('max','80');await expect(page.getByRole('region',{name:'Generation progress'})).not.toContainText(/ETA|remaining|\d%/);await page.reload();await expect(bar).toBeVisible();await context.setOffline(true);await expect(page.getByRole('status').filter({hasText:'You are offline'})).toBeVisible();await context.setOffline(false);await page.reload();await expect(bar).toBeVisible();
- const restored=await(await page.request.get(api+`/v1/jobs/${saved.job_id}`,{headers:{'X-Workspace-ID':saved.workspace_id}})).json();expect(restored.id).toBe(saved.job_id);expect(restored.progress.completed_units).toBeGreaterThanOrEqual(before.progress.completed_units);expect(posts).toBe(0);
+ const region=page.getByRole('region',{name:'Video generation progress',exact:true}),bar=region.getByRole('progressbar');
+ await expect(bar).toHaveAttribute('aria-valuemax','100');
+ await expect(region).toContainText(`${before.progress.total_units} native generation passes completed`);
+ // Passes do not include file validation. An active job must never display100.
+ await expect(bar).toHaveAttribute('aria-valuenow',/^\d{1,2}$/);const percentage=Number(await bar.getAttribute('aria-valuenow'));expect(Number.isInteger(percentage)).toBe(true);expect(percentage).toBeGreaterThanOrEqual(0);expect(percentage).toBeLessThanOrEqual(99);
+ await expect(region.locator('.video-progress-center')).not.toHaveText('100%');await expect(region.locator('.video-progress-ring')).toHaveClass(/is-active/);
+ await page.reload();await expect(bar).toBeVisible();await context.setOffline(true);await expect(page.getByRole('status').filter({hasText:'You are offline'})).toBeVisible();await context.setOffline(false);await page.reload();await expect(bar).toBeVisible();
+ const restored=await(await page.request.get(api+`/v1/jobs/${saved.job_id}`,{headers:{'X-Workspace-ID':saved.workspace_id}})).json();expect(restored.id).toBe(saved.job_id);expect(restored.progress.completed_units).toBeGreaterThanOrEqual(before.progress.completed_units);
+ if(restored.state==='completed'){await expect(bar).toHaveAttribute('aria-valuenow','100');await expect(region.locator('.video-progress-ring')).not.toHaveClass(/is-active/);}
+ else if(['queued','processing','validating'].includes(restored.state)){expect(Number(await bar.getAttribute('aria-valuenow'))).toBeLessThanOrEqual(99);await expect(region.locator('.video-progress-ring')).toHaveClass(/is-active/);}
+ else{await expect(region.locator('.video-progress-center')).not.toHaveText('100%');}
+ expect(posts).toBe(0);
 });
