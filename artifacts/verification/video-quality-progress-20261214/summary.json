@@ -1,0 +1,108 @@
+{
+  "schema_version": "tulshe-video-quality-progress-v1",
+  "date": "2026-12-14",
+  "implementation_source": "b548912f9faf33617f9db24ccc67bce1ac0bc132",
+  "passed": true,
+  "scope": "Frontend video progress, reference-framing preflight and controlled chat refresh. Existing user-render receipt/pinned native code inspected read-only; no new rendering or face-identity comparison.",
+  "confirmed_original_run": {
+    "completed": true,
+    "elapsed_seconds": 2214,
+    "video_duration_seconds": 30,
+    "source_image_dimensions": [
+      1536,
+      2048
+    ],
+    "output_dimensions": [
+      768,
+      512
+    ],
+    "native_image_conditioning": true,
+    "image_input_role": "frame-zero image replacement, not a dedicated face-identity adapter",
+    "source_center_crop_rectangle": {
+      "x": 0,
+      "y": 512,
+      "width": 1536,
+      "height": 1024
+    },
+    "source_area_retained_fraction": 0.5,
+    "native_temporal_windows": 8,
+    "per_scene_prompts_applied": false,
+    "source_prompt_policy": "One approved prompt reused across the native temporal stream."
+  },
+  "features": [
+    "Circular active-video indicator even without native pass telemetry.",
+    "Native counts shown when available; percentage capped at 99 until authoritative completed state.",
+    "Completed video shows 100; failed/cancelled/partial states stop without 100.",
+    "Read-only scoped polling updates older concurrent video responses.",
+    "LTX first-frame crop guidance, lazy private preview, duration/source-bound approval for long strongly cropped references.",
+    "JPEG orientation uncertainty is explicit; long JPEG requests require preview acceptance.",
+    "Five-second test action changes only the draft duration; no automatic plan or model call."
+  ],
+  "verification": {
+    "chat_browser": 48,
+    "circular_progress_browser": 4,
+    "legacy_auto_video_browser": 54,
+    "total_browser_passed": 106,
+    "browser_engine": "Chromium",
+    "web_unit_passed": 1153,
+    "TypeScript": "passed",
+    "production_build": "passed",
+    "automated_accessibility": "Circular indicator and chat composer pass mobile/enlarged-text/reduced-motion checks.",
+    "native_opt_in_test_assertions": "Updated and discovered only; native cases were not run.",
+    "new_native_model_calls": 0,
+    "new_customer_credit_charges": 0,
+    "main_database_writes": false
+  },
+  "deployment": {
+    "passed": true,
+    "deployed_source": "b548912f9faf33617f9db24ccc67bce1ac0bc132",
+    "web_serves_updated_App_progress_reference_components_and_CSS": true,
+    "original_service_processes_alive_and_unchanged": 18,
+    "native_cells_and_runtime_unchanged": true,
+    "original_stash_preserved": true,
+    "main_database_writes": false,
+    "new_native_model_calls": 0,
+    "new_customer_credit_charges": 0,
+    "model_activation_or_restart": false
+  },
+  "source_files_sha256": {
+    "apps/web/src/App.tsx": "3688cd571dcdd95ef2988eeb12f4ec558974451fb0d29033b8a2459b8524eb5a",
+    "apps/web/src/JobProgress.tsx": "0d367f18450957ab5d62a2fbcb7ae0da187618c5daa55def8cee0217e31a6df3",
+    "apps/web/src/VideoJobProgress.css": "76a02cc1a72b5c6bb8990cd5f6ed7a5aa277778b5f789b7edc8028ff35a60f9a",
+    "apps/web/src/VideoReferenceQuality.css": "3e197cc9f9a3ed2322ddfe4a5a926dad19ff3add2de3ceba33ca4493b8cfa6c2",
+    "apps/web/src/VideoReferenceQuality.tsx": "011112c4be2364e30d158f6eb421ad5a3164f69ccd3b2a0f77e758bf4a343349",
+    "apps/web/src/progress.ts": "5aad69b4e22643e1b8e5ccb72a126f9f77ada767e1c9cd8bca7b931b9f60efa2",
+    "apps/web/src/videoReferenceQuality.ts": "0404e0e436d9f9a848f5514bba5a970d8561645d66815e28282b727226ce1eba",
+    "apps/web/tests/browser/backend-progress.spec.ts": "76cd6cf0db13c2402d05b58671eab8e67a6bde8c636688c77399e44ac13d1542",
+    "apps/web/tests/browser/backend-wan-conditioned.spec.ts": "c55057f6ac6a16bff9f64d93c6bede1ca9a04b4de1d04ad6b2fafa26c7ad5fbe",
+    "apps/web/tests/browser/chat-app.spec.ts": "a9dfdec42e9641673725ec47e612ce970b6021044ba3257869fbde6d4986f708",
+    "apps/web/tests/browser/video-progress.spec.ts": "eb37203440354727d5ab68bc1e7ac27be10a6d87f9051e7d8b58d78e97b2da52",
+    "apps/web/tests/fixtures/video-progress.html": "553ac0fa89a2ea5cc3aff5ef5567640f777699080cd6c0dfe5be68c629a007a0",
+    "apps/web/tests/fixtures/video-progress.tsx": "3d24bd58a3d565bcb16bd57601fde925d0398f3998c6fdf8f8b1692429088321",
+    "apps/web/tests/progress.test.ts": "452e1a6af07984f9b2d64763fe9ad9323edff0f1483c643a2e947de372304543",
+    "apps/web/tests/video-progress.config.ts": "96c4dca9858ec9e14e725c0d7b81b783c3d9dba23128d514a8502195c85e6d1e",
+    "apps/web/tests/videoReferenceQuality.test.ts": "1702eb7c4c5b35dc1062d884f8f6e4dee949903ca0f94890d7edfea660960600"
+  },
+  "screenshots": {
+    "provenance": "Actual progress component with synthetic browser fixture; no private face or video content.",
+    "sha256": {
+      "running.png": "21f8619e5eada78ac5d998354717c333e32434e07fe652134572c9e0c1aef53b",
+      "completed.png": "daf6e882ddeb9912b5d8eb89ffe3ef5c2e43b5e6472031110ee72f38e7614764"
+    }
+  },
+  "private_evidence_sha256": {
+    "baseline.json": "50b9dd34731e10c74387ab952ec3f914d135ea519ef5cb29d9b2919258c4cb41",
+    "chat-browser-accepted.json": "cb13c38da8cd3b889b2562f617d2b0f6f68744aa640000f9867341d4fa63c95a",
+    "progress-browser-final.json": "78adfe6fa42bd51ad4423aa53341fd79ef35f54df08ab8299c65aadfff818952",
+    "legacy-browser-final.json": "38c78728a78a005e961f6d8b5a06c7fe1fbd83ebeef9fd7756258943cc26cd40",
+    "web-units-final.json": "bfdbd8b5179e2c8a12ebaad86d585b7eb5f1f118790bd77501165e29f45ec009",
+    "build-final.log": "bac9c17e362706a7c6f5c28899887e619cc4184a9de7e779df519aeb68d7c154",
+    "deployment-proof.json": "8fe65b028b45ec3aace0779b9add6d12295c49bbf49adbc11e12f3f99b69f361"
+  },
+  "remaining_quality_work": [
+    "Prepare a suitable landscape superhero keyframe and obtain the user's visual approval.",
+    "Generate and assess a short simple-motion sample before extending the scene.",
+    "Any dedicated identity/multiple-reference adapter or controlled per-shot execution needs separate implementation/native qualification."
+  ],
+  "GitHub_CI_repair_or_wait_performed": false
+}

@@ -1,3 +1,7 @@
+## Video reference framing and circular progress — December 14, 2026
+
+[Deployed and verified](video-quality-progress-20261214.md) at `b548912`: truthful circular active/completed/stopped progress, older-chat-job polling, LTX crop preview/approval and draft-only five-second setup. Passed 106 browser and 1,153 web tests plus build. The original 30-second run completed technically, but its portrait was center-cropped and the route does not lock face identity. No rerender, credit charge, main database write or native/service restart. User-approved character imagery, short perceptual evaluation and dedicated identity/shot control remain separate work. Earlier entries retain historical scope.
+
 ## Simple chat composer — December 14, 2026
 
 [Deployed and verified](chat-composer-20261214.md) at `d409469`: rounded prompt bar, + menu for image/video/Deep Research/music/files, compatible model pill and collapsed settings. Advanced research routing, explicit selection, chat continuation/idempotency, reference/approval guards, keyboard and mobile/large-text accessibility are covered. Passed 43 chat browser and 54 legacy browser cases, 1,120 web units and build. All 18 service identities and native runtime/GPU profiles remain preserved. No native model call, customer credit charge or main database write. Earlier entries are historical.
