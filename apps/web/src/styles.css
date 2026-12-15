@@ -51,3 +51,24 @@ html[data-text-size=large]{font-size:32px}html[data-text-size=large] .main-shell
 .chat-workspace .chat-response-details summary {cursor:pointer}
 .chat-workspace .chat-job-response .job-progress {margin:8px 0}
 @media(max-width:760px){.chat-workspace .simple-studio{bottom:0;margin-top:16px}.chat-workspace .main-shell main{padding-bottom:16px}}
+
+/* The conversation composer keeps its main controls in one compact input bar. */
+.chat-workspace .simple-studio{display:flex;flex-wrap:wrap;align-items:flex-start;overflow:visible;border:0;box-shadow:none;background:transparent;max-width:900px}
+.chat-workspace .simple-studio>.composer{flex:0 0 100%;min-width:0;max-width:100%;padding:0}
+.chat-workspace .simple-studio .composer-toolbar{display:none}
+.chat-workspace .simple-studio>.chat-composer-meta{flex:1;min-width:0;padding:10px 10px 0;color:var(--muted);font-size:11px;line-height:1.7}
+.chat-workspace .simple-studio .chat-composer-meta p{margin:0 0 6px;overflow-wrap:anywhere}
+.chat-workspace .simple-studio .chat-composer-meta strong{font-weight:500}
+.chat-workspace .simple-studio .chat-composer-alert{color:var(--danger,#a52b28)}
+.chat-workspace .simple-studio>.advanced-options{flex:0 0 auto;max-width:100%;border:0;margin:0;padding:0 10px;background:transparent}
+.chat-workspace .simple-studio>.advanced-options>summary{display:flex;align-items:center;gap:7px;list-style:none;min-height:44px;font-size:12px;color:var(--muted)}
+.chat-workspace .simple-studio>.advanced-options>summary::-webkit-details-marker{display:none}
+.chat-workspace .simple-studio>.advanced-options>summary:after{content:'⌄'}
+.chat-workspace .simple-studio>.advanced-options[open]{flex:0 0 100%;padding:0 10px 14px;margin-top:8px;border-top:1px solid var(--line)}
+.chat-workspace .simple-studio>.advanced-options[open]>summary:after{content:'⌃'}
+.chat-workspace .simple-studio .creation-details{border:0;background:transparent;padding:0}
+.chat-workspace .simple-studio>.provider-consent{flex:0 0 100%;max-width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+.chat-workspace .simple-studio .composer>.fine-print{margin:12px 10px;font-size:11px;line-height:1.7;color:var(--muted)}
+.chat-workspace .simple-studio .composer>.conditioning-inputs{margin-top:14px}
+.chat-workspace .simple-studio .composer>.song-input{margin-top:14px}
+@media(max-width:420px){.chat-workspace .simple-studio>.chat-composer-meta{padding-left:4px}.chat-workspace .simple-studio>.advanced-options{padding-right:4px}}

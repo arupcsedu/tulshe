@@ -149,7 +149,7 @@ test('actual App ignores a delayed Alpha chat after workspace changes',async({pa
 });
 test('actual App preserves one original chat turn through a transformed video proposal and approval',async({page})=>{
  const f=await chatApp(page,{count:0,video:true}),main=page.getByRole('main'),prompt='A blue cube slowly rotates on a plain studio floor.';
- expect(f.created).toHaveLength(0);await page.getByLabel('Creation type',{exact:true}).selectOption('video');await page.getByLabel('Prompt',{exact:true}).fill(prompt);await main.getByRole('button',{name:'Send',exact:true}).click();
+ expect(f.created).toHaveLength(0);await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();await page.getByLabel('Prompt',{exact:true}).fill(prompt);await main.getByRole('button',{name:'Send',exact:true}).click();
  const proposal=page.getByRole('region',{name:'Video scene proposal',exact:true});await expect(proposal).toBeVisible();expect(f.counts.turn).toBe(1);expect(f.counts.quote).toBe(0);expect(f.counts.job).toBe(0);
  await proposal.getByRole('button',{name:'Approve and create',exact:true}).click();await expect.poll(()=>f.counts.job).toBe(1);expect(f.counts).toMatchObject({turn:1,plan:1,approval:1,quote:1,job:1});
  await expect(page.getByRole('article',{name:'Your message 1',exact:true})).toContainText(prompt);expect(f.quoteBodies[0].input.prompt).toBe('Scene 1: '+prompt);expect(f.quoteBodies[0].chat_turn_id).toBe(f.turns.get(f.created[0])![0].id);expect(f.unexpected).toEqual([]);
@@ -262,7 +262,7 @@ test('actual App enables continuation before old reply hydration and ignores its
 
 async function referenceChat(page:Page,options:FixtureOptions={}){
  const f=await chatApp(page,{count:1,video:true,referenceImage:true,initiallySignedIn:true,startHash:'#/create/'+id(1),...options});
- await page.getByLabel('Creation type',{exact:true}).selectOption('video');
+ await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
  const reference=page.getByLabel('Reference image',{exact:true});await expect(reference.locator('option[value="'+f.originalReference.id+'"]')).toHaveCount(1);await reference.selectOption(f.originalReference.id);
  await page.getByLabel('Prompt',{exact:true}).fill('A fictional armored explorer slowly raises a blue gauntlet.');
  return {...f,reference,send:page.getByRole('region',{name:'Creation studio',exact:true}).getByRole('button',{name:'Send',exact:true}),copy:page.getByRole('button',{name:'Create compatible copy',exact:true})};

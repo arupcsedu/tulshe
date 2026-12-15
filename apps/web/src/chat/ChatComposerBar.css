@@ -1,0 +1,55 @@
+.chat-workspace .simple-studio .chat-composer-shell{position:relative;min-width:0;width:100%;color:#e6e7eb}
+.chat-workspace .simple-studio .chat-composer-bar{display:flex;align-items:center;gap:12px;min-height:76px;width:100%;min-width:0;padding:10px 13px 10px 15px;border:1px solid #303133;border-radius:40px;background:#202123;box-shadow:0 4px 20px #1111110a}
+.chat-workspace .simple-studio .chat-composer-bar:focus-within{border-color:#7f9abf}
+.chat-workspace .simple-studio .chat-composer-bar button:focus-visible,.chat-workspace .simple-studio .chat-composer-bar select:focus-visible,.chat-workspace .simple-studio .chat-composer-menu button:focus-visible{outline:2px solid #accbff;outline-offset:3px}
+.chat-workspace .simple-studio .chat-composer-add{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;border:0;border-radius:50%;padding:0;color:#e2e3e7;background:transparent}
+.chat-workspace .simple-studio .chat-composer-add:hover:not(:disabled),.chat-workspace .simple-studio .chat-composer-add[aria-expanded=true]{background:#343639}
+.chat-workspace .simple-studio .chat-composer-prompt{flex:1 1 0%;min-width:0}
+.chat-workspace .simple-studio .chat-composer-prompt textarea{display:block;width:100%;min-width:0;min-height:44px;height:44px;max-height:240px;margin:0;border:0;padding:10px 0;resize:none;overflow-y:auto;background:transparent;color:#f0f1f4;font-size:1rem;line-height:1.5;box-shadow:none;border-radius:0}
+.chat-workspace .simple-studio .chat-composer-prompt textarea::selection{background:#bcd5ff;color:#101c2f}
+.chat-workspace .simple-studio .chat-composer-prompt textarea::placeholder{color:#bfc1c7;opacity:1}
+.chat-workspace .simple-studio .chat-composer-prompt textarea:focus-visible{outline:0;box-shadow:none}
+.chat-workspace .simple-studio .chat-composer-model{position:relative;flex:0 1 auto;min-width:104px;max-width:38%;color:#eceef3}
+.chat-workspace .simple-studio .chat-composer-model select{display:block;appearance:none;-webkit-appearance:none;max-width:100%;width:100%;min-width:0;min-height:50px;height:auto;border:1.5px solid #a7c5f3;border-radius:28px;padding:11px 35px 11px 16px;background:#202123;color:#eceef3;font-size:1rem;line-height:1.5;text-overflow:ellipsis;cursor:pointer;color-scheme:dark}
+.chat-workspace .simple-studio .chat-composer-model select option{background:#252629;color:#f0f1f4}
+.chat-workspace .simple-studio .chat-composer-chevron{position:absolute;inset-inline-end:13px;top:50%;display:grid;place-items:center;transform:translateY(-50%);pointer-events:none;color:#c4c6cc}
+.chat-workspace .simple-studio .chat-composer-action{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.chat-workspace .simple-studio .chat-composer-action>button{display:grid;place-items:center;gap:0;min-height:44px;height:44px;width:44px;padding:0;border:0;border-radius:50%;background:#d7e5ff;color:#1b273b;font-size:1rem;line-height:1}
+.chat-workspace .simple-studio .chat-composer-action>button:hover:not(:disabled){background:#bcd5ff}
+.chat-workspace .simple-studio .chat-composer-action>button:disabled{background:#36383d;color:#a1a6af;opacity:1}
+.chat-workspace .simple-studio .chat-composer-action>button svg{width:22px;height:22px}
+.chat-workspace .simple-studio .chat-composer-task{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:0 0 9px 13px;padding:0 4px 0 12px;border:1px solid #ced8e8;border-radius:24px;background:#eaf0fb;color:#293d5d;font-size:.8125rem;line-height:1.4}
+.chat-workspace .simple-studio .chat-composer-task>span{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.chat-workspace .simple-studio .chat-composer-task button{display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;border-radius:50%;padding:0;background:transparent;color:inherit}
+.chat-workspace .simple-studio .chat-composer-task button:hover:not(:disabled){background:#d9e4f5}
+.chat-workspace .simple-studio .chat-composer-task button:focus-visible{outline:2px solid #4d6c9a;outline-offset:1px}
+.chat-workspace .simple-studio .chat-composer-menu{position:absolute;bottom:calc(100% + 10px);inset-inline-start:8px;z-index:30;width:min(296px,calc(100vw - 40px));max-width:calc(100% - 16px);max-height:min(440px,70dvh);overflow-y:auto;padding:8px;border:1px solid #414347;border-radius:19px;background:#27282b;color:#f0f1f3;box-shadow:0 12px 35px #0003}
+.chat-workspace .simple-studio .chat-composer-menu-heading{margin:4px 11px 7px;color:#bec2cb;font-size:.75rem;line-height:1.6}
+.chat-workspace .simple-studio .chat-composer-menu button{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:start;font-size:.875rem;line-height:1.5;white-space:normal}
+.chat-workspace .simple-studio .chat-composer-menu button>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.chat-workspace .simple-studio .chat-composer-menu button small{display:block;margin-top:2px;color:#c1c5ce;font-size:.75rem;line-height:1.5}
+.chat-workspace .simple-studio .chat-composer-menu button:hover:not(:disabled),.chat-workspace .simple-studio .chat-composer-menu button:focus-visible{background:#3c4048}
+.chat-workspace .simple-studio .chat-composer-menu button[aria-checked=true]{color:#bfd7ff;background:#303b4c}
+.chat-workspace .simple-studio .chat-composer-menu button:disabled{color:#b6bac4;opacity:.7}
+.chat-workspace .simple-studio .chat-composer-menu-divider{height:1px;margin:7px 5px;background:#46484e}
+@media(max-width:600px){
+ .chat-workspace .simple-studio .chat-composer-bar{gap:6px;min-height:70px;padding:8px;border-radius:36px}
+ .chat-workspace .simple-studio .chat-composer-add{flex-basis:40px;width:40px;min-width:40px}
+ .chat-workspace .simple-studio .chat-composer-model{flex-basis:116px;min-width:100px;max-width:36%}
+ .chat-workspace .simple-studio .chat-composer-model select{min-height:44px;padding:9px 28px 9px 11px;font-size:.875rem}
+ .chat-workspace .simple-studio .chat-composer-chevron{inset-inline-end:8px}
+ .chat-workspace .simple-studio .chat-composer-action>button{width:40px;min-width:40px}
+ .chat-workspace .simple-studio .chat-composer-prompt textarea{font-size:1rem}
+}
+@media(max-width:360px){
+ .chat-workspace .simple-studio .chat-composer-bar{flex-wrap:wrap;border-radius:26px}
+ .chat-workspace .simple-studio .chat-composer-prompt{flex-basis:calc(100% - 52px)}
+ .chat-workspace .simple-studio .chat-composer-model{flex:1;min-width:0;max-width:none;margin-inline-start:46px}
+}
+html[data-text-size=large] .chat-workspace .simple-studio .chat-composer-bar{flex-wrap:wrap;gap:8px;border-radius:28px}
+html[data-text-size=large] .chat-workspace .simple-studio .chat-composer-prompt{flex-basis:calc(100% - 60px)}
+html[data-text-size=large] .chat-workspace .simple-studio .chat-composer-prompt textarea{min-height:2rem;max-height:10rem;font-size:1rem;line-height:1.5}
+html[data-text-size=large] .chat-workspace .simple-studio .chat-composer-model{flex:1;min-width:0;max-width:none;margin-inline-start:52px}
+html[data-text-size=large] .chat-workspace .simple-studio .chat-composer-model select{font-size:1rem;line-height:1.5}
+html[data-text-size=large] .chat-workspace .simple-studio .chat-composer-menu button{font-size:1rem}
+@media(prefers-reduced-motion:reduce){.chat-workspace .simple-studio .chat-composer-shell *{transition:none;scroll-behavior:auto}}
