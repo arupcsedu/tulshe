@@ -88,6 +88,7 @@ def validate_output(path,capability_id,parameters,*,has_master=False):
 
 class StoryVideoGenerator:
  suffix='.mp4'
+ max_output_bytes=spec.MAX_BYTES
  def __init__(self,launch,*,root,adapter=None):
   self.profile=dict(launch);self.capability_id=launch['capability_id'];self.p=spec.profile(self.capability_id);self.target=self.p['target'];self.root=Path(root)
   self.root.mkdir(parents=True,exist_ok=True,mode=0o700);self.root.chmod(0o700);placement();self.cpu_threads=configure_cpu_threads()

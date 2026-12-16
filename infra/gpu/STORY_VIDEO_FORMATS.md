@@ -28,6 +28,9 @@ format invalidates the previous scene proposal and reference crop approval.
 Existing completed jobs and retained historical plan fields remain readable.
 
 Generated output is limited to 64 MiB; source uploads remain limited to 20 MiB.
+The story server owns this transfer limit and performs bounded regular-file
+reads. Historical conditioned servers retain their original 20 MiB limit and
+source identities; extending story video does not repin those separate routes.
 Duration remains 1–30 integer seconds at 24 fps. Longer or higher-resolution
 requests take more GPU time; a short format canary does not qualify maximum
 duration, throughput, face fidelity, visual quality or operating economics.

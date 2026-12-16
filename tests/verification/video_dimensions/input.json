@@ -1,0 +1,5 @@
+{
+  "license": "Original engineering test prompt, dedicated to CC0-1.0. No uploaded or customer assets.",
+  "prompt": "Video dimension verification: a small matte blue cube rotates slowly on a plain light-gray studio floor. One continuous fictional abstract scene, static camera, soft even lighting, vertical portrait composition. No people, named characters, real events, text or logos.",
+  "parameters": {"duration_seconds": 1, "resolution": "720p", "aspect_ratio": "9:16", "width": 720, "height": 1280, "seed": 42}
+}
