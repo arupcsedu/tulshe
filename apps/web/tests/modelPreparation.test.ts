@@ -76,3 +76,19 @@ test('long preparation polling follows accepted server expiry and has a bounded 
  for(const expires_at of ['broken',new Date(original.created_at_ms-1000).toISOString()])assert.equal(m.preparationDeadline({...value,result:{...value.result,expires_at}}),original.created_at_ms+900000);
  assert.equal(m.preparationDeadline(original),original.created_at_ms+900000);
 });
+
+for(const[id,profile,retired]of[['video-ltx25','ltx25-formats-v2','ltx25-story-v1'],['video-wan22','wan22-ti2v-formats-v2','wan22-ti2v-story-v1']])test('cold dimension profile prepares only the current v2 identity: '+id,()=>{
+ const cold={...cap,id,mode:'video',preparation:{available:true,profile_id:profile}};
+ const parameters={duration_seconds:1,resolution:'720p',aspect_ratio:'9:16',width:720,height:1280,seed:42};
+ assert.equal(m.canPrepare(cold,parameters),true);
+ assert.equal(m.canPrepare({...cold,available:true},parameters),false);
+ assert.equal(m.canPrepare({...cold,preparation:{available:true,profile_id:retired}},parameters),false);
+ const original=m.newPreparation(cold,'alice','alpha',key);
+ assert.deepEqual(original.body,{capability_id:id});assert.equal(original.profile_id,profile);
+ const restored=m.restorePreparation(JSON.stringify(original),'alice','alpha');
+ assert.equal(restored.profile_id,profile);assert.equal(restored.key,key);assert.equal(restored.state,'unknown');
+ assert.equal(m.restorePreparation(JSON.stringify({...original,profile_id:retired}),'alice','alpha'),null);
+ const receipt={...status('ready'),capability_id:id,profile_id:profile};
+ assert.equal(m.acceptPreparation(original,receipt).state,'ready');
+ assert.throws(()=>m.acceptPreparation(original,{...receipt,profile_id:retired}));
+});

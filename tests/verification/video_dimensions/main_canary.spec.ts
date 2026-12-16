@@ -3,15 +3,25 @@ import {test,expect} from '../../../apps/web/node_modules/@playwright/test/index
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {dirname,join} from 'node:path';
+import {canPrepare} from '../../../apps/web/src/modelPreparation';
 
 const origin='http://localhost:5173',api='http://localhost:8000';
 const sha=(value:string|Buffer)=>createHash('sha256').update(value).digest('hex');
 function check(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
-test('actual main LTX720 portrait binds dimensions, completes one circular progress indicator, plays and downloads',async({browser})=>{
+const profiles={
+ 'video-ltx25':{release:'ltx25-formats-49b093a3-v2',preparation:'ltx25-formats-v2',format:{resolution:'720p',aspect_ratio:'9:16',width:720,height:1280,native_width:768,native_height:1280,crop_x:24,crop_y:0}},
+ 'video-wan22':{release:'wan22-ti2v-formats-921dbaf3-v2',preparation:'wan22-ti2v-formats-v2',format:{resolution:'1080p',aspect_ratio:'16:9',width:1920,height:1080,native_width:1920,native_height:1088,crop_x:0,crop_y:4}},
+}as const;
+test('actual main selected native format binds dimensions, completes one circular progress indicator, plays and downloads',async({browser})=>{
  test.skip(process.env.TULSHE_VIDEO_DIMENSIONS_MAIN_CANARY!=='1','Opt-in actual-main single-intent canary only.');
  test.setTimeout(1800000);
  const statepath=process.env.TULSHE_VIDEO_DIMENSIONS_CANARY_STATE!;
  const state=JSON.parse(readFileSync(statepath,'utf8')),input=JSON.parse(readFileSync(state.input_fixture,'utf8'));
+ const capabilityID=state.capability_id??'video-ltx25';check(typeof capabilityID==='string'&&Object.hasOwn(profiles,capabilityID),'Only the two reviewed capabilities are accepted.');
+ const profile=profiles[capabilityID as keyof typeof profiles],wanted=profile.format;
+ check(state.expected_release===profile.release,'The retained release does not match this capability.');
+ const inputParameters={duration_seconds:1,resolution:wanted.resolution,aspect_ratio:wanted.aspect_ratio,width:wanted.width,height:wanted.height,seed:42};
+ check(input.parameters&&Object.keys(input.parameters).length===6&&Object.entries(inputParameters).every(([key,value])=>input.parameters[key]===value),'Only the exact reviewed per-capability fixture may run.');
  const observe=process.env.TULSHE_VIDEO_DIMENSIONS_OBSERVE_ONLY==='1',smoke=process.env.TULSHE_VIDEO_DIMENSIONS_SMOKE_ONLY==='1';
  const save=(patch:Record<string,unknown>)=>{Object.assign(state,patch);writeFileSync(statepath,JSON.stringify(state,null,2)+'\n',{mode:0o600});};
  check(observe?typeof state.job_id==='string':!state.planning_intent&&!state.generation_intent,'A retained paid intent cannot be repeated.');
@@ -26,19 +36,19 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
    const kind=method==='POST'&&path==='/v1/auth/dev-session'?'login':method==='POST'&&path==='/v1/chats'?'chat':
     method==='POST'&&/^\/v1\/chats\/[^/]+\/turns$/.test(path)?'turn':method==='POST'&&/^\/v1\/chats\/[^/]+\/open$/.test(path)?'open':
     method==='POST'&&path==='/v1/video-plans'?'plan':method==='POST'&&/^\/v1\/video-plans\/[^/]+\/approve$/.test(path)?'approval':
-    method==='POST'&&path==='/v1/quotes'?'quote':method==='POST'&&path==='/v1/jobs'?'job':null;
+    method==='POST'&&path==='/v1/quotes'?'quote':method==='POST'&&path==='/v1/jobs'?'job':method==='POST'&&path==='/v1/model-preparations'?'preparation':null;
    if(!kind||smoke&&!['login'].includes(kind)||observe&&!['login','open'].includes(kind)){
     save({blocked_mutation:method+' '+path});return route.abort('blockedbyclient');
    }
    counts[kind]=(counts[kind]??0)+1;save({[observe?'observation_browser_mutations':'browser_mutations']:{...counts}});
    if(counts[kind]>1){save({duplicate_mutation_blocked:kind});return route.abort('blockedbyclient');}
    if(kind==='open'&&path!==`/v1/chats/${state.chat_id}/open`){save({unexpected_chat_open:true});return route.abort('blockedbyclient');}
-   if(['chat','turn','plan'].includes(kind)&&!state.planning_intent||['approval','quote','job'].includes(kind)&&!state.generation_intent){
+   if(['chat','turn','plan'].includes(kind)&&!state.planning_intent||['approval','quote','job','preparation'].includes(kind)&&!state.generation_intent){
     save({unrecorded_intent_blocked:kind});return route.abort('blockedbyclient');
    }
    if(kind==='plan'||kind==='quote'){
     const body=request.postDataJSON();
-    if(!Object.entries(input.parameters).every(([key,value])=>body.parameters?.[key]===value)||body.capability_id!=='video-ltx25'){
+    if(!Object.entries(input.parameters).every(([key,value])=>body.parameters?.[key]===value)||body.capability_id!==capabilityID){
      save({invalid_request_binding:kind});return route.abort('blockedbyclient');
     }
     const source=kind==='plan'?body:body.input;
@@ -53,7 +63,7 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
      if(!upstream.ok())return route.fulfill({response:upstream});
      const quote=await upstream.json();record('gated_quote',quote);
      const expected={...input.parameters,num_inference_steps:state.capability.parameters.num_inference_steps.default};
-     const pins={capability_id:'video-ltx25',route:'native-story-video',release_id:state.expected_release,
+     const pins={capability_id:capabilityID,route:'native-story-video',release_id:state.expected_release,
       runtime_image_digest:state.expected_image,checkpoint_digest:state.expected_checkpoint,adapter_digest:state.expected_adapter};
      if(quote.max_credits!==225||quote.price_version!==state.price_version||!Object.entries(pins).every(([key,value])=>quote[key]===value)
       ||!quote.parameters||Object.keys(quote.parameters).length!==Object.keys(expected).length
@@ -69,7 +79,31 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
    if(kind==='job'&&(!state.quote_verified_before_admission||request.postDataJSON().quote_id!==state.verified_quote_id)){
     save({unverified_quote_admission_blocked:true});return route.abort('blockedbyclient');
    }
-   if(['chat','turn','plan','job'].includes(kind)&&!request.headers()['idempotency-key'])return route.abort('blockedbyclient');
+   if(['chat','turn','plan','job','preparation'].includes(kind)&&!request.headers()['idempotency-key'])return route.abort('blockedbyclient');
+   if(kind==='approval'){
+    const body=request.postDataJSON(),ready=state.receipts.ready_plan;
+    if(body.prompt!==ready.proposal.compiled_prompt||body.draft_sha256!==ready.draft_sha256){save({invalid_approval_binding:true});return route.abort('blockedbyclient');}
+    const upstream=await route.fetch({maxRedirects:0,timeout:30000});if(!upstream.ok())return route.fulfill({response:upstream});
+    const approved=await upstream.json();record('gated_approved_plan',approved);
+    if(approved.id!==state.plan_id||approved.capability_id!==capabilityID||approved.state!=='approved'||approved.approved_prompt!==body.prompt
+     ||!Object.entries(wanted).every(([key,value])=>approved.output_format?.[key]===value)){
+     save({invalid_approval_binding:true});return route.abort('blockedbyclient');
+    }
+    save({approval_verified_before_preparation:true});return route.fulfill({response:upstream});
+   }
+   if(kind==='preparation'){
+    const body=request.postDataJSON();
+    if(!state.initial_can_prepare||!state.approval_verified_before_preparation||Object.keys(body).length!==1||body.capability_id!==capabilityID
+     ||state.capability.preparation?.profile_id!==profile.preparation){save({invalid_preparation_binding:true});return route.abort('blockedbyclient');}
+    save({preparation_intent:true,preparation_key:request.headers()['idempotency-key'],preparation_intent_at:new Date().toISOString()});
+    const upstream=await route.fetch({maxRedirects:0,timeout:30000});if(!upstream.ok())return route.fulfill({response:upstream});
+    const receipt=await upstream.json();record('original_preparation',receipt);
+    if(receipt.capability_id!==capabilityID||receipt.workspace_id!=='workspace_alpha'||receipt.profile_id!==profile.preparation
+     ||receipt.generation_calls!==0||receipt.credits_reserved!==0||!/^prepare_[a-f0-9]{32}$/.test(receipt.id)){
+     save({invalid_preparation_binding:true});return route.abort('blockedbyclient');
+    }
+    save({preparation_id:receipt.id,preparation_acknowledged:true});return route.fulfill({response:upstream});
+   }
   }
   return route.continue();
  });
@@ -77,6 +111,9 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
   const page=await context.newPage();page.setDefaultTimeout(20000);
   page.on('response',async response=>{
    const path=new URL(response.url()).pathname,method=response.request().method();
+   if(method==='GET'&&state.preparation_id&&path==='/v1/model-preparations/'+state.preparation_id&&response.ok()){
+    try{const receipt=await response.json();record('latest_preparation',receipt);}catch{save({receipt_capture_interrupted:true});}return;
+   }
    if(method!=='POST'||!response.ok()||!['/v1/chats','/v1/video-plans','/v1/quotes','/v1/jobs'].includes(path)&&!/^\/v1\/video-plans\/[^/]+\/approve$/.test(path))return;
    try{const body=await response.json();record(path,body);if(path==='/v1/jobs'&&typeof body.id==='string')save({job_id:body.id});
     if(path==='/v1/chats'&&typeof body.id==='string')save({chat_id:body.id,project_id:body.project_id});
@@ -94,10 +131,13 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
   await page.getByLabel('Switch workspace',{exact:true}).selectOption('workspace_alpha');
   const headers={'X-Workspace-ID':'workspace_alpha'};
   const read=async(path:string)=>{const response=await page.request.get(api+path,{headers,maxRedirects:0});check(response.ok(),'Read rejected: '+path);return response.json();};
-  const feed=await read('/v1/capabilities'),cap=feed.capabilities.find((value:any)=>value.id==='video-ltx25');
-  check(cap?.available===true&&cap.route==='native-story-video'&&cap.external===false&&cap.qualified===false,'Qualified local engineering LTX capability unavailable.');
+  const feed=await read('/v1/capabilities'),published=feed.capabilities.find((value:any)=>value.id===capabilityID);
+  const cap=observe?state.capability:published;
+  check(cap&&(observe||cap.available===true||canPrepare(cap,input.parameters))&&cap.route==='native-story-video'&&cap.external===false&&cap.qualified===false,'The reviewed local engineering capability is neither available nor explicitly preparable.');
   for(const[key,value]of Object.entries({release_id:state.expected_release,runtime_image_digest:state.expected_image,checkpoint_digest:state.expected_checkpoint,adapter_digest:state.expected_adapter}))check(cap[key]===value,'Deployed pin mismatch: '+key);
-  check(cap.price_credits===225,'Unexpected video price.');save({capability:cap,price_version:feed.price_version});
+  check(cap.price_credits===225,'Unexpected video price.');
+  if(observe)save({observation_capability:published,observation_price_version:feed.price_version});
+  else save({capability:cap,price_version:feed.price_version,initial_can_prepare:canPrepare(cap,input.parameters),initial_available:cap.available===true});
   if(!observe){
    await page.getByRole('button',{name:'New chat',exact:true}).first().click();
    await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
@@ -109,9 +149,9 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
     await page.getByLabel('Video resolution',{exact:true}).selectOption(resolution);await page.getByLabel('Video aspect ratio',{exact:true}).selectOption(aspect);
     await expect(page.getByRole('region',{name:'Video dimensions',exact:true})).toContainText(`${format.width} × ${format.height}`);seen.push(resolution+' '+aspect);
    }
-   save({read_only_formats:seen});check(!counts.chat&&!counts.plan&&!counts.quote&&!counts.job,'Format inspection caused a mutation.');
+   save({read_only_formats:seen});check(!counts.chat&&!counts.plan&&!counts.quote&&!counts.job&&!counts.preparation,'Format inspection caused a mutation.');
    if(smoke){save({read_only_smoke_passed:true});return;}
-   await page.getByLabel('Video resolution',{exact:true}).selectOption('720p');await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('9:16');
+   await page.getByLabel('Video resolution',{exact:true}).selectOption(wanted.resolution);await page.getByLabel('Video aspect ratio',{exact:true}).selectOption(wanted.aspect_ratio);
    await page.getByLabel('Duration (seconds)',{exact:true}).fill('1');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
    await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue('');
    await expect(page.getByLabel('Master audio',{exact:true})).toHaveValue('');
@@ -126,12 +166,13 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
    const ready=await read('/v1/video-plans/'+state.plan_id);record('ready_plan',ready);
    check(ready.state==='ready'&&ready.proposal?.context.kind==='creative'&&ready.proposal.sources.length===0&&ready.proposal.verified_facts.length===0,'Canary must remain a fictional, source-free scene.');
    check(ready.budget.max_credits===120&&ready.budget.model_calls_used<=6&&ready.budget.charged_credits+ready.budget.reserved_credits<=120,'Planning budget exceeded.');
-   const format=formats.find((value:any)=>value.resolution==='720p'&&value.aspect_ratio==='9:16');
+   const format=formats.find((value:any)=>value.resolution===wanted.resolution&&value.aspect_ratio===wanted.aspect_ratio);
+   check(Object.entries(wanted).every(([key,value])=>format[key]===value),'The reviewed native delivery geometry differs.');
    check(Object.keys(format).every(key=>ready.output_format?.[key]===format[key]),'Frozen proposal format differs.');
-   const proposal=page.getByRole('region',{name:'Video scene proposal',exact:true});await expect(proposal).toContainText('720 × 1280');
+   const proposal=page.getByRole('region',{name:'Video scene proposal',exact:true});await expect(proposal).toContainText(`${wanted.width} × ${wanted.height}`);
    const approved=page.waitForResponse(response=>/^\/v1\/video-plans\/[^/]+\/approve$/.test(new URL(response.url()).pathname)&&response.request().method()==='POST');
-   const quoted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/quotes'&&response.request().method()==='POST');
-   const admitted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST');
+   const quoted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/quotes'&&response.request().method()==='POST',{timeout:1500000});
+   const admitted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST',{timeout:1500000});
    save({generation_intent:true,generation_intent_at:new Date().toISOString()});await proposal.getByRole('button',{name:'Approve and create',exact:true}).click();
    const approvalResponse=await approved;check(approvalResponse.ok(),'Original approval rejected. Do not repeat.');record('approved_plan',await approvalResponse.json());
    const quoteResponse=await quoted;check(quoteResponse.ok(),'Original quote rejected.');const quote=await quoteResponse.json();record('accepted_quote',quote);
@@ -165,14 +206,14 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
   record('terminal_job',job);check(job.state==='completed','Original job did not complete; retain original attempt.');
   check(state.processing_circle_observed===true,'Active circular progress was not observed.');
   check(job.charge_state==='settled'&&job.charged_credits===225&&job.released_credits===0,'225credit settlement differs.');
-  const asset=job.result?.assets?.[0];check(asset&&job.result.assets.length===1&&asset.synthetic===false&&asset.width===720&&asset.height===1280&&asset.frame_count===24&&asset.frame_rate===24&&asset.duration_ms===1000,'Exact native output metadata differs.');
-  check(asset.resolution==='720p'&&asset.aspect_ratio==='9:16'&&asset.native_width===768&&asset.native_height===1280&&asset.crop_x===24&&asset.crop_y===0&&asset.output_geometry_policy==='native-64-grid-center-crop-no-rescale','Native geometry/crop provenance differs.');
+  const asset=job.result?.assets?.[0];check(asset&&job.result.assets.length===1&&asset.synthetic===false&&asset.width===wanted.width&&asset.height===wanted.height&&asset.frame_count===24&&asset.frame_rate===24&&asset.duration_ms===1000,'Exact native output metadata differs.');
+  check(Object.entries(wanted).every(([key,value])=>asset[key]===value)&&asset.output_geometry_policy==='native-64-grid-center-crop-no-rescale','Native geometry/crop provenance differs.');
   await expect(ring).toHaveAttribute('aria-valuenow','100',{timeout:30000});
   check(await ring.locator('.video-progress-pulse').count()===0,'Completion circle still has a running pulse.');
   const video=answer.getByLabel('Generated video preview',{exact:true});
   await expect.poll(()=>video.evaluate((element:HTMLVideoElement)=>element.readyState),{timeout:30000}).toBeGreaterThanOrEqual(1);
   const dimensions=await video.evaluate((element:HTMLVideoElement)=>({width:element.videoWidth,height:element.videoHeight,duration:element.duration}));
-  check(dimensions.width===720&&dimensions.height===1280&&Math.abs(dimensions.duration-1)<.08,'Browser metadata differs.');
+  check(dimensions.width===wanted.width&&dimensions.height===wanted.height&&Math.abs(dimensions.duration-1)<.08,'Browser metadata differs.');
   await video.evaluate(async(element:HTMLVideoElement)=>{element.muted=true;element.playbackRate=1;await element.play();});
   await expect.poll(()=>video.evaluate((element:HTMLVideoElement)=>element.ended),{timeout:15000}).toBe(true);
   await answer.screenshot({path:join(dirname(statepath),'completed-circle-and-video.png')});
@@ -181,11 +222,20 @@ test('actual main LTX720 portrait binds dimensions, completes one circular progr
   const plan=await read('/v1/video-plans/'+state.plan_id),wallet=await read('/v1/billing/credits');record('settled_plan',plan);
   check(plan.budget.model_calls_used<=6&&plan.budget.charged_credits<=120&&plan.budget.reserved_credits===0,'Final planning budget differs.');
   check(wallet.held_credits===0&&state.wallet_before.available_credits-wallet.available_credits===225+plan.budget.charged_credits,'Wallet delta differs from one video plus bounded planner.');
-  check(observe?!counts.job:counts.job===1,'Exactly one original browser job POST is required.');
+  const originalCounts=observe?state.browser_mutations:counts;
+  check(['chat','turn','plan','approval','quote','job'].every(kind=>originalCounts[kind]===1),'Exactly one original chat, turn, plan, approval, quote and video POST is required.');
+  check((originalCounts.preparation??0)===(state.initial_can_prepare?1:0),'Cold preparation count differs from the published original intent.');
+  if(state.initial_can_prepare){
+   const receipt=state.receipts.latest_preparation??state.receipts.original_preparation;
+   check(state.preparation_acknowledged&&state.preparation_intent&&receipt?.id===state.preparation_id&&receipt.capability_id===capabilityID
+    &&receipt.profile_id===profile.preparation&&receipt.state==='ready'&&receipt.generation_calls===0&&receipt.credits_reserved===0,'The one original cold preparation did not become ready.');
+  }
+  check(!observe||!counts.job&&!counts.plan&&!counts.approval&&!counts.quote&&!counts.preparation,'Observation must never repeat paid or preparation POSTs.');
   check(!state.unexpected_external_request&&!state.blocked_mutation&&!state.duplicate_mutation_blocked&&!state.invalid_request_binding
    &&!state.unrecorded_intent_blocked&&!state.unexpected_source_binding&&!state.receipt_capture_interrupted
    &&!state.quote_terms_rejected&&!state.unverified_quote_admission_blocked&&!state.unexpected_chat_open
-   &&state.quote_verified_before_admission===true,'Unexpected or unverifiable request observed.');
+   &&!state.invalid_approval_binding&&!state.invalid_preparation_binding&&state.quote_verified_before_admission===true
+   &&state.approval_verified_before_preparation===true,'Unexpected or unverifiable request observed.');
   check(await page.getByRole('button',{name:'Review',exact:true}).count()===0,'Unexpected Review button.');
   save({browser_passed:true,browser_media:dimensions,manifest:asset,wallet_after:wallet,normal_speed_full_playback:true,
    'download_sha256_verified':true,'circle_completed_100':true,'canonical_decode_and_ledger_audit_pending':true,finished_at:new Date().toISOString()});

@@ -1,0 +1,5 @@
+{
+  "license": "Original engineering test prompt, dedicated to CC0-1.0. No uploaded or customer assets.",
+  "prompt": "Wide video dimension verification: a small matte green sphere rolls slowly across a plain light-gray studio floor. One continuous fictional abstract scene, static wide camera, soft even lighting, horizontal landscape composition. No people, named characters, real events, text or logos.",
+  "parameters": {"duration_seconds": 1, "resolution": "1080p", "aspect_ratio": "16:9", "width": 1920, "height": 1080, "seed": 42}
+}

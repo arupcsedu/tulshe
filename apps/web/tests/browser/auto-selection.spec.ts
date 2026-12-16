@@ -130,8 +130,8 @@ const explicitVideoTargets=[targets[3],
  {group:'video',mode:'video',output:'video',id:'video-kandinsky6-lite',profile:'kandinsky6-lite-video-v1'},
  {group:'video',mode:'video',output:'video',id:'video-wan22-performer',profile:'wan22-performer-v1'},
  {group:'video',mode:'video',output:'video',id:'video-ltx25-audio',profile:'ltx25-audio-v1'},
- {group:'video',mode:'video',output:'video',id:'video-ltx25',profile:'ltx25-story-v1'},
- {group:'video',mode:'video',output:'video',id:'video-wan22',profile:'wan22-ti2v-story-v1'},
+ {group:'video',mode:'video',output:'video',id:'video-ltx25',profile:'ltx25-formats-v2'},
+ {group:'video',mode:'video',output:'video',id:'video-wan22',profile:'wan22-ti2v-formats-v2'},
 ];
 for(const target of explicitVideoTargets)test('explicit '+target.id+' Create prepares then admits exactly once',async({page})=>{
  const api=await studio(page,target,{explicit:true}),{region,counts,unexpected}=api;

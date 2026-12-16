@@ -223,7 +223,7 @@ it('video duration selector uses advertised choices without extending older mode
 
 
 it('Auto permits only exact optional-source story profiles and retains required-source exclusions',()=>{
- for(const[id,profile,target]of[['video-ltx25','ltx25-story-v1','ltx25-story'],['video-wan22','wan22-ti2v-story-v1','wan22-ti2v']]){
+ for(const[id,profile,target]of[['video-ltx25','ltx25-formats-v2','ltx25-story'],['video-wan22','wan22-ti2v-formats-v2','wan22-ti2v']]){
   const cap={...catalog.capabilities[0],id,mode:'video',route:'native-story-video',inputs:['text','reference_image','master_audio'],outputs:['video'],supports_reference_images:true,available:false,readiness:'blocked',auto_eligible:true,
    conditioning:{target,reference_image:'optional',master_audio:'optional',performer_consent_required:false},preparation:{available:true,profile_id:profile}}as any;
   const route={mode_group:'video',task_type:'video',difficulty:'standard',capability_id:id,available:false};
