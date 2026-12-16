@@ -78,7 +78,8 @@ def main():
         config.write_text('import {defineConfig} from '+json.dumps(str(index))+';export default defineConfig('+json.dumps({
             'testDir':str(Path(__file__).parent),'testMatch':'main_canary.spec.ts','workers':1,'retries':0,'timeout':1800000,
             'reporter':[['json',{'outputFile':str(folder/'playwright-results.json')}]],'outputDir':str(folder/'playwright-output'),
-            'use':{'trace':'off','screenshot':'off','video':'off'},'projects':[{'name':'chromium','use':{'browserName':'chromium'}}]})+');\n')
+            'use':{'trace':'off','screenshot':'off','video':'off','launchOptions':{'args':['--disable-gpu']}},
+            'projects':[{'name':'chromium','use':{'browserName':'chromium'}}]})+');\n')
         env={**os.environ,'TULSHE_VIDEO_DIMENSIONS_MAIN_CANARY':'1','TULSHE_VIDEO_DIMENSIONS_CANARY_STATE':str(folder/'state.json'),
             'TULSHE_VIDEO_DIMENSIONS_OBSERVE_ONLY':'1'if args.observe_only else'0',
             'TULSHE_VIDEO_DIMENSIONS_SMOKE_ONLY':'1'if args.smoke else'0','PLAYWRIGHT_NO_COPY_PROMPT':'1'}
