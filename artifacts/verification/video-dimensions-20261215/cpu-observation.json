@@ -1,0 +1,56 @@
+{
+  "builder_installer": {
+    "command": [
+      "python",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "infra/gpu/test_story_video.py",
+      "infra/gpu/test_story_video_build.py"
+    ],
+    "exit_code": 0,
+    "observed_summary": "75 passed in 2.00s",
+    "source_commit": "2d87dcd"
+  },
+  "integrated": {
+    "command": [
+      "python",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "services/workers/media/native/test_story_video.py",
+      "services/workers/media/native/test_story_video_client.py",
+      "services/workers/media/native/test_story_wan.py",
+      "services/workers/media/native/test_story_ltx_binding.py",
+      "services/workers/media/native/test_story_video_server.py",
+      "services/workers/media/native/test_conditioned_service.py",
+      "services/api/test_story_video.py",
+      "services/api/test_model_preparation_story.py",
+      "services/api/test_video_planning_protocol.py"
+    ],
+    "decoder_runtime": "existing pinned isolated CPU decoder",
+    "exit_code": 0,
+    "observed_summary": "1000 passed, 1 warning in 12.40s",
+    "source_commit": "1012810",
+    "source_sha256": {
+      "services/api/test_model_preparation_story.py": "236e2985d1892ff781749f1348ccfcbad7a7495a3b86af7ad2f3f5363a108df3",
+      "services/api/test_story_video.py": "1ed504771a5a6e23f0ce7a747f122f948313d4b974fcb3b77da0303fbaf93cc7",
+      "services/api/test_video_planning_protocol.py": "ead64a952c7883a43434e001341e8582da8d4da0848f1d5bdfa73804b48034e6",
+      "services/workers/media/native/test_conditioned_service.py": "48fe67851d942994177b568a0e5be1f4eccc7f41e1b1073e79ed726e25a84523",
+      "services/workers/media/native/test_story_ltx_binding.py": "9592492877202385f8dcdd09833f13e7eb56eb57c992c52508e9ff119b922484",
+      "services/workers/media/native/test_story_video.py": "38b3904b1d35a06a1e2597fc7935f127b7cea335eb829bdb775535917a6577c5",
+      "services/workers/media/native/test_story_video_client.py": "5944eee3ab9a20a352e0dbcf7abd263cbc8887da8f1b5654909552997172021b",
+      "services/workers/media/native/test_story_video_server.py": "491c5a3a788e2607b5b58e0cf4b2c1269d6497bcc6172620347198c68f2e75eb",
+      "services/workers/media/native/test_story_wan.py": "569dc4121909d47a1fea21fba0cb3109402bef164b73b4d298dfee651585d043"
+    }
+  },
+  "recorded_at": "2026-12-16T01:52:54.210721+00:00",
+  "schema_version": "operator-observed-pytest-results-v1",
+  "scope": "Observed exec tool results; no retained raw pytest/JUnit file was requested for these two root runs."
+}

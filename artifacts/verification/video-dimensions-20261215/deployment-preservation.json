@@ -1,0 +1,45 @@
+{
+  "allowed_devices": [
+    0,
+    4
+  ],
+  "checks": {
+    "GPU4_compute_drained": true,
+    "all_18_managed_services_running": true,
+    "common_conditioned_closure_unchanged": true,
+    "controller_faults_clear": true,
+    "inventory_profiles_match_current_runtime": true,
+    "maintenance_markers_released": true,
+    "no_pending_runtime_purges": true,
+    "original_GPU0_process_not_restarted": true,
+    "original_story-ltx_retained_stopped": true,
+    "original_story-wan_retained_stopped": true,
+    "original_user_stash_retained": true,
+    "preflight_story-ltx_retained_stopped": true,
+    "preflight_story-wan_retained_stopped": true,
+    "registered_profile_count_preserved": true,
+    "running_profiles_restored": true,
+    "story_native_source_matches_final_images": true,
+    "unrelated_23_profile_records_unchanged": true,
+    "unrelated_port18120_same_listener": true,
+    "video-ltx25_exact_image_configured": true,
+    "video-ltx25_no_native_attempt_processing": true,
+    "video-wan22_exact_image_configured": true,
+    "video-wan22_no_native_attempt_processing": true
+  },
+  "native_source_digest": "57ec70ae21cb5c383e379822499d0b83414c173baa7a864ded6cc7b47b736223",
+  "passed": true,
+  "preserved_unrelated_profiles": 23,
+  "private_audit_sha256": "14203b69727a2bdd0b2f407ef4bf2f5583de2c7a873b079784493008c58d4d8a",
+  "registered_profiles": 25,
+  "running_profiles": {
+    "0": [
+      "research64k-bf16"
+    ],
+    "4": [
+      "story-ltx"
+    ]
+  },
+  "schema_version": "video-dimensions-deployment-preservation-v1",
+  "source_commit": "1f4c834bace697e92ded254b09b356d6ca7a478f"
+}

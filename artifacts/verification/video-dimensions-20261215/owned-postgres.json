@@ -1,0 +1,48 @@
+{
+  "baseline": "The earlier run used a preexisting planless story fixture. It recorded 34 story failures and was retained with complete cleanup. The final run uses actual durable approved-plan fixtures and passes all 97 cases.",
+  "custody_sha256": "f7b7644f25da90712bce6596b9943428c50df530b1c042f26388ffdc6ec56f25",
+  "main_database_touched": false,
+  "native_generation_authorized": false,
+  "owned_resources_removed": {
+    "container_removed": true,
+    "network_removed": true,
+    "volume_removed": true
+  },
+  "passed": true,
+  "result_sha256": "c43d13b7793bf8ad37fb69be6494b093354369c196f37b42be1817088ebb3bcb",
+  "schema_version": "tulshe-video-formats-owned-postgres-summary-v1",
+  "scope": "Nonce-owned PostgreSQL, synthetic native/model/source/moderation fixtures; no GPU or native generation qualification.",
+  "source_pins_unchanged": true,
+  "suites": {
+    "services.api.test_story_video_owned": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 48
+    },
+    "services.api.test_video_planning_budget_repair_owned": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 7
+    },
+    "services.api.test_video_planning_dependencies_owned": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 26
+    },
+    "services.api.test_video_planning_owned": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 16
+    }
+  },
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 97
+  }
+}

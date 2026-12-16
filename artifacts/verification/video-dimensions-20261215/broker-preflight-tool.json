@@ -1,0 +1,153 @@
+{
+  "broker_identity_verified_unchanged": true,
+  "broker_restarts": 0,
+  "broker_source_sha256": {
+    "services/asset_processing/broker.py": "7a66c7220fd87ab8dc9ae11dd24647901dba314ec25f86e30f2b68906f838bf1",
+    "services/asset_processing/client.py": "c2b222b328db55daa68c2c5fab44c81940c742146ba2238a2d3fde40fc6adee2",
+    "services/asset_processing/recipes.py": "793e11890f69d6dc44bd65d923b97bdc7b550ab6adab168f877b3ccc1d359c48"
+  },
+  "decoder_image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+  "decoder_source_sha256": {
+    "infra/sandbox/Dockerfile": "60bb95f427ba10e774a5295d944a978720cbd28b0bc80acd02ba1e01b11b29a2",
+    "infra/sandbox/fonts.conf": "112b4a74dcfe26f5b28010c09f63ddd4d0e4eaaa376515f6a01f3575986386b0",
+    "services/asset_processing/worker.py": "84e453fdfee5beb7d66c50fff828a1c882d40a7071d77b976f3566b77b518ca6"
+  },
+  "filter_matrix": [
+    {
+      "name": "legacy-fps-audio-trim",
+      "passed": true
+    },
+    {
+      "name": "simple-crop-audio-trim",
+      "passed": true
+    },
+    {
+      "name": "anchor-crop-audio-trim",
+      "passed": true
+    },
+    {
+      "name": "anchor-crop-simple-audio",
+      "passed": true
+    }
+  ],
+  "filter_matrix_passed": 4,
+  "formats": [
+    {
+      "audio_sample_rate": 48000,
+      "format": {
+        "aspect_ratio": "16:9",
+        "crop_x": 20,
+        "crop_y": 16,
+        "height": 480,
+        "native_height": 512,
+        "native_width": 896,
+        "resolution": "480p",
+        "width": 854
+      },
+      "frame_count": 24,
+      "frame_rate": 24,
+      "full_decode": true,
+      "passed": true
+    },
+    {
+      "audio_sample_rate": 48000,
+      "format": {
+        "aspect_ratio": "9:16",
+        "crop_x": 16,
+        "crop_y": 20,
+        "height": 854,
+        "native_height": 896,
+        "native_width": 512,
+        "resolution": "480p",
+        "width": 480
+      },
+      "frame_count": 24,
+      "frame_rate": 24,
+      "full_decode": true,
+      "passed": true
+    },
+    {
+      "audio_sample_rate": 48000,
+      "format": {
+        "aspect_ratio": "16:9",
+        "crop_x": 0,
+        "crop_y": 24,
+        "height": 720,
+        "native_height": 768,
+        "native_width": 1280,
+        "resolution": "720p",
+        "width": 1280
+      },
+      "frame_count": 24,
+      "frame_rate": 24,
+      "full_decode": true,
+      "passed": true
+    },
+    {
+      "audio_sample_rate": 48000,
+      "format": {
+        "aspect_ratio": "9:16",
+        "crop_x": 24,
+        "crop_y": 0,
+        "height": 1280,
+        "native_height": 1280,
+        "native_width": 768,
+        "resolution": "720p",
+        "width": 720
+      },
+      "frame_count": 24,
+      "frame_rate": 24,
+      "full_decode": true,
+      "passed": true
+    },
+    {
+      "audio_sample_rate": 48000,
+      "format": {
+        "aspect_ratio": "16:9",
+        "crop_x": 0,
+        "crop_y": 4,
+        "height": 1080,
+        "native_height": 1088,
+        "native_width": 1920,
+        "resolution": "1080p",
+        "width": 1920
+      },
+      "frame_count": 24,
+      "frame_rate": 24,
+      "full_decode": true,
+      "passed": true
+    },
+    {
+      "audio_sample_rate": 48000,
+      "format": {
+        "aspect_ratio": "9:16",
+        "crop_x": 4,
+        "crop_y": 0,
+        "height": 1920,
+        "native_height": 1920,
+        "native_width": 1088,
+        "resolution": "1080p",
+        "width": 1080
+      },
+      "frame_count": 24,
+      "frame_rate": 24,
+      "full_decode": true,
+      "passed": true
+    }
+  ],
+  "formats_passed": 6,
+  "gpu_calls": false,
+  "native_generation_calls": 0,
+  "owner_proof_sha256": "d6d18f54395053d5c079a6f339071eb9acb87bdc7ac365559afb717b3e278b59",
+  "passed": true,
+  "result_sha256": "0dddef0843200522ed6459e584c29fb648b5bf6bc3a73e2d09b624c99c7cdf36",
+  "schema_version": "video-dimensions-broker-preflight-tool-v1",
+  "scope": "Synthetic input-bearing CPU broker controls; not native generation.",
+  "source_commit": "b1f431ef500445ddb01bc8150f8869b46d241d3f",
+  "tool_sha256": "4b81027e6c55be2e91024eaf404516dcdd214335d5f920335f3218ba515acaf7",
+  "unit_tests": {
+    "evidence_kind": "Coordinator-reported test result",
+    "passed": 16,
+    "test_source_sha256": "38a355728b3f21176c5413a8e0106672f17a2f1b5fb0b5396093bd817ee46acb"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "images": {
+    "video-ltx25": {
+      "base_image_id": "sha256:9cd4f8e6b28cf34fcdfb86b0717ae2335ad057654483fac60d5fb6c9673be906",
+      "capability_id": "video-ltx25",
+      "checkpoint_digest": "81a7ebaa2d8ad4c09b8dd705fa82e65252591ddd931414a79efba471b1c486b4",
+      "cpu_package_ready": true,
+      "image_id": "sha256:10d9a027c8fccebd16b482d96c5507b87fe768fb0721368b87191ef683dc2e05",
+      "proof_sha256": {
+        "cpu-app-source-check.log": "3a3b06d52131aefbe3d5b0c78fbcdf3f7e699cddeec45e5d07852c0ddf1766bc",
+        "cpu-package-check.log": "56b5d9cbb078aba5a224f2a09d5e81ad9968662c250af317fca81ae865c18106",
+        "cpu-source-weight-gate.log": "e3471c952583c31c19ba121bc9257365088582649bdf079dd38de591e0628c38",
+        "image-readiness.json": "68e8d32e234ee0436a7e876067c6c1990818e0a2bfe1fa4856cf10ff54927209"
+      },
+      "schema_version": "story-video-image-readiness-v1",
+      "source_digest": "57ec70ae21cb5c383e379822499d0b83414c173baa7a864ded6cc7b47b736223",
+      "upstream_git": "f0f2f8607189c78a72420b2b63cb1975b5eca179"
+    },
+    "video-wan22": {
+      "base_image_id": "sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff",
+      "capability_id": "video-wan22",
+      "checkpoint_digest": "7532035cdff6427ac058cfa185fdc00ddb7191bfa684c2b2199f9ba53160e6a7",
+      "cpu_package_ready": true,
+      "image_id": "sha256:749cf72481c820c5d8e8bac3a0c74a9f85ef94bc720dfac29464c6b3b8625896",
+      "proof_sha256": {
+        "cpu-app-source-check.log": "3a3b06d52131aefbe3d5b0c78fbcdf3f7e699cddeec45e5d07852c0ddf1766bc",
+        "cpu-package-check.log": "8320b494509b84066344d5106276dc6d4fd4879497b56e908f11fc2a16fbf86c",
+        "cpu-source-weight-gate.log": "e3471c952583c31c19ba121bc9257365088582649bdf079dd38de591e0628c38",
+        "image-readiness.json": "c68814ada836c0f6e1e0b5aa62008521fd228501d5e3990fe0f323c3b7d7148c"
+      },
+      "schema_version": "story-video-image-readiness-v1",
+      "source_digest": "57ec70ae21cb5c383e379822499d0b83414c173baa7a864ded6cc7b47b736223",
+      "upstream_git": "1ea34ff48f87168174e12956e200b1d908b1c5ff"
+    }
+  },
+  "schema_version": "video-dimensions-final-image-readiness-v1",
+  "scope": "Final corrected story-only transfer images; CPU import, source closure and full checkpoint hashing gates. No native inference claim.",
+  "source_commit": "1012810e9660b3c1fe58733b1231da0d81c76f0c",
+  "status": "cpu_ready"
+}

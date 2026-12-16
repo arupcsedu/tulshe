@@ -1,0 +1,204 @@
+{
+  "bounded_recovery_authority": {
+    "automatic_inference_retries": 0,
+    "duration_seconds": 1,
+    "manual_replacement_attempts": 1,
+    "native_total_post_ceiling": 13,
+    "new_native_generation_posts": 12,
+    "previous_failed_native_posts": 1,
+    "source_digest": "57ec70ae21cb5c383e379822499d0b83414c173baa7a864ded6cc7b47b736223"
+  },
+  "diagnosis": {
+    "broker_process_predated_current_recipe_definitions": true,
+    "broker_ready": true,
+    "broker_restart_native_generation_calls": 0,
+    "broker_source_sha256": {
+      "services/asset_processing/broker.py": "7a66c7220fd87ab8dc9ae11dd24647901dba314ec25f86e30f2b68906f838bf1",
+      "services/asset_processing/client.py": "c2b222b328db55daa68c2c5fab44c81940c742146ba2238a2d3fde40fc6adee2",
+      "services/asset_processing/recipes.py": "793e11890f69d6dc44bd65d923b97bdc7b550ab6adab168f877b3ccc1d359c48"
+    },
+    "controlled_broker_restart": true,
+    "credential_identity_preserved": true,
+    "host_codec_success_did_not_prove_actual_broker_readiness": true,
+    "native_source_digest_unchanged": "57ec70ae21cb5c383e379822499d0b83414c173baa7a864ded6cc7b47b736223",
+    "old_broker_anchor_controls_rejected": 2,
+    "operator_observed_stale_broker_process": true,
+    "ownership_receipt_sha256": "21c8f3308c97b294721801affe49de4cf10a5cd63fd1d1aa9f259ed6066c42a0",
+    "refreshed_process_owner_verified": true
+  },
+  "first_actual_native_attempt": {
+    "application_credit_charge": 0,
+    "aspect_ratio": "16:9",
+    "capability_id": "video-ltx25",
+    "charge_scope": "Operator-confirmed private native canary; no main application quote or admission. GPU execution still occurred.",
+    "code": "OUTPUT_DECODE",
+    "duration_seconds": 1,
+    "elapsed_seconds": 366.498,
+    "main_application_admission_created": false,
+    "native_gpu_execution_occurred": true,
+    "original_attempt_retained": true,
+    "receipt_sha256": "ddedc50f96bb9cf924cd68f2fe9801fd3d9860491e14f35113baa9aa1d67c1e1",
+    "resolution": "480p",
+    "state": "failed"
+  },
+  "main_web_generation_completion": "completed",
+  "native_matrix_completion": "completed",
+  "post_refresh_cpu_controls": {
+    "decoder_readiness": {
+      "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+      "mode": "broker",
+      "policy": "decode-cell-v1",
+      "ready": true
+    },
+    "filter_cases_passed": 4,
+    "filter_matrix": [
+      {
+        "name": "legacy-fps-audio-trim",
+        "passed": true
+      },
+      {
+        "name": "simple-crop-audio-trim",
+        "passed": true
+      },
+      {
+        "name": "anchor-crop-audio-trim",
+        "passed": true
+      },
+      {
+        "name": "anchor-crop-simple-audio",
+        "passed": true
+      }
+    ],
+    "format_cases_passed": 6,
+    "formats": [
+      {
+        "aspect_ratio": "16:9",
+        "audio_duration": "1.000000",
+        "audio_sample_rate": "48000",
+        "final_frames": 24,
+        "final_geometry": [
+          854,
+          480
+        ],
+        "native_frames": 25,
+        "native_geometry": [
+          896,
+          512
+        ],
+        "passed": true,
+        "resolution": "480p",
+        "video_duration": "1.000000"
+      },
+      {
+        "aspect_ratio": "9:16",
+        "audio_duration": "1.000000",
+        "audio_sample_rate": "48000",
+        "final_frames": 24,
+        "final_geometry": [
+          480,
+          854
+        ],
+        "native_frames": 25,
+        "native_geometry": [
+          512,
+          896
+        ],
+        "passed": true,
+        "resolution": "480p",
+        "video_duration": "1.000000"
+      },
+      {
+        "aspect_ratio": "16:9",
+        "audio_duration": "1.000000",
+        "audio_sample_rate": "48000",
+        "final_frames": 24,
+        "final_geometry": [
+          1280,
+          720
+        ],
+        "native_frames": 25,
+        "native_geometry": [
+          1280,
+          768
+        ],
+        "passed": true,
+        "resolution": "720p",
+        "video_duration": "1.000000"
+      },
+      {
+        "aspect_ratio": "9:16",
+        "audio_duration": "1.000000",
+        "audio_sample_rate": "48000",
+        "final_frames": 24,
+        "final_geometry": [
+          720,
+          1280
+        ],
+        "native_frames": 25,
+        "native_geometry": [
+          768,
+          1280
+        ],
+        "passed": true,
+        "resolution": "720p",
+        "video_duration": "1.000000"
+      },
+      {
+        "aspect_ratio": "16:9",
+        "audio_duration": "1.000000",
+        "audio_sample_rate": "48000",
+        "final_frames": 24,
+        "final_geometry": [
+          1920,
+          1080
+        ],
+        "native_frames": 25,
+        "native_geometry": [
+          1920,
+          1088
+        ],
+        "passed": true,
+        "resolution": "1080p",
+        "video_duration": "1.000000"
+      },
+      {
+        "aspect_ratio": "9:16",
+        "audio_duration": "1.000000",
+        "audio_sample_rate": "48000",
+        "final_frames": 24,
+        "final_geometry": [
+          1080,
+          1920
+        ],
+        "native_frames": 25,
+        "native_geometry": [
+          1088,
+          1920
+        ],
+        "passed": true,
+        "resolution": "1080p",
+        "video_duration": "1.000000"
+      }
+    ],
+    "gpu_calls": false,
+    "initial_harness_failure": "The retained initial result.json used pure lavfi with no upload; broker intentionally requires an input. Final controls create synthetic inputs in the host CPU cell, then exercise exact native postprocessing through the broker.",
+    "input_bearing_result_sha256": "9e797d52c27f0e03a798ddcd1ca81f1b57a57028cbc1ded218ebffa59b77b908",
+    "native_generation_calls": 0,
+    "native_inference_authorized": false,
+    "no_remaining_decode_containers": true,
+    "passed": true,
+    "scope": "CPU synthetic H264/AAC control clips only; no native model inference or GPU calls.",
+    "source_edits": false,
+    "summary_sha256": "fe03bff2b1bff536d0bba41b3f5943470547808559fe03b589256594585f5c46"
+  },
+  "proof_provenance": {
+    "authorized_input_bearing_summary_relative_path": "debug-decode/post-refresh/input-bearing-controls/summary.json",
+    "authorized_input_bearing_summary_sha256": "acf5a2fa317a17f70e4c36ddabcd62494e3d2af8ee7d2c3dd33e96524f318e04",
+    "authorized_summary_hash_matches_intent": true,
+    "enriched_outer_summary_is_separate_from_authorized_snapshot": true,
+    "enriched_outer_summary_sha256": "fe03bff2b1bff536d0bba41b3f5943470547808559fe03b589256594585f5c46",
+    "explanation": "Recovery used the unchanged input-bearing summary. The separate outer summary was later enriched with broker ownership metadata."
+  },
+  "schema_version": "video-dimensions-broker-recovery-v1",
+  "status": "cpu_broker_controls_and_native_recovery_completed"
+}

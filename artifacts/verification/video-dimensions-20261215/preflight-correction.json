@@ -1,0 +1,31 @@
+{
+  "corrected_source_commit": "1012810e9660b3c1fe58733b1231da0d81c76f0c",
+  "correction": {
+    "completed_native_generations_claimed": 0,
+    "exact_authenticated_loopback_health_gate_added": true,
+    "fix_scope": "StoryVideoStore and create_story_app; common conditioned server and protocol unchanged.",
+    "generation_retries_authorized": 0,
+    "initial_get_preceded_owned_loopback_proxy_binding": true,
+    "shared_store_20_mib_output_limit_discovered_before_native_generation": true,
+    "source_asset_limit_bytes": 20971520,
+    "story_output_limit_bytes": 67108864
+  },
+  "initial_source_commit": "2d87dcd7946f11717929ebd44b1dce17a03f13dd",
+  "original_preflight": {
+    "generation_posts_before_recovery": 0,
+    "gpu4_drained": true,
+    "health_matches": true,
+    "native_receipt_http_status": 404,
+    "reason": "Initial loopback proxy preflight connection refused before native POST",
+    "request_directory_absent": true,
+    "retained_fault_sha256": "b3b28d6c49283c9d604209b3a3789ce0d21cb3cb3b07d2a9c559b15cf5ca3225"
+  },
+  "pre_native_ledger": {
+    "aggregate_counts_unchanged": true,
+    "financial_account_records_published": false,
+    "generation_posts_before_observation": 0,
+    "observation_sha256": "142a333e09b36376048b11d22532d1786a150652a6a4c03a5ad02f3f40136dc0"
+  },
+  "schema_version": "video-dimensions-preflight-correction-v1",
+  "scope": "GET-only preflight reconciliation and CPU transfer correction, not a native generation result."
+}

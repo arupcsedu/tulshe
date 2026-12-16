@@ -1,0 +1,83 @@
+{
+  "authorized_gpu_devices": [
+    0,
+    4
+  ],
+  "cpu_and_build": {
+    "actual_broker_filter_controls": 4,
+    "actual_broker_synthetic_av_format_controls": 6,
+    "contracts": {
+      "canonical_fixtures": 14,
+      "passed": true,
+      "schemas": 160,
+      "shared_snapshots": 157
+    },
+    "decoder_preflight_tool_filters": 4,
+    "decoder_preflight_tool_formats": 6,
+    "decoder_preflight_tool_unit_tests_reported": 16,
+    "final_corrected_images_cpu_ready": 2,
+    "installer_builder_tests": 75,
+    "integrated_cpu_tests": 1000,
+    "intercepted_browser_tests": 130,
+    "owned_postgres_tests": 97,
+    "production_web_build": true,
+    "proxy_controller_cpu_tests_reported": 179,
+    "synthetic_codec_formats": 6,
+    "typescript": true,
+    "web_unit_tests": 1170
+  },
+  "evidence_files": [
+    "cpu-observation.json",
+    "owned-postgres.json",
+    "web-checks.json",
+    "codec-geometry.json",
+    "closure-preservation.json",
+    "image-readiness.json",
+    "preflight-correction.json",
+    "broker-recovery.json",
+    "native-canaries.json",
+    "main-web.json",
+    "deployment-preservation.json",
+    "broker-preflight-tool.json",
+    "proxy-readiness.json",
+    "native-input.json"
+  ],
+  "main_web_canary": {
+    "actual_combined_credits": 570,
+    "canonical_decode_and_ledger_audit": "passed",
+    "completed_verified_jobs": 2,
+    "evidence": "main-web.json",
+    "maximum_combined_credits": 690,
+    "status": "completed"
+  },
+  "native_matrix": {
+    "automatic_inference_retries": 0,
+    "completed_verified_native_attempts": 12,
+    "evidence": "native-canaries.json",
+    "failed_native_attempts": 1,
+    "manual_replacement_attempts": 1,
+    "native_total_posts": 13,
+    "status": "completed",
+    "successful_format_cases": 12
+  },
+  "privacy": "Public summaries omit runtime configuration, credentials and token locations, customer and attempt identifiers, raw plans, private endpoints and uploaded assets.",
+  "report_timezone": "America/New_York",
+  "reported_on_local_date": "2026-12-15",
+  "schema_version": "tulshe-video-dimensions-verification-v1",
+  "source_commits": {
+    "1012810": "1012810e9660b3c1fe58733b1231da0d81c76f0c",
+    "1f4c834": "1f4c834bace697e92ded254b09b356d6ca7a478f",
+    "2d87dcd": "2d87dcd7946f11717929ebd44b1dce17a03f13dd",
+    "2f522fb": "2f522fb3b1d32b18beeb920c549ecf5feffa7739",
+    "4072e28": "4072e280d17b7455963d5563b80c5acf8ba8da9a",
+    "a23fb33": "a23fb337dd88db2f1376099eaeaa9e484153371b",
+    "b1f431e": "b1f431ef500445ddb01bc8150f8869b46d241d3f",
+    "final_verified": "1f4c834bace697e92ded254b09b356d6ca7a478f"
+  },
+  "status": "native_format_and_main_web_verification_passed",
+  "unqualified_scopes": [
+    "Long-duration native generation at every format",
+    "Independent perceptual quality and face identity fidelity",
+    "Production performance and economic qualification"
+  ]
+}

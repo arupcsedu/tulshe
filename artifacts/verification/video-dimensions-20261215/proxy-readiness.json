@@ -1,0 +1,37 @@
+{
+  "actual_guarded_LTX_profile_restoration_passed": true,
+  "actual_web_cold_WAN_preparation_ready": true,
+  "cpu_tests": {
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "infra/gpu/test_proxy_readiness.py",
+      "infra/gpu/test_two_a100.py",
+      "infra/gpu/test_two_a100_cache.py"
+    ],
+    "evidence_kind": "Agent-observed test results with current source hashes",
+    "observed_footer": "179 passed in 4.25s",
+    "private_observation_sha256": "2a2d99493896e3cbb4b876d7267b027a296f780e9d9b291c91b54d8746b1d0a5",
+    "raw_log_retained": false,
+    "reported_passed": 179,
+    "source_sha256": {
+      "infra/gpu/test_proxy_readiness.py": "d9315396480c5a9843c605ccb8989b66385ccacc1d8fdb824a98f90670653371",
+      "infra/gpu/test_two_a100.py": "aeec39ef57c00413dde092af1009c74047233305fa54fc76403f6b260ad58579",
+      "infra/gpu/test_two_a100_cache.py": "962e11b7b95d14518609ce812b7628af0ee6eff47589d011542f3845d36065ec",
+      "infra/gpu/two_a100.py": "1e94602ce2ed79113eff2b848742a47af97d940e7013933cf2aa224dde0a4431"
+    }
+  },
+  "forwarded_health": {
+    "authenticated": true,
+    "failed_starts_use_existing_owned_cleanup": true,
+    "follow_redirects": false,
+    "native_image_must_match": true,
+    "readiness_deadline_seconds": 15,
+    "text_models_must_be_nonempty": true
+  },
+  "schema_version": "video-dimensions-proxy-readiness-verification-v1",
+  "scope": "Owned loopback proxy readiness; allocation, drain and identity guards remain unchanged.",
+  "source_commit": "1f4c834bace697e92ded254b09b356d6ca7a478f"
+}

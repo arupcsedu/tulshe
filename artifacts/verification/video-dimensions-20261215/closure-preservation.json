@@ -1,0 +1,11 @@
+{
+  "baseline_commit": "2d87dcd7946f11717929ebd44b1dce17a03f13dd",
+  "common_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+  "common_adapter_unchanged": true,
+  "conditioned_server_byte_exact": true,
+  "expected_common_adapter_digest": "366a2a94a91029b309793e1fc5432e6b9984c7ef82887a606fdacbd620a0d08c",
+  "expected_legacy_ltx_source_digest": "b877f2e9a75de9ebd9c03ad2b668b6461ccc66036172d38ca42e77e096cacbb3",
+  "legacy_ltx_closure_unchanged": true,
+  "legacy_ltx_source_digest": "b877f2e9a75de9ebd9c03ad2b668b6461ccc66036172d38ca42e77e096cacbb3",
+  "test_conditioned_service_byte_exact": true
+}

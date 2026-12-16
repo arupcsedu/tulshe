@@ -1,0 +1,95 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "format": {
+        "aspect_ratio": "16:9",
+        "crop_x": 20,
+        "crop_y": 16,
+        "height": 480,
+        "native_height": 512,
+        "native_width": 896,
+        "resolution": "480p",
+        "width": 854
+      },
+      "frames": 24,
+      "full_decode": true,
+      "scope": "Synthetic codec crop, not native model generation"
+    },
+    {
+      "format": {
+        "aspect_ratio": "9:16",
+        "crop_x": 16,
+        "crop_y": 20,
+        "height": 854,
+        "native_height": 896,
+        "native_width": 512,
+        "resolution": "480p",
+        "width": 480
+      },
+      "frames": 24,
+      "full_decode": true,
+      "scope": "Synthetic codec crop, not native model generation"
+    },
+    {
+      "format": {
+        "aspect_ratio": "16:9",
+        "crop_x": 0,
+        "crop_y": 24,
+        "height": 720,
+        "native_height": 768,
+        "native_width": 1280,
+        "resolution": "720p",
+        "width": 1280
+      },
+      "frames": 24,
+      "full_decode": true,
+      "scope": "Synthetic codec crop, not native model generation"
+    },
+    {
+      "format": {
+        "aspect_ratio": "9:16",
+        "crop_x": 24,
+        "crop_y": 0,
+        "height": 1280,
+        "native_height": 1280,
+        "native_width": 768,
+        "resolution": "720p",
+        "width": 720
+      },
+      "frames": 24,
+      "full_decode": true,
+      "scope": "Synthetic codec crop, not native model generation"
+    },
+    {
+      "format": {
+        "aspect_ratio": "16:9",
+        "crop_x": 0,
+        "crop_y": 4,
+        "height": 1080,
+        "native_height": 1088,
+        "native_width": 1920,
+        "resolution": "1080p",
+        "width": 1920
+      },
+      "frames": 24,
+      "full_decode": true,
+      "scope": "Synthetic codec crop, not native model generation"
+    },
+    {
+      "format": {
+        "aspect_ratio": "9:16",
+        "crop_x": 4,
+        "crop_y": 0,
+        "height": 1920,
+        "native_height": 1920,
+        "native_width": 1088,
+        "resolution": "1080p",
+        "width": 1080
+      },
+      "frames": 24,
+      "full_decode": true,
+      "scope": "Synthetic codec crop, not native model generation"
+    }
+  ]
+}

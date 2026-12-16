@@ -1,0 +1,100 @@
+{
+  "baseline": {
+    "intercepted_browser_tests_passed": 58,
+    "source_commit": "2d87dcd7946f11717929ebd44b1dce17a03f13dd",
+    "unit_tests_passed": 1168
+  },
+  "canary_source_validation": {
+    "authoritative_paid_intent_scan_under_global_lock": true,
+    "canary_executed_by_ui_agent": false,
+    "final_read_only_review_passed": true,
+    "main_api_or_native_calls_by_ui_agent": 0,
+    "max_combined_credits": 690,
+    "max_credits_per_capability": 345,
+    "max_video_jobs": 2,
+    "playwright_discovery_passed": true,
+    "python_compile_passed": true,
+    "registered_tests": 1,
+    "separate_capability_runs": [
+      "video-ltx25",
+      "video-wan22"
+    ]
+  },
+  "intercepted_browser": {
+    "checks": [
+      "All six published format pairs through proposal, quote and exactly one fake job",
+      "Aspect edit invalidates old proposal",
+      "Mismatched frozen format cannot be approved",
+      "Format edit clears preview and crop approval",
+      "390px mobile controls",
+      "Existing chat, activity, source and recovery checks",
+      "Current v2 cold-preparation profile mapping",
+      "Reject stale v1 preparation identities",
+      "Separate LTX and WAN gated web canary paths"
+    ],
+    "suites": [
+      {
+        "config": "tests/auto-selection.config.ts",
+        "duration_seconds": 45.0,
+        "passed": 54
+      },
+      {
+        "config": "tests/video-grounded-planning.config.ts",
+        "duration_seconds": 60.0,
+        "passed": 18
+      },
+      {
+        "config": "tests/chat.config.ts",
+        "duration_seconds": 55.6,
+        "passed": 58
+      }
+    ],
+    "tests_failed": 0,
+    "tests_passed": 130
+  },
+  "production_build": {
+    "command": "cd apps/web && npm run build",
+    "exit_code": 0,
+    "typescript_passed": true,
+    "vite_passed": true
+  },
+  "provenance": {
+    "private_summary_sha256": "89f46adbb5c1da5e44663b6c8f3fd45d1ed553c18ac74acc154372bf9b628072",
+    "recorded_source_hashes_match_committed_files": true,
+    "verification_record_preceded_commit": true
+  },
+  "schema_version": "video-dimensions-web-checks-v2",
+  "scope": "Frontend unit/build and intercepted browser checks only; no native inference or main API calls.",
+  "source_commit": "4072e280d17b7455963d5563b80c5acf8ba8da9a",
+  "source_sha256": {
+    "apps/web/src/App.tsx": "be3617ee661524ef74aad4e52e830b1409915329d733158169b19eb1dbf684ab",
+    "apps/web/src/VideoFormatControl.css": "a4328155cca844fd639bc9f2b6a5b9e1b09a706b0572c505a091c4b3a1de6d09",
+    "apps/web/src/VideoFormatControl.tsx": "eeaf4402cdcc4504c22637af5addae91f5819676f02357da4e7f4b24ccc0f880",
+    "apps/web/src/VideoPlanningProposal.tsx": "831a5d8ac6f989b922b6343be6e0d56df1781bf9e4b48edf856ae1346c1950e0",
+    "apps/web/src/VideoReferenceQuality.tsx": "b2a5897944a3e764cc2ae9962077d10244349badc853786ba54a8e63f31de912",
+    "apps/web/src/composer.ts": "27f59f867da74ab20371eb593d326a95a2982da6b722cd136cc1ce9bd7945264",
+    "apps/web/src/modelPreparation.ts": "87261a59b7e0bf9b30112feb2cb580c3c30205de36b309962d673e7970db3749",
+    "apps/web/src/useVideoPromptPlan.ts": "f82434a5c13c4f195a77160f3981b3e4687f076659234a2ccf1e05ecd9acce66",
+    "apps/web/src/videoFormats.ts": "1dcc4230169283c18b6b7f99bc55b0e73568a29c01715cec0fa43c4219e279ef",
+    "apps/web/src/videoPlanning.ts": "b27fe73b2b4fee831714e607f5b04a484ea991c3f9b2c0b7d705d5b36b7f8398",
+    "apps/web/src/videoReferenceQuality.ts": "ca35b9977e7dce6fe2b43b6102b4ddc2011721ece77635fb4c1b616865a75bb9",
+    "apps/web/tests/browser/auto-selection.spec.ts": "ba104cf0747905a13ff944069979eb91d60829651d821540503f694fd9e05749",
+    "apps/web/tests/browser/chat-app.spec.ts": "ae03f39dcd7494cb1e212ce0f40b0b21a649d70c6172ef9ea000affd8ed3613e",
+    "apps/web/tests/browser/video-grounded-planning.spec.ts": "1b821e3ae9a86b9def34b9ad6ebea7159fc8f1515eb47ac51eeb8263ffdcb536",
+    "apps/web/tests/composer.test.ts": "51e9a57a5d767e143823f5fe36cb73491940d8d241afdc8217d46536e8d925f0",
+    "apps/web/tests/modelPreparation.test.ts": "85fb7c81be7251b0a78f89a949cc7d3cc821a3ac0583a81e5a46a2828bdfa273",
+    "apps/web/tests/videoFormats.test.ts": "b212b649188a0d943a297c0e4fa748ba198691c29236bdc4791c8989c81c3a82",
+    "apps/web/tests/videoFormatsFixture.ts": "10313b35aaeec44511fc929627d2f6bdea850473a4c61f4ddd1ee09149b20640",
+    "tests/verification/video_dimensions/README.md": "cb75a00b81511a5da37a610f9bbed6bb55f6551999668305fa4e59e99ddcfd44",
+    "tests/verification/video_dimensions/input-wan.json": "d003f79f7daf455d470f97032d141ab2d926630041daef4e046282147ce58df0",
+    "tests/verification/video_dimensions/input.json": "1d7ec65d050f06f388309d67f05ccd9d9ccfacd13d3d50612f668494681e93bf",
+    "tests/verification/video_dimensions/main_canary.py": "de3a24152b92343d9f4862d2f1930ab3155a1f19c81008b78a0ab684d0623f89",
+    "tests/verification/video_dimensions/main_canary.spec.ts": "f2d807ef45b67f69c8a9012fb39c14854157bd0f91a578a031ef0ec82c1cfb0d"
+  },
+  "web_unit": {
+    "command": "cd apps/web && npm test -- --reporter=dot",
+    "exit_code": 0,
+    "files_passed": 47,
+    "tests_passed": 1170
+  }
+}
