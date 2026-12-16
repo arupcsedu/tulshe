@@ -150,7 +150,12 @@ test('actual main selected native format binds dimensions, completes one circula
     await expect(page.getByRole('region',{name:'Video dimensions',exact:true})).toContainText(`${format.width} × ${format.height}`);seen.push(resolution+' '+aspect);
    }
    save({read_only_formats:seen});check(!counts.chat&&!counts.plan&&!counts.quote&&!counts.job&&!counts.preparation,'Format inspection caused a mutation.');
-   if(smoke){save({read_only_smoke_passed:true});return;}
+   if(smoke){
+    check(!state.unexpected_external_request&&!state.blocked_mutation&&!state.duplicate_mutation_blocked
+     &&!state.unrecorded_intent_blocked&&!state.invalid_request_binding&&!state.unexpected_source_binding
+     &&!state.receipt_capture_interrupted&&!state.unexpected_chat_open,'Read-only control inspection attempted an unexpected request.');
+    save({read_only_smoke_passed:true});return;
+   }
    await page.getByLabel('Video resolution',{exact:true}).selectOption(wanted.resolution);await page.getByLabel('Video aspect ratio',{exact:true}).selectOption(wanted.aspect_ratio);
    await page.getByLabel('Duration (seconds)',{exact:true}).fill('1');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
    await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue('');
