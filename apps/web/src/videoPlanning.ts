@@ -1,4 +1,5 @@
 import {sha256UTF8} from './registeredJSON';
+import {parseVideoOutputFormat,type VideoOutputFormat} from './videoFormats';
 import {videoPromptSuggestionError} from './videoPromptGuidance';
 
 export type VideoPlanningContext={kind:'factual'|'creative';entities:string[];research_queries:string[];user_constraints:string[];explicit_alternate_history:boolean;uncertainties:string[]};
@@ -15,7 +16,7 @@ export type GroundedVideoProposal={
 export type VideoPlanState='queued'|'resolving'|'researching'|'planning'|'critiquing'|'repairing'|'ready'|'blocked'|'failed'|'uncertain'|'approved'|'expired'|'cancelled';
 export type VideoPlanningCritic={verdict:'pass'|'revise'|'block';issues:{code:string;message:string;scene_index?:number}[];checked_fact_ids:string[]};
 export type VideoPlan={
- schema_version:'video-plan-v1';id:string;workspace_id:string;project_id:string|null;capability_id:string;duration_seconds:number;
+ schema_version:'video-plan-v1';id:string;workspace_id:string;project_id:string|null;capability_id:string;duration_seconds:number;output_format?:VideoOutputFormat;
  original_prompt:string;draft_sha256:string;created_at:string;expires_at:string;state:VideoPlanState;
  proposal:GroundedVideoProposal|null;critic:VideoPlanningCritic|null;
  stages:{id:string;agent:string;label:string;status:'pending'|'running'|'completed'|'failed'|'blocked';summary:string}[];
@@ -104,6 +105,8 @@ export function parseVideoPlan(value:unknown):VideoPlan|null{
  if(!record(value)||!has(value,keys)||value.schema_version!=='video-plan-v1'||!id(value.id)||!id(value.workspace_id)||!(value.project_id===null||id(value.project_id))||!id(value.capability_id)||
   !integer(value.duration_seconds,1,30)||!text(value.original_prompt,1,32000)||!hash(value.draft_sha256)||!timestamp(value.created_at)||!timestamp(value.expires_at)||Date.parse(value.created_at)>=Date.parse(value.expires_at)||
   !states.includes(value.state as VideoPlanState)||value.quality_qualified!==false)return null;
+ const outputFormat=value.output_format===undefined?undefined:parseVideoOutputFormat(value.output_format);
+ if(value.output_format!==undefined&&!outputFormat)return null;
  const proposal=value.proposal===null?null:parseGroundedVideoProposal(value.proposal);
  if(value.proposal!==null&&!proposal||proposal&&(proposal.original_prompt!==value.original_prompt||proposal.scenes.reduce((n,s)=>n+s.duration_seconds,0)!==value.duration_seconds))return null;
  const b=value.budget;
@@ -138,7 +141,16 @@ export function parseVideoPlan(value:unknown):VideoPlan|null{
  if(value.state==='approved'?!completeBindings:anyBindings&&!(value.state==='expired'&&completeBindings))return null;
  if(['ready','approved'].includes(String(value.state))&&(!proposal||proposal.unresolved_questions.length>0||critic?.verdict!=='pass'||critic.issues.length>0||error!==null||proposal.context.kind==='factual'&&(!proposal.verified_facts.length||!proposal.sources.length)))return null;
  return {schema_version:'video-plan-v1',id:value.id,workspace_id:value.workspace_id,project_id:value.project_id,capability_id:value.capability_id,duration_seconds:value.duration_seconds,original_prompt:value.original_prompt,draft_sha256:value.draft_sha256,created_at:value.created_at,expires_at:value.expires_at,state:value.state as VideoPlanState,
-  proposal,critic,stages,budget:{max_model_calls:6,model_calls_used:b.model_calls_used,max_credits:120,charged_credits:b.charged_credits,reserved_credits:b.reserved_credits,source_pages_limit:3},error,approved_prompt:value.approved_prompt,approval_id:value.approval_id,approved_at:value.approved_at,quality_qualified:false};
+  ...(outputFormat?{output_format:outputFormat}:{}),proposal,critic,stages,budget:{max_model_calls:6,model_calls_used:b.model_calls_used,max_credits:120,charged_credits:b.charged_credits,reserved_credits:b.reserved_credits,source_pages_limit:3},error,approved_prompt:value.approved_prompt,approval_id:value.approval_id,approved_at:value.approved_at,quality_qualified:false};
+}
+
+export function videoPlanMatchesFormat(plan:VideoPlan,parameters:Record<string,unknown>,expected?:VideoOutputFormat|null):boolean{
+ const requested=parameters.resolution!==undefined||parameters.aspect_ratio!==undefined;
+ if(!requested)return plan.output_format===undefined;
+ const format=plan.output_format;if(!format)return false;
+ if(format.resolution!==parameters.resolution||format.aspect_ratio!==parameters.aspect_ratio
+  ||parameters.width!==undefined&&format.width!==parameters.width||parameters.height!==undefined&&format.height!==parameters.height)return false;
+ return !expected||Object.keys(expected).every(key=>format[key as keyof VideoOutputFormat]===expected[key as keyof VideoOutputFormat]);
 }
 
 export const videoPlanPending=(plan:VideoPlan)=>['queued','resolving','researching','planning','critiquing','repairing'].includes(plan.state);

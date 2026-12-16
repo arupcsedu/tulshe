@@ -23,8 +23,8 @@ PROFILES={'text-qwen35-9b':('qwen35-9b-plain-v1','text','native-vllm-text'),
           'video-kandinsky-native720':('kandinsky6-native720-v1','video-native720','native-kandinsky-video-hd'),
           'video-wan22-performer':('wan22-performer-v1','wan','native-conditioned-video'),
           'video-ltx25-audio':('ltx25-audio-v1','ltx25','native-conditioned-video'),
-          'video-ltx25':('ltx25-story-v1','story-ltx','native-story-video'),
-          'video-wan22':('wan22-ti2v-story-v1','story-wan','native-story-video')}
+          'video-ltx25':('ltx25-formats-v2','story-ltx','native-story-video'),
+          'video-wan22':('wan22-ti2v-formats-v2','story-wan','native-story-video')}
 LONG_CAPABILITY='text-qwen38-27b-64k-bf16'
 WAN_CAPABILITY='video-wan22-performer'
 WAN_TARGET='wan22-performer'

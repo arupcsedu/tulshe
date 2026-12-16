@@ -8,6 +8,7 @@ import './VideoReferenceQuality.css';
 export interface VideoReferenceQualityProps {
  asset:Asset;
  capability:Capability;
+ parameters?:Record<string,unknown>;
  durationSeconds:number;
  disabled:boolean;
  scopeKey:string;
@@ -17,10 +18,10 @@ export interface VideoReferenceQualityProps {
 }
 type Preview={context:string;epoch:number;token:number;url:string;expiresAt:number;loaded:boolean};
 
-export default function VideoReferenceQuality({asset,capability,durationSeconds,disabled,scopeKey,approved,onApprove,onShortTest}:VideoReferenceQualityProps){
- const quality=ltxReferenceQuality(capability,asset),id=useId();
+export default function VideoReferenceQuality({asset,capability,parameters={},durationSeconds,disabled,scopeKey,approved,onApprove,onShortTest}:VideoReferenceQualityProps){
+ const quality=ltxReferenceQuality(capability,asset,parameters),id=useId();
  const context=JSON.stringify([scopeKey,asset.id,asset.sha256,asset.workspace_id,asset.project_id,asset.state,
-  asset.expires_at,quality?.width,quality?.height,quality?.targetWidth,quality?.targetHeight,durationSeconds]);
+  asset.expires_at,quality?.width,quality?.height,quality?.targetWidth,quality?.targetHeight,quality?.crop,durationSeconds]);
  const liveContext=useRef(context);liveContext.current=context;
  const approval=useRef(onApprove);approval.current=onApprove;
  const mounted=useRef(true),generation=useRef(0),pending=useRef<number|null>(null);
@@ -79,10 +80,10 @@ export default function VideoReferenceQuality({asset,capability,durationSeconds,
   <p>LTX uses this image as its first frame. It does not lock a face identity or turn a portrait into an approved superhero design automatically.</p>
   {quality.orientationUnverified?<p className="video-reference-crop-note">JPEG orientation metadata can change the crop. This browser preview is a framing estimate. For reliable framing, use an upright PNG with orientation metadata removed and check it before continuing.</p>:crop?<p className="video-reference-crop-note">The {quality.width.toLocaleString()} × {quality.height.toLocaleString()} reference is center-cropped to {quality.targetWidth} × {quality.targetHeight}. About {retained}% of its area remains. The crop can remove the top, bottom or sides of the subject.</p>
    :<p>The reference matches the {quality.targetWidth} × {quality.targetHeight} video shape.</p>}
-  <p className="video-reference-workflow">For a face-to-superhero scene: create and approve a landscape superhero image first, then try one simple 3–5-second motion shot before a longer video. Repeated windows can drift from the reference.</p>
+  <p className="video-reference-workflow">For a face-to-superhero scene: create and approve a {quality.targetWidth>quality.targetHeight?'landscape':'portrait'} superhero image first, then try one simple 3–5-second motion shot before a longer video. Repeated windows can drift from the reference.</p>
   <div className="button-row"><button type="button" className="secondary-button" disabled={disabled||busy||asset.state!=='ready'} onClick={()=>void showPreview()}>{busy?'Loading opening frame…':'Preview opening frame'}</button>
    {durationSeconds>5&&<button type="button" className="text-button" disabled={disabled} onClick={onShortTest}>Use 5-second motion test</button>}</div>
-  {visible&&<figure className="video-reference-frame"><div style={{aspectRatio:`${quality.targetWidth} / ${quality.targetHeight}`}}><img key={`${visible.context}:${visible.token}`} src={visible.url} alt="Reference image cropped to the video opening-frame shape" onLoad={()=>imageLoaded(visible)} onError={()=>imageFailed(visible)} referrerPolicy="no-referrer"/></div><figcaption>{quality.orientationUnverified?'This is a browser framing estimate; JPEG orientation may differ in the model.':'This previews the reference framing.'} It is not a generated superhero image. Inspect the visible subject and framing yourself.</figcaption></figure>}
+  {visible&&<figure className="video-reference-frame"><div style={{aspectRatio:`${quality.targetWidth} / ${quality.targetHeight}`}}><img key={`${visible.context}:${visible.token}`} src={visible.url} style={quality.orientationUnverified?undefined:{width:`${quality.width/quality.crop.width*100}%`,height:`${quality.height/quality.crop.height*100}%`,left:`${-quality.crop.x/quality.crop.width*100}%`,top:`${-quality.crop.y/quality.crop.height*100}%`,maxWidth:'none',objectFit:'fill'}} alt="Reference image cropped to the video opening-frame shape" onLoad={()=>imageLoaded(visible)} onError={()=>imageFailed(visible)} referrerPolicy="no-referrer"/></div><figcaption>{quality.orientationUnverified?'This is a browser framing estimate; JPEG orientation may differ in the model.':'This previews the reference framing.'} It is not a generated superhero image. Inspect the visible subject and framing yourself.</figcaption></figure>}
   {needsReview&&<label className="video-reference-approval" htmlFor={id+'-approve'}><input id={id+'-approve'} type="checkbox" checked={approved&&loaded} disabled={disabled||!loaded} onChange={event=>{if(loaded&&!disabled)onApprove(event.target.checked);}}/>I checked this opening frame and accept the crop</label>}
   {needsReview&&!loaded&&<p className="video-reference-review-note">Preview and check the opening frame before submitting this longer reference video.</p>}
   {error&&<p role="alert" className="video-reference-preview-error">{error}</p>}

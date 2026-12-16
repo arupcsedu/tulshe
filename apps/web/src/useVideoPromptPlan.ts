@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {request,requestContext} from './api';
 import {storeAccountValue} from './localPrivacy';
-import {parseVideoPlan,videoPlanApprovalError,videoPlanPending,type VideoPlan} from './videoPlanning';
+import type {VideoOutputFormat} from './videoFormats';
+import {parseVideoPlan,videoPlanApprovalError,videoPlanPending,videoPlanMatchesFormat,type VideoPlan} from './videoPlanning';
 
 type Draft={context:string;id:string|null;key:string;body:Record<string,unknown>};
-type Options={enabled:boolean;context:string;body:Record<string,unknown>;maxLength:number;onApproved:(plan:VideoPlan)=>void;onError:(error:unknown)=>void};
+type Options={enabled:boolean;context:string;body:Record<string,unknown>;outputFormat?:VideoOutputFormat|null;maxLength:number;onApproved:(plan:VideoPlan)=>void;onError:(error:unknown)=>void};
 const durable=(context:string)=>{const v=JSON.parse(context);delete v.generation;delete v.section;return JSON.stringify(v);};
 
 /** Persist only the original planning receipt identity, never a second model intent. */
@@ -30,6 +31,7 @@ export function useVideoPromptPlan(options:Options){
   const parsed=parseVideoPlan(raw);
   const expired=parsed?.state==='expired'&&parsed.proposal===null&&parsed.critic===null;
   if(!parsed||parsed.workspace_id!==storage.current.workspaceID||(draft.id!==null&&parsed.id!==draft.id)||(!expired&&parsed.original_prompt!==draft.body.prompt)||parsed.capability_id!==draft.body.capability_id||parsed.duration_seconds!==(draft.body.parameters as Record<string,unknown>).duration_seconds)throw new Error('The video planning receipt could not be verified. No video was submitted.');
+  if(!videoPlanMatchesFormat(parsed,draft.body.parameters as Record<string,unknown>,current.current.outputFormat))throw new Error('The approved video format differs from this draft. Prepare a new proposal before creating.');
   observed.current=parsed;save({...draft,id:parsed.id});setPlan(parsed);
   if(parsed.proposal&&shownProposal.current!==parsed.proposal.proposal_sha256){shownProposal.current=parsed.proposal.proposal_sha256;setValue(parsed.proposal.compiled_prompt);}
   if(parsed.state==='approved'){

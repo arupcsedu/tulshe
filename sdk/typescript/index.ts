@@ -472,6 +472,13 @@ export interface ArtifactManifest {
   lineage?: Array<string>;
   captions?: Array<Record<string, unknown>>;
   adapter_digest?: string;
+  resolution?: "480p" | "720p" | "1080p";
+  aspect_ratio?: "16:9" | "9:16";
+  native_width?: number;
+  native_height?: number;
+  crop_x?: number;
+  crop_y?: number;
+  output_geometry_policy?: "native-64-grid-center-crop-no-rescale";
 }
 export interface JobResult {
   text?: string;
@@ -1381,6 +1388,16 @@ export interface VideoPlanCreate {
   chat_id?: string;
   chat_turn_id?: string;
 }
+export interface VideoOutputFormat {
+  resolution: "480p" | "720p" | "1080p";
+  aspect_ratio: "16:9" | "9:16";
+  width: 480 | 720 | 854 | 1080 | 1280 | 1920;
+  height: 480 | 720 | 854 | 1080 | 1280 | 1920;
+  native_width: 512 | 768 | 896 | 1088 | 1280 | 1920;
+  native_height: 512 | 768 | 896 | 1088 | 1280 | 1920;
+  crop_x: 0 | 4 | 16 | 20 | 24;
+  crop_y: 0 | 4 | 16 | 20 | 24;
+}
 export interface VideoPlanApprove {
   prompt: string;
   draft_sha256: string;
@@ -1421,6 +1438,7 @@ export interface VideoPlan {
   approval_id: string | null;
   approved_at: string | null;
   quality_qualified: boolean;
+  output_format?: VideoOutputFormat;
 }
 export interface VideoPlanningReceipt {
   id: string;

@@ -41,7 +41,9 @@ def assert_current(value):
         fail(409,'release_withdrawn','The accepted video release or source policy changed. Request a fresh quote.')
     accepted_execution_seconds(value)
     limits=value.get('limits',{})
-    required={'min_duration_seconds':1,'max_duration_seconds':30,'width':p['width'],'height':p['height'],'frame_rate':spec.FPS,
+    default=spec.FORMATS[spec.DEFAULT_FORMAT]
+    required={'min_duration_seconds':1,'max_duration_seconds':30,'max_output_bytes':spec.MAX_BYTES,'width':default['width'],'height':default['height'],'frame_rate':spec.FPS,
+              'output_formats':spec.output_formats(),'output_formats_sha256':spec.formats_digest(),
               'master_clip_duration_parameter':'duration_seconds','master_max_duration_seconds':120,'master_max_offset_ms':120000}
     if any(type(limits.get(k))is not type(v)or limits[k]!=v for k,v in required.items()):
         fail(409,'release_withdrawn','The accepted native video limits changed. Request a fresh quote.')
@@ -103,6 +105,8 @@ def resolve(conn,workspace,project_id,inputs,value):
 
 def validate_quote(conn,workspace,body,cap):
     assert_current(cap)
+    try:spec.require_format(body.get('parameters',{}))
+    except MediaError as error:fail(422,error.code.lower(),str(error))
     return resolve(conn,workspace,body['project_id'],body['input'],{**cap,'parameters':body.get('parameters',{})})
 
 
@@ -126,9 +130,12 @@ def validate_publication(conn,value,manifest):
     p=spec.profile(identity(value));parameters=spec.settings(identity(value),value['input']['prompt'],value['parameters'])
     expected={'capability_id':identity(value),'target':p['target'],'model_id':value['model_id'],'release_id':value['release_id'],
               'checkpoint_digest':value['checkpoint_digest'],'runtime_image_digest':value['runtime_image_digest'],'adapter_digest':value['adapter_digest'],
-              'duration_ms':parameters['duration_seconds']*1000,'width':p['width'],'height':p['height'],'frame_rate':24,
+              'duration_ms':parameters['duration_seconds']*1000,'width':parameters['width'],'height':parameters['height'],'frame_rate':24,
               'frame_count':parameters['duration_seconds']*24,'native_execution_verified':True,'native_process_drained':True,
               'synthetic':False,'original_sources_unchanged':True,'conditioning_refs':value['conditioning_refs']}
+    if 'resolution'in parameters:
+        expected.update(spec.geometry(identity(value),parameters))
+        expected['output_geometry_policy']='native-64-grid-center-crop-no-rescale'
     sources=[{'role':role,**{k:value['conditioning_refs'][role][k]for k in('asset_id','workspace_id','mime_type','sha256','size_bytes')}}for role in('reference','master')if role in value['conditioning_refs']]
     expected['source_assets']=sources
     if any(type(manifest.get(k))is not type(v)or manifest[k]!=v for k,v in expected.items()):

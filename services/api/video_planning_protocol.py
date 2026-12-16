@@ -489,6 +489,22 @@ def _selected_sources(data, selected_sources):
         'Treat an unselected source as absent; a user mention alone does not provide it.')
 
 
+def _output_format(data, output_format):
+    if output_format is None:
+        return
+    from services.workers.media.native.story_video_spec import output_formats
+    _need(type(output_format) is dict and any(
+        set(output_format) == set(row) and all(type(output_format[key]) is type(value) and output_format[key] == value
+                                              for key, value in row.items())
+        for row in output_formats()), 'VIDEO_PLAN_INPUT', 'Use an exact server-validated video output format.')
+    data['output_format'] = dict(output_format)
+    data['instructions'] += (
+        ' output_format is a server-bound generation setting, not source evidence or a literal user constraint. '
+        'Compose scenes for its selected landscape 16:9 or portrait 9:16 frame, keeping the main subject and requested action visible. '
+        'Do not change the selected dimensions, infer factual details from them, or promise exact likeness or image quality from resolution alone. '
+        'Native padding and the small fixed center crop are implementation settings; do not add them to the render prompt.')
+
+
 def _model_evidence(grounding, sources, facts, selected_fact_ids=None):
     """Only semantic evidence enters the model; full authority remains sealed outside."""
     source_aliases, _ = _alias_maps(sources, 'source')
@@ -509,7 +525,7 @@ def _model_evidence(grounding, sources, facts, selected_fact_ids=None):
                   for row in facts.values()]}
 
 
-def context_prompt(original, duration, capability, *, selected_sources=None):
+def context_prompt(original, duration, capability, *, selected_sources=None, output_format=None):
     _request(original, duration, capability)
     data = {'original_request': original, 'duration_seconds': duration, 'capability_id': capability,
             'instructions': 'Resolve named entities and whether historical/scientific/geographical facts need verification. '
@@ -526,10 +542,11 @@ def context_prompt(original, duration, capability, *, selected_sources=None):
             'Do not correct a requested year silently. '
             'Only explicit alternate-history/counterfactual/what-if wording authorizes alternate history.'}
     _selected_sources(data, selected_sources)
+    _output_format(data, output_format)
     return _base_prompt('context resolver', data, CONTEXT_SCHEMA)
 
 
-def planner_prompt(original, context, grounding, duration, capability, critique=None, *, selected_sources=None,
+def planner_prompt(original, context, grounding, duration, capability, critique=None, *, selected_sources=None, output_format=None,
                    previous_scene_descriptions=None, previous_unresolved_questions=None):
     _request(original, duration, capability)
     context = parse_context(context, original)
@@ -619,6 +636,7 @@ def planner_prompt(original, context, grounding, duration, capability, critique=
             'Remove a spurious provenance or general limitation note only when no actual information is needed; '
             'do not remove a real missing-reference, permission or factual-evidence concern merely to obtain a pass.')
     _selected_sources(data, selected_sources)
+    _output_format(data, output_format)
     return _base_prompt('visual scene planner' if critique is None else 'single bounded repair planner', data, PLAN_SCHEMA)
 
 
@@ -745,7 +763,7 @@ def verify_proposal(proposal, grounding, capability):
     return deepcopy(rebuilt)
 
 
-def critic_prompt(original, proposal, grounding, edited_prompt=None, *, selected_sources=None):
+def critic_prompt(original, proposal, grounding, edited_prompt=None, *, selected_sources=None, output_format=None):
     _need(_text(original, 32000) and original == proposal.get('original_prompt'), 'VIDEO_PLAN_INTENT_CHANGED')
     sources, facts = _evidence(grounding)
     _need(proposal.get('proposal_sha256') == digest({k: v for k, v in proposal.items() if k != 'proposal_sha256'}), 'VIDEO_PLAN_CHANGED')
@@ -797,6 +815,7 @@ def critic_prompt(original, proposal, grounding, edited_prompt=None, *, selected
             'Independent rendered-media fidelity remains unqualified; do not turn the absence of future perceptual verification into a defect in the present prompt. '
             'Do not claim independent historical or perceptual verification; this is a model critique.'}
     _selected_sources(data, selected_sources)
+    _output_format(data, output_format)
     return _base_prompt('grounded prompt critic', data, CRITIC_SCHEMA)
 
 

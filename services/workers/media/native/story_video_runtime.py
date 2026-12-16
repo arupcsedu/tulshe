@@ -71,18 +71,18 @@ def validate_local_source(path,role,duration,offset):
 
 def validate_output(path,capability_id,parameters,*,has_master=False):
  from services.asset_processing.client import probe,SandboxError
- p=spec.profile(capability_id);duration=parameters['duration_seconds'];frames=duration*spec.FPS;path=Path(path)
+ p=spec.profile(capability_id);geometry=spec.geometry(capability_id,parameters);duration=parameters['duration_seconds'];frames=duration*spec.FPS;path=Path(path)
  if not path.is_file()or path.is_symlink()or not 1024<=path.stat().st_size<=spec.MAX_BYTES:raise MediaError('OUTPUT_CAP','The complete video exceeds its declared byte envelope')
  try:
-  data=probe(path,count_frames=True,timeout=90,max_duration_seconds=duration+.08,max_width=p['width'],max_height=p['height'],max_tracks=2,max_frame_rate=spec.FPS,max_frames=frames)
+  data=probe(path,count_frames=True,timeout=90,max_duration_seconds=duration+.08,max_width=geometry['width'],max_height=geometry['height'],max_tracks=2,max_frame_rate=spec.FPS,max_frames=frames)
   video=[s for s in data['streams']if s['codec_type']=='video'];audio=[s for s in data['streams']if s['codec_type']=='audio']
   want_audio=p['engine']=='ltx'or has_master
   if len(video)!=1 or len(audio)!=(1 if want_audio else 0)or len(data['streams'])!=1+len(audio)or data.get('_sandbox',{}).get('full_decode')is not True:raise ValueError()
   v=video[0];num,den=map(int,v['avg_frame_rate'].split('/'));actual=float(v.get('duration',data['format']['duration']))
-  if v['codec_name']!='h264'or v['width']!=p['width']or v['height']!=p['height']or int(v['nb_read_frames'])!=frames or not den or abs(num/den-spec.FPS)>.001 or not duration-.02<=actual<=duration+.02:raise ValueError()
+  if v['codec_name']!='h264'or v['width']!=geometry['width']or v['height']!=geometry['height']or int(v['nb_read_frames'])!=frames or not den or abs(num/den-spec.FPS)>.001 or not duration-.02<=actual<=duration+.02:raise ValueError()
   if audio and(audio[0]['codec_name']!='aac'or abs(float(audio[0].get('duration',data['format']['duration']))-duration)>.08):raise ValueError()
  except (SandboxError,ValueError,KeyError,TypeError,ZeroDivisionError):raise MediaError('OUTPUT_DECODE','Complete isolated video/audio decoding did not match the accepted duration and geometry')from None
- return {'mime_type':'video/mp4','codec':'h264+aac'if audio else'h264','width':p['width'],'height':p['height'],'frame_rate':spec.FPS,
+ return {'mime_type':'video/mp4','codec':'h264+aac'if audio else'h264','width':geometry['width'],'height':geometry['height'],'frame_rate':spec.FPS,
   'frame_count':frames,'duration_ms':duration*1000,'duration_limit_seconds':duration,'size_bytes':path.stat().st_size,'sha256':file_sha(path),
   'audio_present':bool(audio),'decode_sandbox':data['_sandbox']}
 
@@ -114,6 +114,7 @@ class StoryVideoGenerator:
   health=self.health()
   if any(body.get(k)!=health[k]for k in('capability_id','target','model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest')):
    raise MediaError('RELEASE_MISMATCH','The accepted video identity or source image changed')
+  spec.require_format(body['parameters'])
   parameters=spec.settings(self.capability_id,body['prompt'],body['parameters'])
   if body['parameters']!=parameters or body['scene_plan']!=spec.scene_plan(body['prompt'],parameters):raise MediaError('SOURCE_PLAN_MISMATCH','The native video plan or settings changed')
   validate_refs(body['conditioning_refs'],workspace_id=body['workspace_id'],duration_seconds=parameters['duration_seconds'],master_offset_ms=body['master_offset_ms'])
@@ -151,5 +152,6 @@ class StoryVideoGenerator:
     'reference_asset_id':refs.get('reference',{}).get('asset_id'),'reference_source_sha256':refs.get('reference',{}).get('sha256'),
     'reference_source_unchanged':True if'reference'in sources else None,
     'master_offset_ms':body['master_offset_ms'],'scene_plan_sha256':spec.digest(body['scene_plan']),'scene_plan_method':body['scene_plan']['method'],
+    **({**spec.geometry(self.capability_id,parameters),'output_geometry_policy':'native-64-grid-center-crop-no-rescale'}if'resolution'in parameters else{}),
     'num_inference_steps':parameters['num_inference_steps'],'seed':parameters['seed'],'completion_seconds':time.monotonic()-started,
     'license':self.p['license'],'input_training_included':False}

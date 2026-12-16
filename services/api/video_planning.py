@@ -61,7 +61,7 @@ def public(conn,row):
         p={'request':{'capability_id':p['request']['capability_id'],'prompt':'[Expired video draft]'},'settings':p['settings'],
            'activities':[],'proposal':None,'critic':None,'error':{'code':'video_plan_expired','message':'This plan expired and its retained content is unavailable.'}}
     records=conn.execute('SELECT j.max_credits,j.charged_credits,j.charge_state FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s',(row['id'],)).fetchall()
-    return {'schema_version':'video-plan-v1','id':row['id'],'workspace_id':row['workspace_id'],'project_id':row['project_id'],
+    result={'schema_version':'video-plan-v1','id':row['id'],'workspace_id':row['workspace_id'],'project_id':row['project_id'],
       'capability_id':p['request']['capability_id'],'duration_seconds':p['settings']['duration_seconds'],'original_prompt':p['request']['prompt'],
       'draft_sha256':row['request_hash'],'created_at':row['created_at'].isoformat(),'expires_at':row['expires_at'].isoformat(),
       'state':state,'proposal':deepcopy(p.get('proposal')),'critic':deepcopy(p.get('critic')),'stages':deepcopy(p.get('activities',[])),
@@ -69,10 +69,15 @@ def public(conn,row):
          'charged_credits':sum(r['charged_credits']for r in records),'reserved_credits':sum(r['max_credits']for r in records if r['charge_state']=='reserved'),'source_pages_limit':3},
       'error':deepcopy(p.get('error')),'approved_prompt':p.get('approved_prompt'),'approval_id':p.get('approval_id'),
       'approved_at':p.get('approved_at'),'quality_qualified':False}
+    if 'resolution'in p['settings']:
+        from services.workers.media.native.story_video_spec import geometry
+        result['output_format']=geometry(p['request']['capability_id'],p['settings'])
+    return result
 
 def create(conn,user,workspace,body,key):
     from . import jobs
-    from services.workers.media.native.story_video_spec import settings
+    from services.workers.media.native.story_video_spec import settings,require_format
+    from services.workers.media.native.validation import MediaError
     if not isinstance(key,str)or not 8<=len(key)<=128:fail(422,'idempotency_key_required','Provide a stable key for this planning request.')
     try:request_hash=digest(body)
     except (UnicodeError,ValueError,TypeError):fail(422,'invalid_video_prompt','Use valid bounded UTF-8 video prompt data.')
@@ -84,7 +89,10 @@ def create(conn,user,workspace,body,key):
         fail(409,'video_planning_busy','Finish or cancel the existing video plan before starting another.')
     capability=body['capability_id']
     if capability not in CAPABILITIES:fail(422,'video_plan_model','Choose a supported video model.')
-    try:normalized=settings(capability,body['prompt'],body.get('parameters',{}))
+    try:
+        require_format(body.get('parameters',{}))
+        normalized=settings(capability,body['prompt'],body.get('parameters',{}))
+    except MediaError as error:fail(422,error.code.lower(),str(error))
     except ValueError:fail(422,'invalid_video_prompt','Use a valid video prompt and supported settings.')
     project_id=body.get('project_id')
     if project_id:
@@ -183,12 +191,17 @@ def assert_for_quote(conn,workspace,user,body,cap=None):
     request=p['request'];inputs=body.get('input',{})
     capability=(cap or{}).get('id')or body.get('capability_id')
     if capability!='auto'and capability!=request['capability_id']:fail(409,'video_plan_model_changed','The video model changed after planning.')
-    from services.workers.media.native.story_video_spec import settings
+    from services.workers.media.native.story_video_spec import settings,require_format
+    from services.workers.media.native.validation import MediaError
+    try:
+        require_format(body.get('parameters',{}))
+        requested=settings(request['capability_id'],inputs.get('prompt'),body.get('parameters',{}))
+    except MediaError as error:fail(422,error.code.lower(),str(error))
     if (body.get('project_id')!=row['project_id']or inputs.get('prompt')!=p['approved_prompt']
-        or settings(request['capability_id'],inputs.get('prompt'),body.get('parameters',{}))!=p['settings']
+        or requested!=p['settings']
         or any(inputs.get(k)!=request.get(k)for k in('reference_asset_id','master_asset_id'))
         or inputs.get('master_offset_ms',0)!=request.get('master_offset_ms',0)):
-        fail(409,'video_plan_draft_changed','The prompt, model, duration or sources changed after approval.')
+        fail(409,'video_plan_draft_changed','The prompt, model, format, duration or sources changed after approval.')
     return {'id':row['id'],'approval_id':approval,'original_prompt':request['prompt'],'approved_prompt':p['approved_prompt'],
             'proposal_sha256':p['proposal']['proposal_sha256'],'grounding_sha256':p['proposal']['grounding_sha256'],
             'approved_at':p['approved_at'],'expires_at':row['expires_at'].isoformat(),'source_urls':[s['url']for s in p['proposal']['sources']],
@@ -264,13 +277,15 @@ def _stage_prompt(p,stage):
     from . import video_planning_protocol as protocol
     request=p['request'];args=(request['prompt'],p['settings']['duration_seconds'],request['capability_id'])
     selected_sources={'reference_image':bool(request.get('reference_asset_id')),'master_audio':bool(request.get('master_asset_id'))}
-    if stage=='context':return protocol.context_prompt(*args,selected_sources=selected_sources)
+    from services.workers.media.native.story_video_spec import geometry
+    output_format=geometry(request['capability_id'],p['settings'])if 'resolution'in p['settings']else None
+    if stage=='context':return protocol.context_prompt(*args,selected_sources=selected_sources,output_format=output_format)
     if stage in {'planner','repair'}:
         repair_args={'previous_scene_descriptions':p['repair_scene_descriptions']}if stage=='repair'and p.get('repair_scene_descriptions')else{}
         if stage=='repair'and p.get('proposal'):
             repair_args['previous_unresolved_questions']=p['proposal']['unresolved_questions']
-        return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None,selected_sources=selected_sources,**repair_args)
-    return protocol.critic_prompt(request['prompt'],p['proposal'],p['grounding'],edited_prompt=p.get('approval_requested_prompt')if stage=='approval_critic'else None,selected_sources=selected_sources)
+        return protocol.planner_prompt(request['prompt'],p['context'],p['grounding'],args[1],args[2],critique=p.get('critic')if stage=='repair'else None,selected_sources=selected_sources,output_format=output_format,**repair_args)
+    return protocol.critic_prompt(request['prompt'],p['proposal'],p['grounding'],edited_prompt=p.get('approval_requested_prompt')if stage=='approval_critic'else None,selected_sources=selected_sources,output_format=output_format)
 
 def _consume(p,stage,text):
     from . import video_planning_protocol as protocol

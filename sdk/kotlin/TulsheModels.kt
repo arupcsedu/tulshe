@@ -530,6 +530,13 @@ data class ArtifactManifest(
     val `lineage`: List<String>? = null,
     val `captions`: List<Map<String, JsonElement>>? = null,
     val `adapter_digest`: String? = null,
+    val `resolution`: String? = null,
+    val `aspect_ratio`: String? = null,
+    val `native_width`: Long? = null,
+    val `native_height`: Long? = null,
+    val `crop_x`: Long? = null,
+    val `crop_y`: Long? = null,
+    val `output_geometry_policy`: String? = null,
 )
 @Serializable
 data class JobResult(
@@ -1567,6 +1574,17 @@ data class VideoPlanCreate(
     val `chat_turn_id`: String? = null,
 )
 @Serializable
+data class VideoOutputFormat(
+    val `resolution`: String,
+    val `aspect_ratio`: String,
+    val `width`: Long,
+    val `height`: Long,
+    val `native_width`: Long,
+    val `native_height`: Long,
+    val `crop_x`: Long,
+    val `crop_y`: Long,
+)
+@Serializable
 data class VideoPlanApprove(
     val `prompt`: String,
     val `draft_sha256`: String,
@@ -1610,6 +1628,7 @@ data class VideoPlan(
     val `approval_id`: String?,
     val `approved_at`: String?,
     val `quality_qualified`: Boolean,
+    val `output_format`: VideoOutputFormat? = null,
 )
 @Serializable
 data class VideoPlanningReceipt(

@@ -15,6 +15,7 @@ export default function VideoPlanningProposal({plan,value,onChange,onApprove,onE
  const limitations=[...(proposal?.context.uncertainties??[]),...(proposal?.unresolved_questions??[])].filter((v,i,a)=>a.indexOf(v)===i);
  return <section className="video-planning-proposal" aria-label="Video scene proposal">
   <h3>{stateLabel[plan.state]}</h3>
+  {plan.output_format&&<p className="video-planning-format"><strong>Video format:</strong> {plan.output_format.resolution} · {plan.output_format.aspect_ratio} · {plan.output_format.width} × {plan.output_format.height} pixels</p>}
   <p className="video-planning-note">Your original request is unchanged. Video generation requires your explicit approval.</p>
   <p className="video-planning-note">Planning and an edited-prompt check use up to 120 credits. Video generation is charged separately.</p>
   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{latest?`${latest.agent}: ${latest.label}. ${statusLabel[latest.status]}.`:stateLabel[plan.state]}</p>

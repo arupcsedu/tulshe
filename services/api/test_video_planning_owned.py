@@ -47,7 +47,7 @@ def _capability(ident, mode, route, price, limits):
         'label': 'Explicit synthetic planning fixture', 'mode': mode, 'route': route,
         'release_id': 'video-planning-owned-fixture-v1', 'price_credits': price,
         'available': True, 'readiness': 'dev_ready', 'qualified': False,
-        'environment_profile': 'cpu-dev', 'limits': limits,
+        'environment_profile': 'cpu-dev', 'limits': limits if mode=='text' else{**limits,'resolution':'480p'},
         'parameters': {'max_output_tokens': {'type': 'integer', 'minimum': 1, 'maximum': 2000, 'default': 512}}
             if mode == 'text' else {'duration_seconds': {'type': 'integer', 'minimum': 1, 'maximum': 30, 'default': 1}},
         'languages': ['en'], 'inputs': ['text'], 'outputs': ['text' if mode == 'text' else 'video'],
@@ -96,7 +96,7 @@ def world(environment, monkeypatch):
 
 def request(**changes):
     return {'prompt': ORIGINAL, 'capability_id': 'video-wan22', 'project_id': 'planning_project',
-            'parameters': {'duration_seconds': 1}, 'master_offset_ms': 0, **changes}
+            'parameters': {'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 1}, 'master_offset_ms': 0, **changes}
 
 
 def create(env, *, body=None, key='planning-original-key'):
@@ -182,7 +182,7 @@ def approve(env, value, prompt=None):
 
 def quote_body(value):
     return {'project_id': value['project_id'], 'capability_id': value['capability_id'],
-        'input': {'prompt': value['approved_prompt'], 'asset_ids': []}, 'parameters': {'duration_seconds': 1},
+        'input': {'prompt': value['approved_prompt'], 'asset_ids': []}, 'parameters': {'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 1},
         'mode_group': 'video', 'task_type': 'video', 'difficulty': 'standard', 'selection': 'explicit',
         'video_plan_id': value['id'], 'video_approval_id': value['approval_id']}
 
@@ -234,7 +234,7 @@ def test_owned_planner_critic_ready_has_no_video_until_explicit_approval(world):
 def test_owned_auto_video_task_without_mode_group_cannot_bypass_plan_approval(world):
     body = {'project_id': 'planning_project', 'capability_id': 'auto',
         'input': {'prompt': 'American infantry fights and moves toward the beach.', 'asset_ids': []},
-        'parameters': {'duration_seconds': 1}, 'task_type': 'video', 'difficulty': 'standard', 'selection': 'auto'}
+        'parameters': {'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 1}, 'task_type': 'video', 'difficulty': 'standard', 'selection': 'auto'}
     # routing.resolve infers the video group from task_type even without the
     # optional mode_group field. That spelling must retain the approval gate.
     with pytest.raises(HTTPException) as failure:
@@ -329,7 +329,9 @@ def test_owned_stale_draft_source_and_duration_changes_cannot_reuse_approval(wor
         json={'prompt': value['proposal']['compiled_prompt'], 'draft_sha256': 'f' * 64})
     assert response.status_code == 409
     accepted = approve(world, value).json();body = quote_body(accepted)
-    for changed in [dict(body, parameters={'duration_seconds': 2}),
+    for changed in [dict(body, parameters={'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 2}),
+                    dict(body, parameters={'resolution':'720p','aspect_ratio':'16:9','duration_seconds': 1}),
+                    dict(body, parameters={'resolution':'480p','aspect_ratio':'9:16','duration_seconds': 1}),
                     dict(body, capability_id='video-ltx25'),
                     dict(body, input={**body['input'], 'reference_asset_id': 'imageA'}),
                     dict(body, input={**body['input'], 'prompt': body['input']['prompt']+' Another scene.'})]:

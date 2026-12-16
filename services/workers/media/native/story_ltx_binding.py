@@ -26,7 +26,7 @@ from .validation import MediaError
 
 WIDTH, HEIGHT, FPS, STEPS = 768, 512, 24, 30
 WINDOW_FRAMES, CARRY_FRAMES = 121, 25
-MAX_OUTPUT_BYTES = 20 * 1024 * 1024
+MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 
 
 def placement_environment():
@@ -54,8 +54,16 @@ def settings(prompt, parameters):
         raise MediaError('INVALID_INPUT', 'A bounded video prompt is required')
     if type(parameters) is not dict or set(parameters) - {
         'width', 'height', 'duration_seconds', 'num_inference_steps', 'seed', 'frame_rate',
+        'resolution', 'aspect_ratio',
     }:
         raise MediaError('UNSUPPORTED_OPTION', 'Unsupported LTX story parameter')
+    if 'resolution' in parameters or 'aspect_ratio' in parameters:
+        from . import story_video_spec as spec
+        if type(parameters.get('frame_rate', FPS)) is not int or parameters.get('frame_rate', FPS) != FPS:
+            raise MediaError('UNSUPPORTED_PRESET', 'LTX story uses its pinned 24 fps frame rate')
+        normalized = spec.settings('video-ltx25', prompt,
+            {key: value for key, value in parameters.items() if key != 'frame_rate'})
+        return {**normalized, 'frame_rate': FPS}
     for key, expected in [('width', WIDTH), ('height', HEIGHT),
                           ('num_inference_steps', STEPS), ('frame_rate', FPS)]:
         if type(parameters.get(key, expected)) is not int or parameters.get(key, expected) != expected:
@@ -106,11 +114,11 @@ def _source_file(value, label):
     return path.resolve()
 
 
-def _probe(path, duration, frames, cancelled):
+def _probe(path, duration, frames, cancelled, *, width=WIDTH, height=HEIGHT):
     from services.asset_processing.client import probe, SandboxError
     try:
         data = probe(path, count_frames=True, cancelled=cancelled, timeout=90,
-                     max_duration_seconds=duration + .1, max_width=WIDTH, max_height=HEIGHT,
+                     max_duration_seconds=duration + .1, max_width=width, max_height=height,
                      max_tracks=2, max_frame_rate=FPS, max_frames=frames)
         if data.get('_sandbox', {}).get('full_decode') is not True:
             raise ValueError()
@@ -121,7 +129,7 @@ def _probe(path, duration, frames, cancelled):
         video, audio = videos[0], audios[0]
         numerator, denominator = map(int, video['avg_frame_rate'].split('/'))
         video_duration, audio_duration = float(video['duration']), float(audio['duration'])
-        if ((video['width'], video['height']) != (WIDTH, HEIGHT)
+        if ((video['width'], video['height']) != (width, height)
                 or abs(numerator / denominator - FPS) > .001
                 or int(video['nb_read_frames']) != frames
                 or not math.isfinite(video_duration) or not math.isfinite(audio_duration)
@@ -170,6 +178,8 @@ class NativeLTXStoryBinding:
 
     def command(self, prompt, parameters, output, *, reference_path=None, master_path=None, master_offset_ms=0):
         p = settings(prompt, parameters)
+        from . import story_video_spec as spec
+        geometry = spec.geometry('video-ltx25', {key: value for key, value in p.items() if key != 'frame_rate'})
         if type(master_offset_ms) is not int or not 0 <= master_offset_ms <= 120000:
             raise MediaError('INVALID_LIMIT', 'Master offset must be a bounded nonnegative integer')
         if master_path is None and master_offset_ms:
@@ -182,7 +192,7 @@ class NativeLTXStoryBinding:
             command.extend([flag, self._component(role)])
         # One argv element keeps leading dashes in an accepted prompt as data.
         command.extend(['--prompt=' + prompt, '--num-frames', str(FPS * p['duration_seconds'] + 1),
-                        '--width', str(WIDTH), '--height', str(HEIGHT), '--frame-rate', str(FPS),
+                        '--width', str(geometry['native_width']), '--height', str(geometry['native_height']), '--frame-rate', str(FPS),
                         '--num-inference-steps', str(STEPS), '--seed', str(p['seed']),
                         '--offload', 'cpu', '--max-batch-size', '1',
                         '--diffvae-optimization', 'chunked_eager',
@@ -271,6 +281,9 @@ class NativeLTXStoryBinding:
     def generate(self, prompt, parameters, output, *, reference_path=None, master_path=None,
                  master_offset_ms=0, scene_plan=None, cancelled=lambda: False):
         p = settings(prompt, parameters)
+        from . import story_video_spec as spec
+        geometry = spec.geometry('video-ltx25', {key: value for key, value in p.items() if key != 'frame_rate'})
+        selected_format = geometry['resolution'] != 'legacy'
         plan_digest = None
         if scene_plan is not None:
             if (type(scene_plan) is not dict or scene_plan.get('schema_version') != 'video-scene-plan-v1'
@@ -293,22 +306,26 @@ class NativeLTXStoryBinding:
             command = self.command(prompt, p, native, reference_path=reference_path,
                                    master_path=master_path, master_offset_ms=master_offset_ms)
             self._run(command, cancelled=cancelled)
-            native_decode = _probe(native, duration, frames + 1, cancelled)
+            native_probe_geometry = {'width': geometry['native_width'], 'height': geometry['native_height']} if selected_format else {}
+            final_probe_geometry = {'width': geometry['width'], 'height': geometry['height']} if selected_format else {}
+            native_decode = _probe(native, duration, frames + 1, cancelled, **native_probe_geometry)
+            filters = ('crop=' + str(geometry['width']) + ':' + str(geometry['height']) + ':2*floor((iw-ow)*500/2000):2*floor((ih-oh)*500/2000),fps=24,setsar=1') if selected_format else 'fps=24'
             try:
                 processed = run_ffmpeg(['-i', str(native), '-map', '0:v:0', '-map', '0:a:0',
-                    '-t', str(duration), '-vf', 'fps=24', '-af', 'aresample=48000,atrim=end_sample=' + str(48000 * duration),
+                    '-t', str(duration), '-vf', filters, '-af', 'aresample=48000,atrim=end_sample=' + str(48000 * duration),
                     '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-threads', '2',
                     '-c:a', 'aac', '-map_metadata', '-1', '-map_chapters', '-1', '-movflags', '+faststart', str(trimmed)],
                     inputs=[native], output=trimmed, cancelled=cancelled, timeout=180, max_output_bytes=MAX_OUTPUT_BYTES)
             except SandboxError:
                 raise MediaError('OUTPUT_DECODE', 'Isolated exact-duration LTX encoding failed') from None
-            final_decode = _probe(trimmed, duration, frames, cancelled)
+            final_decode = _probe(trimmed, duration, frames, cancelled, **final_probe_geometry)
             if cancelled():
                 raise InterruptedError('LTX story cancelled before output publication')
             if not trimmed.is_file() or not 1024 <= trimmed.stat().st_size <= MAX_OUTPUT_BYTES:
                 raise MediaError('OUTPUT_CAP', 'LTX story output exceeds its accepted byte envelope')
             os.link(trimmed, output, follow_symlinks=False)
-        return {'native_pipeline': 'a2vid_two_stage' if master_path is not None else 'ti2vid_two_stages',
+        output_geometry = {**geometry, 'output_geometry_policy': 'native-64-grid-center-crop-no-rescale'} if selected_format else {}
+        return {**output_geometry, 'native_pipeline': 'a2vid_two_stage' if master_path is not None else 'ti2vid_two_stages',
                 'native_mode': 'audio-image-to-video' if master_path is not None and reference_path is not None else
                     'audio-to-video' if master_path is not None else 'image-to-video' if reference_path is not None else 'text-to-video',
                 'native_grid_frames': frames + 1, 'trim_frames': 1, 'frame_count': frames, 'frame_rate': FPS,

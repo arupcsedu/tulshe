@@ -16,7 +16,7 @@ BASE_IDS={
  'video-wan22':'sha256:811797587d5dba4bf5570019f3ea0a89a6f1bfb2b770c4462ee2fe72486012ff'}
 BASE_TAGS={'video-ltx25':'tulshe-conditioned:ltx25-audio-native-v1','video-wan22':'tulshe-conditioned:wan22-s2v-native-v1'}
 PYTHONS={'video-ltx25':'/opt/ltx/bin/python','video-wan22':'/opt/wan/bin/python'}
-IMAGES={'video-ltx25':'tulshe-story:ltx25-native-v1','video-wan22':'tulshe-story:wan22-ti2v-native-v1'}
+IMAGES={'video-ltx25':'tulshe-story:ltx25-formats-v2','video-wan22':'tulshe-story:wan22-formats-v2'}
 WORKDIR='/app'
 ENTRYPOINT=[]
 CPU_COMMAND={

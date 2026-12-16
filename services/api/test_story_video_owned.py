@@ -18,7 +18,10 @@ if os.getenv('TULSHE_STORY_OWNED_TEST')!='1':pytest.skip('Explicit owned story C
 if os.getenv('TULSHE_JOB_ACTIVITY_OWNED_TEST')!='1':raise RuntimeError('Standard owned PostgreSQL custody guard required')
 from .test_job_activity_owned import owned_custody
 from .test_operations import environment
-from . import assets,billing,config,db,jobs,runtime_cleanup,safety,story_video,worker
+from . import assets,billing,config,db,jobs,runtime_cleanup,safety,story_video,worker,video_planning
+from . import video_planning_protocol as protocol
+from services.research.video_grounding import ground_context
+from services.research.test_video_grounding import FixtureFetcher
 from services.workers.media.native import story_video_client as client,story_video_spec as spec
 REAL_GENERATE=client.generate_story_video
 REAL_PURGE=client.purge_story_video
@@ -59,11 +62,36 @@ def story(request,environment,monkeypatch):
             conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) VALUES(%s,%s,%s,'ready',%s,%s,%s,%s,%s,'{}',%s)",
                 (ident,workspace,project,ident,mime,len(raw),hashlib.sha256(raw).hexdigest(),workspace+'/'+ident,db.now()+timedelta(days=1)))
     state.body={'project_id':'storyA','capability_id':state.id,'mode_group':'video','task_type':'video','selection':'explicit',
-                'input':{'prompt':'Scene1: an original abstract shape moves across a plain background.','asset_ids':[]},'parameters':{'duration_seconds':30,'seed':42}}
+                'input':{'prompt':'Scene1: an original abstract shape moves across a plain background.','asset_ids':[]},'parameters':{'resolution':'480p','aspect_ratio':'16:9','duration_seconds':30,'seed':42}}
     def quote(body=None):
         with db.transaction()as conn:
             workspace=conn.execute("SELECT * FROM workspaces WHERE id='workspaceA'").fetchone()
-            return jobs.quote(conn,workspace,{'user_id':'owner'},deepcopy(state.body if body is None else body))
+            body=deepcopy(state.body if body is None else body);user={'user_id':'owner'}
+            request={'prompt':body['input']['prompt'],'capability_id':state.id,'project_id':body['project_id'],
+                     'parameters':deepcopy(body['parameters']),'master_offset_ms':body['input'].get('master_offset_ms',0)}
+            for field in('reference_asset_id','master_asset_id'):
+                if body['input'].get(field):request[field]=body['input'][field]
+            draft=video_planning.create(conn,user,workspace,request,'synthetic-owned-plan-'+uuid4().hex)
+            # Explicit synthetic model outputs pass the real protocol, durable
+            # draft and approval boundaries. No planning gate is bypassed and
+            # no source transport, model preparation or inference is invoked.
+            context=protocol.parse_context({'kind':'creative','entities':[],'research_queries':[],
+                'user_constraints':[],'explicit_alternate_history':False,'uncertainties':[]},request['prompt'])
+            fetcher=FixtureFetcher();grounding=ground_context(context,fetcher=fetcher);assert fetcher.calls==[]
+            proposal=protocol.parse_plan({'selected_fact_ids':[],'creative_choices':[],
+                'scenes':[{'index':index,'duration_seconds':seconds,
+                    'description':'An original abstract shape moves across a plain background.',
+                    'fact_ids':[],'creative_choice_ids':[]}for index,seconds in enumerate(protocol.scene_durations(body['parameters']['duration_seconds']))],
+                'corrections':[],'unresolved_questions':[]},request['prompt'],context,grounding,body['parameters']['duration_seconds'],state.id)
+            critic=protocol.parse_critic({'verdict':'pass','issues':[],'checked_fact_ids':[]},proposal,grounding)
+            retained=conn.execute('SELECT * FROM video_prompt_plans WHERE id=%s',(draft['id'],)).fetchone()
+            payload=deepcopy(retained['payload']);payload.update(context=context,grounding=grounding,proposal=proposal,critic=critic,next_stage=None)
+            conn.execute("UPDATE video_prompt_plans SET state='ready',payload=%s WHERE id=%s",(db.jsonb(payload),draft['id']))
+            approved=video_planning.approve(conn,user,workspace,draft['id'],proposal['compiled_prompt'],draft['draft_sha256'])
+            assert approved['state']=='approved'
+            body['input']['prompt']=approved['approved_prompt']
+            body.update(video_plan_id=approved['id'],video_approval_id=approved['approval_id'])
+            return jobs.quote(conn,workspace,user,body)
     def admit(q):
         with db.transaction()as conn:
             workspace=conn.execute("SELECT * FROM workspaces WHERE id='workspaceA'").fetchone()
@@ -81,7 +109,7 @@ def story(request,environment,monkeypatch):
         output.write_bytes(b'explicitly-synthetic-owned-video-return')
         p=spec.profile(state.id);duration=parameters['duration_seconds'];raw=output.read_bytes()
         metadata={**{k:q[k]for k in('capability_id','model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest')},
-            'target':p['target'],'duration_ms':duration*1000,'width':p['width'],'height':p['height'],'frame_rate':24,'frame_count':duration*24,
+            'target':p['target'],'duration_ms':duration*1000,**spec.geometry(state.id,parameters),'output_geometry_policy':'native-64-grid-center-crop-no-rescale','frame_rate':24,'frame_count':duration*24,
             'size_bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'synthetic':False,'qualified':False,
             'native_execution_verified':True,'native_process_drained':True,'original_sources_unchanged':True,'conditioning_refs':deepcopy(q['conditioning_refs']),
             'source_assets':[{'role':role,**{k:q['conditioning_refs'][role][k]for k in('asset_id','workspace_id','mime_type','sha256','size_bytes')}}for role in('reference','master')if role in q['conditioning_refs']]}

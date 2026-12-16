@@ -113,6 +113,9 @@ def _metadata(value, capability_id, pins, parameters, refs, workspace_id, master
         'physical_device': 4, 'resource_pool_id': 'gpu-media', 'qualified': False,
         'seed': parameters['seed'], 'num_inference_steps': parameters['num_inference_steps'],
         'scene_plan_sha256': spec.digest(scene_plan), 'scene_plan_method': scene_plan['method']}
+    if 'resolution' in parameters:
+        expected.update(spec.geometry(capability_id, parameters))
+        expected['output_geometry_policy'] = 'native-64-grid-center-crop-no-rescale'
     if type(value) is not dict or any(type(value.get(key)) is not type(item) or value[key] != item
                                      for key, item in expected.items()):
         raise MediaError('MANIFEST_MISMATCH', 'Native video output provenance differs from the accepted profile or sources')

@@ -263,3 +263,59 @@ def test_worker_selects_exact_pipeline_and_drains_loaded_cuda(monkeypatch, mode,
     worker.run()
     assert seen == [module, 'sync', 'empty', 'sync']
     assert sys.argv == ['worker', '--prompt=Synthetic prompt']
+
+
+@pytest.mark.parametrize('resolution,aspect', [(r, a) for r in ('480p', '720p', '1080p') for a in ('16:9', '9:16')])
+def test_selected_formats_generate_on_native_grid_and_publish_crop_without_resizing(native, tmp_path, monkeypatch, resolution, aspect):
+    from services.asset_processing import client
+    from . import story_video_spec as spec
+    from services.asset_processing.recipes import plan_from_arguments, arguments_from_plan
+    prompt = 'A blue cube turns in warm studio light.'
+    parameters = {'resolution': resolution, 'aspect_ratio': aspect, 'duration_seconds': 1}
+    geometry = spec.geometry('video-ltx25', parameters)
+    probes = []
+    def runner(argv, **kwargs):
+        assert argv[argv.index('--width') + 1] == str(geometry['native_width'])
+        assert argv[argv.index('--height') + 1] == str(geometry['native_height'])
+        assert '--num-frames' in argv and argv[argv.index('--num-frames') + 1] == '25'
+        Path(argv[argv.index('--output-path') + 1]).write_bytes(b'CPU native control')
+    def probe(path, duration, frames, cancelled, **bounds):
+        probes.append((frames, bounds))
+        return {'full_decode': True}
+    def encode(args, **kwargs):
+        assert args[args.index('-vf') + 1] == f"crop={geometry['width']}:{geometry['height']}:2*floor((iw-ow)*500/2000):2*floor((ih-oh)*500/2000),fps=24,setsar=1"
+        assert not any('scale=' in arg for arg in args)
+        mapped = ['/inputs/f0.mp4' if value == str(kwargs['inputs'][0]) else
+                  '/work/output.mp4' if value == str(kwargs['output']) else value for value in args]
+        assert arguments_from_plan(plan_from_arguments(mapped, mapped[-1])) == mapped
+        assert kwargs['max_output_bytes'] == 64 * 1024 * 1024
+        Path(kwargs['output']).write_bytes(b'x' * 1024)
+        return {'_sandbox': {'isolated': True}}
+    native._injected_runner = runner
+    monkeypatch.setattr(binding, '_probe', probe)
+    monkeypatch.setattr(client, 'run_ffmpeg', encode)
+    output = tmp_path / 'selected.mp4'
+    result = native.generate(prompt, parameters, output)
+    assert probes == [(25, {'width': geometry['native_width'], 'height': geometry['native_height']}),
+                      (24, {'width': geometry['width'], 'height': geometry['height']})]
+    assert all(result[key] == value for key, value in geometry.items())
+    assert result['output_geometry_policy'] == 'native-64-grid-center-crop-no-rescale'
+    assert result['frame_count'] == 24 and output.stat().st_size == 1024
+
+
+@pytest.mark.parametrize('width,height', [(896, 512), (512, 896), (1920, 1088), (1088, 1920)])
+def test_native_probe_checks_selected_native_geometry_not_legacy_defaults(tmp_path, monkeypatch, width, height):
+    from services.asset_processing import client
+    bounds = {}
+    video = {'codec_type': 'video', 'codec_name': 'h264', 'width': width, 'height': height,
+             'avg_frame_rate': '24/1', 'nb_read_frames': '25', 'duration': str(25 / 24)}
+    audio = {'codec_type': 'audio', 'codec_name': 'aac', 'duration': '1'}
+    def probe(*args, **kwargs):
+        bounds.update(kwargs)
+        return {'streams': [video, audio], '_sandbox': {'full_decode': True}}
+    monkeypatch.setattr(client, 'probe', probe)
+    binding._probe(tmp_path / 'native.mp4', 1, 25, lambda: False, width=width, height=height)
+    assert (bounds['max_width'], bounds['max_height']) == (width, height)
+    video['height'] -= 2
+    with pytest.raises(MediaError):
+        binding._probe(tmp_path / 'native.mp4', 1, 25, lambda: False, width=width, height=height)

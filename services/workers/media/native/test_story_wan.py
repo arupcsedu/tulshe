@@ -158,3 +158,110 @@ def test_native_audio_excerpt_must_cover_actual_requested_duration(snapshot,tmp_
     assert worker.read_request(path)[1]['duration_seconds']==10
     body=json.loads(path.read_text());body['master_offset_ms']=1;path.write_text(json.dumps(body))
     with pytest.raises(MediaError):worker.read_request(path)
+
+
+@pytest.mark.parametrize('resolution,aspect', [(r,a)for r in('480p','720p','1080p')for a in('16:9','9:16')])
+def test_selected_wan_formats_bind_encoder_dimensions_and_preserve_receipt_geometry(snapshot,tmp_path,monkeypatch,resolution,aspect):
+    from . import story_video_spec as spec
+    parameters={'resolution':resolution,'aspect_ratio':aspect,'duration_seconds':1}
+    geometry=spec.geometry('video-wan22',parameters)
+    _,_,_,profile=snapshot;adapter=binding.NativeWANStoryBinding(profile,asset_root=tmp_path/'work')
+    output=tmp_path/'selected.mp4';captured={}
+    def run(path,*,cancelled):
+        captured.update(json.loads(path.read_text()));output.write_bytes(b'CPU output')
+    monkeypatch.setattr(adapter,'_run',run)
+    result=adapter.generate(PROMPT,parameters,output,scene_plan=plan(1))
+    assert captured['parameters']=={**spec.settings('video-wan22',PROMPT,parameters),'frame_rate':24}
+    assert all(result[key]==value for key,value in geometry.items())
+    assert result['output_geometry_policy']=='native-64-grid-center-crop-no-rescale'
+    command=worker.video_encode_command(output,24,geometry['width'],geometry['height'])
+    assert command[command.index('-video_size')+1]==f"{geometry['width']}x{geometry['height']}"
+    assert command[command.index('-maxrate')+1]=='3500k'and'-vf'not in command
+
+
+@pytest.mark.parametrize('parameters',[
+ {'resolution':'480p'}, {'aspect_ratio':'16:9'}, {'resolution':'480p','aspect_ratio':'1:1'},
+ {'resolution':'1080p','aspect_ratio':'9:16','width':1920},
+ {'resolution':'720p','aspect_ratio':'16:9','height':768},
+ {'resolution':'480p','aspect_ratio':'16:9','width':True},
+])
+def test_selected_wan_format_mismatch_never_dispatches(parameters):
+    with pytest.raises(MediaError):binding.validate_request(PROMPT,parameters,plan())
+
+
+@pytest.mark.parametrize('resolution,aspect', [(r,a)for r in('480p','720p','1080p')for a in('16:9','9:16')])
+def test_worker_generates_exact_native_grid_crops_output_and_keeps_native_carry(tmp_path,monkeypatch,resolution,aspect):
+    """Exercise complete worker orchestration with shape-only CPU model doubles."""
+    import sys
+    from types import SimpleNamespace
+    from PIL import Image
+    from . import story_video_spec as spec
+    geometry=spec.geometry('video-wan22',{'resolution':resolution,'aspect_ratio':aspect})
+    parameters=spec.settings('video-wan22',PROMPT,{'resolution':resolution,'aspect_ratio':aspect,'duration_seconds':6})
+    source=tmp_path/'source';source.mkdir();reference=tmp_path/'reference.png'
+    original=Image.new('RGB',(80,40));original.paste((255,255,255),(36,16,44,24));original.save(reference)
+    body={'source_path':str(source),'model_path':'/unused/CPU-model','work_directory':str(tmp_path),
+          'output':str(tmp_path/'final.mp4'),'reference_path':str(reference),'master_path':None}
+    settings={**parameters,'frame_rate':24};shots=plan(6)['shots'];calls=[];encodes=[];crops=[];removed=[]
+    class Tensor:
+        def __init__(self,shape):self.shape=shape
+        def __getitem__(self,indices):
+            if not isinstance(indices,tuple):indices=(indices,)
+            dims=[]
+            for dimension,index in zip(self.shape,indices):
+                if isinstance(index,slice):dims.append(len(range(*index.indices(dimension))))
+                elif not isinstance(index,int):raise AssertionError('Unexpected tensor index')
+            dims.extend(self.shape[len(indices):])
+            if len(indices)==4:crops.append(indices)
+            return Tensor(tuple(dims))
+        def float(self):return self
+        def cpu(self):return self
+        def clamp(self,*args):return self
+        def __add__(self,value):return self
+        def __mul__(self,value):return self
+        def round(self):return self
+        def to(self,*args,**kwargs):return self
+        def permute(self,*axes):return Tensor(tuple(self.shape[a]for a in axes))
+        def numpy(self):return SimpleNamespace(shape=self.shape)
+    class Module:
+        blocks=()
+        def cpu(self):return self
+        def register_forward_pre_hook(self,hook):return SimpleNamespace(remove=lambda:removed.append(True))
+    class Pipeline:
+        def __init__(self,**kwargs):self.model=Module();self.text_encoder=SimpleNamespace(model=Module())
+        def generate(self,**kwargs):
+            calls.append({**kwargs,'image_size':kwargs['img'].size})
+            return Tensor((3,kwargs['frame_num'],kwargs['size'][1],kwargs['size'][0]))
+    cuda=SimpleNamespace(is_available=lambda:True,device_count=lambda:1,get_device_capability=lambda _: (8,0),
+        get_device_name=lambda _:'CPU double for A100',empty_cache=lambda:None,is_initialized=lambda:False)
+    fake_torch=SimpleNamespace(Tensor=Tensor,uint8='uint8',cuda=cuda,set_num_threads=lambda _:None,
+        set_num_interop_threads=lambda _:None,isfinite=lambda _:SimpleNamespace(all=lambda:True))
+    monkeypatch.setitem(sys.modules,'torch',fake_torch)
+    monkeypatch.setitem(sys.modules,'wan',SimpleNamespace(WanTI2V=Pipeline))
+    monkeypatch.setitem(sys.modules,'wan.configs',SimpleNamespace(WAN_CONFIGS={'ti2v-5B':'CPU config'}))
+    monkeypatch.setitem(sys.modules,'wan.modules.attention',SimpleNamespace(FLASH_ATTN_2_AVAILABLE=True,FLASH_ATTN_3_AVAILABLE=False))
+    monkeypatch.setattr(worker,'read_request',lambda _:(body,settings,shots))
+    monkeypatch.setattr(worker,'runtime_versions',lambda:None)
+    monkeypatch.setattr(worker,'STOP',False)
+    monkeypatch.setattr(worker.subprocess,'check_output',lambda *a,**k:worker.NATIVE_SOURCE)
+    monkeypatch.setattr(Image,'fromarray',lambda array,*a:Image.new('RGB',(array.shape[1],array.shape[0])))
+    def encode(video,path,boundary):encodes.append(video.shape);boundary();path.write_bytes(b'CPU encoded segment')
+    monkeypatch.setattr(worker,'encode_video',encode)
+    def assembly(command,**kwargs):Path(command[-1]).write_bytes(b'CPU assembled output');return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(worker.subprocess,'run',assembly)
+    for key,value in {'TULSHE_GPU_PROFILE':'two-a100','TULSHE_STORY_PHYSICAL_DEVICE':'4','CUDA_VISIBLE_DEVICES':'0',
+        'NVIDIA_VISIBLE_DEVICES':'void','TULSHE_STORY_RESOURCE_POOL_ID':'gpu-media','TULSHE_MEDIA_GPU_LOCK':'/shared/gpu4.lock',
+        'HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1'}.items():monkeypatch.setenv(key,value)
+    original_sys_path=sys.path[:]
+    try:worker.run('/unused/CPU-request')
+    finally:sys.path[:]=original_sys_path
+    native=(geometry['native_width'],geometry['native_height'])
+    assert len(calls)==2 and all(call['size']==native and call['image_size']==native for call in calls)
+    # The square in a wide input remains square in both orientations, protecting faces from stretch.
+    left,top,right,bottom=calls[0]['img'].getbbox()
+    assert abs((right-left)/(bottom-top)-1)<.03
+    assert all(call['max_area']==native[0]*native[1]for call in calls)
+    assert [call['frame_num']for call in calls]==[121,25]
+    assert encodes==[(3,120,geometry['height'],geometry['width']),(3,24,geometry['height'],geometry['width'])]
+    assert all(indices[2].start==geometry['crop_y']and indices[3].start==geometry['crop_x']for indices in crops)
+    assert len(removed)==2 and Path(body['output']).is_file()

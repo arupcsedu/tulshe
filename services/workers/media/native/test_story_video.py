@@ -125,3 +125,45 @@ def test_invalid_complete_output_never_publishes(monkeypatch,tmp_path,bad):
 def test_runtime_rejects_other_or_multiple_physical_devices(monkeypatch,visible):
  for key,value in {'TULSHE_GPU_PROFILE':'two-a100','TULSHE_STORY_PHYSICAL_DEVICE':'4','CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':visible,'TULSHE_STORY_RESOURCE_POOL_ID':'gpu-media','TULSHE_MEDIA_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1'}.items():monkeypatch.setenv(key,value)
  with pytest.raises(MediaError):runtime.placement()
+
+
+@pytest.mark.parametrize('capability', ['video-ltx25', 'video-wan22'])
+@pytest.mark.parametrize('resolution,aspect', [(r,a)for r in('480p','720p','1080p')for a in('16:9','9:16')])
+def test_full_decoder_requires_selected_output_dimensions_and_frame_count(monkeypatch,tmp_path,capability,resolution,aspect):
+ from services.asset_processing import client
+ parameters=spec.settings(capability,'An original scene',{'resolution':resolution,'aspect_ratio':aspect,'duration_seconds':30})
+ geometry=spec.geometry(capability,parameters);audio=capability=='video-ltx25';data=probe_data(capability,30,audio);seen={}
+ data['streams'][0].update(width=geometry['width'],height=geometry['height'])
+ def probe(*args,**kwargs):seen.update(kwargs);return data
+ monkeypatch.setattr(client,'probe',probe)
+ path=tmp_path/'selected.mp4';path.write_bytes(b'x'*2048)
+ result=runtime.validate_output(path,capability,parameters)
+ assert (result['width'],result['height'])==(geometry['width'],geometry['height'])
+ assert result['frame_count']==720 and result['audio_present']is audio
+ assert (seen['max_width'],seen['max_height'])==(geometry['width'],geometry['height'])
+ # A complete native-grid video must still fail: the selected crop is the published contract.
+ data['streams'][0].update(width=geometry['native_width'],height=geometry['native_height'])
+ with pytest.raises(MediaError):runtime.validate_output(path,capability,parameters)
+ data['streams'][0].update(width=geometry['width'],height=geometry['height'],nb_read_frames=721)
+ with pytest.raises(MediaError):runtime.validate_output(path,capability,parameters)
+
+
+@pytest.mark.parametrize('capability', ['video-ltx25', 'video-wan22'])
+@pytest.mark.parametrize('resolution,aspect', [(r,a)for r in('480p','720p','1080p')for a in('16:9','9:16')])
+def test_v2_native_request_boundary_requires_explicit_format_without_legacy_render_bypass(capability,resolution,aspect):
+ # Construct only the request validator; no model initialization, files, GPU or runtime service.
+ generator=object.__new__(runtime.StoryVideoGenerator);generator.capability_id=capability
+ profile=spec.profile(capability)
+ health={**profile,'runtime_image_digest':'sha256:'+'1'*64,'adapter_digest':'a'*64}
+ generator.health=lambda:health
+ prompt='An original blue cube turns in warm light.'
+ parameters=spec.settings(capability,prompt,{'resolution':resolution,'aspect_ratio':aspect,'duration_seconds':1})
+ body={'schema_version':'1.0.0','request_id':'request_format','workspace_id':'workspace_format','job_id':'job_format',
+       **{key:health[key]for key in('capability_id','target','model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest')},
+       'prompt':prompt,'parameters':parameters,'conditioning_refs':{'duration_ms':1000,'master_offset_ms':0},
+       'assets':{},'master_offset_ms':0,'scene_plan':spec.scene_plan(prompt,parameters)}
+ assert generator.validate(body)==parameters
+ legacy=spec.settings(capability,prompt,{'duration_seconds':1})
+ body.update(parameters=legacy,scene_plan=spec.scene_plan(prompt,legacy))
+ with pytest.raises(MediaError)as error:generator.validate(body)
+ assert error.value.code=='VIDEO_FORMAT_REQUIRED'

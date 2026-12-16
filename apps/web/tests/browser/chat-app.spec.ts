@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import type {ChatSummary,ChatTurn} from '../../src/chat/types';
 import {creativeVideoPlanFixture,resignVideoProposal} from '../videoPlanningFixture';
+import {videoFormatFixture,formatParameters} from '../videoFormatsFixture';
 import type {VideoPlan} from '../../src/videoPlanning';
 test.skip(process.env.TULSHE_CHAT_UI_REGRESSION!=='1','Use the owned5196 chat configuration.');
 const WEB='http://127.0.0.1:5196',U='user_alice',W='workspace_alpha',B='workspace_beta';
@@ -14,8 +15,8 @@ const stable=(value:any):any=>Array.isArray(value)?value.map(stable):value&&type
 const hash=(value:unknown)=>sha(JSON.stringify(stable(value)));
 const id=(n:number)=>'chat_'+n.toString(16).padStart(32,'0');
 const first=(prompt:string)=>prompt.trim().match(/^[\s\S]*?(?:[.!?।](?=\s|$)|$)/u)?.[0].trim().slice(0,160)||'New chat';
-type FixtureOptions={backgroundVideo?:boolean;ltx?:boolean;referencePortrait?:boolean;delayPreview?:boolean;referenceImage?:boolean;copyState?:'ready'|'scanning'|'rejected';delayCopy?:boolean;count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean;activity?:boolean;startHash?:string;initiallySignedIn?:boolean;omitProject?:boolean;delayProjects?:boolean;delayCreate?:boolean;blankCount?:number;uncertainJob?:boolean;namedBlank?:boolean;delayJob?:boolean};
-async function chatApp(page:Page,{backgroundVideo=false,ltx=false,referencePortrait=false,delayPreview=false,referenceImage=false,copyState='ready',delayCopy=false,count=9,delayOpen=false,longTerm=false,video=false,activity=false,startHash='',initiallySignedIn=false,omitProject=false,delayProjects=false,delayCreate=false,blankCount=0,uncertainJob=false,namedBlank=false,delayJob=false}:FixtureOptions={}){
+type FixtureOptions={formats?:boolean;formatReceiptMismatch?:boolean;backgroundVideo?:boolean;ltx?:boolean;referencePortrait?:boolean;delayPreview?:boolean;referenceImage?:boolean;copyState?:'ready'|'scanning'|'rejected';delayCopy?:boolean;count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean;activity?:boolean;startHash?:string;initiallySignedIn?:boolean;omitProject?:boolean;delayProjects?:boolean;delayCreate?:boolean;blankCount?:number;uncertainJob?:boolean;namedBlank?:boolean;delayJob?:boolean};
+async function chatApp(page:Page,{formats=false,formatReceiptMismatch=false,backgroundVideo=false,ltx=false,referencePortrait=false,delayPreview=false,referenceImage=false,copyState='ready',delayCopy=false,count=9,delayOpen=false,longTerm=false,video=false,activity=false,startHash='',initiallySignedIn=false,omitProject=false,delayProjects=false,delayCreate=false,blankCount=0,uncertainJob=false,namedBlank=false,delayJob=false}:FixtureOptions={}){
  const now=Date.now();let loggedIn=initiallySignedIn,workspace=W,next=count+blankCount+1,quoteNumber=0,jobNumber=0,releaseOpen=()=>{},releaseProjects=()=>{},releaseCreate=()=>{},releaseJob=()=>{},jobAborted=false;
  const waiting=new Promise<void>(resolve=>{releaseOpen=resolve;}),waitingProjects=new Promise<void>(resolve=>{releaseProjects=resolve;}),waitingCreate=new Promise<void>(resolve=>{releaseCreate=resolve;}),waitingJob=new Promise<void>(resolve=>{releaseJob=resolve;});
  let releaseCopy=()=>{};const waitingCopy=new Promise<void>(resolve=>{releaseCopy=resolve;});
@@ -29,6 +30,7 @@ async function chatApp(page:Page,{backgroundVideo=false,ltx=false,referencePortr
  const cap={...baseFeed.capabilities[0],id:video?(ltx?'video-ltx25':'video-wan22'):'text-qwen35-9b',name:video?'Synthetic chat video model':'Synthetic chat text model',model_id:'synthetic-chat-model',release_id:'synthetic-chat-release',mode:video?'video':'text',route:video?'native-story-video':'native-ui-test',environment_profile:'gpu-staging',available:true,readiness:'dev_ready',inputs:video?['text','reference_image','master_audio']:['text'],outputs:[video?'video':'text'],price_credits:video?225:20,auto_eligible:true,qualified:false,
   ...(video?{checkpoint_digest:'a'.repeat(64),runtime_image_digest:'sha256:'+'b'.repeat(64),adapter_digest:'c'.repeat(64),conditioning:{target:ltx?'ltx25-story':'wan22-ti2v',reference_image:'optional',master_audio:'optional',model_conditions_on_audio:ltx,performer_consent_required:false}}:{}),
   parameters:video?{duration_seconds:{type:'integer',minimum:1,maximum:30,default:1,title:'Video duration (seconds)'}}:{max_output_tokens:{type:'integer',minimum:1,maximum:2000,default:512,title:'Maximum output tokens'}},limits:video?{...(ltx?{width:768,height:512}:{}),max_input_characters:2000,max_duration_seconds:30,min_duration_seconds:1,master_clip_duration_parameter:'duration_seconds',master_max_duration_seconds:120,master_max_offset_ms:120000}:{max_input_tokens:8000,max_output_tokens:2000}};
+ if(formats&&video){Object.assign(cap.parameters,formatParameters);Object.assign(cap.limits,{width:854,height:480,output_formats:videoFormatFixture});}
  const feed={...baseFeed,chat:{enabled:true,version:'chat-v1'},deployment_profile:'two-a100',capabilities:[cap],routing:{version:'synthetic-chat-ui-v1',difficulty_levels:baseFeed.routing.difficulty_levels,auto_routes:[{mode_group:video?'video':'text',task_type:video?'video':'text',difficulty:'standard',capability_id:cap.id,available:true,reason:'Owned synthetic chat route',limitation:null}]}};
  const session={user:{id:U,name:'Alice',email:'chat-fixture@example.test'},csrf_token:'synthetic-chat-csrf',workspaces:[{id:W,name:'Alpha',plan:'creator',role:'owner'},{id:B,name:'Beta',plan:'creator',role:'owner'}]};
  const makeJob=(chat:ChatSummary,turn:ChatTurn,quoteID:string,answer:string)=>({...baseJob,id:'job_chat_'+(++jobNumber),quote_id:quoteID,workspace_id:chat.workspace_id,project_id:chat.project_id,chat_id:chat.id,chat_turn_id:turn.id,capability_id:cap.id,model_id:cap.model_id,release_id:cap.release_id,route:cap.route,mode:cap.mode,state:'completed',output_text:answer,result:{text:answer,assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},agent_activity:activity?[{id:'synthetic-text-generation',sequence:1,agent:'Synthetic text generator',label:'Generate a synthetic response',status:'completed',summary:'Synthetic activity details are available on request.'}]:[],created_at:new Date().toISOString(),updated_at:new Date().toISOString(),event_cursor:''});
@@ -71,7 +73,7 @@ async function chatApp(page:Page,{backgroundVideo=false,ltx=false,referencePortr
   if(method==='POST'&&path==='/v1/model-preparations'){counts.prepare++;unexpected.push('unexpected model preparation');return reply({detail:{code:'unexpected_fixture_request',message:'No live preparation'}},418);}
   if(video&&method==='POST'&&path==='/v1/video-plans'){
    counts.plan++;const body=req.postDataJSON(),chat=own(body.chat_id);expect(chat).toBeTruthy();expect(turns.get(chat!.id)?.find(turn=>turn.id===body.chat_turn_id)?.prompt).toBe(body.prompt);
-   const value=creativeVideoPlanFixture();value.workspace_id=workspace;value.project_id=chat!.project_id;value.capability_id=cap.id;value.duration_seconds=body.parameters.duration_seconds;value.original_prompt=value.proposal!.original_prompt=body.prompt;value.created_at=new Date().toISOString();value.expires_at=new Date(Date.now()+1800000).toISOString();value.proposal!.context.user_constraints=[body.prompt];value.proposal!.creative_choices=[];value.proposal!.scenes=Array.from({length:Math.ceil(value.duration_seconds/5)},(_,index)=>({index,duration_seconds:Math.min(5,value.duration_seconds-index*5),description:body.prompt,fact_ids:[],creative_choice_ids:[]}));value.proposal!.compiled_prompt=value.proposal!.scenes.map(scene=>'Scene '+(scene.index+1)+': '+scene.description).join(' ');plan=resignVideoProposal(value);return reply(plan,202);
+   const value=creativeVideoPlanFixture();value.workspace_id=workspace;value.project_id=chat!.project_id;value.capability_id=cap.id;value.duration_seconds=body.parameters.duration_seconds;if(formats)value.output_format={...videoFormatFixture.find(format=>format.resolution===body.parameters.resolution&&format.aspect_ratio===body.parameters.aspect_ratio)!};if(formatReceiptMismatch&&value.output_format)value.output_format={...videoFormatFixture[0]};value.original_prompt=value.proposal!.original_prompt=body.prompt;value.created_at=new Date().toISOString();value.expires_at=new Date(Date.now()+1800000).toISOString();value.proposal!.context.user_constraints=[body.prompt];value.proposal!.creative_choices=[];value.proposal!.scenes=Array.from({length:Math.ceil(value.duration_seconds/5)},(_,index)=>({index,duration_seconds:Math.min(5,value.duration_seconds-index*5),description:body.prompt,fact_ids:[],creative_choice_ids:[]}));value.proposal!.compiled_prompt=value.proposal!.scenes.map(scene=>'Scene '+(scene.index+1)+': '+scene.description).join(' ');plan=resignVideoProposal(value);return reply(plan,202);
   }
   if(video&&plan&&method==='POST'&&path==='/v1/video-plans/'+plan.id+'/approve'){
    counts.approval++;const body=req.postDataJSON();expect(body.prompt).toBe(plan.proposal!.compiled_prompt);expect(body.draft_sha256).toBe(plan.draft_sha256);plan={...plan,state:'approved',approved_prompt:body.prompt,approval_id:'vapproval_'+'7'.repeat(32),approved_at:new Date().toISOString()};return reply(plan);
@@ -362,4 +364,71 @@ test('a background video reaches its 100-percent circle after a newer text reply
  expect(f.background.reads).toBeGreaterThan(reads);
  expect(f.counts).toMatchObject({create:0,open:1,turn:1,quote:1,job:1,plan:0,prepare:0});
  expect(f.unexpected).toEqual([]);
+});
+
+
+for(const format of videoFormatFixture){
+ test(`video dimensions ${format.resolution} ${format.aspect_ratio} bind the proposal and quote`,async({page})=>{
+  const f=await chatApp(page,{count:0,video:true,formats:true});
+  await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
+  await page.getByLabel('Video resolution',{exact:true}).selectOption(format.resolution);
+  await page.getByLabel('Video aspect ratio',{exact:true}).selectOption(format.aspect_ratio);
+  await expect(page.getByRole('region',{name:'Video dimensions',exact:true})).toContainText(`${format.width} × ${format.height}`);
+  await page.getByLabel('Prompt',{exact:true}).fill('A blue cube slowly rotates on a plain studio floor.');
+  await page.getByRole('main').getByRole('button',{name:'Send',exact:true}).click();
+  const proposal=page.getByRole('region',{name:'Video scene proposal',exact:true});await expect(proposal).toContainText(`${format.width} × ${format.height}`);
+  await proposal.getByRole('button',{name:'Approve and create',exact:true}).click();
+  await expect.poll(()=>f.counts.job).toBe(1);
+  expect(f.quoteBodies[0].parameters).toMatchObject({resolution:format.resolution,aspect_ratio:format.aspect_ratio,width:format.width,height:format.height});
+  expect(f.counts).toMatchObject({create:1,turn:1,plan:1,approval:1,quote:1,job:1});expect(f.unexpected).toEqual([]);
+ });
+}
+
+test('changing video aspect invalidates the old proposal before another generation',async({page})=>{
+ const f=await chatApp(page,{count:0,video:true,formats:true});
+ await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
+ await page.getByLabel('Video resolution',{exact:true}).selectOption('720p');
+ await page.getByLabel('Prompt',{exact:true}).fill('A blue cube slowly rotates on a plain studio floor.');
+ await page.getByRole('main').getByRole('button',{name:'Send',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Video scene proposal',exact:true})).toContainText('1280 × 720');
+ await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('9:16');
+ await expect(page.getByRole('region',{name:'Video scene proposal',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('region',{name:'Video dimensions',exact:true})).toContainText('720 × 1280');
+ expect(f.counts).toMatchObject({plan:1,approval:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
+
+test('a proposal with another output format cannot be approved or submitted',async({page})=>{
+ const f=await chatApp(page,{count:0,video:true,formats:true,formatReceiptMismatch:true});
+ await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
+ await page.getByLabel('Video resolution',{exact:true}).selectOption('1080p');await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('9:16');
+ await page.getByLabel('Prompt',{exact:true}).fill('A blue cube slowly rotates on a plain studio floor.');
+ await page.getByRole('main').getByRole('button',{name:'Send',exact:true}).click();
+ await expect(page.getByRole('alert')).toContainText('approved video format differs');
+ await expect(page.getByRole('region',{name:'Video scene proposal',exact:true})).toHaveCount(0);
+ expect(f.counts).toMatchObject({plan:1,approval:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
+
+test('changing the video format requires a new reference crop preview and approval',async({page})=>{
+ const f=await portraitLTXChat(page,{formats:true});
+ await f.preview.click();await expect(f.approveCrop).toBeEnabled();await f.approveCrop.check();await expect(f.send).toBeEnabled();
+ await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('854 × 480');
+ await page.getByLabel('Video resolution',{exact:true}).selectOption('1080p');
+ await expect(f.approveCrop).not.toBeChecked();await expect(f.approveCrop).toBeDisabled();await expect(f.send).toBeDisabled();
+ await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('1920 × 1080');
+ await expect(page.getByRole('img',{name:'Reference image cropped to the video opening-frame shape',exact:true})).toHaveCount(0);
+ await f.preview.click();await expect(f.approveCrop).toBeEnabled();await f.approveCrop.check();await expect(f.send).toBeEnabled();
+ expect(f.previews.links).toBe(2);expect(f.previews.images).toBeGreaterThanOrEqual(1);
+ await expect(page.getByRole('img',{name:'Reference image cropped to the video opening-frame shape',exact:true})).toBeVisible();
+ expect(f.counts).toMatchObject({turn:0,plan:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
+
+test('video dimensions remain visible and usable on a narrow mobile screen',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const f=await chatApp(page,{count:0,video:true,formats:true});
+ await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
+ await page.getByLabel('Video resolution',{exact:true}).selectOption('720p');await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('9:16');
+ const control=page.getByRole('region',{name:'Video dimensions',exact:true});await expect(control).toContainText('720 × 1280');
+ const rectangle=await control.boundingBox();expect(rectangle).not.toBeNull();expect(rectangle!.x).toBeGreaterThanOrEqual(0);expect(rectangle!.x+rectangle!.width).toBeLessThanOrEqual(391);
+ for(const label of['Video resolution','Video aspect ratio']){const box=await page.getByLabel(label,{exact:true}).boundingBox();expect(box!.height).toBeGreaterThanOrEqual(44);expect(box!.width).toBeGreaterThan(80);}
+ expect(f.counts).toMatchObject({create:0,turn:0,plan:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });

@@ -62,13 +62,22 @@ def runtime_versions():
 def validate_request(prompt,parameters,scene_plan):
     if not isinstance(prompt,str)or not 1<=len(prompt.strip())<=2000:
         raise MediaError('INVALID_INPUT','A bounded original prompt is required')
-    if type(parameters)is not dict or set(parameters)-{'width','height','duration_seconds','num_inference_steps','seed','frame_rate'}:
+    if type(parameters)is not dict or set(parameters)-{'width','height','duration_seconds','num_inference_steps','seed','frame_rate','resolution','aspect_ratio'}:
         raise MediaError('UNSUPPORTED_OPTION','Only the exact WAN story settings are accepted')
-    fixed={'width':WIDTH,'height':HEIGHT,'num_inference_steps':50,'frame_rate':FPS}
-    for key,expected in fixed.items():
-        got=parameters.get(key,expected)
-        if type(got)is not int or got!=expected:raise MediaError('UNSUPPORTED_OPTION','The WAN story geometry, frame rate and step count are fixed')
-    seconds=parameters.get('duration_seconds',5);seed=parameters.get('seed',42)
+    if 'resolution' in parameters or 'aspect_ratio' in parameters:
+        from . import story_video_spec as spec
+        if type(parameters.get('frame_rate',FPS))is not int or parameters.get('frame_rate',FPS)!=FPS:
+            raise MediaError('UNSUPPORTED_OPTION','The WAN story frame rate is fixed')
+        accepted={**spec.settings('video-wan22',prompt,{key:value for key,value in parameters.items()if key!='frame_rate'}),'frame_rate':FPS}
+        fixed={key:accepted[key]for key in('width','height','num_inference_steps','frame_rate')}
+        seconds,seed=accepted['duration_seconds'],accepted['seed']
+    else:
+        fixed={'width':WIDTH,'height':HEIGHT,'num_inference_steps':50,'frame_rate':FPS}
+        for key,expected in fixed.items():
+            got=parameters.get(key,expected)
+            if type(got)is not int or got!=expected:raise MediaError('UNSUPPORTED_OPTION','The WAN story geometry, frame rate and step count are fixed')
+        seconds=parameters.get('duration_seconds',5);seed=parameters.get('seed',42)
+        accepted={**fixed,'duration_seconds':seconds,'seed':seed}
     if type(seconds)is not int or not 1<=seconds<=MAX_SECONDS or type(seed)is not int or not 0<=seed<=2147483647:
         raise MediaError('INVALID_LIMIT','Select one to thirty whole seconds and an allowed seed')
     if (type(scene_plan)is not dict or scene_plan.get('schema_version')!='video-scene-plan-v1'
@@ -89,7 +98,7 @@ def validate_request(prompt,parameters,scene_plan):
             raise MediaError('INVALID_INPUT','Each native shot must have its exact index, offset, prompt, duration and seed')
         elapsed+=shot['duration_seconds']
     if elapsed!=seconds:raise MediaError('INVALID_INPUT','Native shot durations must sum to the accepted duration')
-    return {**fixed,'duration_seconds':seconds,'seed':seed},shots
+    return accepted,shots
 
 class NativeWANStoryBinding:
     def __init__(self,profile,*,asset_root):
@@ -118,6 +127,9 @@ class NativeWANStoryBinding:
         self._gate();self.versions=runtime_versions();return self
     def generate(self,prompt,parameters,output,*,reference_path=None,master_path=None,master_offset_ms=0,scene_plan,cancelled=lambda:False):
         accepted,shots=validate_request(prompt,parameters,scene_plan)
+        from . import story_video_spec as spec
+        geometry=spec.geometry('video-wan22',{key:value for key,value in accepted.items()if key!='frame_rate'})
+        selected_format=geometry['resolution']!='legacy'
         if type(master_offset_ms)is not int or not 0<=master_offset_ms<=120000 or master_path is None and master_offset_ms:
             raise MediaError('INVALID_LIMIT','An allowed master offset requires the selected master audio')
         self._gate()
@@ -136,15 +148,16 @@ class NativeWANStoryBinding:
             started=time.monotonic();self._run(request,cancelled=cancelled)
             if cancelled():raise InterruptedError('WAN story cancelled before native publication')
             if not Path(output).is_file():raise MediaError('ARTIFACT_MISSING','The native WAN story did not produce an output')
-            return {'engine':'native-wan22-ti2v-story','model_id':MODEL_ID,'upstream_revision':REVISION,
+            output_geometry={**geometry,'output_geometry_policy':'native-64-grid-center-crop-no-rescale'}if selected_format else{}
+            return {**output_geometry,'engine':'native-wan22-ti2v-story','model_id':MODEL_ID,'upstream_revision':REVISION,
                     'checkpoint_digest':value(self.profile,'checkpoint_digest'),'native_source_revision':NATIVE_SOURCE,
-                    'synthetic':False,'qualified':False,'width':WIDTH,'height':HEIGHT,'frame_rate':FPS,
+                    'synthetic':False,'qualified':False,'width':accepted['width'],'height':accepted['height'],'frame_rate':FPS,
                     'frame_count':accepted['duration_seconds']*FPS,'duration_ms':accepted['duration_seconds']*1000,
                     'num_inference_steps':50,'seed':accepted['seed'],'completion_seconds':time.monotonic()-started,
                     'generated_segments':len(shots),'native_generation_frames':[shot['duration_seconds']*FPS+1 for shot in shots],
                     'output_frames_per_segment':[shot['duration_seconds']*FPS for shot in shots],
                     'continuity_method':'Initial optional user image; subsequent shots use the preceding generated final frame as I2V conditioning.',
-                    'reference_geometry_policy':'Conditioning image resized to 1280x704 using Lanczos; the accepted original file remains unchanged.',
+                    'reference_geometry_policy':f"Conditioning image fitted to {geometry['native_width']}x{geometry['native_height']} using aspect-preserving Lanczos resizing and a centered crop; the accepted original file remains unchanged.",
                     'composition_method':'New native shots concatenated at 24fps; one terminal grid frame removed per shot. No repeated or interpolated footage.',
                     'video_encoding_policy':'H264 RGB8/yuv420p, CRF20 with 3.5Mbit/s maximum and one-second VBV per shot; exact 24fps frame timestamps.',
                     'model_conditions_on_audio':False,'model_conditions_on_image':reference_path is not None or len(shots)>1,

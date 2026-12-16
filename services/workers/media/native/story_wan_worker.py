@@ -67,17 +67,17 @@ def assembly_command(segments,body,settings):
     else:command+=['-map','0:v:0','-c:v','copy','-an']
     return command+['-map_metadata','-1','-t',str(settings['duration_seconds']),'-movflags','+faststart',body['output']]
 
-def video_encode_command(path,frames):
-    """Bound each real shot's bitrate so a complete 30s result fits 20MiB."""
+def video_encode_command(path,frames,width=WIDTH,height=HEIGHT):
+    """Bound each real shot's bitrate so a complete 30s result stays inside the output byte envelope."""
     return ['/usr/bin/ffmpeg','-nostdin','-v','error','-f','rawvideo','-pixel_format','rgb24',
-            '-video_size',str(WIDTH)+'x'+str(HEIGHT),'-framerate',str(FPS),'-i','pipe:0',
+            '-video_size',str(width)+'x'+str(height),'-framerate',str(FPS),'-i','pipe:0',
             '-an','-c:v','libx264','-preset','medium','-crf','20','-maxrate','3500k',
             '-bufsize','3500k','-threads','4','-pix_fmt','yuv420p','-frames:v',str(frames),
             '-map_metadata','-1',str(path)]
 
 def encode_video(video,path,boundary):
     import torch
-    process=subprocess.Popen(video_encode_command(path,video.shape[1]),stdin=subprocess.PIPE,
+    process=subprocess.Popen(video_encode_command(path,video.shape[1],video.shape[3],video.shape[2]),stdin=subprocess.PIPE,
                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for frame in video.unbind(1):
@@ -108,6 +108,9 @@ def safe_diagnostic(error):
 
 def run(path):
     body,settings,shots=read_request(path);runtime_versions()
+    from . import story_video_spec as spec
+    geometry=spec.geometry('video-wan22',{key:value for key,value in settings.items()if key!='frame_rate'})
+    width,height=geometry['native_width'],geometry['native_height']
     if (os.getenv('TULSHE_GPU_PROFILE')!='two-a100'or os.getenv('TULSHE_STORY_PHYSICAL_DEVICE')!='4'
             or os.getenv('CUDA_VISIBLE_DEVICES')!='0'or os.getenv('NVIDIA_VISIBLE_DEVICES')not in{'4','void'}
             or os.getenv('TULSHE_STORY_RESOURCE_POOL_ID')!='gpu-media'or os.getenv('TULSHE_MEDIA_GPU_LOCK')!='/shared/gpu4.lock'
@@ -120,7 +123,7 @@ def run(path):
     source=Path(body['source_path']);sys.path.insert(0,str(source))
     revision=subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True,stderr=subprocess.DEVNULL).strip()
     if revision!=NATIVE_SOURCE:raise MediaError('RUNTIME_MISMATCH','Native WAN source revision changed')
-    from PIL import Image
+    from PIL import Image,ImageOps
     import wan
     from wan.configs import WAN_CONFIGS
     from wan.modules.attention import FLASH_ATTN_2_AVAILABLE,FLASH_ATTN_3_AVAILABLE
@@ -142,20 +145,25 @@ def run(path):
         reference=None
         if body['reference_path']is not None:
             with Image.open(body['reference_path'])as image:
-                image.load();reference=image.convert('RGB').resize((WIDTH,HEIGHT),Image.Resampling.LANCZOS)
+                image.load();reference=ImageOps.fit(image.convert('RGB'),(width,height),method=Image.Resampling.LANCZOS,centering=(.5,.5))
         for shot in shots:
             boundary();native_frames=shot['duration_seconds']*FPS+1;retained=native_frames-1
-            video=pipe.generate(input_prompt=shot['prompt'],img=reference,size=(WIDTH,HEIGHT),max_area=WIDTH*HEIGHT,
+            video=pipe.generate(input_prompt=shot['prompt'],img=reference,size=(width,height),max_area=width*height,
                 frame_num=native_frames,shift=5.0,sample_solver='unipc',sampling_steps=50,guide_scale=5.0,
                 seed=shot['seed'],offload_model=True)
-            if not isinstance(video,torch.Tensor)or tuple(video.shape)!=(3,native_frames,HEIGHT,WIDTH):
+            if not isinstance(video,torch.Tensor)or tuple(video.shape)!=(3,native_frames,height,width):
                 raise MediaError('INVALID_OUTPUT','Native WAN shot did not match its exact requested frame geometry')
             video=video[:,:retained].float().cpu()
             if not bool(torch.isfinite(video).all()):raise MediaError('INVALID_OUTPUT','Native WAN shot contains invalid pixel values')
             last=((video[:,-1].clamp(-1,1)+1)*127.5).round().to(torch.uint8).permute(1,2,0).numpy()
             reference=Image.fromarray(last,'RGB')
             segment=folder/('shot-'+str(shot['index'])+'.mp4')
-            encode_video(video,segment,boundary)
+            x,y=geometry['crop_x'],geometry['crop_y']
+            published=video[:,:,y:y+geometry['height'],x:x+geometry['width']]
+            if tuple(published.shape)!=(3,retained,geometry['height'],geometry['width']):
+                raise MediaError('INVALID_OUTPUT','Native WAN output crop differs from the selected dimensions')
+            encode_video(published,segment,boundary)
+            del published
             if not segment.is_file()or segment.stat().st_size==0:raise MediaError('ENCODING_FAILED','Native WAN shot encoding did not produce a complete file')
             segments.append(segment);del video;gc.collect();torch.cuda.empty_cache()
         boundary()

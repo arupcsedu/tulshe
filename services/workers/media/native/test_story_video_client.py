@@ -249,3 +249,43 @@ def test_purge_requires_scoped_complete_drain_acknowledgement(case, reply, expec
     result = client.purge_story_video('request_story', 'workspace_story', capability_id=CAPABILITY,
         _transport=httpx.MockTransport(handler))
     assert result is expected and calls == [('DELETE', '/v1/conditioned/request_story')]
+
+
+@pytest.mark.parametrize('resolution,aspect', [(r,a)for r in('480p','720p','1080p')for a in('16:9','9:16')])
+def test_selected_format_roundtrip_requires_identical_submission_receipt_and_decode(case,resolution,aspect):
+    parameters=spec.settings(CAPABILITY,'Synthetic source scene',{'resolution':resolution,'aspect_ratio':aspect,'duration_seconds':1})
+    geometry=spec.geometry(CAPABILITY,parameters)
+    case['checked'].update(width=geometry['width'],height=geometry['height'])
+    case['metadata'].update(geometry,output_geometry_policy='native-64-grid-center-crop-no-rescale')
+    calls=[]
+    def handler(request):
+        calls.append(request.method)
+        if request.url.path=='/healthz':return httpx.Response(200,json=case['health'])
+        assert json.loads(request.content)['parameters']==parameters
+        return httpx.Response(202,json=case['receipt'])
+    result=client.generate_story_video('Synthetic source scene',parameters,case['output'],
+        **case['arguments'],_transport=httpx.MockTransport(handler))
+    assert calls==['GET','POST']and case['output'].read_bytes()==case['data']
+    assert all(result[key]==value for key,value in geometry.items())
+
+
+@pytest.mark.parametrize('capability', ['video-ltx25','video-wan22'])
+@pytest.mark.parametrize('resolution,aspect', [(r,a)for r in('480p','720p','1080p')for a in('16:9','9:16')])
+def test_format_receipt_rejects_changed_selectors_native_grid_and_crop_before_publication(case,capability,resolution,aspect):
+    parameters=spec.settings(capability,'Synthetic source scene',{'resolution':resolution,'aspect_ratio':aspect,'duration_seconds':1})
+    geometry=spec.geometry(capability,parameters);profile=spec.profile(capability)
+    pins={key:case['metadata'][key]for key in('model_id','release_id','checkpoint_digest','runtime_image_digest','adapter_digest')}
+    pins.update(model_id=profile['model_id'],release_id=profile['release_id'],checkpoint_digest=profile['checkpoint_digest'])
+    metadata={**case['metadata'],**pins,**geometry,'capability_id':capability,'target':profile['target'],
+              'num_inference_steps':parameters['num_inference_steps'],'upstream_revision':profile['revision'],
+              'native_source_revision':profile['native_source_revision'],
+              'output_geometry_policy':'native-64-grid-center-crop-no-rescale'}
+    plan=spec.scene_plan('Synthetic source scene',parameters)
+    arguments=(capability,pins,parameters,case['arguments']['conditioning_refs'],'workspace_story',0,plan)
+    client._metadata(metadata,*arguments)
+    for key in ('resolution','aspect_ratio','width','height','native_width','native_height','crop_x','crop_y','output_geometry_policy'):
+        bad={**metadata,key:(metadata[key]+2 if type(metadata[key])is int else 'changed')}
+        with pytest.raises(MediaError):client._metadata(bad,*arguments)
+    for key in ('resolution','aspect_ratio','native_width','native_height','crop_x','crop_y'):
+        bad={**metadata};del bad[key]
+        with pytest.raises(MediaError):client._metadata(bad,*arguments)

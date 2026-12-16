@@ -1907,6 +1907,13 @@ public struct ArtifactManifest: Codable, Sendable {
     public let `lineage`: [String]?
     public let `captions`: [[String: JSONValue]]?
     public let `adapter_digest`: String?
+    public let `resolution`: String?
+    public let `aspect_ratio`: String?
+    public let `native_width`: Int64?
+    public let `native_height`: Int64?
+    public let `crop_x`: Int64?
+    public let `crop_y`: Int64?
+    public let `output_geometry_policy`: String?
 }
 extension ArtifactManifest {
     private enum CodingKeys: String, CodingKey {
@@ -1967,6 +1974,13 @@ extension ArtifactManifest {
         case `lineage`
         case `captions`
         case `adapter_digest`
+        case `resolution`
+        case `aspect_ratio`
+        case `native_width`
+        case `native_height`
+        case `crop_x`
+        case `crop_y`
+        case `output_geometry_policy`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -2027,6 +2041,13 @@ extension ArtifactManifest {
         self.`lineage` = try c.decodeIfPresent([String].self, forKey: .`lineage`)
         self.`captions` = try c.decodeIfPresent([[String: JSONValue]].self, forKey: .`captions`)
         self.`adapter_digest` = try c.decodeIfPresent(String.self, forKey: .`adapter_digest`)
+        self.`resolution` = try c.decodeIfPresent(String.self, forKey: .`resolution`)
+        self.`aspect_ratio` = try c.decodeIfPresent(String.self, forKey: .`aspect_ratio`)
+        self.`native_width` = try c.decodeIfPresent(Int64.self, forKey: .`native_width`)
+        self.`native_height` = try c.decodeIfPresent(Int64.self, forKey: .`native_height`)
+        self.`crop_x` = try c.decodeIfPresent(Int64.self, forKey: .`crop_x`)
+        self.`crop_y` = try c.decodeIfPresent(Int64.self, forKey: .`crop_y`)
+        self.`output_geometry_policy` = try c.decodeIfPresent(String.self, forKey: .`output_geometry_policy`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -2087,6 +2108,13 @@ extension ArtifactManifest {
         try c.encodeIfPresent(self.`lineage`, forKey: .`lineage`)
         try c.encodeIfPresent(self.`captions`, forKey: .`captions`)
         try c.encodeIfPresent(self.`adapter_digest`, forKey: .`adapter_digest`)
+        try c.encodeIfPresent(self.`resolution`, forKey: .`resolution`)
+        try c.encodeIfPresent(self.`aspect_ratio`, forKey: .`aspect_ratio`)
+        try c.encodeIfPresent(self.`native_width`, forKey: .`native_width`)
+        try c.encodeIfPresent(self.`native_height`, forKey: .`native_height`)
+        try c.encodeIfPresent(self.`crop_x`, forKey: .`crop_x`)
+        try c.encodeIfPresent(self.`crop_y`, forKey: .`crop_y`)
+        try c.encodeIfPresent(self.`output_geometry_policy`, forKey: .`output_geometry_policy`)
     }
 }
 public struct JobResult: Codable, Sendable {
@@ -6140,6 +6168,50 @@ extension VideoPlanCreate {
         try c.encodeIfPresent(self.`chat_turn_id`, forKey: .`chat_turn_id`)
     }
 }
+public struct VideoOutputFormat: Codable, Sendable {
+    public let `resolution`: String
+    public let `aspect_ratio`: String
+    public let `width`: Int64
+    public let `height`: Int64
+    public let `native_width`: Int64
+    public let `native_height`: Int64
+    public let `crop_x`: Int64
+    public let `crop_y`: Int64
+}
+extension VideoOutputFormat {
+    private enum CodingKeys: String, CodingKey {
+        case `resolution`
+        case `aspect_ratio`
+        case `width`
+        case `height`
+        case `native_width`
+        case `native_height`
+        case `crop_x`
+        case `crop_y`
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.`resolution` = try c.decode(String.self, forKey: .`resolution`)
+        self.`aspect_ratio` = try c.decode(String.self, forKey: .`aspect_ratio`)
+        self.`width` = try c.decode(Int64.self, forKey: .`width`)
+        self.`height` = try c.decode(Int64.self, forKey: .`height`)
+        self.`native_width` = try c.decode(Int64.self, forKey: .`native_width`)
+        self.`native_height` = try c.decode(Int64.self, forKey: .`native_height`)
+        self.`crop_x` = try c.decode(Int64.self, forKey: .`crop_x`)
+        self.`crop_y` = try c.decode(Int64.self, forKey: .`crop_y`)
+    }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(self.`resolution`, forKey: .`resolution`)
+        try c.encode(self.`aspect_ratio`, forKey: .`aspect_ratio`)
+        try c.encode(self.`width`, forKey: .`width`)
+        try c.encode(self.`height`, forKey: .`height`)
+        try c.encode(self.`native_width`, forKey: .`native_width`)
+        try c.encode(self.`native_height`, forKey: .`native_height`)
+        try c.encode(self.`crop_x`, forKey: .`crop_x`)
+        try c.encode(self.`crop_y`, forKey: .`crop_y`)
+    }
+}
 public struct VideoPlanApprove: Codable, Sendable {
     public let `prompt`: String
     public let `draft_sha256`: String
@@ -6249,6 +6321,7 @@ public struct VideoPlan: Codable, Sendable {
     public let `approval_id`: String?
     public let `approved_at`: String?
     public let `quality_qualified`: Bool
+    public let `output_format`: VideoOutputFormat?
 }
 extension VideoPlan {
     private enum CodingKeys: String, CodingKey {
@@ -6272,6 +6345,7 @@ extension VideoPlan {
         case `approval_id`
         case `approved_at`
         case `quality_qualified`
+        case `output_format`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -6295,6 +6369,7 @@ extension VideoPlan {
         self.`approval_id` = try c.decode(String?.self, forKey: .`approval_id`)
         self.`approved_at` = try c.decode(String?.self, forKey: .`approved_at`)
         self.`quality_qualified` = try c.decode(Bool.self, forKey: .`quality_qualified`)
+        self.`output_format` = try c.decodeIfPresent(VideoOutputFormat.self, forKey: .`output_format`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -6318,6 +6393,7 @@ extension VideoPlan {
         try c.encode(self.`approval_id`, forKey: .`approval_id`)
         try c.encode(self.`approved_at`, forKey: .`approved_at`)
         try c.encode(self.`quality_qualified`, forKey: .`quality_qualified`)
+        try c.encodeIfPresent(self.`output_format`, forKey: .`output_format`)
     }
 }
 public struct VideoPlanningReceipt: Codable, Sendable {

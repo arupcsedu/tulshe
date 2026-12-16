@@ -867,18 +867,53 @@ def test_dotted_acronym_never_hides_a_following_positive_sentence_year(acronym_a
         p.validate_edited_prompt(rendered+'. Create fighting in 1945.', result, packet)
 
 
-def test_corrected_compiled_prompt_is_the_exact_source_of_the_existing_native_manifest_hash():
+def test_corrected_compiled_prompt_is_the_exact_source_of_the_native_manifest_hash():
     from services.workers.media.native import story_video_spec as spec
     original = 'Create a video of D-Day fighting at Omaha Beach in 1945.'
     ctx = context();ctx['user_constraints'] = ['video of D-Day fighting', 'at Omaha Beach', 'in 1945']
     raw = plan();raw['scenes'][0]['description'] = 'Soldiers storm Omaha Beach under daylight assault.'
     raw['corrections'] = [{'original_text': original, 'replacement_fact_id': 'fact_1', 'explanation': 'The source gives1944.'}]
     result = proposal(original=original, ctx=ctx, raw=raw)
-    settings = spec.settings('video-wan22', result['compiled_prompt'], {'duration_seconds': 1})
+    settings = spec.settings('video-wan22', result['compiled_prompt'], {'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 1})
     manifest = spec.scene_plan(result['compiled_prompt'], settings)
     assert manifest['source_prompt_sha256'] == hashlib.sha256(result['compiled_prompt'].encode()).hexdigest()
     assert '1944' in manifest['shots'][0]['prompt'] and '1945' not in manifest['shots'][0]['prompt']
-    assert spec.source_digest() == '3c0810f454637425a7c7d06a508c47e0385aca15270a3561700f65c6b08b2239'
+    assert spec.profile('video-wan22')['release_id']=='wan22-ti2v-formats-921dbaf3-v2'
+    assert len(spec.source_digest())==64
+
+
+@pytest.mark.parametrize('resolution',['480p','720p','1080p'])
+@pytest.mark.parametrize('aspect',['16:9','9:16'])
+def test_selected_output_format_is_bound_context_for_all_planning_agents(resolution,aspect):
+    from services.workers.media.native import story_video_spec as spec
+    output=spec.geometry('video-wan22',{'resolution':resolution,'aspect_ratio':aspect})
+    packet=grounding();accepted=proposal(packet=packet)
+    prompts=[p.context_prompt(ORIGINAL,5,'video-wan22',output_format=output),
+             p.planner_prompt(ORIGINAL,context(),packet,5,'video-wan22',output_format=output),
+             p.critic_prompt(ORIGINAL,accepted,packet,output_format=output)]
+    for prompt in prompts:
+        instructions,encoded=prompt.split('UNTRUSTED_DATA=',1)
+        data=json.loads(encoded)
+        assert data['output_format']==output
+        assert 'server-bound generation setting'in instructions
+        assert 'not source evidence or a literal user constraint'in instructions
+        assert 'portrait 9:16'in instructions
+    assert 'output_format'not in json.loads(p.context_prompt(ORIGINAL,5,'video-wan22').split('UNTRUSTED_DATA=',1)[1])
+
+
+@pytest.mark.parametrize('changes',[
+    {'crop_x':True},{'width':1920},{'native_width':1024},{'resolution':'4k'},
+    {'aspect_ratio':'1:1'},{'extra':'untrusted'},
+])
+def test_planning_agents_reject_noncanonical_format_context(changes):
+    from services.workers.media.native import story_video_spec as spec
+    output={**spec.geometry('video-wan22',{'resolution':'480p','aspect_ratio':'16:9'}),**changes}
+    packet=grounding();accepted=proposal(packet=packet)
+    for call in (lambda:p.context_prompt(ORIGINAL,5,'video-wan22',output_format=output),
+                 lambda:p.planner_prompt(ORIGINAL,context(),packet,5,'video-wan22',output_format=output),
+                 lambda:p.critic_prompt(ORIGINAL,accepted,packet,output_format=output)):
+        with pytest.raises(p.ProtocolError)as error:call()
+        assert error.value.code=='VIDEO_PLAN_INPUT'
 
 
 def test_negative_year_is_preserved_as_an_exclusion_without_becoming_a_factual_year():

@@ -56,7 +56,7 @@ def synthetic_plan(*, over_limit):
 
 def length_failure(env, capability):
     response = create(env, body=request(prompt=BRIEF, capability_id=capability,
-                                       parameters={'duration_seconds': 30}, reference_asset_id='imageA'))
+                                       parameters={'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 30}, reference_asset_id='imageA'))
     assert response.status_code == 202, response.text
     ident = response.json()['id']
     finish_stage(env, ident, 'context', malformed=json.dumps(CREATIVE_CONTEXT))
@@ -138,7 +138,7 @@ def test_repair_that_is_still_overlong_blocks_without_a_second_repair(creative_w
 
 def test_other_invalid_planner_output_does_not_get_a_length_repair(creative_world):
     env = creative_world
-    response = create(env, body=request(prompt=BRIEF, capability_id='video-ltx25', parameters={'duration_seconds': 30}))
+    response = create(env, body=request(prompt=BRIEF, capability_id='video-ltx25', parameters={'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 30}))
     assert response.status_code == 202, response.text
     ident = response.json()['id']
     finish_stage(env, ident, 'context', malformed=json.dumps(CREATIVE_CONTEXT))
@@ -154,7 +154,7 @@ def test_other_invalid_planner_output_does_not_get_a_length_repair(creative_worl
 @pytest.mark.parametrize('question_resolved', [True, False])
 def test_critic_cannot_waive_questions_and_only_one_repair_can_resolve_them(creative_world, question_resolved):
     env = creative_world
-    created = create(env, body=request(prompt=BRIEF, capability_id='video-ltx25', parameters={'duration_seconds': 30}))
+    created = create(env, body=request(prompt=BRIEF, capability_id='video-ltx25', parameters={'resolution':'480p','aspect_ratio':'16:9','duration_seconds': 30}))
     ident = created.json()['id']
     finish_stage(env, ident, 'context', malformed=json.dumps(CREATIVE_CONTEXT))
     assert planning._advance(ident) is True

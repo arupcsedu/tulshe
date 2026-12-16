@@ -3,6 +3,7 @@ import {DOCUMENT_ROUTE,documentAttachmentError} from './workspaceDocuments';
 import {retentionDays,availabilityInstant,quotedDocumentDeadline} from './availability';
 import {quoteExpired} from './state';
 import {canPrepare} from './modelPreparation';
+import {hasVideoFormats,videoFormatParameters,videoFormatError} from './videoFormats';
 
 export type CreationType = 'text' | 'music' | 'image' | 'video' | 'research';
 export type Difficulty = 'simple' | 'standard' | 'advanced';
@@ -181,12 +182,12 @@ export function creationParameters(capability:Capability|undefined,parameters:Re
   for(const [key,value] of Object.entries(capability?.parameters??{})) {
     // Response formats and tools have separate opt-in controls whose empty
     // choice must remain plain text rather than selecting their first enum.
-    if(key==='output_preset'||key==='tool_preset'||parameters[key]!==undefined&&parameters[key]!==null)continue;
+    if(key==='output_preset'||key==='tool_preset'||hasVideoFormats(capability)&&['width','height'].includes(key)||parameters[key]!==undefined&&parameters[key]!==null)continue;
     const spec=value&&typeof value==='object'?value as Record<string,unknown>:{};
     const displayed=spec.default??(Array.isArray(spec.enum)?spec.enum[0]:undefined);
     if(displayed!==undefined&&displayed!==null)resolved[key]=displayed;
   }
-  return resolved;
+  return videoFormatParameters(capability,resolved);
 }
 export function videoDurationOptions(capability:Capability|undefined):number[] {
  if(capability?.mode!=='video')return [];
@@ -208,6 +209,7 @@ export function preparationParameterTerms(capability:Capability|undefined,parame
 }
 export function validateCreationParameters(capability: Capability | undefined, parameters: Record<string,unknown>): string | null {
   if (!capability) return 'Choose an available model.';
+  const formatError=videoFormatError(capability,parameters);if(formatError)return formatError;
   if(parameters.tool_preset!==undefined&&parameters.output_preset!==undefined)return 'Choose either a calculator or a response format.';
   if(parameters.tool_preset!==undefined){
     if(!capability.tool_presets?.some(preset=>preset.preset_id===parameters.tool_preset))return 'This calculator is no longer available. Turn it off or choose another compatible model.';

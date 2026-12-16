@@ -572,6 +572,13 @@
             "pattern": "^[0-9a-f]{64}$",
             "type": "string"
           },
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "9:16"
+            ],
+            "type": "string"
+          },
           "asset_id": {
             "type": "string"
           },
@@ -635,6 +642,14 @@
           "created_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "crop_x": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "crop_y": {
+            "minimum": 0,
+            "type": "integer"
           },
           "duration_limit_seconds": {
             "minimum": 0,
@@ -736,9 +751,23 @@
           "model_id": {
             "type": "string"
           },
+          "native_height": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "native_width": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "num_inference_steps": {
             "minimum": 0,
             "type": "integer"
+          },
+          "output_geometry_policy": {
+            "enum": [
+              "native-64-grid-center-crop-no-rescale"
+            ],
+            "type": "string"
           },
           "performer_consent_digest": {
             "anyOf": [
@@ -774,6 +803,14 @@
             ]
           },
           "release_id": {
+            "type": "string"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
             "type": "string"
           },
           "runtime_image_digest": {
@@ -8277,6 +8314,271 @@
         ],
         "type": "object"
       },
+      "VideoOutputFormat": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "aspect_ratio": {
+                "const": "16:9"
+              },
+              "crop_x": {
+                "const": 20
+              },
+              "crop_y": {
+                "const": 16
+              },
+              "height": {
+                "const": 480
+              },
+              "native_height": {
+                "const": 512
+              },
+              "native_width": {
+                "const": 896
+              },
+              "resolution": {
+                "const": "480p"
+              },
+              "width": {
+                "const": 854
+              }
+            }
+          },
+          {
+            "properties": {
+              "aspect_ratio": {
+                "const": "9:16"
+              },
+              "crop_x": {
+                "const": 16
+              },
+              "crop_y": {
+                "const": 20
+              },
+              "height": {
+                "const": 854
+              },
+              "native_height": {
+                "const": 896
+              },
+              "native_width": {
+                "const": 512
+              },
+              "resolution": {
+                "const": "480p"
+              },
+              "width": {
+                "const": 480
+              }
+            }
+          },
+          {
+            "properties": {
+              "aspect_ratio": {
+                "const": "16:9"
+              },
+              "crop_x": {
+                "const": 0
+              },
+              "crop_y": {
+                "const": 24
+              },
+              "height": {
+                "const": 720
+              },
+              "native_height": {
+                "const": 768
+              },
+              "native_width": {
+                "const": 1280
+              },
+              "resolution": {
+                "const": "720p"
+              },
+              "width": {
+                "const": 1280
+              }
+            }
+          },
+          {
+            "properties": {
+              "aspect_ratio": {
+                "const": "9:16"
+              },
+              "crop_x": {
+                "const": 24
+              },
+              "crop_y": {
+                "const": 0
+              },
+              "height": {
+                "const": 1280
+              },
+              "native_height": {
+                "const": 1280
+              },
+              "native_width": {
+                "const": 768
+              },
+              "resolution": {
+                "const": "720p"
+              },
+              "width": {
+                "const": 720
+              }
+            }
+          },
+          {
+            "properties": {
+              "aspect_ratio": {
+                "const": "16:9"
+              },
+              "crop_x": {
+                "const": 0
+              },
+              "crop_y": {
+                "const": 4
+              },
+              "height": {
+                "const": 1080
+              },
+              "native_height": {
+                "const": 1088
+              },
+              "native_width": {
+                "const": 1920
+              },
+              "resolution": {
+                "const": "1080p"
+              },
+              "width": {
+                "const": 1920
+              }
+            }
+          },
+          {
+            "properties": {
+              "aspect_ratio": {
+                "const": "9:16"
+              },
+              "crop_x": {
+                "const": 4
+              },
+              "crop_y": {
+                "const": 0
+              },
+              "height": {
+                "const": 1920
+              },
+              "native_height": {
+                "const": 1920
+              },
+              "native_width": {
+                "const": 1088
+              },
+              "resolution": {
+                "const": "1080p"
+              },
+              "width": {
+                "const": 1080
+              }
+            }
+          }
+        ],
+        "properties": {
+          "aspect_ratio": {
+            "enum": [
+              "16:9",
+              "9:16"
+            ],
+            "type": "string"
+          },
+          "crop_x": {
+            "enum": [
+              0,
+              4,
+              16,
+              20,
+              24
+            ],
+            "type": "integer"
+          },
+          "crop_y": {
+            "enum": [
+              0,
+              4,
+              16,
+              20,
+              24
+            ],
+            "type": "integer"
+          },
+          "height": {
+            "enum": [
+              480,
+              720,
+              854,
+              1080,
+              1280,
+              1920
+            ],
+            "type": "integer"
+          },
+          "native_height": {
+            "enum": [
+              512,
+              768,
+              896,
+              1088,
+              1280,
+              1920
+            ],
+            "type": "integer"
+          },
+          "native_width": {
+            "enum": [
+              512,
+              768,
+              896,
+              1088,
+              1280,
+              1920
+            ],
+            "type": "integer"
+          },
+          "resolution": {
+            "enum": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "type": "string"
+          },
+          "width": {
+            "enum": [
+              480,
+              720,
+              854,
+              1080,
+              1280,
+              1920
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resolution",
+          "aspect_ratio",
+          "width",
+          "height",
+          "native_width",
+          "native_height",
+          "crop_x",
+          "crop_y"
+        ],
+        "type": "object"
+      },
       "VideoPlan": {
         "additionalProperties": false,
         "properties": {
@@ -8367,6 +8669,9 @@
             "maxLength": 2000,
             "minLength": 1,
             "type": "string"
+          },
+          "output_format": {
+            "$ref": "#/components/schemas/VideoOutputFormat"
           },
           "project_id": {
             "type": "string"
