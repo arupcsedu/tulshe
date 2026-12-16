@@ -517,6 +517,39 @@ def stop_proxy(port):
         require(probe.connect_ex(('127.0.0.1',port))!=0,'The private port has an unowned listener; retain it.')
 
 
+def wait_proxy_ready(process,key,row):
+    """Do not publish cold readiness before the owned loopback route can serve it."""
+    cell=CELLS[key];deadline=time.monotonic()+15
+    with httpx.Client(timeout=1,trust_env=False,follow_redirects=False,
+            headers={'Authorization':'Bearer '+private_token(row)}) as client:
+        while time.monotonic()<deadline:
+            require(process.poll() is None,'The owned loopback proxy exited before readiness.')
+            remaining=deadline-time.monotonic()
+            if remaining<=0:break
+            try:
+                response=client.get(f'http://127.0.0.1:{cell.port}'+('/health' if cell.text else '/healthz'),
+                                    timeout=min(1,remaining))
+                if response.status_code==200:
+                    if cell.text:
+                        remaining=deadline-time.monotonic()
+                        if remaining<=0:break
+                        models=client.get(f'http://127.0.0.1:{cell.port}/v1/models',timeout=min(1,remaining))
+                        value=models.json() if models.status_code==200 else None
+                        healthy=isinstance(value,dict) and isinstance(value.get('data'),list) and bool(value['data'])
+                    else:
+                        value=response.json();healthy=isinstance(value,dict) and value.get('ready') is True
+                        if healthy:require(value.get('runtime_image_digest')==row['Image'],
+                                           'Loopback proxy native runtime image health differs.')
+                    if healthy:
+                        require(process.poll() is None,'The owned loopback proxy exited before readiness.')
+                        if time.monotonic()>=deadline:break
+                        return
+            except (httpx.HTTPError,ValueError):pass
+            remaining=deadline-time.monotonic()
+            if remaining>0:time.sleep(min(.1,remaining))
+    raise TimeoutError('The owned loopback proxy did not become ready within 15 seconds.')
+
+
 def start_proxy(docker,key,row):
     cell=CELLS[key];stop_proxy(cell.port)
     network=docker.network(row['HostConfig']['NetworkMode'])
@@ -530,6 +563,14 @@ def start_proxy(docker,key,row):
             stdout=log,stderr=log,start_new_session=True)
     private(directory/'proxy.json',{'pid':process.pid,'start_ticks':Path(f'/proc/{process.pid}/stat').read_text().rsplit(')',1)[1].split()[19],
             'address':address,'port':cell.port})
+    try:
+        wait_proxy_ready(process,key,row)
+    except BaseException:
+        # Reuse the recorded PID/start-time/command checks; never signal a
+        # changed identity or remove a listener that belongs to somebody else.
+        stop_proxy(cell.port)
+        process.wait(timeout=5)
+        raise
 
 
 def assert_fault_controls_clear(base):
