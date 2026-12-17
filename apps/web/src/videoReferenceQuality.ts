@@ -9,7 +9,6 @@ export interface LTXReferenceQuality {
  retainedFraction:number;
  orientationUnverified:boolean;
  crop:{x:number;y:number;width:number;height:number};
- needsReviewFor:(duration:number)=>boolean;
 }
 
 const dimension=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>0&&value<=32768;
@@ -44,6 +43,5 @@ export function ltxReferenceQuality(capability:Capability|null|undefined,asset:A
  // does not mirror. Do not present raw-metadata geometry as an exact preview.
  const orientationUnverified=asset.mime_type==='image/jpeg';
  return {width,height,targetWidth:target.width,targetHeight:target.height,retainedFraction,orientationUnverified,
-  crop:{x:cropX,y:cropY,width:cropWidth,height:cropHeight},
-  needsReviewFor:duration=>Number.isSafeInteger(duration)&&duration>5&&(orientationUnverified||retainedFraction<.8)};
+  crop:{x:cropX,y:cropY,width:cropWidth,height:cropHeight}};
 }

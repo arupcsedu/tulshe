@@ -153,7 +153,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -230,7 +230,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -329,7 +329,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "text_profile_sha256": 8,
         "workspace_id": "workspace_alpha"
@@ -502,7 +502,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -545,7 +545,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -640,7 +640,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -683,7 +683,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3294,7 +3294,36 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v6"
+          "image_reference_auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            }
+          ],
+          "version": "routing_2026_12_v7"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -3384,7 +3413,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3461,7 +3490,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3517,7 +3546,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -3553,7 +3582,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "queued",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3591,7 +3620,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3629,7 +3658,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "validating",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3670,7 +3699,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3711,7 +3740,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3752,7 +3781,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "failed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3790,7 +3819,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "cancelled",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3828,7 +3857,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3878,7 +3907,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "processing",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3924,7 +3953,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -3970,7 +3999,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4013,7 +4042,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4055,7 +4084,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4237,7 +4266,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "runtime_image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "workspace_id": "workspace_creator",
@@ -4328,7 +4357,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -4413,7 +4442,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "runtime_image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "workspace_id": "workspace_alpha"
@@ -4466,7 +4495,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4518,7 +4547,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4571,7 +4600,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4846,7 +4875,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4889,7 +4918,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -4932,7 +4961,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -5559,7 +5588,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -5751,7 +5780,7 @@
           "reason": "Using selected workspace text files.",
           "selection": "explicit",
           "task_type": "research",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -5886,7 +5915,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "partial",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -5990,7 +6019,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -6043,7 +6072,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -8646,7 +8675,36 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v6"
+          "image_reference_auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            }
+          ],
+          "version": "routing_2026_12_v7"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -9691,7 +9749,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -9759,7 +9817,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -12262,7 +12320,36 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v6"
+          "image_reference_auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            }
+          ],
+          "version": "routing_2026_12_v7"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -12462,7 +12549,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -12530,7 +12617,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15040,7 +15127,36 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v6"
+          "image_reference_auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            }
+          ],
+          "version": "routing_2026_12_v7"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -15232,7 +15348,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -15302,7 +15418,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15478,7 +15594,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "updated_at": "2026-11-14T20:00:00Z",
@@ -15548,7 +15664,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "workspace_id": "workspace_alpha"
       }
@@ -15734,7 +15850,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "tool_profile": {
@@ -15808,7 +15924,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "tool_profile": {
           "budget_policy_sha256": "cb12e61db63e1bd9d7f006c69b1ad12149976b30c9de5297980ceb4139b69d88",
@@ -18383,7 +18499,36 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v6"
+          "image_reference_auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            }
+          ],
+          "version": "routing_2026_12_v7"
         },
         "schema_version": "1.0.0",
         "uploads": {
@@ -18441,7 +18586,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
         "workspace_id": "workspace_alpha"
@@ -18488,7 +18633,7 @@
           "reason": "Using your explicitly selected model.",
           "selection": "explicit",
           "task_type": "text",
-          "version": "routing_2026_12_v6"
+          "version": "routing_2026_12_v7"
         },
         "state": "completed",
         "text_profile_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
@@ -21015,7 +21160,36 @@
               "task_type": "research"
             }
           ],
-          "version": "routing_2026_12_v6"
+          "image_reference_auto_routes": [
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "simple",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "standard",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            },
+            {
+              "available": false,
+              "capability_id": null,
+              "difficulty": "advanced",
+              "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+              "mode_group": "image",
+              "reason": "The compatible single-reference image model is unavailable.",
+              "task_type": "image"
+            }
+          ],
+          "version": "routing_2026_12_v7"
         },
         "schema_version": "1.0.0",
         "uploads": {

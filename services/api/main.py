@@ -602,6 +602,13 @@ def asset_reference_copy(ident:str,request:Request):
         user,workspace=identity.scoped(conn,request,write=True)
         return create(conn,user,workspace,ident)
 
+@app.post('/v1/assets/{ident}/image-reference-copy')
+def asset_image_reference_copy(ident:str,request:Request):
+    from .reference_copy import create, IMAGE_POLICY
+    with transaction() as conn:
+        user,workspace=identity.scoped(conn,request,write=True)
+        return create(conn,user,workspace,ident,policy=IMAGE_POLICY)
+
 @app.get('/v1/assets/uploads')
 def asset_pending_uploads(request:Request):
     from .multipart import pending_uploads

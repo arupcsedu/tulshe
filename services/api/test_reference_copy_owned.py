@@ -61,25 +61,32 @@ def copies(environment, monkeypatch):
         assert '-threads' in arguments[encoder:] and arguments[encoder+1:encoder+4] == ['png', '-threads', '2']
         target = Path(output if output is not None else arguments[-1])
         expression = arguments[arguments.index('-vf') + 1]
-        match = re.search(r'scale=(\d+):(\d+)', expression)
-        assert match, 'The copy must request an explicit bounded scale.'
-        requested_width, requested_height = map(int, match.groups())
+        match = re.fullmatch(r'(scale|crop)=(\d+):(\d+)(?::force_original_aspect_ratio=increase)?,setsar=1', expression)
+        assert match, 'The copy must request an explicit bounded scale or crop.'
+        operation = match.group(1)
+        requested_width, requested_height = map(int, match.groups()[1:])
         assert 32 <= requested_width <= 2048 and 32 <= requested_height <= 2048
-        assert 'force_original_aspect_ratio=increase' in expression
+        assert ('force_original_aspect_ratio=increase' in expression) == (operation == 'scale')
         assert 0 < timeout <= 180 and 0 < max_output_bytes <= 20 * 1024 * 1024
         with Image.open(source) as image:
             image.load()
             original = image.size
             oriented = ImageOps.exif_transpose(image).convert('RGB')
             factor = max(requested_width / oriented.width, requested_height / oriented.height)
-            width, height = round(oriented.width * factor), round(oriented.height * factor)
+            width, height = ((round(oriented.width * factor), round(oriented.height * factor))
+                             if operation == 'scale' else (requested_width, requested_height))
             assert 32 <= width <= 2048 and 32 <= height <= 2048
-            oriented.resize((width, height)).save(target, format='PNG')
+            if operation == 'scale':
+                oriented.resize((width, height)).save(target, format='PNG')
+            else:
+                assert width <= oriented.width and height <= oriented.height and not width % 32 and not height % 32
+                left, top = (oriented.width-width)//2, (oriented.height-height)//2
+                oriented.crop((left, top, left+width, top+height)).save(target, format='PNG')
         assert target.stat().st_size <= max_output_bytes
         state.encodes.append({'source': str(source), 'target': str(target),
                               'original': original, 'oriented': oriented.size,
                               'requested': (requested_width, requested_height),
-                              'size': (width, height)})
+                              'size': (width, height), 'operation': operation})
         return {'synthetic': True}
 
     monkeypatch.setattr(assets, 'validate_content', validate)

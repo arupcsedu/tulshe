@@ -33,7 +33,7 @@
     "reason": "Using your explicitly selected model.",
     "selection": "explicit",
     "task_type": "text",
-    "version": "routing_2026_12_v6"
+    "version": "routing_2026_12_v7"
   },
   "workspace_id": "workspace_alpha"
 }

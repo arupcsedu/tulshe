@@ -166,6 +166,7 @@ data class RoutingPreview(
     val `difficulty_levels`: List<DifficultyLevel>,
     val `auto_routes`: List<AutoRoute>,
     val `document_auto_routes`: List<AutoRoute>? = null,
+    val `image_reference_auto_routes`: List<AutoRoute>? = null,
 )
 @Serializable
 data class RoutingResolution(

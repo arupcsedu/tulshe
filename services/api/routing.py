@@ -10,7 +10,7 @@ def fail(*args, **kwargs):
     from .errors import fail as api_fail
     return api_fail(*args, **kwargs)
 
-VERSION = "routing_2026_12_v6"
+VERSION = "routing_2026_12_v7"
 CANCEL_TERMS = "Queued cancellation releases all credits. Running work without usable output releases all credits."
 PARTIAL_TERMS = "Explicit text stop saves the available partial and charges a proportional amount within the maximum."
 NATIVE_TEXT_PARTIAL_TERMS = "Explicit stop saves available text. This staging profile releases the hold when authoritative terminal usage is unavailable."
@@ -172,9 +172,32 @@ def _document_option(catalog,difficulty):
             'available':chosen is not None,'reason':'Using local workspace text files.' if chosen else 'A compatible workspace-file research route is unavailable.',
             'limitation':limitation}
 
+def _image_reference_compatible(cap):
+    policy=cap.get('conditioning')or{}
+    return (cap.get('id')=='image-flux-klein-edit'and cap.get('mode')=='image'
+            and cap.get('route')=='native-diffusers-image'and not _external(cap)
+            and cap.get('supports_reference_images')is True
+            and 'text'in cap.get('inputs',[])and 'image'in cap.get('inputs',[])and 'image'in cap.get('outputs',[])
+            and policy.get('target')=='flux2-klein-reference'and policy.get('reference_image')=='required'
+            and policy.get('master_audio')=='unsupported'and policy.get('performer_consent_required')is False
+            and policy.get('model_conditions_on_audio')is False)
+
+def _image_reference_option(catalog,difficulty):
+    # This is a separate opt-in Auto policy: a selected source must never be
+    # silently discarded by the ordinary text-to-image route.
+    cap=next((cap for cap in catalog if _image_reference_compatible(cap)),None)
+    chosen=cap if cap and (_eligible(cap)or _preparable(cap))else None
+    return {'mode_group':'image','task_type':'image','difficulty':difficulty,
+            'capability_id':chosen['id']if chosen else None,'available':chosen is not None and _eligible(chosen),
+            'reason':('Using the local single-reference image model.'if chosen and _eligible(chosen)else
+                      'The single-reference image model needs to load before creating.'if chosen else
+                      'The compatible single-reference image model is unavailable.'),
+            'limitation':'Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.'}
+
 def preview(catalog):
     return {"version": VERSION, "difficulty_levels": [dict(level) for level in DIFFICULTY_LEVELS], "auto_routes": [_auto_option(catalog, group, task, level["id"]) for task, group in TASK_GROUPS.items() for level in DIFFICULTY_LEVELS],
-            'document_auto_routes':[_document_option(catalog,level['id']) for level in DIFFICULTY_LEVELS]}
+            'document_auto_routes':[_document_option(catalog,level['id']) for level in DIFFICULTY_LEVELS],
+            'image_reference_auto_routes':[_image_reference_option(catalog,level['id']) for level in DIFFICULTY_LEVELS]}
 
 def resolve(catalog, body):
     """Return an exact eligible capability plus immutable routing metadata."""
@@ -190,16 +213,17 @@ def resolve(catalog, body):
         group = group or (TASK_GROUPS[task] if task else "text")
         task = task or GROUP_DEFAULTS[group]
         document_request=task=='research' and bool(body.get('input',{}).get('asset_ids'))
-        option = _document_option(catalog,difficulty) if document_request else _auto_option(catalog, group, task, difficulty)
+        image_reference_request=task=='image' and bool(body.get('input',{}).get('reference_asset_id'))
+        option = _image_reference_option(catalog,difficulty) if image_reference_request else _document_option(catalog,difficulty) if document_request else _auto_option(catalog, group, task, difficulty)
         if not option["available"]:
-            ids=['research-documents-brief','research-documents-deep'] if document_request else ROUTES[task][difficulty]
+            ids=['image-flux-klein-edit'] if image_reference_request else ['research-documents-brief','research-documents-deep'] if document_request else ROUTES[task][difficulty]
             if option["capability_id"]:
                 matched = [cap for cap in catalog if cap.get("id") == option["capability_id"]]
-            elif not document_request and os.getenv("TULSHE_GPU_PROFILE") == "two-a100":
+            elif not document_request and not image_reference_request and os.getenv("TULSHE_GPU_PROFILE") == "two-a100":
                 matched = [cap for cap in _auto_candidates(catalog, task, difficulty) if not _fixture(cap)]
             else:
                 matched = [cap for cap in catalog if cap.get("id") in ids]
-            unavailable = "route_unavailable" if not matched or any(_preparable(cap) or cap.get("unavailable_code")=="route_unavailable" for cap in matched) else "entitlement_required"
+            unavailable = "route_unavailable" if image_reference_request or not matched or any(_preparable(cap) or cap.get("unavailable_code")=="route_unavailable" for cap in matched) else "entitlement_required"
             fail(503 if unavailable=="route_unavailable" else 403, unavailable, option["reason"])
         cap = next(cap for cap in catalog if cap["id"] == option["capability_id"])
     else:

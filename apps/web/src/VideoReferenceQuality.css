@@ -8,8 +8,5 @@
 .video-reference-quality .video-reference-frame>div{position:relative;overflow:hidden;border-radius:8px;background:#e5e7df;max-width:100%;width:100%}
 .video-reference-quality .video-reference-frame img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .video-reference-quality .video-reference-frame figcaption{margin-top:8px;color:var(--muted);font-size:11px;line-height:1.7;overflow-wrap:anywhere}
-.video-reference-quality .video-reference-approval{display:flex;align-items:flex-start;gap:9px;margin-top:14px;font-size:12px;line-height:1.7;min-height:44px;cursor:pointer}
-.video-reference-quality .video-reference-approval input{flex:0 0 auto;margin-top:4px;width:18px;height:18px;accent-color:#526f3e}
 .video-reference-quality .video-reference-preview-error{color:var(--danger,#a52b28)}
 @media(max-width:600px){.video-reference-quality{padding:12px}.video-reference-quality .button-row{gap:8px}}
-html[data-text-size=large] .video-reference-quality .video-reference-approval{font-size:1rem}

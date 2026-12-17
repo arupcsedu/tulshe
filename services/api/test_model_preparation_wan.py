@@ -253,7 +253,7 @@ class WanDeviceFences(unittest.TestCase):
 def test_additive043_closes_capability_device_allowlist_without_lifecycle_or_billing():
     raw = (prep.ROOT / 'services/api/migrations/043_model_preparations_wan.sql').read_text()
     statements = ' '.join(line for line in raw.splitlines() if not line.startswith('--'))
-    assert set(re.findall("'([^']+)'", statements)) == set(prep.PROFILES)-{'video-ltx25-audio','video-ltx25','video-wan22'}
+    assert set(re.findall("'([^']+)'", statements)) == set(prep.PROFILES)-{'video-ltx25-audio','video-ltx25','video-wan22','image-flux-klein-edit'}
     assert statements.count('ALTER TABLE model_preparations') == 1
     assert statements.count(';') == 1
     assert "'video-wan22-performer') AND physical_device=4" in statements

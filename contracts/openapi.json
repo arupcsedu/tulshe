@@ -999,9 +999,48 @@
       },
       "AssetReferenceCopy": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "purpose": {
+                  "const": "video-reference-copy-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "no_crop": {
+                  "const": true
+                },
+                "policy_version": {
+                  "const": "video-reference-copy-v1"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "purpose": {
+                  "const": "image-reference-copy-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "no_crop": {
+                  "const": false
+                },
+                "policy_version": {
+                  "const": "image-reference-copy-v1"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "no_crop": {
-            "const": true,
             "type": "boolean"
           },
           "original_sources_unchanged": {
@@ -1010,13 +1049,15 @@
           },
           "policy_version": {
             "enum": [
-              "video-reference-copy-v1"
+              "video-reference-copy-v1",
+              "image-reference-copy-v1"
             ],
             "type": "string"
           },
           "purpose": {
             "enum": [
-              "video-reference-copy-v1"
+              "video-reference-copy-v1",
+              "image-reference-copy-v1"
             ],
             "type": "string"
           },
@@ -5004,6 +5045,7 @@
               "image-flux-klein-pair-edit",
               "text-qwen38-27b-64k-bf16",
               "image-flux-klein",
+              "image-flux-klein-edit",
               "song-acestep15",
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
@@ -5103,6 +5145,7 @@
               "image-flux-klein-pair-edit",
               "text-qwen38-27b-64k-bf16",
               "image-flux-klein",
+              "image-flux-klein-edit",
               "song-acestep15",
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
@@ -5439,6 +5482,7 @@
               "flux-klein-pair-v1",
               "qwen38-27b-64k-bf16-v1",
               "flux-klein-base-v1",
+              "flux-klein-reference-v1",
               "acestep15-song-v1",
               "kandinsky6-lite-video-v1",
               "kandinsky6-native720-v1",
@@ -7180,6 +7224,12 @@
             "type": "array"
           },
           "document_auto_routes": {
+            "items": {
+              "$ref": "#/components/schemas/AutoRoute"
+            },
+            "type": "array"
+          },
+          "image_reference_auto_routes": {
             "items": {
               "$ref": "#/components/schemas/AutoRoute"
             },
@@ -12531,6 +12581,148 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssetDownload"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient eligible credits"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict or stale quote"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Expired resource or event cursor"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bounded transfer or object count exceeded"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Incompatible input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or overload; honor Retry-After"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unqualified dependency"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerSession": []
+          }
+        ]
+      }
+    },
+    "/v1/assets/{asset_id}/image-reference-copy": {
+      "post": {
+        "description": "Create or recover one zero-credit PNG reference for native single-image editing. Normalize JPEG display orientation, proportionally resize to at most 1024 pixels per side, then center crop at most 31 pixels per side to the required 32-pixel grid. Preserve the original upload, scope, safety, source lineage and expiry. Original uploads only; no model loading, quote or generation is admitted.",
+        "operationId": "createImageReferenceCopy",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceId"
+          },
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
                 }
               }
             },

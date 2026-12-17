@@ -18,6 +18,7 @@ PROFILES={'text-qwen35-9b':('qwen35-9b-plain-v1','text','native-vllm-text'),
           'image-flux-klein-pair-edit':('flux-klein-pair-v1','image-pair','native-diffusers-pair-image'),
           'text-qwen38-27b-64k-bf16':('qwen38-27b-64k-bf16-v1','research64k-bf16','native-sglang-text-64k-bf16'),
           'image-flux-klein':('flux-klein-base-v1','image','native-diffusers-image'),
+          'image-flux-klein-edit':('flux-klein-reference-v1','image','native-diffusers-image'),
           'song-acestep15':('acestep15-song-v1','music','native-acestep-music'),
           'video-kandinsky6-lite':('kandinsky6-lite-video-v1','video','native-kandinsky6-video'),
           'video-kandinsky-native720':('kandinsky6-native720-v1','video-native720','native-kandinsky-video-hd'),
@@ -33,7 +34,7 @@ LTX_TARGET='ltx25-audio'
 STORY_CAPABILITIES=frozenset({'video-ltx25','video-wan22'})
 BASE_PROFILES=frozenset({'text-qwen35-9b','image-flux-klein-pair-edit'})
 OPTIONAL_FLAGS={LONG_CAPABILITY:'TULSHE_SGLANG_TEXT_64K_BF16_ENABLED',
-                'image-flux-klein':'TULSHE_IMAGE_ENABLED','song-acestep15':'TULSHE_MUSIC_ENABLED',
+                'image-flux-klein':'TULSHE_IMAGE_ENABLED','image-flux-klein-edit':'TULSHE_IMAGE_ENABLED','song-acestep15':'TULSHE_MUSIC_ENABLED',
                 'video-kandinsky6-lite':'TULSHE_VIDEO_ENABLED','video-kandinsky-native720':'TULSHE_VIDEO_HD_720_ENABLED',
                 WAN_CAPABILITY:'TULSHE_WAN_PREPARATION_ENABLED',LTX_CAPABILITY:'TULSHE_LTX_PREPARATION_ENABLED','video-ltx25':'TULSHE_STORY_LTX_ENABLED','video-wan22':'TULSHE_STORY_WAN_ENABLED'}
 DEVICES={ident:4 if key in {'music','video','video-native720','wan','ltx25','story-ltx','story-wan'} else 0 for ident,(_,key,_)in PROFILES.items()}
@@ -42,7 +43,7 @@ router=APIRouter()
 class PreparationCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
     capability_id:Literal['text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16',
-                          'image-flux-klein','song-acestep15','video-kandinsky6-lite','video-kandinsky-native720',
+                          'image-flux-klein','image-flux-klein-edit','song-acestep15','video-kandinsky6-lite','video-kandinsky-native720',
                           'video-wan22-performer','video-ltx25-audio','video-ltx25','video-wan22']
 
 def operator_settings():
@@ -277,11 +278,14 @@ def runtime_profile(capability_id):
     else:
         flag=OPTIONAL_FLAGS[capability_id]
         if os.getenv(flag)!='1'or settings.get(flag)!='1':raise ValueError('model_disabled')
-        if capability_id=='image-flux-klein':
+        if capability_id in {'image-flux-klein','image-flux-klein-edit'}:
             from services.workers.image.registry import MODELS
             model=MODELS[capability_id];private_service(settings,'image')
             pins={'model_id':model['model_id'],'release_id':model['release_id'],
                   'checkpoint_digest':model['checkpoint_digest'],'upstream_revision':model['revision']}
+            if capability_id=='image-flux-klein-edit':
+                from services.workers.image.reference import source_digest
+                pins['conditioning_adapter_digest']=source_digest()
         else:
             from services.workers.media.native import music,video
             model=music if capability_id=='song-acestep15'else video
@@ -394,6 +398,10 @@ def live(profile,*,transport=None):
             with httpx.Client(timeout=.75,trust_env=False,follow_redirects=False,transport=transport)as client:
                 response=client.get(endpoint+'/healthz',headers={'Authorization':'Bearer '+secret})
             health=response.json()
+            if profile['capability_id']=='image-flux-klein-edit':
+                from services.workers.image.registry import reference_capability
+                cap=reference_capability('creator',1,health if response.status_code==200 and type(health)is dict else {})
+                return cap.get('available')is True and all(cap.get(k)==v for k,v in public_pins(profile['pins']).items())
             if (response.status_code!=200 or type(health)is not dict or health.get('ready')is not True or
                 health.get('qualified')is not False or health.get('capability_id')!=profile['capability_id'] or
                 any(health.get(k)!=v for k,v in profile['pins'].items())):return False

@@ -19,9 +19,9 @@ export function creationType(mode: string): CreationType {
   return mode === 'image' ? 'image' : mode === 'video' ? 'video' : 'text';
 }
 
-export function composerModel(feed: Capabilities | null, type: CreationType, difficulty: Difficulty, choice: string,hasResearchFiles=false) {
+export function composerModel(feed: Capabilities | null, type: CreationType, difficulty: Difficulty, choice: string,hasResearchFiles=false,hasImageReference=false) {
   const task = defaultTask(type);
-  const routes=type==='research'&&hasResearchFiles?feed?.routing?.document_auto_routes:feed?.routing?.auto_routes;
+  const routes=type==='image'&&hasImageReference?feed?.routing?.image_reference_auto_routes:type==='research'&&hasResearchFiles?feed?.routing?.document_auto_routes:feed?.routing?.auto_routes;
   const route = routes?.find(item => item.mode_group === type && item.task_type === task && item.difficulty === difficulty);
   const id = choice === 'auto' ? route?.capability_id : choice;
   const candidate = feed?.capabilities.find(item => item.id === id && creationTask(item.mode)!==undefined && creationType(item.mode) === type);
@@ -30,7 +30,7 @@ export function composerModel(feed: Capabilities | null, type: CreationType, dif
   const story=task==='video'&&candidate?.route==='native-story-video'&&['video-ltx25','video-wan22'].includes(candidate.id)
     &&policy?.target===(candidate.id==='video-ltx25'?'ltx25-story':'wan22-ti2v')&&policy.reference_image==='optional'&&policy.master_audio==='optional'&&policy.performer_consent_required===false;
   const compatible=candidate&&creationTask(candidate.mode)===task&&(candidate.outputs?.includes(output)||candidate.outputs===undefined&&candidate.environment_profile==='cpu-dev')
-    &&candidate.external!==true&&candidate.auto_eligible!==false&&(story||!candidate.conditioning&&!candidate.supports_reference_images);
+    &&candidate.external!==true&&(type==='image'&&hasImageReference?isSingleReferenceImage(candidate):candidate.auto_eligible!==false&&(story||!candidate.conditioning&&!candidate.supports_reference_images));
   const ready=route?.available===true&&candidate?.available===true&&['dev_ready','staging_qualified','production_eligible'].includes(candidate.readiness??'');
   const cold=route?.available===false&&canPrepare(candidate);
   const capability = choice === 'auto' && (!compatible||!ready&&!cold) ? undefined : candidate;
@@ -106,6 +106,17 @@ export function restoreCreation(value: string | null, workspace: string): Prepar
   } catch { return null; }
 }
 
+export function isSingleReferenceImage(capability?:Capability):boolean {
+ const policy=capability?.conditioning;
+ return capability?.id==='image-flux-klein-edit'&&capability.route==='native-diffusers-image'&&capability.mode==='image'
+  &&capability.external!==true&&capability.inputs?.includes('text')===true&&capability.inputs?.includes('image')===true
+  &&capability.outputs?.includes('image')===true&&capability.supports_reference_images===true
+  &&policy?.target==='flux2-klein-reference'&&policy.reference_image==='required'&&policy.master_audio==='unsupported'
+  &&policy.performer_consent_required===false&&policy.model_conditions_on_audio===false;
+}
+export function singleReferenceImageModel(feed:Capabilities|null):Capability|undefined {
+ return feed?.capabilities.find(cap=>isSingleReferenceImage(cap)&&(cap.available===true&&cap.readiness!=='blocked'||canPrepare(cap)));
+}
 export function supportsImageReferences(capability?: Capability): boolean {
   return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;
 }

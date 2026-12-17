@@ -22,7 +22,7 @@ def edit_world(environment,monkeypatch):
          'limits':{'max_input_tokens':8000,'max_images':1,'max_width':1024,'max_height':1024,'max_pixels':1048576,'dimension_multiple':32,'max_steps':4,'max_output_bytes':8388608,'max_execution_seconds':180},
          'parameters':{'width':{'type':'integer','minimum':256,'maximum':1024,'multipleOf':32,'default':512},'height':{'type':'integer','minimum':256,'maximum':1024,'multipleOf':32,'default':512},'num_inference_steps':{'type':'integer','enum':[4],'default':4},'seed':{'type':'integer','minimum':0,'maximum':2147483647,'default':0}},
          'cancel_terms':'Synthetic contract fixture.','partial_terms':'Synthetic contract fixture.'}
-    monkeypatch.setattr(jobs,'capabilities',lambda plan,workspace_id=None:{'capabilities':[deepcopy(cap)]})
+    monkeypatch.setattr(jobs,'capabilities',lambda plan,workspace_id=None,**_kwargs:{'capabilities':[deepcopy(cap)]})
     monkeypatch.setattr(safety,'scan',lambda *_a,**_k:safety.Decision('allow','synthetic','policy-v1','scanner-v1',True))
     with db.transaction()as conn:
         conn.execute("INSERT INTO projects(id,workspace_id,name) VALUES('editA','workspaceA','Synthetic edit'),('editOther','workspaceA','Other project'),('editB','workspaceB','Foreign project')")

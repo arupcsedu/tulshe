@@ -591,6 +591,7 @@ public struct RoutingPreview: Codable, Sendable {
     public let `difficulty_levels`: [DifficultyLevel]
     public let `auto_routes`: [AutoRoute]
     public let `document_auto_routes`: [AutoRoute]?
+    public let `image_reference_auto_routes`: [AutoRoute]?
 }
 extension RoutingPreview {
     private enum CodingKeys: String, CodingKey {
@@ -598,6 +599,7 @@ extension RoutingPreview {
         case `difficulty_levels`
         case `auto_routes`
         case `document_auto_routes`
+        case `image_reference_auto_routes`
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -605,6 +607,7 @@ extension RoutingPreview {
         self.`difficulty_levels` = try c.decode([DifficultyLevel].self, forKey: .`difficulty_levels`)
         self.`auto_routes` = try c.decode([AutoRoute].self, forKey: .`auto_routes`)
         self.`document_auto_routes` = try c.decodeIfPresent([AutoRoute].self, forKey: .`document_auto_routes`)
+        self.`image_reference_auto_routes` = try c.decodeIfPresent([AutoRoute].self, forKey: .`image_reference_auto_routes`)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -612,6 +615,7 @@ extension RoutingPreview {
         try c.encode(self.`difficulty_levels`, forKey: .`difficulty_levels`)
         try c.encode(self.`auto_routes`, forKey: .`auto_routes`)
         try c.encodeIfPresent(self.`document_auto_routes`, forKey: .`document_auto_routes`)
+        try c.encodeIfPresent(self.`image_reference_auto_routes`, forKey: .`image_reference_auto_routes`)
     }
 }
 public struct RoutingResolution: Codable, Sendable {

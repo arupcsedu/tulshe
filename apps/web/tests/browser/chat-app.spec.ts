@@ -15,14 +15,14 @@ const stable=(value:any):any=>Array.isArray(value)?value.map(stable):value&&type
 const hash=(value:unknown)=>sha(JSON.stringify(stable(value)));
 const id=(n:number)=>'chat_'+n.toString(16).padStart(32,'0');
 const first=(prompt:string)=>prompt.trim().match(/^[\s\S]*?(?:[.!?।](?=\s|$)|$)/u)?.[0].trim().slice(0,160)||'New chat';
-type FixtureOptions={formats?:boolean;formatReceiptMismatch?:boolean;backgroundVideo?:boolean;ltx?:boolean;referencePortrait?:boolean;delayPreview?:boolean;referenceImage?:boolean;copyState?:'ready'|'scanning'|'rejected';delayCopy?:boolean;count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean;activity?:boolean;startHash?:string;initiallySignedIn?:boolean;omitProject?:boolean;delayProjects?:boolean;delayCreate?:boolean;blankCount?:number;uncertainJob?:boolean;namedBlank?:boolean;delayJob?:boolean};
-async function chatApp(page:Page,{formats=false,formatReceiptMismatch=false,backgroundVideo=false,ltx=false,referencePortrait=false,delayPreview=false,referenceImage=false,copyState='ready',delayCopy=false,count=9,delayOpen=false,longTerm=false,video=false,activity=false,startHash='',initiallySignedIn=false,omitProject=false,delayProjects=false,delayCreate=false,blankCount=0,uncertainJob=false,namedBlank=false,delayJob=false}:FixtureOptions={}){
+type FixtureOptions={formats?:boolean;formatReceiptMismatch?:boolean;backgroundVideo?:boolean;ltx?:boolean;referencePortrait?:boolean;referenceWithinBounds?:boolean;copyFailure?:boolean;delayPreview?:boolean;referenceImage?:boolean;copyState?:'ready'|'scanning'|'rejected';delayCopy?:boolean;count?:number;delayOpen?:boolean;longTerm?:boolean;video?:boolean;activity?:boolean;startHash?:string;initiallySignedIn?:boolean;omitProject?:boolean;delayProjects?:boolean;delayCreate?:boolean;blankCount?:number;uncertainJob?:boolean;namedBlank?:boolean;delayJob?:boolean};
+async function chatApp(page:Page,{formats=false,formatReceiptMismatch=false,backgroundVideo=false,ltx=false,referencePortrait=false,referenceWithinBounds=false,copyFailure=false,delayPreview=false,referenceImage=false,copyState='ready',delayCopy=false,count=9,delayOpen=false,longTerm=false,video=false,activity=false,startHash='',initiallySignedIn=false,omitProject=false,delayProjects=false,delayCreate=false,blankCount=0,uncertainJob=false,namedBlank=false,delayJob=false}:FixtureOptions={}){
  const now=Date.now();let loggedIn=initiallySignedIn,workspace=W,next=count+blankCount+1,quoteNumber=0,jobNumber=0,releaseOpen=()=>{},releaseProjects=()=>{},releaseCreate=()=>{},releaseJob=()=>{},jobAborted=false;
  const waiting=new Promise<void>(resolve=>{releaseOpen=resolve;}),waitingProjects=new Promise<void>(resolve=>{releaseProjects=resolve;}),waitingCreate=new Promise<void>(resolve=>{releaseCreate=resolve;}),waitingJob=new Promise<void>(resolve=>{releaseJob=resolve;});
  let releaseCopy=()=>{};const waitingCopy=new Promise<void>(resolve=>{releaseCopy=resolve;});
  let releasePreview=()=>{};const waitingPreview=new Promise<void>(resolve=>{releasePreview=resolve;});const previews={links:0,images:0};
- const originalReference={id:'asset_original_reference',workspace_id:W,project_id:'project_chat_1',filename:referencePortrait?'portrait.png':'original.jpg',mime_type:referencePortrait?'image/png':'image/jpeg',size_bytes:8421930,sha256:'d'.repeat(64),state:'ready',technical:referencePortrait?{width:1536,height:2048}:{width:4032,height:3024},expires_at:new Date(now+3600000).toISOString(),manifest:null,reference_copy_eligible:true};
- const copiedReference={...originalReference,id:'asset_compatible_reference',filename:'compatible.png',mime_type:'image/png',size_bytes:1024,sha256:'e'.repeat(64),technical:referencePortrait?{width:1536,height:2048}:{width:2048,height:1536},state:copyState,rejection_reason:copyState==='rejected'?'Synthetic safety rejection':null,reference_copy_eligible:false,reference_copy:{purpose:'video-reference-copy-v1',policy_version:'video-reference-copy-v1',original_sources_unchanged:true,no_crop:true,source_assets:[{asset_id:originalReference.id,workspace_id:W,project_id:originalReference.project_id,sha256:originalReference.sha256,mime_type:originalReference.mime_type,size_bytes:originalReference.size_bytes}]}};let copyCreated=false;const background={jobID:'',reads:0};
+ const originalReference={id:'asset_original_reference',workspace_id:W,project_id:'project_chat_1',filename:referencePortrait?'portrait.png':'original.jpg',mime_type:referencePortrait?'image/png':'image/jpeg',size_bytes:8421930,sha256:'d'.repeat(64),state:'ready',technical:referencePortrait?{width:1536,height:2048}:referenceWithinBounds?{width:1200,height:800}:{width:4032,height:3024},expires_at:new Date(now+3600000).toISOString(),manifest:null,reference_copy_eligible:true};
+ const copiedReference={...originalReference,id:'asset_compatible_reference',filename:'compatible.png',mime_type:'image/png',size_bytes:1024,sha256:'e'.repeat(64),technical:referencePortrait?{width:1536,height:2048}:referenceWithinBounds?{width:1200,height:800}:{width:2048,height:1536},state:copyState,rejection_reason:copyState==='rejected'?'Synthetic safety rejection':null,reference_copy_eligible:false,reference_copy:{purpose:'video-reference-copy-v1',policy_version:'video-reference-copy-v1',original_sources_unchanged:true,no_crop:true,source_assets:[{asset_id:originalReference.id,workspace_id:W,project_id:originalReference.project_id,sha256:originalReference.sha256,mime_type:originalReference.mime_type,size_bytes:originalReference.size_bytes}]}};let copyCreated=false,copyFailed=false;const copyKeys:string[]=[];const background={jobID:'',reads:0};
  const counts={create:0,open:0,get:0,rename:0,turn:0,quote:0,job:0,plan:0,approval:0,copy:0,prepare:0};const unexpected:string[]=[],opened:string[]=[],quoteBodies:any[]=[],created:string[]=[],turnRecords:{key:string;value:string}[]=[];let plan:VideoPlan|null=null;
  const chats:ChatSummary[]=Array.from({length:count},(_,index)=>({id:id(index+1),workspace_id:W,user_id:U,project_id:'project_chat_'+(index+1),title:`Private Alpha conversation ${index+1}.`,title_source:'automatic',created_at:new Date(now-40*86400000).toISOString(),updated_at:new Date(now-index*86400000).toISOString(),last_used_at:new Date(now-index*86400000).toISOString(),memory_tier:longTerm&&index===0?'long_term':index>7?'intermediate':'short_term',turn_count:1,revision:0}));
  for(let index=0;index<blankCount;index++)chats.push({id:id(count+index+1),workspace_id:W,user_id:U,project_id:'project_chat_'+(count+index+1),title:namedBlank&&index===0?'My named empty chat':'New chat',title_source:namedBlank&&index===0?'custom':'automatic',created_at:new Date(now+index+1).toISOString(),updated_at:new Date(now+index+1).toISOString(),last_used_at:new Date(now+index+1).toISOString(),memory_tier:'short_term',turn_count:0,revision:0});
@@ -69,7 +69,7 @@ async function chatApp(page:Page,{formats=false,formatReceiptMismatch=false,back
    if(path.startsWith('/v1/chats/')){counts.get++;const chat=own(path.slice('/v1/chats/'.length));return chat?reply(detail(chat)):missing();}
   }
   if(method==='POST'&&path==='/v1/auth/dev-session'){loggedIn=true;return reply(session);}
-  if(referenceImage&&method==='POST'&&path===`/v1/assets/${originalReference.id}/reference-copy`){counts.copy++;expect(req.headers()['idempotency-key']).toBeTruthy();expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);expect(req.postDataJSON()).toEqual({});if(delayCopy)await waitingCopy;copyCreated=true;return reply(copiedReference);}
+  if(referenceImage&&method==='POST'&&path===`/v1/assets/${originalReference.id}/reference-copy`){counts.copy++;copyKeys.push(req.headers()['idempotency-key']);expect(req.headers()['idempotency-key']).toBeTruthy();expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);expect(req.postDataJSON()).toEqual({});if(delayCopy)await waitingCopy;if(copyFailure&&!copyFailed){copyFailed=true;return route.abort('failed');}copyCreated=true;return reply(copiedReference);}
   if(method==='POST'&&path==='/v1/model-preparations'){counts.prepare++;unexpected.push('unexpected model preparation');return reply({detail:{code:'unexpected_fixture_request',message:'No live preparation'}},418);}
   if(video&&method==='POST'&&path==='/v1/video-plans'){
    counts.plan++;const body=req.postDataJSON(),chat=own(body.chat_id);expect(chat).toBeTruthy();expect(turns.get(chat!.id)?.find(turn=>turn.id===body.chat_turn_id)?.prompt).toBe(body.prompt);
@@ -105,7 +105,7 @@ async function chatApp(page:Page,{formats=false,formatReceiptMismatch=false,back
  });
  await page.goto(WEB+startHash);if(!initiallySignedIn){await page.getByRole('button',{name:'Connect workspace',exact:true}).click();await page.getByRole('button',{name:/^Alice /}).click();}
  if(!delayProjects){await expect(page.getByRole('button',{name:'History',exact:true})).toBeVisible();await expect(page.getByLabel('Prompt',{exact:true})).toBeEnabled();if(!video&&!backgroundVideo)await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();expect(created).toHaveLength(0);}
- return {counts,previews,finishPreview:releasePreview,background,finishBackgroundVideo:()=>{const job=jobs.get(background.jobID);if(job)jobs.set(job.id,{...job,state:'completed',error:null,output_text:'Synthetic completed background video',result:{text:'Synthetic completed background video',assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},updated_at:new Date().toISOString()});},unexpected,opened,quoteBodies,created,chats,turns,turnRecords,jobs,originalReference,copiedReference,finishCopy:releaseCopy,finishOpen:releaseOpen,finishProjects:releaseProjects,finishCreate:releaseCreate,finishJob:releaseJob};
+ return {counts,previews,copyKeys,finishScan:()=>{copiedReference.state='ready';},finishPreview:releasePreview,background,finishBackgroundVideo:()=>{const job=jobs.get(background.jobID);if(job)jobs.set(job.id,{...job,state:'completed',error:null,output_text:'Synthetic completed background video',result:{text:'Synthetic completed background video',assets:[],provenance:{environment_profile:'cpu-dev',synthetic:true}},updated_at:new Date().toISOString()});},unexpected,opened,quoteBodies,created,chats,turns,turnRecords,jobs,originalReference,copiedReference,finishCopy:releaseCopy,finishOpen:releaseOpen,finishProjects:releaseProjects,finishCreate:releaseCreate,finishJob:releaseJob};
 }
 
 test('actual App creates separate chats and preserves two user turns and canonical responses',async({page})=>{
@@ -271,83 +271,69 @@ test('actual App enables continuation before old reply hydration and ignores its
 async function referenceChat(page:Page,options:FixtureOptions={}){
  const f=await chatApp(page,{count:1,video:true,referenceImage:true,initiallySignedIn:true,startHash:'#/create/'+id(1),...options});
  await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
- const reference=page.getByLabel('Reference image',{exact:true});await expect(reference.locator('option[value="'+f.originalReference.id+'"]')).toHaveCount(1);await reference.selectOption(f.originalReference.id);
  await page.getByLabel('Prompt',{exact:true}).fill('A fictional armored explorer slowly raises a blue gauntlet.');
- return {...f,reference,send:page.getByRole('region',{name:'Creation studio',exact:true}).getByRole('button',{name:'Send',exact:true}),copy:page.getByRole('button',{name:'Create compatible copy',exact:true})};
+ const reference=page.getByLabel('Reference image',{exact:true});await expect(reference.locator('option[value="'+f.originalReference.id+'"]')).toHaveCount(1);await reference.selectOption(f.originalReference.id);
+ return {...f,reference,send:page.getByRole('region',{name:'Creation studio',exact:true}).getByRole('button',{name:'Send',exact:true})};
 }
-test('an oversized video reference blocks Send and Enter before any chat turn or model work',async({page})=>{
- const f=await referenceChat(page);await expect(f.send).toBeDisabled();await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('4032 × 3024');await expect(f.copy).toBeEnabled();
- await page.getByLabel('Prompt',{exact:true}).press('Enter');await expect(page.getByRole('alert')).toContainText('4032 × 3024');
- expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0,copy:0});expect(f.unexpected).toEqual([]);
+test('an oversized video reference is prepared automatically without a crop or model-preparation button',async({page})=>{
+ const f=await referenceChat(page,{delayCopy:true});await expect.poll(()=>f.counts.copy).toBe(1);
+ await expect(page.getByRole('region',{name:'Creation studio',exact:true}).getByRole('button',{name:'Preparing image…',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Create compatible copy',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('Preparing your reference image automatically');
+ expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0,copy:1});
+ f.finishCopy();await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();
+ expect(f.originalReference.sha256).toBe('d'.repeat(64));expect(f.counts.copy).toBe(1);expect(f.unexpected).toEqual([]);
 });
-test('an explicit compatible copy sends once, preserves the original and waits for Send to plan',async({page})=>{
- const f=await referenceChat(page,{delayCopy:true});await f.copy.evaluate((button:HTMLButtonElement)=>{button.click();button.click();});await expect.poll(()=>f.counts.copy).toBe(1);await expect(f.copy).toBeDisabled();expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0});
- f.finishCopy();await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('2048 × 1536');await expect(page.getByText('Compatible copy selected. The original file is preserved.',{exact:true})).toBeVisible();
- expect(f.originalReference.sha256).toBe('d'.repeat(64));expect(f.counts.copy).toBe(1);expect(f.counts.plan).toBe(0);await f.send.click();await expect.poll(()=>f.counts.plan).toBe(1);expect(f.counts.turn).toBe(1);expect(f.counts).toMatchObject({prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+test('automatic normalization sends once, preserves the original and waits for Send to plan',async({page})=>{
+ const f=await referenceChat(page);await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();
+ await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('2048 × 1536');
+ expect(f.originalReference.sha256).toBe('d'.repeat(64));expect(f.counts.copy).toBe(1);expect(f.counts.plan).toBe(0);
+ await f.reference.selectOption('');await f.reference.selectOption(f.originalReference.id);await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();expect(f.counts.copy).toBe(1);
+ await f.send.click();await expect.poll(()=>f.counts.plan).toBe(1);expect(f.counts.turn).toBe(1);expect(f.counts).toMatchObject({prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
-test('a compatible copy response from a previous workspace cannot select or reveal that source',async({page})=>{
- const f=await referenceChat(page,{delayCopy:true});await f.copy.click();await expect.poll(()=>f.counts.copy).toBe(1);await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption(B);f.finishCopy();
- await expect(page.getByRole('button',{name:'Choose workspace',exact:true})).toContainText('Beta');await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toHaveCount(0);await expect(page.getByText('Compatible copy selected. The original file is preserved.',{exact:true})).toHaveCount(0);expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0,copy:1});expect(f.unexpected).toEqual([]);
+test('an in-bounds JPEG is normalized automatically so EXIF orientation cannot change the native crop',async({page})=>{
+ const f=await referenceChat(page,{referenceWithinBounds:true});await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();
+ expect(f.counts).toMatchObject({copy:1,turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
-for(const state of['scanning','rejected']as const)test(`a ${state} compatible copy stays visible without selecting or generating`,async({page})=>{
- const f=await referenceChat(page,{copyState:state});await f.copy.click();await expect.poll(()=>f.counts.copy).toBe(1);await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText(state==='scanning'?'copy is scanning':'copy was rejected');await expect(f.reference).toHaveValue(f.originalReference.id);await expect(f.send).toBeDisabled();await expect(f.copy).toBeDisabled();expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+test('a normalization response from a previous workspace cannot select or reveal that source',async({page})=>{
+ const f=await referenceChat(page,{delayCopy:true});await expect.poll(()=>f.counts.copy).toBe(1);await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption(B);f.finishCopy();
+ await expect(page.getByRole('button',{name:'Choose workspace',exact:true})).toContainText('Beta');await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toHaveCount(0);expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0,copy:1});expect(f.unexpected).toEqual([]);
 });
-
-
+test('a scanning reference is selected automatically when its original copy finishes safety checks',async({page})=>{
+ const f=await referenceChat(page,{copyState:'scanning'});await expect.poll(()=>f.counts.copy).toBe(1);await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('being checked automatically');await expect(f.reference).toHaveValue(f.originalReference.id);await expect(f.send).toBeDisabled();
+ f.finishScan();await expect(f.reference).toHaveValue(f.copiedReference.id,{timeout:8000});await expect(f.send).toBeEnabled();expect(f.counts).toMatchObject({copy:1,turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
+test('a rejected automatic reference never submits a video or selects an unsafe copy',async({page})=>{
+ const f=await referenceChat(page,{copyState:'rejected'});await expect.poll(()=>f.counts.copy).toBe(1);await expect(page.getByRole('region',{name:'Video reference compatibility',exact:true})).toContainText('did not pass safety checks');await expect(f.reference).toHaveValue(f.originalReference.id);await expect(f.send).toBeDisabled();expect(f.counts).toMatchObject({copy:1,turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
+test('a failed automatic preparation can recover through the original idempotency key',async({page})=>{
+ const f=await referenceChat(page,{copyFailure:true});const retry=page.getByRole('button',{name:'Retry image preparation',exact:true});await expect(retry).toBeEnabled();await expect(f.send).toBeDisabled();await retry.click();await expect(f.reference).toHaveValue(f.copiedReference.id);await expect(f.send).toBeEnabled();expect(f.copyKeys).toHaveLength(2);expect(f.copyKeys[0]).toBe(f.copyKeys[1]);expect(f.counts).toMatchObject({copy:2,turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+});
 async function portraitLTXChat(page:Page,options:FixtureOptions={}){
  const f=await referenceChat(page,{ltx:true,referencePortrait:true,...options});
- await page.getByLabel('Duration (seconds)',{exact:true}).fill('30');
- await page.getByLabel('Duration (seconds)',{exact:true}).blur();
- return {...f,approveCrop:page.getByRole('checkbox',{name:'I checked this opening frame and accept the crop',exact:true}),preview:page.getByRole('button',{name:'Preview opening frame',exact:true})};
+ await page.getByLabel('Duration (seconds)',{exact:true}).fill('30');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
+ return {...f,preview:page.getByRole('button',{name:'Preview opening frame',exact:true})};
 }
-
-test('a long portrait LTX reference explains its crop and blocks Send before chat or model work',async({page})=>{
- const f=await portraitLTXChat(page);
- await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('50%');
- await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText(/opening frame/i);
- await expect(f.approveCrop).toBeDisabled();await expect(f.send).toBeDisabled();
- expect(f.previews).toEqual({links:0,images:0});
- await page.getByLabel('Prompt',{exact:true}).press('Enter');
- expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0});
- expect(f.unexpected).toEqual([]);
+test('a 30-second portrait LTX request is enabled and automatically framed without crop acceptance',async({page})=>{
+ const f=await portraitLTXChat(page);await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('50%');
+ await expect(f.send).toBeEnabled();await expect(page.getByRole('checkbox',{name:/accept the crop/})).toHaveCount(0);expect(f.previews).toEqual({links:0,images:0});
+ await f.send.click();await expect.poll(()=>f.counts.plan).toBe(1);await expect(page.getByRole('heading',{name:'Your video proposal is ready',exact:true})).toBeVisible();expect(f.counts).toMatchObject({copy:0,turn:1,plan:1,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
-
-test('a loaded opening-frame preview and explicit crop acceptance enable only one LTX plan',async({page})=>{
- const f=await portraitLTXChat(page);
- await f.preview.click();await expect(f.approveCrop).toBeEnabled();
- expect(f.previews).toEqual({links:1,images:1});
- expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0});
- await f.approveCrop.check();await expect(f.send).toBeEnabled();
- await f.send.click();await expect.poll(()=>f.counts.plan).toBe(1);
- await expect(page.getByRole('heading',{name:'Your video proposal is ready',exact:true})).toBeVisible();
- expect(f.counts).toMatchObject({turn:1,plan:1,prepare:0,quote:0,job:0});
- expect(f.unexpected).toEqual([]);
+for(const ltx of[true,false])test(`a 30-second ${ltx?'LTX':'WAN'} prompt-only request needs no reference or manual preparation`,async({page})=>{
+ const f=await chatApp(page,{count:1,video:true,ltx,initiallySignedIn:true,startHash:'#/create/'+id(1)});
+ await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name:'Create video',exact:true}).click();
+ await page.getByLabel('Duration (seconds)',{exact:true}).fill('30');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
+ await page.getByLabel('Prompt',{exact:true}).fill('A blue cube slowly rotates on a plain studio floor.');
+ const send=page.getByRole('region',{name:'Creation studio',exact:true}).getByRole('button',{name:'Send',exact:true});await expect(send).toBeEnabled();await send.click();
+ await expect.poll(()=>f.counts.plan).toBe(1);expect(f.counts).toMatchObject({copy:0,turn:1,plan:1,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
-
-test('a five-second motion test changes only duration and preserves the original prompt',async({page})=>{
- const f=await portraitLTXChat(page),prompt=page.getByLabel('Prompt',{exact:true});
- const original=await prompt.inputValue();
- await page.getByRole('button',{name:'Use 5-second motion test',exact:true}).click();
- await expect(page.getByLabel('Duration (seconds)',{exact:true})).toHaveValue('5');
- await expect(prompt).toHaveValue(original);await expect(f.send).toBeEnabled();
- expect(f.previews).toEqual({links:0,images:0});
- expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0});
- expect(f.unexpected).toEqual([]);
+test('an optional opening-frame preview never gates a 30-second LTX request',async({page})=>{
+ const f=await portraitLTXChat(page);await expect(f.send).toBeEnabled();await f.preview.click();await expect.poll(()=>f.previews.images).toBe(1);await expect(f.send).toBeEnabled();expect(f.previews).toEqual({links:1,images:1});expect(f.counts).toMatchObject({turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
-
-test('a delayed opening-frame link from an old workspace cannot grant crop approval',async({page})=>{
- const f=await portraitLTXChat(page,{delayPreview:true});
- await f.preview.click();await expect.poll(()=>f.previews.links).toBe(1);
- await page.getByRole('button',{name:'Choose workspace',exact:true}).click();
- await page.getByLabel('Switch workspace',{exact:true}).selectOption(B);f.finishPreview();
- await expect(page.getByRole('button',{name:'Choose workspace',exact:true})).toContainText('Beta');
- await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toHaveCount(0);
- await expect(page.getByRole('checkbox',{name:'I checked this opening frame and accept the crop',exact:true})).toHaveCount(0);
- expect(f.previews.images).toBe(0);
- expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0});
- expect(f.unexpected).toEqual([]);
+test('a delayed optional preview from an old workspace cannot reveal the old source',async({page})=>{
+ const f=await portraitLTXChat(page,{delayPreview:true});await f.preview.click();await expect.poll(()=>f.previews.links).toBe(1);
+ await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption(B);f.finishPreview();
+ await expect(page.getByRole('button',{name:'Choose workspace',exact:true})).toContainText('Beta');await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toHaveCount(0);expect(f.previews.images).toBe(0);expect(f.counts).toMatchObject({create:0,turn:0,plan:0,prepare:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
-
 
 test('a background video reaches its 100-percent circle after a newer text reply without reloading or resubmitting',async({page})=>{
  const f=await chatApp(page,{count:1,backgroundVideo:true,initiallySignedIn:true,startHash:'#/create/'+id(1)});
@@ -408,18 +394,17 @@ test('a proposal with another output format cannot be approved or submitted',asy
  expect(f.counts).toMatchObject({plan:1,approval:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
 });
 
-test('changing the video format requires a new reference crop preview and approval',async({page})=>{
- const f=await portraitLTXChat(page,{formats:true});
- await f.preview.click();await expect(f.approveCrop).toBeEnabled();await f.approveCrop.check();await expect(f.send).toBeEnabled();
+test('changing the video format automatically updates framing without a new crop approval',async({page})=>{
+ const f=await portraitLTXChat(page,{formats:true});await expect(f.send).toBeEnabled();
+ await f.preview.click();await expect(page.getByRole('img',{name:'Reference image cropped to the video opening-frame shape',exact:true})).toBeVisible();
  await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('854 × 480');
- await page.getByLabel('Video resolution',{exact:true}).selectOption('1080p');
- await expect(f.approveCrop).not.toBeChecked();await expect(f.approveCrop).toBeDisabled();await expect(f.send).toBeDisabled();
+ await page.getByLabel('Video resolution',{exact:true}).selectOption('1080p');await expect(f.send).toBeEnabled();
  await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('1920 × 1080');
  await expect(page.getByRole('img',{name:'Reference image cropped to the video opening-frame shape',exact:true})).toHaveCount(0);
- await f.preview.click();await expect(f.approveCrop).toBeEnabled();await f.approveCrop.check();await expect(f.send).toBeEnabled();
- expect(f.previews.links).toBe(2);expect(f.previews.images).toBeGreaterThanOrEqual(1);
- await expect(page.getByRole('img',{name:'Reference image cropped to the video opening-frame shape',exact:true})).toBeVisible();
- expect(f.counts).toMatchObject({turn:0,plan:0,quote:0,job:0});expect(f.unexpected).toEqual([]);
+ await expect(page.getByRole('checkbox',{name:/accept the crop/})).toHaveCount(0);
+ await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('9:16');await expect(f.send).toBeEnabled();
+ await expect(page.getByRole('region',{name:'Video reference quality',exact:true})).toContainText('1080 × 1920');
+ expect(f.previews.links).toBe(1);expect(f.counts).toMatchObject({turn:0,plan:0,quote:0,job:0,copy:0});expect(f.unexpected).toEqual([]);
 });
 
 test('video dimensions remain visible and usable on a narrow mobile screen',async({page})=>{

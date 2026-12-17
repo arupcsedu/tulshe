@@ -3,7 +3,7 @@ import type {Asset,Capability} from '../../../sdk/typescript';
 import {canCreateReferenceCopy,compatibleReferenceCopy,conditioningError,emptyConditioning,referenceDimensions,storyReferenceError} from '../src/conditioning';
 const original=()=>({id:'original',workspace_id:'workspace_a',project_id:'project_a',filename:'original.jpg',mime_type:'image/jpeg',sha256:'a'.repeat(64),size_bytes:8421930,state:'ready',technical:{width:4032,height:3024},expires_at:new Date(Date.now()+3600000).toISOString(),manifest:null,reference_copy_eligible:true})as Asset&{reference_copy_eligible:boolean;reference_copy?:unknown};
 const capability=(id:string)=>({id,route:'native-story-video',mode:'video',conditioning:{target:id==='video-ltx25'?'ltx25-story':'wan22-ti2v',reference_image:'optional',master_audio:'optional'}})as Capability;
-const copy=(source:Asset,state='ready')=>({...original(),id:'copy',filename:'compatible.png',mime_type:'image/png',size_bytes:1024,sha256:'b'.repeat(64),technical:{width:2048,height:1536},state,reference_copy_eligible:false,reference_copy:{purpose:'video-reference-copy-v1',policy_version:'video-reference-copy-v1',original_sources_unchanged:true,no_crop:true,source_assets:[{asset_id:source.id,workspace_id:source.workspace_id,project_id:source.project_id,sha256:source.sha256,mime_type:source.mime_type,size_bytes:source.size_bytes}]}})as Asset;
+const copy=(source:Asset,state='ready')=>({...original(),id:'copy',expires_at:source.expires_at,filename:'compatible.png',mime_type:'image/png',size_bytes:1024,sha256:'b'.repeat(64),technical:{width:2048,height:1536},state,reference_copy_eligible:false,reference_copy:{purpose:'video-reference-copy-v1',policy_version:'video-reference-copy-v1',original_sources_unchanged:true,no_crop:true,source_assets:[{asset_id:source.id,workspace_id:source.workspace_id,project_id:source.project_id,sha256:source.sha256,mime_type:source.mime_type,size_bytes:source.size_bytes}]}})as Asset;
 describe.each(['video-ltx25','video-wan22'])('%s reference envelope',id=>{
  const cap=capability(id);
  it('blocks oversized references before planning, while allowing text-only video',()=>{
@@ -23,7 +23,13 @@ describe.each(['video-ltx25','video-wan22'])('%s reference envelope',id=>{
   expect(referenceDimensions({...original(),technical:{width:0,height:1024},manifest:{width:1024,height:1024}}as Asset)).toBeNull();
  });
  it('offers a copy only for an eligible original upload in the current scope and source bounds',()=>{
-  for(const patch of[{reference_copy_eligible:false},{manifest:{width:4032,height:3024}},{reference_copy:{}},{workspace_id:'other'},{project_id:'other'},{state:'scanning'},{state:'rejected'},{expires_at:'2000-01-01'},{mime_type:'image/webp'},{size_bytes:20971521},{technical:{width:4097,height:3024}},{technical:{width:4096,height:4096}},{technical:{width:4096,height:32}},{technical:{width:100,height:100}}])expect(canCreateReferenceCopy(cap,{...original(),...patch}as Asset,'project_a','workspace_a')).toBe(false);
+  for(const patch of[{reference_copy_eligible:false},{manifest:{width:4032,height:3024}},{reference_copy:{}},{workspace_id:'other'},{project_id:'other'},{state:'scanning'},{state:'rejected'},{expires_at:'2000-01-01'},{mime_type:'image/webp'},{size_bytes:20971521},{technical:{width:4097,height:3024}},{technical:{width:4096,height:4096}},{technical:{width:4096,height:32}}])expect(canCreateReferenceCopy(cap,{...original(),...patch}as Asset,'project_a','workspace_a')).toBe(false);
+ });
+ it('normalizes every eligible JPEG and leaves already compatible PNGs unchanged',()=>{
+  for(const technical of[{width:100,height:100},{width:2048,height:1536}]){
+   const asset={...original(),technical};expect(canCreateReferenceCopy(cap,asset,'project_a','workspace_a')).toBe(true);
+   expect(canCreateReferenceCopy(cap,{...asset,mime_type:'image/png'},'project_a','workspace_a')).toBe(false);
+  }
  });
  it('checks exact parent provenance and selects only a bounded ready image',()=>{
   const source=original(),accepted=copy(source);expect(compatibleReferenceCopy(cap,source,accepted)).toBe(true);

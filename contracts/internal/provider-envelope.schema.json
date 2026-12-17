@@ -1039,9 +1039,48 @@
       },
       "AssetReferenceCopy": {
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "purpose": {
+                  "const": "video-reference-copy-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "no_crop": {
+                  "const": true
+                },
+                "policy_version": {
+                  "const": "video-reference-copy-v1"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "purpose": {
+                  "const": "image-reference-copy-v1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "no_crop": {
+                  "const": false
+                },
+                "policy_version": {
+                  "const": "image-reference-copy-v1"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "no_crop": {
-            "const": true,
             "type": "boolean"
           },
           "original_sources_unchanged": {
@@ -1050,13 +1089,15 @@
           },
           "policy_version": {
             "enum": [
-              "video-reference-copy-v1"
+              "video-reference-copy-v1",
+              "image-reference-copy-v1"
             ],
             "type": "string"
           },
           "purpose": {
             "enum": [
-              "video-reference-copy-v1"
+              "video-reference-copy-v1",
+              "image-reference-copy-v1"
             ],
             "type": "string"
           },
@@ -5044,6 +5085,7 @@
               "image-flux-klein-pair-edit",
               "text-qwen38-27b-64k-bf16",
               "image-flux-klein",
+              "image-flux-klein-edit",
               "song-acestep15",
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
@@ -5143,6 +5185,7 @@
               "image-flux-klein-pair-edit",
               "text-qwen38-27b-64k-bf16",
               "image-flux-klein",
+              "image-flux-klein-edit",
               "song-acestep15",
               "video-kandinsky6-lite",
               "video-kandinsky-native720",
@@ -5479,6 +5522,7 @@
               "flux-klein-pair-v1",
               "qwen38-27b-64k-bf16-v1",
               "flux-klein-base-v1",
+              "flux-klein-reference-v1",
               "acestep15-song-v1",
               "kandinsky6-lite-video-v1",
               "kandinsky6-native720-v1",
@@ -7220,6 +7264,12 @@
             "type": "array"
           },
           "document_auto_routes": {
+            "items": {
+              "$ref": "#/components/schemas/AutoRoute"
+            },
+            "type": "array"
+          },
+          "image_reference_auto_routes": {
             "items": {
               "$ref": "#/components/schemas/AutoRoute"
             },

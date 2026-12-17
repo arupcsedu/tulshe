@@ -72,6 +72,33 @@ class ColdMediaProfiles(unittest.TestCase):
   with patch.object(prep,'enabled',return_value=True),patch.object(prep,'resolve',return_value=(profile,SHA)):
    self.assertNotIn('preparation',prep.decorate(None,W,{'capabilities':[cap]})['capabilities'][0])
 
+class ColdImageReferenceProfiles(ColdMediaProfiles):
+ def test_reference_preparation_reuses_image_cell_but_freezes_reference_identity(self):
+  from services.workers.image import reference,registry
+  value=prep.runtime_profile(reference.CAPABILITY);base=prep.runtime_profile('image-flux-klein')
+  self.assertEqual(value['profile_id'],'flux-klein-reference-v1')
+  self.assertEqual(value['controller_key'],'image');self.assertEqual(value['physical_device'],0)
+  self.assertEqual(value['pins']['runtime_image_digest'],base['pins']['runtime_image_digest'])
+  self.assertEqual(value['pins']['release_id'],reference.RELEASE)
+  self.assertEqual(value['pins']['conditioning_adapter_digest'],reference.source_digest())
+  health={'ready':True,'qualified':False,'capability_id':'image-flux-klein',**base['pins']}
+  health['reference_edit_profile']=reference.profile(health)
+  calls=[]
+  def response(request):calls.append(request.method);return httpx.Response(200,json=health)
+  transport=httpx.MockTransport(response)
+  self.assertTrue(prep.live(value,transport=transport));self.assertEqual(calls,['GET'])
+  del health['reference_edit_profile']
+  self.assertFalse(prep.live(value,transport=transport))
+  health['reference_edit_profile']={**reference.profile(health),'conditioning_adapter_digest':'b'*64}
+  self.assertFalse(prep.live(value,transport=transport))
+ def test_new_migration_adds_only_the_image_reference_capability_on_gpu0(self):
+  import re
+  source=(Path(prep.__file__).parent/'migrations/048_model_preparations_image_reference.sql').read_text()
+  statements=' '.join(line for line in source.splitlines()if not line.startswith('--'))
+  self.assertEqual(set(re.findall("'([^']+)'",statements)),set(prep.PROFILES))
+  self.assertIn("'image-flux-klein','image-flux-klein-edit') AND physical_device=0",statements)
+  self.assertNotRegex(statements,r'(?i)\b(?:INSERT|DELETE|UPDATE|CREATE|TRUNCATE)\b')
+
 class MediaDeviceFences(unittest.TestCase):
  setUp=base.Cases.setUp;tearDown=base.Cases.tearDown;accept=base.Cases.accept;consumer=base.Cases.consumer
  def media(self):

@@ -2484,7 +2484,36 @@
         "task_type": "research"
       }
     ],
-    "version": "routing_2026_12_v6"
+    "image_reference_auto_routes": [
+      {
+        "available": false,
+        "capability_id": null,
+        "difficulty": "simple",
+        "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+        "mode_group": "image",
+        "reason": "The compatible single-reference image model is unavailable.",
+        "task_type": "image"
+      },
+      {
+        "available": false,
+        "capability_id": null,
+        "difficulty": "standard",
+        "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+        "mode_group": "image",
+        "reason": "The compatible single-reference image model is unavailable.",
+        "task_type": "image"
+      },
+      {
+        "available": false,
+        "capability_id": null,
+        "difficulty": "advanced",
+        "limitation": "Your prompt and selected image guide one new image. The original stays unchanged. Identity matching and visual quality are unqualified.",
+        "mode_group": "image",
+        "reason": "The compatible single-reference image model is unavailable.",
+        "task_type": "image"
+      }
+    ],
+    "version": "routing_2026_12_v7"
   },
   "schema_version": "1.0.0",
   "uploads": {

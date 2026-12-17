@@ -1,3 +1,4 @@
+import {isSingleReferenceImage} from './composer';
 import type {Asset,Capability,JobInput} from '../../../sdk/typescript';
 
 export interface ConditionedDraft {reference:string;master:string;offset:number;subject:string;evidence:string;acceptedAt:string}
@@ -17,15 +18,17 @@ export function storyReferenceError(capability:Capability|undefined,asset:Asset)
  return null;
 }
 export function canCreateReferenceCopy(capability:Capability|undefined,asset:Asset|undefined,projectID:string,workspaceID:string):boolean {
- if(!asset||!storyReferenceModel(capability)||(asset as Asset&{reference_copy_eligible?:boolean}).reference_copy_eligible!==true||asset.manifest||(asset as Asset&{reference_copy?:unknown}).reference_copy||asset.state!=='ready'||asset.project_id!==projectID||asset.workspace_id!==workspaceID||!['image/png','image/jpeg'].includes(asset.mime_type))return false;
- if(asset.expires_at&&(!Number.isFinite(Date.parse(asset.expires_at))||Date.parse(asset.expires_at)<=Date.now()))return false;
- const dimensions=referenceDimensions(asset);
- return !!dimensions&&dimensions.width>=32&&dimensions.height>=32&&dimensions.width<=4096&&dimensions.height<=4096&&dimensions.width*dimensions.height<=16000000&&Math.floor(Math.min(dimensions.width,dimensions.height)*Math.min(2048,Math.max(dimensions.width,dimensions.height))/Math.max(dimensions.width,dimensions.height))>=32&&Number.isSafeInteger(asset.size_bytes)&&asset.size_bytes>0&&asset.size_bytes<=20971520&&!!storyReferenceError(capability,asset);
+ const image=isSingleReferenceImage(capability);
+ if(!asset||!image&&!storyReferenceModel(capability)||(asset as Asset&{reference_copy_eligible?:boolean}).reference_copy_eligible!==true||asset.manifest||(asset as Asset&{reference_copy?:unknown}).reference_copy||asset.state!=='ready'||asset.project_id!==projectID||asset.workspace_id!==workspaceID||!['image/png','image/jpeg'].includes(asset.mime_type))return false;
+ if(!asset.expires_at||!Number.isFinite(Date.parse(asset.expires_at))||Date.parse(asset.expires_at)<=Date.now())return false;
+ const dimensions=referenceDimensions(asset),maximum=image?1024:2048;
+ const needed=asset.mime_type==='image/jpeg'||!!(image?imageEditReferenceError(capability!,asset):storyReferenceError(capability,asset));
+ return !!dimensions&&dimensions.width>=32&&dimensions.height>=32&&dimensions.width<=4096&&dimensions.height<=4096&&dimensions.width*dimensions.height<=16000000&&Math.floor(Math.min(dimensions.width,dimensions.height)*Math.min(maximum,Math.max(dimensions.width,dimensions.height))/Math.max(dimensions.width,dimensions.height))>=32&&Number.isSafeInteger(asset.size_bytes)&&asset.size_bytes>0&&asset.size_bytes<=20971520&&needed;
 }
 export function compatibleReferenceCopy(capability:Capability|undefined,original:Asset,copy:Asset):boolean {
  const manifest=(copy as Asset&{reference_copy?:{purpose?:string;policy_version?:string;original_sources_unchanged?:boolean;no_crop?:boolean;source_assets?:Array<{asset_id?:string;workspace_id?:string;project_id?:string;sha256?:string;mime_type?:string;size_bytes?:number}>}}).reference_copy;
- const parent=manifest?.source_assets;
- return copy.id!==original.id&&copy.workspace_id===original.workspace_id&&copy.project_id===original.project_id&&copy.mime_type==='image/png'&&manifest?.purpose==='video-reference-copy-v1'&&manifest.policy_version==='video-reference-copy-v1'&&manifest.original_sources_unchanged===true&&manifest.no_crop===true&&copy.manifest==null&&parent?.length===1&&parent[0].asset_id===original.id&&parent[0].workspace_id===original.workspace_id&&parent[0].project_id===original.project_id&&parent[0].sha256===original.sha256&&parent[0].mime_type===original.mime_type&&parent[0].size_bytes===original.size_bytes&&['ready','scanning','rejected'].includes(copy.state)&&(copy.state!=='ready'||!storyReferenceError(capability,copy));
+ const parent=manifest?.source_assets,image=isSingleReferenceImage(capability),purpose=image?'image-reference-copy-v1':'video-reference-copy-v1';
+ return copy.id!==original.id&&copy.workspace_id===original.workspace_id&&copy.project_id===original.project_id&&copy.mime_type==='image/png'&&manifest?.purpose===purpose&&manifest.policy_version===purpose&&manifest.original_sources_unchanged===true&&manifest.no_crop===!image&&copy.manifest==null&&parent?.length===1&&parent[0].asset_id===original.id&&parent[0].workspace_id===original.workspace_id&&parent[0].project_id===original.project_id&&parent[0].sha256===original.sha256&&parent[0].mime_type===original.mime_type&&parent[0].size_bytes===original.size_bytes&&!!copy.expires_at&&!!original.expires_at&&Number.isFinite(Date.parse(copy.expires_at))&&Date.parse(copy.expires_at)>Date.now()&&Date.parse(copy.expires_at)<=Date.parse(original.expires_at)&&['ready','scanning','rejected'].includes(copy.state)&&(copy.state!=='ready'||!(image?imageEditReferenceError(capability!,copy):storyReferenceError(capability,copy)));
 }
 
 export function conditioningInput(capability:Capability|undefined,draft:ConditionedDraft):Omit<JobInput,'prompt'|'asset_ids'> {

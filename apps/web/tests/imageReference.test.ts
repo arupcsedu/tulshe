@@ -44,3 +44,42 @@ it('retains existing video editorial and native-audio explanations',()=>{
  expect(conditioningDescription({...capability,mode:'video',conditioning:{...capability.conditioning!,master_audio:'editor-only'}})).toContain('final composition');
  expect(conditioningDescription({...capability,mode:'video',conditioning:{...capability.conditioning!,model_conditions_on_audio:true,master_audio:'required'}})).toContain('audio excerpt');
 });
+
+import {composerModel,isSingleReferenceImage,singleReferenceImageModel} from '../src/composer';
+import {canCreateReferenceCopy,compatibleReferenceCopy} from '../src/conditioning';
+import {canPrepare} from '../src/modelPreparation';
+import type {Capabilities} from '../../../sdk/typescript';
+const readySingle={...capability,available:true,outputs:['image'],inputs:['text','image'],auto_eligible:false};
+function referenceFeed(single:Capability=readySingle):Capabilities {
+ const base={...readySingle,id:'image-flux-klein',conditioning:undefined,supports_reference_images:false,inputs:['text'],auto_eligible:true};
+ const route=(id:string)=>({mode_group:'image',task_type:'image',difficulty:'standard',capability_id:id,available:single.available===true,reason:'Fixture policy',limitation:null});
+ return {capabilities:[base,single],routing:{version:'test',difficulty_levels:[],auto_routes:[route(base.id)],image_reference_auto_routes:[route(single.id)]}} as unknown as Capabilities;
+}
+it('selects the server single-reference Auto policy only when a reference is present',()=>{
+ const feed=referenceFeed();
+ expect(composerModel(feed,'image','standard','auto').capability?.id).toBe('image-flux-klein');
+ expect(composerModel(feed,'image','standard','auto',false,true).capability?.id).toBe('image-flux-klein-edit');
+ expect(isSingleReferenceImage(readySingle)).toBe(true);
+ expect(singleReferenceImageModel(feed)?.id).toBe(readySingle.id);
+ const bad={...readySingle,conditioning:{...readySingle.conditioning!,master_audio:'optional' as const}};
+ expect(composerModel(referenceFeed(bad),'image','standard','auto',false,true).capability).toBeUndefined();
+ expect(composerModel({...feed,routing:{...feed.routing!,image_reference_auto_routes:undefined}},'image','standard','auto',false,true).capability).toBeUndefined();
+});
+it('loads only the exact image reference profile without losing Auto source selection',()=>{
+ const cold={...readySingle,available:false,readiness:'blocked',preparation:{available:true,profile_id:'flux-klein-reference-v1',estimated_wait_seconds:600,max_wait_seconds:900}};
+ expect(canPrepare(cold)).toBe(true);
+ expect(composerModel(referenceFeed(cold),'image','standard','auto',false,true).capability?.id).toBe(cold.id);
+ expect(canPrepare({...cold,preparation:{...cold.preparation,profile_id:'flux-klein-base-v1'}})).toBe(false);
+});
+it('automatically normalizes single-image EXIF and unaligned dimensions with immutable lineage',()=>{
+ const original={...source(),id:'original',sha256:'a'.repeat(64),mime_type:'image/jpeg',reference_copy_eligible:true};
+ expect(canCreateReferenceCopy(readySingle,original,'project','alpha')).toBe(true);
+ expect(canCreateReferenceCopy(readySingle,{...original,mime_type:'image/png',technical:{width:513,height:769}},'project','alpha')).toBe(true);
+ expect(canCreateReferenceCopy(readySingle,{...original,mime_type:'image/png'},'project','alpha')).toBe(false);
+ expect(canCreateReferenceCopy(readySingle,{...original,project_id:'other'},'project','alpha')).toBe(false);
+ const copy={...source(),id:'normalized',reference_copy:{purpose:'image-reference-copy-v1',policy_version:'image-reference-copy-v1',original_sources_unchanged:true,no_crop:false,source_assets:[{asset_id:original.id,workspace_id:original.workspace_id,project_id:original.project_id,sha256:original.sha256,mime_type:original.mime_type,size_bytes:original.size_bytes}]}};
+ expect(compatibleReferenceCopy(readySingle,original,copy)).toBe(true);
+ expect(compatibleReferenceCopy(readySingle,original,{...copy,reference_copy:{...copy.reference_copy,purpose:'video-reference-copy-v1'}})).toBe(false);
+ expect(compatibleReferenceCopy(readySingle,original,{...copy,reference_copy:{...copy.reference_copy,source_assets:[{...copy.reference_copy.source_assets[0],sha256:'b'.repeat(64)}]}})).toBe(false);
+ expect(canCreateReferenceCopy(readySingle,copy,'project','alpha')).toBe(false);
+});

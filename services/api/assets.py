@@ -30,9 +30,9 @@ def public_asset(row):
     metadata=row['metadata'];probe=metadata.get('probe',{});streams=probe.get('streams',[])
     video=next((s for s in streams if s.get('codec_type')=='video'),{})
     result['technical']={key:value for key,value in {'duration_ms':round(float(probe.get('format',{}).get('duration',0))*1000) or None,'width':metadata.get('width',video.get('width')),'height':metadata.get('height',video.get('height'))}.items() if value is not None}
-    from .reference_copy import POLICY,eligible
+    from .reference_copy import POLICIES,eligible
     result['reference_copy_eligible']=eligible(row)
-    if isinstance(result['manifest'],dict) and result['manifest'].get('purpose')==POLICY:
+    if isinstance(result['manifest'],dict) and result['manifest'].get('purpose') in POLICIES:
         result['reference_copy']=result['manifest']
         result['manifest']=None
     return result

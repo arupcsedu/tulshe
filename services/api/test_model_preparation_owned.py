@@ -401,7 +401,7 @@ def test_owned_public64k_closed_database_allowlist_and_original_activation(cold)
 
 
 @pytest.mark.parametrize('capability,device',[
-    ('image-flux-klein',0),('song-acestep15',4),
+    ('image-flux-klein',0),('image-flux-klein-edit',0),('song-acestep15',4),
     ('video-kandinsky6-lite',4),('video-kandinsky-native720',4),('video-wan22-performer',4),('video-ltx25-audio',4),('video-ltx25',4),('video-wan22',4)])
 def test_owned_media_http_receipt_activation_and_device_specific_protection(cold,capability,device):
     original=cold.post(capability=capability)

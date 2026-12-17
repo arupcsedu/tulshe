@@ -49,7 +49,7 @@ def _source(conn,workspace,project_id,ident):
     if not row:fail(422,'asset_not_ready','The reference is unavailable in this project or is still being checked.')
     from .assets import assert_safe
     assert_safe(conn,row)
-    metadata=row['metadata'].get('manifest') or row['metadata'];width=metadata.get('width');height=metadata.get('height')
+    metadata=_metadata(row);width=metadata.get('width');height=metadata.get('height')
     if (row['mime_type'] not in {'image/png','image/jpeg'} or type(row['size_bytes'])is not int
             or not 1<=row['size_bytes']<=MAX_BYTES
             or not isinstance(row['checksum'],str) or not re.fullmatch(r'[a-f0-9]{64}',row['checksum'])
@@ -59,13 +59,21 @@ def _source(conn,workspace,project_id,ident):
     return row
 
 
+def _metadata(row):
+    from .reference_copy import POLICIES
+    metadata=row['metadata'];manifest=metadata.get('manifest')
+    # Canonical upload copies have a lineage-only manifest. Their dimensions
+    # come from the isolated full decode, after live source checks in _source.
+    return metadata if isinstance(manifest,dict) and manifest.get('purpose') in POLICIES else manifest or metadata
+
+
 def resolve(conn,workspace,project_id,inputs,cap):
     _profile(cap)
     if (not isinstance(inputs,dict) or set(inputs)-{'prompt','asset_ids','reference_asset_id'}
             or type(inputs.get('asset_ids',[]))is not list or inputs.get('asset_ids')):
         fail(422,'unsupported_conditioning','Choose the explicit reference-image field without other files, audio or performer inputs.')
     row=_source(conn,workspace,project_id,inputs.get('reference_asset_id'))
-    metadata=row['metadata'].get('manifest') or row['metadata']
+    metadata=_metadata(row)
     return {'reference':{'asset_id':row['id'],'workspace_id':workspace,'project_id':project_id,
                          'sha256':row['checksum'],'mime_type':row['mime_type'],'size_bytes':row['size_bytes'],
                          'width':metadata['width'],'height':metadata['height'],'expires_at':row['expires_at'].isoformat()}}

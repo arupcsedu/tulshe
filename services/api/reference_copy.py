@@ -1,4 +1,4 @@
-"""Explicit, immutable conditioning copies of already accepted image uploads.
+"""Immutable conditioning copies of already accepted image uploads.
 
 The ordinary no-network codec cell owns decoding/transcoding. Copies retain
 their original upload's scope, safety lineage and maximum lifetime; no native
@@ -14,6 +14,8 @@ from .db import jsonb, now, uid
 from .errors import fail
 
 POLICY = 'video-reference-copy-v1'
+IMAGE_POLICY = 'image-reference-copy-v1'
+POLICIES = {POLICY, IMAGE_POLICY}
 MAX_BYTES = 20 * 1024 * 1024
 
 
@@ -63,10 +65,14 @@ def _decoded_original(row):
 def assert_current(conn, row):
     """Bounded one-parent check; generated/copy origins cannot be laundered."""
     manifest = row.get('metadata', {}).get('manifest')
-    if not isinstance(manifest, dict) or manifest.get('purpose') != POLICY:
+    if not isinstance(manifest, dict) or manifest.get('purpose') not in POLICIES:
         return
+    policy = manifest['purpose']
     sources = manifest.get('source_assets')
-    if (manifest.get('policy_version') != POLICY or type(sources) is not list or len(sources) != 1
+    if (manifest.get('policy_version') != policy
+            or manifest.get('original_sources_unchanged') is not True
+            or manifest.get('no_crop') is not (policy == POLICY)
+            or type(sources) is not list or len(sources) != 1
             or type(sources[0]) is not dict):
         fail(409, 'reference_copy_changed', 'The reference-copy lineage is invalid.')
     source = sources[0]
@@ -86,12 +92,76 @@ def assert_current(conn, row):
         fail(409, 'reference_copy_changed', 'The original reference image changed.')
 
 
-def create(conn, user, workspace, ident):
+def normalize(source, output, *, width, height, policy=POLICY, asset_id='reference-normalization'):
+    """CPU-only canonicalization through the actual isolated decoder boundary.
+
+    Caller owns a fresh private output directory. No database, safety decision,
+    persisted asset or native model is created by this bounded codec helper.
+    """
+    from . import assets
+    from services.asset_processing.client import run_ffmpeg
+    if policy not in POLICIES:
+        raise ValueError('reference_copy_policy')
+    image_copy = policy == IMAGE_POLICY
+    maximum = 1024 if image_copy else 2048
+    if (any(type(value) is not int or not 32 <= value <= 4096 for value in (width,height))
+            or width * height > 16000000):
+        raise ValueError('reference_copy_dimensions')
+    longest = max(width,height)
+    shorter = min(width,height) if longest <= maximum else min(width,height) * maximum // longest
+    if shorter < 32:
+        raise ValueError('reference_copy_dimensions')
+    source, output = Path(source), Path(output)
+    run_ffmpeg(['-v', 'error', '-xerror', '-nostdin', '-threads', '2', '-filter_threads', '1',
+                '-i', str(source), '-map', '0:v:0', '-vf',
+                f'scale={shorter}:{shorter}:force_original_aspect_ratio=increase,setsar=1',
+                '-frames:v', '1', '-c:v', 'png', '-threads', '2', '-pix_fmt', 'rgb24',
+                '-map_metadata', '-1', '-map_chapters', '-1', str(output)],
+               inputs=[source], output=output, timeout=60, max_output_bytes=MAX_BYTES)
+    size = output.stat().st_size
+    if not 0 < size <= MAX_BYTES: raise ValueError('reference_copy_size')
+    if image_copy:
+        # First normalize display orientation and preserve aspect.
+        # The fully decoded intermediate gives the actual oriented
+        # dimensions, including mirrored JPEG EXIF orientations.
+        intermediate = {'id': asset_id, 'mime_type': 'image/png', 'size_bytes': size,
+                        'checksum': hashlib.sha256(output.read_bytes()).hexdigest()}
+        oriented = assets.validate_content(intermediate, output)
+        oriented_width, oriented_height = oriented.get('width'), oriented.get('height')
+        if (oriented.get('full_decode') is not True
+                or any(type(value) is not int or not 32 <= value <= maximum
+                       for value in (oriented_width, oriented_height))):
+            raise ValueError('reference_copy_dimensions')
+        crop_width, crop_height = oriented_width // 32 * 32, oriented_height // 32 * 32
+        normalized = output.with_name(output.stem + '-normalized.png')
+        output.rename(normalized)
+        run_ffmpeg(['-v', 'error', '-xerror', '-nostdin', '-threads', '2', '-filter_threads', '1',
+                    '-i', str(normalized), '-map', '0:v:0', '-vf',
+                    f'crop={crop_width}:{crop_height},setsar=1',
+                    '-frames:v', '1', '-c:v', 'png', '-threads', '2', '-pix_fmt', 'rgb24',
+                    '-map_metadata', '-1', '-map_chapters', '-1', str(output)],
+                   inputs=[normalized], output=output, timeout=60, max_output_bytes=MAX_BYTES)
+        size = output.stat().st_size
+        if not 0 < size <= MAX_BYTES:
+            raise ValueError('reference_copy_size')
+    checksum = hashlib.sha256(output.read_bytes()).hexdigest()
+    validated = assets.validate_content({'id':asset_id,'mime_type':'image/png','size_bytes':size,'checksum':checksum}, output)
+    if (validated.get('full_decode') is not True
+            or any(type(validated.get(key)) is not int or not 32 <= validated[key] <= maximum
+                   or image_copy and validated[key] % 32 for key in ('width', 'height'))):
+        raise ValueError('reference_copy_dimensions')
+    return {'size_bytes':size,'checksum':checksum,'metadata':validated}
+
+
+def create(conn, user, workspace, ident, *, policy=POLICY):
     from . import assets, config, safety
     from .chat_access import assert_asset
     from .jobs import project
-    from services.asset_processing.client import run_ffmpeg
-
+    from services.asset_processing.client import SandboxUnavailable
+    if policy not in POLICIES:
+        fail(422, 'reference_copy_policy', 'Choose a supported reference-copy policy.')
+    image_copy = policy == IMAGE_POLICY
+    maximum = 1024 if image_copy else 2048
     conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE', (workspace['id'],))
     assert_asset(conn, workspace['id'], user['user_id'], ident)
     original = _original(conn, workspace['id'], ident)
@@ -103,7 +173,7 @@ def create(conn, user, workspace, ident):
                           "AND metadata->'manifest'->>'policy_version'=%s "
                           "AND metadata->'manifest'->'source_assets' @> %s "
                           "ORDER BY created_at,id LIMIT 1",
-                          (workspace['id'], original['project_id'], POLICY, POLICY,
+                          (workspace['id'], original['project_id'], policy, policy,
                            jsonb([{'asset_id': ident, 'sha256': original['checksum']}]))).fetchone()
     if cached:
         if cached['status'] not in {'ready', 'scanning', 'rejected'} or cached['expires_at'] <= now():
@@ -119,42 +189,26 @@ def create(conn, user, workspace, ident):
                 or not 32 <= width <= 4096 or not 32 <= height <= 4096 or width * height > 16000000):
             fail(422, 'reference_copy_dimensions', 'Use a fully decoded image between 32 and 4096 pixels per side, at most 16 megapixels.')
         longest = max(width, height)
-        target_width, target_height = (width, height) if longest <= 2048 else (width * 2048 // longest, height * 2048 // longest)
-        if min(target_width, target_height) < 32:
-            fail(422, 'reference_copy_dimensions', 'The complete image is too narrow for a bounded video reference.')
-        # The decoder applies JPEG display orientation before scaling. A square
-        # formed from the fitted shorter side works for either orientation,
-        # preserves the entire aspect ratio and keeps the longer side <=2048.
-        shorter = min(target_width, target_height)
+        if min(width, height) * min(maximum, longest) // longest < 32:
+            fail(422, 'reference_copy_dimensions', 'The complete image is too narrow for this model reference.')
         copied = uid('asset')
         lineage = {'asset_id': ident, 'workspace_id': original['workspace_id'], 'project_id': original['project_id'],
                    'sha256': original['checksum'], 'mime_type': original['mime_type'], 'size_bytes': original['size_bytes']}
-        manifest = {'purpose': POLICY, 'policy_version': POLICY, 'source_assets': [lineage],
-                    'original_sources_unchanged': True, 'no_crop': True}
+        manifest = {'purpose': policy, 'policy_version': policy, 'source_assets': [lineage],
+                    'original_sources_unchanged': True, 'no_crop': not image_copy}
         initial = {'manifest': manifest}
         conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at) "
                      "VALUES(%s,%s,%s,'scanning',%s,'image/png',1,%s,%s,%s,%s)",
-                     (copied, workspace['id'], original['project_id'], 'video-reference.png', '0' * 64,
+                     (copied, workspace['id'], original['project_id'], 'image-reference.png' if image_copy else 'video-reference.png', '0' * 64,
                       workspace['id'] + '/' + copied, jsonb(initial), original['expires_at']))
         row = conn.execute('SELECT * FROM assets WHERE id=%s', (copied,)).fetchone()
         scratch = config.DATA_ROOT / 'scratch-reference'; scratch.mkdir(parents=True, exist_ok=True, mode=0o700)
         with tempfile.TemporaryDirectory(prefix='copy-', dir=scratch) as directory:
             output = Path(directory) / 'reference.png'
             try:
-                run_ffmpeg(['-v', 'error', '-xerror', '-nostdin', '-threads', '2', '-filter_threads', '1',
-                            '-i', str(source), '-map', '0:v:0', '-vf',
-                            f'scale={shorter}:{shorter}:force_original_aspect_ratio=increase,setsar=1',
-                            '-frames:v', '1', '-c:v', 'png', '-threads', '2', '-pix_fmt', 'rgb24',
-                            '-map_metadata', '-1', '-map_chapters', '-1', str(output)],
-                           inputs=[source], output=output, timeout=60, max_output_bytes=MAX_BYTES)
-                size = output.stat().st_size
-                if not 0 < size <= MAX_BYTES: raise ValueError('reference_copy_size')
-                checksum = hashlib.sha256(output.read_bytes()).hexdigest()
+                converted = normalize(source, output, width=width, height=height, policy=policy, asset_id=copied)
+                size, checksum, validated = converted['size_bytes'], converted['checksum'], converted['metadata']
                 row.update(size_bytes=size, checksum=checksum)
-                validated = assets.validate_content(row, output)
-                if (validated.get('full_decode') is not True
-                        or any(type(validated.get(key)) is not int or not 32 <= validated[key] <= 2048 for key in ('width', 'height'))):
-                    raise ValueError('reference_copy_dimensions')
                 decision = safety.scan(checksum, workspace_id=workspace['id'], phase='upload', artifact_path=output,
                                        metadata={'sha256': checksum, 'size_bytes': size, 'mime_type': 'image/png', **validated})
                 decision = safety.record(conn, decision, workspace_id=workspace['id'], phase='upload',
@@ -166,6 +220,10 @@ def create(conn, user, workspace, ident):
                     row.update(object_key=key, metadata=stored_metadata)
                 else:
                     row['metadata']['rejection_reason'] = 'The reference copy failed safety validation.'
+            except SandboxUnavailable:
+                # An offline codec/broker is recoverable. Roll back the new
+                # derivative row instead of caching a permanent false rejection.
+                fail(503, 'reference_processor_unavailable', 'The isolated image processor is unavailable. Retry image preparation when media validation is ready.')
             except Exception:
                 state = 'rejected'
                 row['metadata'] = {**initial, 'rejection_reason': 'The reference copy failed integrity, format or safety validation.'}
