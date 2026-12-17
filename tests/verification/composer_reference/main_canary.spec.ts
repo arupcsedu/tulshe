@@ -223,6 +223,9 @@ test('automatic 30-second reference framing and simple one-reference image creat
   const runOriginalVideoPlan=async()=>{
    await page.getByLabel('Model',{exact:true}).selectOption('video-ltx25');
    await page.getByLabel('Reference image',{exact:true}).selectOption(state.copy_id);
+   // Ensure an actual format change establishes the raw parameter key order
+   // before restoring the App's version2 chat intent for an idempotent replay.
+   await page.getByLabel('Video resolution',{exact:true}).selectOption('720p');
    await page.getByLabel('Video resolution',{exact:true}).selectOption('480p');
    await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('16:9');
    // Selecting the model resets its raw parameters. Reapply and assert the
