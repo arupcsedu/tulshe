@@ -297,12 +297,15 @@ def test_approved_video_binds_original_user_turn_but_sends_only_exact_approved_p
     # This fixture uses bytes rather than native tokens. The binding test needs
     # room for the planning schema; other context-budget cases keep 8K.
     studio['caps'][0]['limits']={'max_input_tokens':32000,'max_output_tokens':2000}
+    for cap in studio['caps']:
+        if cap['mode']=='video':cap['limits']['resolution']='480p'
+    parameters={'duration_seconds':1,'resolution':'480p','aspect_ratio':'16:9'}
     chat = new(studio)
     response = turn(studio, chat, prompt=VIDEO_ORIGINAL, mode='video', capability_id='video-wan22')
     assert response.status_code == 201, response.text
     message = response.json()['turn']
     plan_request = {'prompt': VIDEO_ORIGINAL, 'capability_id': 'video-wan22', 'project_id': chat['project_id'],
-                    'parameters': {'duration_seconds': 1}, 'chat_id': chat['id'], 'chat_turn_id': message['id']}
+                    'parameters': parameters, 'chat_id': chat['id'], 'chat_turn_id': message['id']}
     planned = studio['client'].post('/v1/video-plans', headers={'Idempotency-Key': 'chat-video-original-plan'}, json=plan_request)
     assert planned.status_code == 202, planned.text
     ident = planned.json()['id']
@@ -318,7 +321,7 @@ def test_approved_video_binds_original_user_turn_but_sends_only_exact_approved_p
     assert response.status_code == 200, response.text
     approved = response.json()
     body = request(chat, message, capability_id='video-wan22', mode='video',
-                   parameters={'duration_seconds': 1}, prompt=approved_text)
+                   parameters=parameters, prompt=approved_text)
     body.update(video_plan_id=ident, video_approval_id=approved['approval_id'])
     q = quoted(studio, body)
     assert q['input']['prompt'] == approved_text and 'context' not in q['chat']

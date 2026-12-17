@@ -18,7 +18,7 @@ import sqlite3
 import stat
 import time
 from typing import Annotated, Literal
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote as url_quote
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -41,6 +41,20 @@ def require(condition, code='TEXT_PROFILE_INVALID'):
 def packed(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False,
                       allow_nan=False).encode('utf-8')
+
+
+def completion_digest(result):
+    """Compact completion authority; request/scope binding lives in the ledger.
+
+    Do not reconstruct this from untrusted saved payloads when migrating older
+    rows. Only a newly checked completed transport result earns this digest.
+    """
+    require(type(result) is dict and all(key in result for key in ('text','model_id','usage','finish_reason')),
+            'TEXT_COMPLETION_INVALID')
+    body = {key: result[key] for key in ('text','model_id','usage','finish_reason')}
+    if 'provider_usage' in result:
+        body['provider_usage'] = result['provider_usage']
+    return hashlib.sha256(packed(body)).hexdigest()
 
 
 def private_file(path, maximum=65536):
@@ -216,6 +230,13 @@ class TextModelGateway:
                     response TEXT, expires REAL NOT NULL,
                     PRIMARY KEY(workspace,request));
             ''')
+            # Serialized additive migration: legacy rows and their existing
+            # private status/replay behavior are preserved. A legacy completion
+            # without a seal cannot authorize new public publication.
+            db.execute('BEGIN IMMEDIATE')
+            columns = {row['name'] for row in db.execute('PRAGMA table_info(operations)')}
+            if 'completion_sha256' not in columns:
+                db.execute('ALTER TABLE operations ADD COLUMN completion_sha256 TEXT')
 
     @contextmanager
     def connect(self):
@@ -259,6 +280,19 @@ class TextModelGateway:
             require(row is not None, 'NOT_FOUND')
             return self.row_result(row)
 
+    def completion_receipt(self, request_id, workspace_id):
+        """Read compact authority without purging or returning response text."""
+        uri = 'file:' + url_quote(str(self.path), safe='/') + '?mode=ro'
+        db = sqlite3.connect(uri, uri=True, timeout=10)
+        db.row_factory = sqlite3.Row
+        try:
+            row = db.execute('SELECT state,body_hash,profile_digest,completion_sha256 FROM operations '
+                             'WHERE workspace=? AND request=?', (workspace_id, request_id)).fetchone()
+            require(row is not None, 'NOT_FOUND')
+            return dict(row)
+        finally:
+            db.close()
+
     def generate(self, envelope):
         invocation = TextInvocation.model_validate(envelope)
         profile = self.profiles.get(invocation.profile_id)
@@ -289,7 +323,7 @@ class TextModelGateway:
                     <= profile.max_total_output_tokens, 'TEXT_BUDGET_EXHAUSTED')
             db.execute('UPDATE profiles SET calls=calls+1,output_tokens=output_tokens+? WHERE digest=?',
                        (invocation.max_output_tokens, profile.digest))
-            db.execute('INSERT INTO operations VALUES (?,?,?,?,?,?,?,?,?)', (
+            db.execute('INSERT INTO operations(workspace,request,body_hash,profile_digest,profile_id,state,reserved_tokens,response,expires) VALUES (?,?,?,?,?,?,?,?,?)', (
                 invocation.workspace_id, invocation.request_id, body_hash, profile.digest,
                 profile.id, 'dispatching', invocation.max_output_tokens, None,
                 self.clock() + profile.response_retention_seconds))
@@ -299,8 +333,9 @@ class TextModelGateway:
             if result['state'] == 'completed':
                 db.execute('UPDATE profiles SET output_tokens=output_tokens-? WHERE digest=?', (
                     invocation.max_output_tokens - result['usage']['completion_tokens'], profile.digest))
-            db.execute('UPDATE operations SET state=?,response=? WHERE workspace=? AND request=?',
-                       (result['state'], packed(result).decode(), invocation.workspace_id, invocation.request_id))
+            completed = completion_digest(result) if result['state'] == 'completed' else None
+            db.execute('UPDATE operations SET state=?,response=?,completion_sha256=? WHERE workspace=? AND request=?',
+                       (result['state'], packed(result).decode(), completed, invocation.workspace_id, invocation.request_id))
             self.purge(db)
         return result
 

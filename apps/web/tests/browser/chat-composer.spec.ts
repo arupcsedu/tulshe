@@ -162,7 +162,7 @@ test('tool choices preserve the draft, reset Auto and show only compatible model
     await expect(page.getByRole('menu')).toHaveCount(0);
   }
   await choose(page, 'Text');
-  expect(await modelValues(page)).toEqual(['auto', 'text-composer', 'text-composer-explicit']);
+  expect(await modelValues(page)).toEqual(['auto', 'text-composer', 'text-composer-explicit','setup-provider:openai','setup-provider:anthropic','setup-provider:google']);
   expect(f.counts.chat).toBe(0);
   expect(f.unexpected).toEqual([]);
 });
@@ -204,7 +204,7 @@ test('the tools menu supports keyboard selection, Escape, outside click and retu
   await expect(page.getByRole('menu')).toHaveCount(0);
   await choose(page, 'Create image');
   await page.getByRole('button', {name: /Remove .* task/}).click();
-  expect(await modelValues(page)).toEqual(['auto', 'text-composer', 'text-composer-explicit']);
+  expect(await modelValues(page)).toEqual(['auto', 'text-composer', 'text-composer-explicit','setup-provider:openai','setup-provider:anthropic','setup-provider:google']);
   expect(f.counts.chat).toBe(0); expect(f.unexpected).toEqual([]);
 });
 

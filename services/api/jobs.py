@@ -209,6 +209,10 @@ def validate_quote(conn,workspace,body,*,with_routing=False,accepted_output_prof
         except ERRORS:fail(422,'native_private_unavailable','Choose a deployed private fixture and its declared plain-prompt preset.')
         return (cap,resolution) if with_routing else cap
     from .provider_runtime import is_live,validate_quote as validate_provider_quote
+    from .external_text import selected as external_text_selected,validate_quote as validate_external_text
+    if external_text_selected(cap):
+        cap={**cap,**validate_external_text(conn,workspace,body,cap)}
+        return (cap,resolution) if with_routing else cap
     if is_live(cap):
         cap={**cap,**validate_provider_quote(conn,workspace,body,cap)}
         return (cap,resolution) if with_routing else cap
@@ -445,6 +449,8 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
         if cap.get(key) is not None:payload[key]=cap[key]
     if is_live(cap):payload['region']=cap['provider_details']['region']
+    from .external_text import selected as external_text_selected
+    if external_text_selected(cap):payload['region']=cap['provider_details']['region']
     if cap['route']=='native-conditioned-video':
         from .conditioning import validate_quote as validate_conditioning
         payload['conditioning_refs']=validate_conditioning(conn,workspace['id'],body,cap)
@@ -565,6 +571,8 @@ def admit(conn,workspace,user,quote_id,key):
             if q.get(pin)!=cap.get(pin):fail(409,'release_withdrawn','An accepted model component changed. Request a fresh quote before starting it.')
     from .provider_runtime import is_live,is_external,validate_accepted as validate_provider_accepted
     if is_live(q):validate_provider_accepted(conn,workspace,q,cap)
+    from .external_text import selected as external_text_selected,validate_accepted as validate_external_text
+    if external_text_selected(q):validate_external_text(conn,workspace,q,cap)
     if q['route']=='native-conditioned-video':
         from .conditioning import validate_accepted,execution_seconds,accepted_execution_seconds
         if q.get('conditioning',{}).get('target')!=cap.get('conditioning',{}).get('target') or accepted_execution_seconds(q)!=execution_seconds(cap):
@@ -736,6 +744,8 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
         from .story_video import validate_result
         validate_result(conn,job['payload'],result)
     if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
+    from .external_text import selected as external_text_selected,publication_guard as external_text_guard
+    if state=='completed' and external_text_selected(job['payload']):external_text_guard(conn,job['payload'],result,job_id=ident)
     if state in {'completed','partial'}:
         from .chat_jobs import publication_guard as chat_guard
         chat_guard(conn,job['payload'])

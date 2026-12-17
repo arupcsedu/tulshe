@@ -169,6 +169,8 @@ def capabilities(plan,workspace_id=None,*,capability_id=None):
     result.append(pair_image)
     from .provider_runtime import capabilities as provider_capabilities
     result.extend(provider_capabilities(plan,config.PLANS[plan]['retention_days']))
+    from .external_text import capabilities as external_text_capabilities
+    result.extend(external_text_capabilities(plan,config.PLANS[plan]['retention_days']))
     result.extend(workspace_document_capabilities(plan,config.PLANS[plan]['retention_days']))
     # Keep old exact releases addressable for accepted jobs and input history.
     # Only the full composer feed hides them once a new authority is configured.

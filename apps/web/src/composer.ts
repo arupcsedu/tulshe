@@ -44,6 +44,22 @@ function canonicalValue(value:unknown):unknown {
   return value;
 }
 
+export function providerConsentTerms(capability:Capability|undefined):string {
+ return JSON.stringify(canonicalValue({id:capability?.id,model_id:capability?.model_id,route:capability?.route,release_id:capability?.release_id,
+  provider:capability?.provider,profile_id:capability?.provider_profile_id,profile_digest:capability?.provider_profile_digest,
+  details:capability?.provider_details,data_handling_terms:capability?.data_handling_terms}));
+}
+export function sameProviderTransferTerms(quote:Quote,capability:Capability):boolean {
+ if(['provider_profile_id','provider_profile_digest'].some(key=>(quote[key as keyof Quote]??'')!==(capability[key as keyof Capability]??'')))return false;
+ if(capability.external!==true)return true;
+ if(capability.route.startsWith('live-provider-text-')&&(!capability.provider_profile_id||!/^[a-f0-9]{64}$/.test(capability.provider_profile_digest??'')))return false;
+ const details=capability.provider_details??{},consent=quote.consent;
+ return quote.model_id===capability.model_id&&quote.route===capability.route&&quote.release_id===capability.release_id
+  &&JSON.stringify(canonicalValue(quote.provider_details??{}))===JSON.stringify(canonicalValue(details))
+  &&consent?.accepted===true&&consent.provider===capability.provider&&consent.region===String(details.region??'')
+  &&consent.policy_version===String(details.policy_version??'')&&consent.retention_policy===String(details.retention??details.retention_policy??'');
+}
+
 export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVersion?: string,routingVersion?:string): boolean {
   const sourcePins = ['pipeline_release_id','pipeline_digest','profile_id','profile_sha256','verifier','source_relation_policy'] as const;
   const sameSourcePolicy = sourcePins.every(key => quote.research_web_pins?.[key] === capability.research_web_pins?.[key]);
@@ -74,7 +90,7 @@ export function sameDisplayedTerms(quote: Quote, capability: Capability, priceVe
     JSON.stringify(canonicalValue(quote.limits??{}))===JSON.stringify(canonicalValue(capability.limits??{})) &&
     (quote.conditioning_adapter_digest??'')===(capability.conditioning_adapter_digest??capability.conditioning?.adapter_digest??'') &&
     ['cache_profile_id','cache_profile_digest','deployment_cell_id','text_profile_sha256'].every(key=>(quote[key as keyof Quote]??'')===(capability[key as keyof Capability]??'')) &&
-    sameSourcePolicy && sameDocuments && sameRetention && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
+    sameProviderTransferTerms(quote,capability) && sameSourcePolicy && sameDocuments && sameRetention && quote.max_credits === capability.price_credits && (!priceVersion || quote.price_version === priceVersion) &&
     (!cancelTerms || quote.cancel_terms === cancelTerms) &&
     (!partialTerms || quote.partial_terms === partialTerms) && (quote.data_handling_terms??'')===(capability.data_handling_terms??'') && (!routingVersion || quote.routing?.version === routingVersion);
 }
@@ -186,6 +202,7 @@ export function samePairInputs(quote:Quote,assets:Asset[]):boolean {
 }
 export function supportsPromptFiles(capability?:Capability,parameters:Record<string,unknown>={}):boolean {
   if(parameters.tool_preset!==undefined)return false;
+ if(capability?.mode==='text'&&capability.external===true&&capability.route.startsWith('live-provider-text-'))return false;
   if(capability&&['research_brief','deep_research'].includes(capability.mode))return capability.route===DOCUMENT_ROUTE;
   if(capability?.mode==='text'&&['native-vllm-text','native-sglang-text','native-dedicated-text','trained-smollm-cpu','trained-private-smollm-cpu','native-sglang-text-64k-bf16'].includes(capability.route))return false;
   return !(capability?.mode==='video' && !capability.conditioning && capability.inputs?.length===1 && capability.inputs[0]==='text');

@@ -59,7 +59,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route','').startswith('live-provider-text-') or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):
@@ -201,7 +201,7 @@ def execute(job):
     try:return _execute(job,lost)
     except LeaseLost:
         from .fixed_tools import selected
-        if not selected(job['payload']) and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route') not in {'native-maya-tts','native-diffusers-pair-image','native-story-video'}:raise
+        if not selected(job['payload']) and not job['payload'].get('route','').startswith('live-provider-text-') and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route') not in {'native-maya-tts','native-diffusers-pair-image','native-story-video'}:raise
         # A worker refund can lose its lease while waiting for a credit lot.
         # The transaction has rolled back; a current owner decides the outcome.
         return
@@ -218,7 +218,14 @@ def _execute(job,lost):
     structured=fixed_json.selected(q);tool_workflow=fixed_tools.selected(q)
     if structured or tool_workflow:job['_hold_text']=True
     from .provider_runtime import is_live
+    from .external_text import selected as external_text_selected
+    external_text=external_text_selected(q) and q['environment_profile']=='provider-staging'
     live_provider=is_live(q) and q['environment_profile']=='provider-staging'
+    external_provider=live_provider or external_text
+    provider_recovery=False
+    if external_provider:
+        with transaction() as connection:
+            provider_recovery=bool(connection.execute('SELECT 1 FROM inference_attempts WHERE job_id=%s',(ident,)).fetchone())
     def interrupted():return lost.is_set() or cancelled(ident)
     native_image=q['mode']=='image' and q['route']=='native-diffusers-image' and q['environment_profile']=='gpu-staging'
     native_pair=q['mode']=='image' and q['route']=='native-diffusers-pair-image' and q['environment_profile']=='gpu-staging'
@@ -243,17 +250,17 @@ def _execute(job,lost):
     web_research='research' in q['mode'] and q['route']=='approved-web-readonly' and q['environment_profile']=='approved-web-read-only'
     document_research='research' in q['mode'] and q['route']=='workspace-documents-readonly'
     native_export=q['mode']=='export' and q['route']=='editor-export'
-    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or live_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
+    result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or external_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if interrupted() and not live_provider:raise InterruptedError('Work was cancelled before worker execution')
-        if live_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
+        if interrupted() and not external_provider:raise InterruptedError('Work was cancelled before worker execution')
+        if external_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
         from .operations import assert_route
-        if not live_provider:
+        if not external_provider:
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
-        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or live_provider):raise ValueError('No qualified adapter for the pinned execution profile')
-        if q['mode']=='text':
+        if q['environment_profile']!='cpu-dev' and not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or native_export or external_provider):raise ValueError('No qualified adapter for the pinned execution profile')
+        if q['mode']=='text' and not provider_recovery:
             activity.record(job,activity.row('text-generation','Text generator','Generate the requested text','running',
                 'The accepted text model is processing this request. Only its public response is streamed.',
                 tool_name=q['route'],decision_summary=('Use the explicitly accepted model: '+q['model_id'])[:800]))
@@ -264,7 +271,7 @@ def _execute(job,lost):
                 decision_summary='Use the accepted '+q['mode']+' profile; do not substitute an unapproved source or model.'))
             activity.record(job,activity.row('research-retrieval','Evidence retriever','Retrieve authorized evidence','running',
                 'Starting retrieval within the accepted source, page and evidence limits.',tool_name=q['route']))
-        elif q['mode'] in {'image','song','speech','effects','video'}:
+        elif q['mode'] in {'image','song','speech','effects','video'} and not provider_recovery:
             from services.workers.media.scene_planning import plan_media,activity as scene_activity
             plan=plan_media(q);planned=scene_activity(plan)
             activity.record(job,activity.row('media-scene-plan','Media scene planner','Check the scene and audio brief','completed',planned['summary'],
@@ -286,6 +293,27 @@ def _execute(job,lost):
             if not structured:
                 from services.workers.text_preflight import input_tokens
                 input_tokens(q['input']['prompt'],q,q['parameters'],workspace_id=workspace)
+        if external_text:
+            from .external_text import run as run_external_text
+            from .provider_bridge import ProviderPending,defer
+            job['_hold_text']=True
+            def external_cancelled():
+                if lost.is_set():raise LeaseLost('Hosted text execution lease was lost')
+                with transaction() as connection:
+                    if not _owns(connection,job):raise LeaseLost('Hosted text execution lease was superseded')
+                return interrupted()
+            try:outcome=run_external_text(job,external_cancelled)
+            except ProviderPending as pending:defer(job,pending.code);return
+            with transaction() as conn:
+                conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+                if not _owns(conn,job):raise LeaseLost('Hosted text publication lease was superseded')
+                current=jobs.internal_job(conn,workspace,ident,True)
+                if current['state']in config.TERMINAL:return
+                if outcome is None:
+                    jobs.terminal(conn,workspace,ident,'cancelled',**_terminal_options(job));return
+                conn.execute('UPDATE jobs SET reconciling=false WHERE id=%s',(ident,))
+                _finish(conn,job,outcome)
+            return
         if live_provider:
             from .provider_bridge import run_live_provider,ProviderPending,defer
             def provider_cancelled():
@@ -696,7 +724,7 @@ def _hold_result(conn,job,result,decision,asset_id=None):
     assert_writer(conn)
     research=job['payload'].get('mode') in {'research_brief','deep_research'}
     pair_image=job['payload'].get('route')=='native-diffusers-pair-image'
-    if (research or pair_image) and not _owns(conn,job):raise LeaseLost('A stale research worker cannot quarantine a report')
+    if (research or pair_image or job['payload'].get('route','').startswith('live-provider-text-')) and not _owns(conn,job):raise LeaseLost('A stale worker cannot quarantine private output')
     sealed=crypto.seal_json(result,context='quarantined-job:'+job['workspace_id']+':'+job['id'])
     conn.execute('INSERT INTO quarantined_results(job_id,asset_id,result_ciphertext) VALUES(%s,%s,%s) ON CONFLICT(job_id) DO NOTHING',(job['id'],asset_id,jsonb(sealed)))
     conn.execute("UPDATE jobs SET state='validating',result=NULL,output_text='',error=%s,updated_at=now() WHERE id=%s",(jsonb({'code':'safety_review_required','message':'The result is held for a safety decision.','details':decision.public()}),job['id']))
@@ -758,6 +786,19 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
             jobs.terminal(conn,job['workspace_id'],job['id'],'cancelled',**_terminal_options(job));return
     from . import image_edit,image_pair,native_private
     from fastapi import HTTPException
+    from . import external_text as external_text_runtime
+    external_model=external_text_runtime.selected(current['payload'])
+    def external_guard():
+        if not _owns(conn,job):raise LeaseLost('A stale hosted text worker cannot publish or settle')
+        external_text_runtime.publication_guard(conn,current['payload'],result,job_id=job['id'])
+    def external_withdrawn():
+        if not _owns(conn,job):raise LeaseLost('A stale hosted text worker cannot refund')
+        conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(job['id'],))
+        jobs.terminal(conn,job['workspace_id'],job['id'],'failed',error={'code':'external_text_profile_withdrawn',
+            'message':'The approved hosted text profile or response changed. Your hold was released.'},**_terminal_options(job))
+    if external_model:
+        try:external_guard()
+        except HTTPException:external_withdrawn();return
     reference_policy=image_pair if image_pair.selected(current['payload']) else image_edit
     reference_edit=reference_policy.selected(current['payload'])
     story_model=current['payload'].get('route')=='native-story-video'
@@ -805,6 +846,9 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
             _invalid_tool(conn,job);return
     if not jobs.text_profile_current(current['payload']):
         _withdrawn_text(conn,job);return
+    if external_model:
+        try:external_guard()
+        except HTTPException:external_withdrawn();return
     if structured:
         try:fixed_json.validate_publication(current['payload'],result)
         except fixed_json.JSON_ERRORS:
@@ -886,6 +930,9 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
         try:research_guard()
         except ResearchError as exc:
             _invalid_research(conn,job,current,exc);return
+    if external_model:
+        try:external_guard()
+        except HTTPException:external_withdrawn();return
     if maya_model:
         try:maya_guard()
         except MediaError:_invalid_maya(conn,job,result);return
@@ -894,6 +941,11 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     if decision.status!='allow':_hold_result(conn,job,result,decision,safety_asset_id);return
     if current['payload'].get('route')=='trained-private-smollm-cpu' and not publishable(conn,current):return
     result.setdefault('provenance',{})['safety']=decision.public()
+    if external_model:
+        try:
+            with conn.transaction():_complete_text_result(conn,job,current,result,publication_guard=external_guard)
+        except HTTPException:external_withdrawn()
+        return
     sglang=jobs.public_text_profile(current['payload'])
     if structured or sglang or tool_workflow:
         try:

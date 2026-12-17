@@ -48,6 +48,7 @@ def requirements(q):
         if pool not in {'gpu-media','gpu-image'}:fail(503,'capacity_unavailable','This conditioned worker has no approved physical device pool.')
     elif route in {'native-maya-tts','native-qwen3-tts','native-acestep-music','native-acestep-music-120','native-kandinsky-video-720','native-kandinsky-video-hd','native-kandinsky6-video','native-moss-effects'}:pool='gpu-media'
     elif mode=='export':pool='cpu-encoding'
+    elif route.startswith('live-provider-text-'):pool='external-text'
     elif route.startswith(('fixture-provider','live-provider-')):pool='external-provider'
     elif mode=='text':pool='cpu-interactive'
     elif 'research' in mode:pool='cpu-research'

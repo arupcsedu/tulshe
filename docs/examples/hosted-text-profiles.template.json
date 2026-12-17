@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "profiles": [
+    {
+      "id": "hosted-openai-text",
+      "provider_id": "openai",
+      "label": "OpenAI approved text model",
+      "release_id": "REPLACE_WITH_REVIEWED_RELEASE",
+      "enabled": false,
+      "price_credits": 1,
+      "price_approved": false,
+      "policy_version": "REPLACE_WITH_POLICY_REVISION",
+      "terms_approved": false,
+      "processor_approved": false,
+      "region_approved": false,
+      "rates_approved": false,
+      "rate_revision": "REPLACE_WITH_RATE_REVISION",
+      "rate_expires_at": "REPLACE_WITH_BOUNDED_FUTURE_UTC_TIME",
+      "cost_ceiling_minor": 1,
+      "max_spend_minor": 10,
+      "currency": "USD",
+      "authorization_id": "REPLACE_WITH_OPERATOR_AUTHORIZATION",
+      "execution_expires_at": "REPLACE_WITH_BOUNDED_FUTURE_UTC_TIME",
+      "anthropic_workspace_id": null,
+      "model_profile": {
+        "id": "hosted-openai-text",
+        "label": "OpenAI approved text model",
+        "model_id": "REPLACE_WITH_ACCOUNT_AVAILABLE_MODEL_ID",
+        "response_model_ids": ["REPLACE_WITH_EXACT_RESPONSE_MODEL_VERSION"],
+        "base_url": "https://api.openai.com/v1",
+        "api_key_file": "/absolute/private/hosted-text/openai.token",
+        "allow_loopback_http": false,
+        "region": "REPLACE_WITH_APPROVED_PROVIDER_REGION",
+        "retention_policy": "REPLACE_WITH_ACTUAL_APPROVED_HANDLING_TERMS",
+        "max_input_chars": 8000,
+        "max_output_tokens": 512,
+        "max_calls": 10,
+        "max_total_output_tokens": 5120,
+        "timeout_seconds": 120,
+        "response_retention_seconds": 86400,
+        "expires_at": "REPLACE_WITH_BOUNDED_FUTURE_UTC_TIME",
+        "output_token_parameter": "max_completion_tokens",
+        "enable_thinking": null
+      }
+    }
+  ]
+}

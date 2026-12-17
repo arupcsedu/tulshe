@@ -12,7 +12,10 @@ def cleanup(limit=20):
         rows=conn.execute("SELECT p.*,j.payload FROM runtime_purges p JOIN jobs j ON j.id=p.job_id WHERE p.state='pending' ORDER BY p.attempts,p.updated_at LIMIT %s FOR UPDATE OF p SKIP LOCKED",(limit,)).fetchall()
         for row in rows:
             try:
-                if row['route'].startswith('live-provider-'):
+                if row['route'].startswith('live-provider-text-'):
+                    from .external_text import purge
+                    acknowledged=purge(row['job_id'],row['workspace_id'],row['payload'])
+                elif row['route'].startswith('live-provider-'):
                     from .provider_runtime import purge
                     acknowledged=purge(row['job_id'],row['workspace_id'],row['payload'])
                 elif row['route']=='native-private-adapter':
