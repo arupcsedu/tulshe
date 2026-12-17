@@ -6,7 +6,7 @@ fixture can connect. Ordinary quote/admission/ledger operations use explicitly
 synthetic text/video capabilities. Structured model outputs are test values.
 """
 from copy import deepcopy
-from datetime import timedelta
+from datetime import timedelta, datetime
 import json
 import os
 from types import SimpleNamespace
@@ -472,3 +472,141 @@ def test_owned_expiry_cancels_queued_stage_and_refunds_once_without_future_work(
     before = counts(ident)
     assert planning._advance(ident) is False and counts(ident) == before == {'stages': 1, 'jobs': 1, 'quotes': 1}
     assert world['captures'] == []
+
+
+def _admitted_retention_case(world, *, retention_days=None):
+    value = ready(world)
+    accepted = approve(world, value).json()
+    if retention_days is not None:
+        with db.transaction() as conn:
+            conn.execute("UPDATE workspaces SET retention_days=%s WHERE id='workspaceA'", (retention_days,))
+    body = quote_body(accepted);q = quote(body)
+    with db.transaction() as conn:
+        workspace = conn.execute("SELECT * FROM workspaces WHERE id='workspaceA'").fetchone()
+        job = jobs.admit(conn, workspace, {'user_id': 'owner'}, q['id'], 'retained-video-admission')
+    return accepted, q, job, body
+
+
+def _after_approval_deadline(monkeypatch, ident):
+    instant = row(ident)['expires_at'] + timedelta(seconds=1)
+    monkeypatch.setattr(planning, 'now', lambda: instant)
+    monkeypatch.setattr(retention, 'now', lambda: instant)
+    return instant
+
+
+def test_owned_approved_admitted_plan_outlives_draft_ttl_without_renewing_approval(world, monkeypatch):
+    accepted, q, job, body = _admitted_retention_case(world)
+    ident = accepted['id'];before = counts(ident);deadline = row(ident)['expires_at']
+    _after_approval_deadline(monkeypatch, ident)
+    for phase in ('processing', 'completed'):
+        with db.transaction() as conn:
+            if phase == 'processing':
+                conn.execute("UPDATE jobs SET state='processing' WHERE id=%s", (job['id'],))
+            else:
+                jobs.terminal(conn, 'workspaceA', job['id'], 'completed', 225,
+                    result={'text': 'Synthetic retained video fixture; no media generated.', 'provenance': {'synthetic': True}})
+            assert planning.erase_expired(conn) == 0
+        public = status(world, ident)
+        assert public['state'] == 'approved' and public['proposal'] == accepted['proposal']
+        assert public['approved_prompt'] == accepted['approved_prompt']
+        assert public['expires_at'] == deadline.isoformat() and deadline <= planning.now()
+        assert row(ident)['expires_at'] == deadline and not row(ident)['payload'].get('content_removed')
+    assert approve(world, accepted).status_code == 409
+    with db.transaction() as conn:
+        workspace = conn.execute("SELECT * FROM workspaces WHERE id='workspaceA'").fetchone()
+        with pytest.raises(HTTPException) as rejected:
+            planning.assert_for_quote(conn, workspace, {'user_id': 'owner'}, body)
+        assert rejected.value.detail['code'] == 'video_plan_not_approved'
+    with pytest.raises(HTTPException):
+        quote(body)
+    recovered = create(world)
+    assert recovered.status_code == 202 and recovered.json()['proposal'] == accepted['proposal']
+    assert counts(ident) == before
+
+
+def test_owned_quote_without_admitted_video_does_not_extend_plan_content(world, monkeypatch):
+    accepted = approve(world, ready(world)).json();q = quote(quote_body(accepted))
+    _after_approval_deadline(monkeypatch, accepted['id'])
+    assert status(world, accepted['id'])['state'] == 'expired'
+    with db.transaction() as conn:
+        assert planning.erase_expired(conn) == 1
+        assert conn.execute('SELECT count(*) n FROM jobs WHERE quote_id=%s', (q['id'],)).fetchone()['n'] == 0
+    assert row(accepted['id'])['payload']['content_removed'] is True
+
+
+def test_owned_admitted_job_retention_deadline_still_erases_approved_plan(world, monkeypatch):
+    accepted, _q, job, _body = _admitted_retention_case(world, retention_days=1)
+    with db.transaction() as conn:
+        stored = conn.execute('SELECT * FROM jobs WHERE id=%s', (job['id'],)).fetchone()
+    assert stored['payload']['retention_days'] == 1
+    instant = stored['created_at'] + timedelta(days=1, seconds=1)
+    assert min(datetime.fromisoformat(source['expires_at']) for source in row(accepted['id'])['payload']['grounding']['sources']) > instant
+    monkeypatch.setattr(planning, 'now', lambda: instant);monkeypatch.setattr(retention, 'now', lambda: instant)
+    assert status(world, accepted['id'])['state'] == 'expired'
+    with db.transaction() as conn:
+        assert planning.erase_expired(conn) == 1
+    assert row(accepted['id'])['payload']['content_removed'] is True
+
+
+def test_owned_evidence_expiry_wins_over_fresh_admitted_job_retention(world, monkeypatch):
+    accepted, _q, job, _body = _admitted_retention_case(world)
+    packet = row(accepted['id'])['payload']['grounding']
+    instant = min(datetime.fromisoformat(source['expires_at']) for source in packet['sources']) + timedelta(seconds=1)
+    monkeypatch.setattr(planning, 'now', lambda: instant);monkeypatch.setattr(retention, 'now', lambda: instant)
+    with db.transaction() as conn:
+        stored = conn.execute('SELECT * FROM jobs WHERE id=%s', (job['id'],)).fetchone()
+        assert not retention.expired(stored)
+        assert planning.erase_expired(conn) == 1
+    assert status(world, accepted['id'])['proposal'] is None
+    assert row(accepted['id'])['payload']['content_removed'] is True
+
+
+@pytest.mark.parametrize('changed', ['approval_id', 'approved_prompt', 'proposal_hash', 'settings', 'job_content_removed', 'failed_plan'])
+def test_owned_retained_plan_requires_exact_approval_and_unremoved_job(world, monkeypatch, changed):
+    accepted, _q, job, _body = _admitted_retention_case(world)
+    ident = accepted['id'];_after_approval_deadline(monkeypatch, ident)
+    with db.transaction() as conn:
+        stored = conn.execute('SELECT * FROM video_prompt_plans WHERE id=%s', (ident,)).fetchone()
+        payload = deepcopy(stored['payload'])
+        if changed == 'job_content_removed':
+            current = conn.execute('SELECT payload FROM jobs WHERE id=%s', (job['id'],)).fetchone()['payload']
+            conn.execute('UPDATE jobs SET payload=%s WHERE id=%s', (db.jsonb(retention.erased_payload(current)), job['id']))
+        elif changed == 'failed_plan':
+            conn.execute("UPDATE video_prompt_plans SET state='failed' WHERE id=%s", (ident,))
+        else:
+            if changed == 'proposal_hash':payload['proposal']['proposal_sha256'] = 'f'*64
+            elif changed == 'settings':payload['settings']['duration_seconds'] = 2
+            else:payload[changed] = 'changed'
+            conn.execute('UPDATE video_prompt_plans SET payload=%s WHERE id=%s', (db.jsonb(payload), ident))
+        assert planning.erase_expired(conn) == 1
+    assert row(ident)['payload']['content_removed'] is True
+    assert status(world, ident)['state'] == 'expired'
+
+
+@pytest.mark.parametrize('removed', ['project_archive', 'project_delete', 'account_delete', 'membership'])
+def test_owned_admitted_plan_retention_does_not_extend_removed_private_access(world, monkeypatch, removed):
+    accepted, _q, _job, _body = _admitted_retention_case(world)
+    ident = accepted['id'];_after_approval_deadline(monkeypatch, ident)
+    with db.transaction() as conn:
+        if removed == 'project_archive':conn.execute("UPDATE projects SET is_archived=true WHERE id='planning_project'")
+        elif removed == 'project_delete':conn.execute("UPDATE projects SET archived=true WHERE id='planning_project'")
+        elif removed == 'account_delete':conn.execute("UPDATE users SET deleted_at=now() WHERE id='owner'")
+        else:conn.execute("DELETE FROM memberships WHERE workspace_id='workspaceA' AND user_id='owner'")
+        assert planning.erase_expired(conn) == 1
+    assert row(ident)['payload']['content_removed'] is True
+
+
+def test_owned_retention_scan_rotates_past_kept_drafts_to_erase_later_expired_content(world):
+    # Pure maintenance fixtures: no planner/model admissions, jobs or charges.
+    value = create(world).json();stored = row(value['id'])
+    with db.transaction() as conn:
+        conn.execute("UPDATE video_prompt_plans SET expires_at=now()+interval '1 hour',updated_at=now()-interval '1 day' WHERE id=%s", (value['id'],))
+        for index in range(10):
+            conn.execute('INSERT INTO video_prompt_plans(id,workspace_id,user_id,project_id,idempotency_key,request_hash,state,payload,expires_at,updated_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,now()+interval \'1 hour\',now()-interval \'1 day\')',
+                ('maintenance_'+str(index),stored['workspace_id'],stored['user_id'],stored['project_id'],'maintenance_'+str(index),stored['request_hash'],'queued',db.jsonb(stored['payload'])))
+        conn.execute('INSERT INTO video_prompt_plans(id,workspace_id,user_id,project_id,idempotency_key,request_hash,state,payload,expires_at,updated_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,now()-interval \'1 second\',now())',
+            ('maintenance_expired',stored['workspace_id'],stored['user_id'],stored['project_id'],'maintenance_expired',stored['request_hash'],'blocked',db.jsonb(stored['payload'])))
+        assert planning.erase_expired(conn) == 0
+        assert planning.erase_expired(conn) == 1
+        assert conn.execute("SELECT payload->>'content_removed' removed FROM video_prompt_plans WHERE id='maintenance_expired'").fetchone()['removed'] == 'true'
+    assert counts(value['id']) == {'stages': 0, 'jobs': 0, 'quotes': 0}
