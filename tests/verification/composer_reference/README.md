@@ -103,3 +103,23 @@ verify the existing original and the public `reference_copy` lineage, then
 checks all twelve30second controls without another upload, copy or paid POST.
 Observation reports are written to a fresh `observations/` subdirectory, so the
 original report and runner log are preserved.
+
+There is one narrowly bounded recovery for the known video client gate that
+aborted its original plan request before forwarding it upstream. After an
+operator independently verifies zero plans, quotes and jobs for that exact
+chat/project, its private `unsubmitted-attestation.json` can authorize:
+
+```sh
+.venv/bin/python tests/verification/composer_reference/main_canary.py \
+  --resume-unsubmitted /raid/arup/tulshe/.data/composer-reference-main-canary/ORIGINAL-VIDEO-RUN
+```
+
+The proof must be owned/private, at most30minutes old, bind the unchanged state
+file checksum, sources, chat, project and existing unsubmitted turn, and contain
+its original turn idempotency key. The runner preserves the failed report and
+state snapshot, persists a single continuation intent, restores the original
+turn key in the browser and verifies that the turn POST returns the same turn.
+It permits no new upload, copy or chat, then submits the original30second plan
+and job at most once within the same345credit limit. A changed or already
+resumed case is rejected. Every future plan attempt records its exact request
+body/key privately before validating or forwarding it.

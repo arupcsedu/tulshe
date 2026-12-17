@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import secrets
 import subprocess
+import stat
 
 ROOT = Path(__file__).resolve().parents[3]
 PRIVATE = ROOT / '.data/composer-reference-main-canary'
@@ -52,6 +54,42 @@ def observation_allowed(state):
             and state['asset_id'] != state['copy_id'])
 
 
+def unsubmitted_resume_allowed(state, attestation, state_sha256, at=None):
+    """One original video intent, proven client-aborted before upstream POST."""
+    if (state.get('mode') != 'video-run' or state.get('blocked_request') != 'video plan binding differs'
+            or not state.get('mutation_intent') or not state.get('planning_intent')
+            or any(state.get(key) for key in ('job_id', 'quote_id', 'plan_id', 'generation_intent', 'unsubmitted_resume_intent'))
+            or state.get('max_total_credits') != 345 or state.get('generation_retries') != 0
+            or state.get('max_video_credits') != 225 or state.get('max_planning_credits') != 120):
+        return False
+    expected = {'login', 'chat', 'upload', 'part-url', 'part-put', 'complete', 'copy', 'turn', 'plan'}
+    counts = state.get('browser_mutations', {})
+    if set(counts) != expected or any(value != 1 for value in counts.values()):
+        return False
+    if any(state.get('receipts', {}).get(key) for key in ('plan', 'quote', 'job')):
+        return False
+    turn = state.get('receipts', {}).get('turn', {}).get('turn', {})
+    bindings = {'schema_version': 'composer-reference-unsubmitted-attestation-v1',
+                'state_sha256': state_sha256, 'chat_id': state.get('chat_id'),
+                'project_id': state.get('project_id'), 'turn_id': turn.get('id'),
+                'user_id': 'user_' + state.get('account', ''),
+                'workspace_id': 'workspace_beta' if state.get('account') == 'bob' else 'workspace_alpha',
+                'source_asset_id': state.get('asset_id'), 'copy_asset_id': state.get('copy_id'),
+                'source_sha256': state.get('fixture_sha256'), 'plan_count': 0, 'job_count': 0, 'quote_count': 0}
+    if any(attestation.get(key) != value or value is None for key, value in bindings.items()):
+        return False
+    if (turn.get('job_id') or turn.get('mode') != 'video' or turn.get('capability_id') != 'video-ltx25'
+            or not isinstance(attestation.get('turn_idempotency_key'), str)
+            or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}', attestation['turn_idempotency_key'])):
+        return False
+    try:
+        observed = datetime.fromisoformat(attestation['observed_at'].replace('Z', '+00:00'))
+        current = at or datetime.now(timezone.utc)
+        return observed.tzinfo is not None and 0 <= (current - observed).total_seconds() <= 1800
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def fixture(folder, mode):
     """Original geometric artwork; no human likeness or outside source."""
     from PIL import Image, ImageDraw
@@ -76,6 +114,8 @@ def main():
     for name in MODES:
         mode.add_argument('--' + name, action='store_true')
     mode.add_argument('--observe-only', type=Path)
+    mode.add_argument('--resume-unsubmitted', type=Path,
+                      help='Resume only the original client-aborted video case, with a fresh private zero-admission SQL attestation.')
     parser.add_argument('--account', choices=('alice', 'bob'), help='Existing funded fixture account; separate accounts allow concurrent video/image checks.')
     for pin in ('image', 'checkpoint', 'adapter', 'release'):
         parser.add_argument('--expected-' + pin)
@@ -83,13 +123,28 @@ def main():
     os.umask(0o077)
     PRIVATE.mkdir(parents=True, exist_ok=True, mode=0o700)
     observing = args.observe_only is not None
-    if observing:
-        folder = args.observe_only.resolve()
-        if folder.parent != PRIVATE.resolve() or args.observe_only.is_symlink():
+    resuming = args.resume_unsubmitted is not None
+    if observing or resuming:
+        requested = args.observe_only if observing else args.resume_unsubmitted
+        folder = requested.resolve()
+        if folder.parent != PRIVATE.resolve() or requested.is_symlink():
             parser.error('Observe one exact retained campaign folder.')
         state = json.loads((folder / 'state.json').read_text())
-        if not observation_allowed(state):
+        if observing and not observation_allowed(state):
             parser.error('Observe an acknowledged original job or the retained free video-controls upload/copy; never resubmit uncertain admission.')
+        if resuming:
+            attestation_path = folder / 'unsubmitted-attestation.json'
+            try:
+                info = attestation_path.lstat()
+                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                        or info.st_mode & 0o077 or not 0 < info.st_size <= 65536):
+                    raise ValueError('A private owned SQL attestation is required')
+                attestation = json.loads(attestation_path.read_text())
+                state_sha256 = hashlib.sha256((folder / 'state.json').read_bytes()).hexdigest()
+                if not unsubmitted_resume_allowed(state, attestation, state_sha256):
+                    raise ValueError('The original client abort and fresh zero-admission proof do not match')
+            except (OSError, ValueError, TypeError) as error:
+                parser.error(str(error))
         selected = state['mode']
         if args.account is not None and args.account != state['account']:
             parser.error('Observation must preserve the original account.')
@@ -132,16 +187,26 @@ def main():
     os.write(descriptor, json.dumps({'pid': os.getpid(), 'folder': str(folder)}).encode())
     os.close(descriptor)
     try:
-        if not observing and selected != 'smoke' and prior_intent(PRIVATE, selected):
+        if not observing and not resuming and selected != 'smoke' and prior_intent(PRIVATE, selected):
             parser.error('An earlier intent exists; never race or repeat an original case.')
         # Keep the original failed/successful report and runner log unchanged.
         # Observation updates the same canonical receipt state through GETs,
         # but writes its diagnostic evidence to a fresh private subdirectory.
         report_folder = folder
-        if observing:
+        if observing or resuming:
             observation_stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + secrets.token_hex(3)
             report_folder = folder / 'observations' / observation_stamp
             report_folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+        if resuming:
+            # Recheck under the case lock and preserve the original failed
+            # client's state before recording the sole bounded continuation.
+            original = (folder / 'state.json').read_bytes()
+            if not unsubmitted_resume_allowed(json.loads(original), attestation, hashlib.sha256(original).hexdigest()):
+                parser.error('The original case changed before its bounded continuation.')
+            (report_folder / 'original-state-before-unsubmitted-resume.json').write_bytes(original)
+            state.update(unsubmitted_resume_intent=True, unsubmitted_resume_at=datetime.now(timezone.utc).isoformat(),
+                         resume_attestation_sha256=hashlib.sha256(attestation_path.read_bytes()).hexdigest())
+            write(folder / 'state.json', state)
         config = report_folder / 'playwright.mjs'
         config.write_text('import {defineConfig} from ' + json.dumps(str(ROOT / 'apps/web/node_modules/@playwright/test/index.mjs'))
                           + ';export default defineConfig(' + json.dumps({
@@ -156,6 +221,8 @@ def main():
         env = {**os.environ, 'TULSHE_COMPOSER_REFERENCE_CANARY': '1',
                'TULSHE_COMPOSER_REFERENCE_STATE': str(folder / 'state.json'),
                'TULSHE_COMPOSER_REFERENCE_OBSERVE': '1' if observing else '0',
+               'TULSHE_COMPOSER_REFERENCE_RESUME_UNSUBMITTED': '1' if resuming else '0',
+               **({'TULSHE_COMPOSER_REFERENCE_RESUME_ATTESTATION': str(attestation_path)} if resuming else {}),
                'TULSHE_COMPOSER_REFERENCE_REPORT_DIRECTORY': str(report_folder),
                'PLAYWRIGHT_NO_COPY_PROMPT': '1'}
         with (report_folder / 'runner.log').open('w') as log:

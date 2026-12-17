@@ -1,6 +1,7 @@
 """CPU tests of finite intent guards and the independent orientation oracle."""
 import importlib.util
 import json
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import pytest
@@ -61,6 +62,43 @@ def test_free_controls_observation_requires_original_copy_and_exact_finite_count
     value = controls_state()
     value['browser_mutations']['quote'] = 1
     assert not runner.observation_allowed(value)
+
+
+def unsubmitted_case():
+    state = {'mode': 'video-run', 'account': 'alice', 'blocked_request': 'video plan binding differs',
+             'mutation_intent': True, 'planning_intent': True, 'max_total_credits': 345,
+             'max_video_credits': 225, 'max_planning_credits': 120, 'generation_retries': 0,
+             'chat_id': 'chat-original', 'project_id': 'project-original',
+             'asset_id': 'asset-original', 'copy_id': 'asset-copy', 'fixture_sha256': 'a' * 64,
+             'browser_mutations': {kind: 1 for kind in ('login', 'chat', 'upload', 'part-url', 'part-put', 'complete', 'copy', 'turn', 'plan')},
+             'receipts': {'turn': {'turn': {'id': 'turn-original', 'mode': 'video', 'capability_id': 'video-ltx25', 'job_id': None}}}}
+    at = datetime(2026, 12, 17, 4, 0, tzinfo=timezone.utc)
+    proof = {'schema_version': 'composer-reference-unsubmitted-attestation-v1', 'observed_at': at.isoformat(),
+             'state_sha256': 'b' * 64, 'chat_id': state['chat_id'], 'project_id': state['project_id'],
+             'turn_id': 'turn-original', 'turn_idempotency_key': 'original-turn-key',
+             'user_id': 'user_alice', 'workspace_id': 'workspace_alpha', 'source_asset_id': state['asset_id'],
+             'copy_asset_id': state['copy_id'], 'source_sha256': state['fixture_sha256'],
+             'plan_count': 0, 'job_count': 0, 'quote_count': 0}
+    return state, proof, at
+
+
+def test_unsubmitted_resume_accepts_only_exact_original_fresh_zero_admission_proof():
+    state, proof, at = unsubmitted_case()
+    assert runner.unsubmitted_resume_allowed(state, proof, 'b' * 64, at)
+    assert not runner.unsubmitted_resume_allowed(state, proof, 'c' * 64, at)
+    assert not runner.unsubmitted_resume_allowed(state, proof, 'b' * 64, at + timedelta(minutes=31))
+
+
+@pytest.mark.parametrize('field', ('job_id', 'quote_id', 'plan_id', 'generation_intent', 'unsubmitted_resume_intent'))
+def test_unsubmitted_resume_never_repeats_admitted_or_already_resumed_intent(field):
+    state, proof, at = unsubmitted_case()
+    assert not runner.unsubmitted_resume_allowed({**state, field: 'existing'}, proof, 'b' * 64, at)
+
+
+@pytest.mark.parametrize('field', ('plan_count', 'job_count', 'quote_count'))
+def test_unsubmitted_resume_requires_zero_canonical_admissions(field):
+    state, proof, at = unsubmitted_case()
+    assert not runner.unsubmitted_resume_allowed(state, {**proof, field: 1}, 'b' * 64, at)
 
 
 @pytest.mark.parametrize('orientation', range(1, 9))

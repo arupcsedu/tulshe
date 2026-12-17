@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {dirname,join} from 'node:path';
 import {canPrepare} from '../../../apps/web/src/modelPreparation';
+import {emptyConditioning} from '../../../apps/web/src/conditioning';
 
 const origin='http://localhost:5173',api='http://localhost:8000';
 const hash=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
@@ -16,17 +17,21 @@ test('automatic 30-second reference framing and simple one-reference image creat
  test.skip(process.env.TULSHE_COMPOSER_REFERENCE_CANARY!=='1','Opt-in bounded actual-main checks only.');
  const path=process.env.TULSHE_COMPOSER_REFERENCE_STATE!;
  const state=JSON.parse(readFileSync(path,'utf8'));
+ const resuming=process.env.TULSHE_COMPOSER_REFERENCE_RESUME_UNSUBMITTED==='1';
+ const attestation=resuming?JSON.parse(readFileSync(process.env.TULSHE_COMPOSER_REFERENCE_RESUME_ATTESTATION!,'utf8')):null;
  check(['alice','bob'].includes(state.account),'Only the two existing fixture accounts are supported.');
  const workspace=state.account==='bob'?'workspace_beta':'workspace_alpha',user='user_'+state.account;
  const observe=process.env.TULSHE_COMPOSER_REFERENCE_OBSERVE==='1',smoke=state.mode==='smoke',video=state.mode.startsWith('video-'),videoRun=state.mode==='video-run';
  check(['smoke','video-controls','video-run','image-run'].includes(state.mode),'Unknown case.');
- check(observe?state.mode==='video-controls'?!!state.chat_id&&!!state.asset_id&&!!state.copy_id&&!state.job_id&&!state.planning_intent&&!state.generation_intent:
+ check(resuming?videoRun&&state.unsubmitted_resume_intent&&state.blocked_request==='video plan binding differs'&&!state.job_id&&!state.plan_id&&!state.generation_intent:
+  observe?state.mode==='video-controls'?!!state.chat_id&&!!state.asset_id&&!!state.copy_id&&!state.job_id&&!state.planning_intent&&!state.generation_intent:
   ['image-run','video-run'].includes(state.mode)&&typeof state.job_id==='string':!state.mutation_intent,'Original intents cannot be repeated.');
  const save=(patch:Record<string,unknown>)=>{Object.assign(state,patch);writeFileSync(path,JSON.stringify(state,null,2)+'\n',{mode:0o600});};
  const record=(key:string,value:unknown)=>save({receipts:{...state.receipts,[key]:value}});
  const counts:Record<string,number>={};
  const context=await browser.newContext();
- const block=(reason:string)=>{save({blocked_request:reason});};
+ const block=(reason:string)=>{save({[state.unsubmitted_resume_intent?'resume_blocked_request':'blocked_request']:reason});};
+ const blocked=()=>state.unsubmitted_resume_intent?state.resume_blocked_request:state.blocked_request;
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),method=request.method(),name=url.pathname;
   if(['blob:','data:'].includes(url.protocol))return route.continue();
@@ -45,10 +50,10 @@ test('automatic 30-second reference framing and simple one-reference image creat
    method==='POST'&&/^\/v1\/video-plans\/[^/]+\/approve$/.test(name)?'approval':
    method==='POST'&&name==='/v1/model-preparations'?'preparation':
    method==='POST'&&name==='/v1/quotes'?'quote':method==='POST'&&name==='/v1/jobs'?'job':null;
-  const allowed=observe?['login','open']:smoke?['login']:state.mode==='video-controls'?['login','chat','upload','part-url','part-put','complete','copy']:
+  const allowed=resuming?['login','open','turn','plan','approval','quote','job','preparation']:observe?['login','open']:smoke?['login']:state.mode==='video-controls'?['login','chat','upload','part-url','part-put','complete','copy']:
    ['login','chat','upload','part-url','part-put','complete','copy','turn','quote','job','preparation',...(videoRun?['plan','approval']:[])];
   if(!kind||!allowed.includes(kind)){block(method+' '+name);return route.abort('blockedbyclient');}
-  counts[kind]=(counts[kind]??0)+1;save({[observe?'observation_mutations':'browser_mutations']:{...counts}});
+  counts[kind]=(counts[kind]??0)+1;save({[resuming?'resume_browser_mutations':observe?'observation_mutations':'browser_mutations']:{...counts}});
   if(counts[kind]>1){block('duplicate '+kind);return route.abort('blockedbyclient');}
   if(kind!=='login'&&kind!=='open'&&!state.mutation_intent){block('unrecorded intent');return route.abort('blockedbyclient');}
   if(kind==='plan'&&!state.planning_intent||['quote','job','preparation','approval'].includes(kind)&&!state.generation_intent
@@ -57,6 +62,11 @@ test('automatic 30-second reference framing and simple one-reference image creat
   }
   if(kind==='open'&&name!==`/v1/chats/${state.chat_id}/open`){block('foreign chat');return route.abort('blockedbyclient');}
   const body=kind==='part-put'?null:request.postDataJSON();
+  if(['plan','turn'].includes(kind))record(kind+'_request',{body,idempotency_key:request.headers()['idempotency-key'],captured_at:new Date().toISOString()});
+  if(resuming&&kind==='turn'&&(request.headers()['idempotency-key']!==attestation.turn_idempotency_key
+    ||body.prompt!==videoPrompt||body.mode!=='video'||body.capability_id!=='video-ltx25')){
+   block('original turn replay differs');return route.abort('blockedbyclient');
+  }
   if(kind==='login'&&body.user_id!==user){block('foreign login');return route.abort('blockedbyclient');}
   if(kind==='upload'&&(body.sha256!==state.fixture_sha256||body.size_bytes!==state.fixture_size||body.project_id!==state.project_id||body.multipart!==true)){
    block('upload source differs');return route.abort('blockedbyclient');
@@ -104,6 +114,12 @@ test('automatic 30-second reference framing and simple one-reference image creat
   if(upstream.ok()&&kind!=='part-put'){
    const receipt=await upstream.json();record(kind,receipt);
    if(kind==='chat')save({chat_id:receipt.id,project_id:receipt.project_id});
+   if(resuming&&kind==='turn'){
+    if(receipt.turn?.id!==attestation.turn_id||receipt.chat?.id!==state.chat_id||receipt.chat?.turn_count!==1||receipt.turn?.job_id){
+     block('turn replay did not return original unsubmitted turn');return route.abort('blockedbyclient');
+    }
+    save({original_turn_replayed:true});
+   }
    if(kind==='upload')save({asset_id:receipt.asset?.id});
    if(kind==='complete')save({original_completed:receipt});
    if(kind==='copy')save({copy_id:receipt.id});
@@ -204,7 +220,41 @@ test('automatic 30-second reference framing and simple one-reference image creat
     }
    }
   };
-  if(!observe){
+  const runOriginalVideoPlan=async()=>{
+   await page.getByLabel('Model',{exact:true}).selectOption('video-ltx25');
+   await page.getByLabel('Reference image',{exact:true}).selectOption(state.copy_id);
+   await page.getByLabel('Video resolution',{exact:true}).selectOption('480p');
+   await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('16:9');
+   // Selecting the model resets its raw parameters. Reapply and assert the
+   // intended30seconds after the final model/format choices, before Send.
+   await page.getByLabel('Duration (seconds)',{exact:true}).fill('30');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
+   await expect(page.getByLabel('Duration (seconds)',{exact:true})).toHaveValue('30');
+   await page.getByLabel('Prompt',{exact:true}).fill(videoPrompt);
+   if(resuming){
+    const parameters={resolution:'480p',aspect_ratio:'16:9',width:854,height:480,duration_seconds:30};
+    const key=JSON.stringify({chatID:state.chat_id,prompt:videoPrompt,group:'video',capabilityID:'video-ltx25',difficulty:'standard',
+     parameters,lyrics:'',style:'',conditioning:{...emptyConditioning(),reference:state.copy_id},assets:[]});
+    await page.evaluate(({user,workspace,chatID,key,idempotency,turnID})=>{
+     sessionStorage.setItem(`tulshe:chat-turn:${user}:${workspace}:${chatID}`,JSON.stringify({version:2,key,idempotency,turnID}));
+    },{user,workspace,chatID:state.chat_id,key,idempotency:attestation.turn_idempotency_key,turnID:attestation.turn_id});
+    save({restored_original_turn_intent_sha256:hash(key)});
+   }
+   const planned=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/video-plans'&&response.request().method()==='POST');
+   save({planning_intent:true,planning_intent_at:new Date().toISOString(),prompt_sha256:hash(videoPrompt)});
+   await expect(send).toBeEnabled();await send.click();check((await planned).ok(),'Original video plan failed; do not repeat.');
+   await expect(page.getByRole('heading',{name:'Your video proposal is ready',exact:true})).toBeVisible({timeout:900000});
+   const ready=await read('/v1/video-plans/'+state.plan_id);record('ready_plan',ready);
+   check(ready.state==='ready'&&ready.proposal?.context.kind==='creative'&&ready.proposal.sources.length===0&&ready.proposal.verified_facts.length===0
+     &&ready.budget.max_credits===120&&ready.budget.model_calls_used<=6&&ready.budget.charged_credits+ready.budget.reserved_credits<=120,
+     'Creative proposal or bounded planning budget differs.');
+   check(ready.output_format?.width===854&&ready.output_format?.height===480&&ready.output_format?.resolution==='480p'
+     &&ready.proposal.scenes.reduce((total:number,scene:any)=>total+scene.duration_seconds,0)===30,'Planned format/duration differs.');
+   const admitted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST',{timeout:900000});
+   save({generation_intent:true,generation_intent_at:new Date().toISOString()});
+   await page.getByRole('region',{name:'Video scene proposal',exact:true}).getByRole('button',{name:'Approve and create',exact:true}).click();
+   check((await admitted).ok(),'Original video admission failed; recover without repeating.');
+  };
+  if(!observe&&!resuming){
    await page.getByRole('button',{name:'New chat',exact:true}).first().click();
    if(smoke||video){
     await chooseTask('Create video');
@@ -260,25 +310,7 @@ test('automatic 30-second reference framing and simple one-reference image creat
     await page.screenshot({path:join(dirname(path),'automatic-video-framing.png')});
     save({automatic_copy_verified:true,reference_30_second_controls_verified:true,tested_format_count:12});
     if(!videoRun){save({browser_passed:true,native_30_second_inference_exercised:false});return;}
-    await page.getByLabel('Model',{exact:true}).selectOption('video-ltx25');
-    await page.getByLabel('Reference image',{exact:true}).selectOption(state.copy_id);
-    await page.getByLabel('Video resolution',{exact:true}).selectOption('480p');
-    await page.getByLabel('Video aspect ratio',{exact:true}).selectOption('16:9');
-    await page.getByLabel('Prompt',{exact:true}).fill(videoPrompt);
-    const planned=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/video-plans'&&response.request().method()==='POST');
-    save({planning_intent:true,planning_intent_at:new Date().toISOString(),prompt_sha256:hash(videoPrompt)});
-    await send.click();check((await planned).ok(),'Original video plan failed; do not repeat.');
-    await expect(page.getByRole('heading',{name:'Your video proposal is ready',exact:true})).toBeVisible({timeout:900000});
-    const ready=await read('/v1/video-plans/'+state.plan_id);record('ready_plan',ready);
-    check(ready.state==='ready'&&ready.proposal?.context.kind==='creative'&&ready.proposal.sources.length===0&&ready.proposal.verified_facts.length===0
-      &&ready.budget.max_credits===120&&ready.budget.model_calls_used<=6&&ready.budget.charged_credits+ready.budget.reserved_credits<=120,
-      'Creative proposal or bounded planning budget differs.');
-    check(ready.output_format?.width===854&&ready.output_format?.height===480&&ready.output_format?.resolution==='480p'
-      &&ready.proposal.scenes.reduce((total:number,scene:any)=>total+scene.duration_seconds,0)===30,'Planned format/duration differs.');
-    const admitted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST',{timeout:900000});
-    save({generation_intent:true,generation_intent_at:new Date().toISOString()});
-    await page.getByRole('region',{name:'Video scene proposal',exact:true}).getByRole('button',{name:'Approve and create',exact:true}).click();
-    check((await admitted).ok(),'Original video admission failed; recover without repeating.');
+    await runOriginalVideoPlan();
    }else{
    // Attaching one image while Auto is selected must resolve the editing model
    // without asking the user to find a separate model or a second reference.
@@ -290,7 +322,22 @@ test('automatic 30-second reference framing and simple one-reference image creat
    check((await admitted).ok(),'Original image admission failed; recover it without repeating.');
    }
   }else{
-   await page.goto(origin+'/#/create/'+state.chat_id);save({observation_only:true});
+   await page.goto(origin+'/#/create/'+state.chat_id);save({[resuming?'resuming_original_unsubmitted_case':'observation_only']:true});
+   if(resuming){
+    await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();
+    const detail=await read('/v1/chats/'+state.chat_id);
+    check(detail.turns?.length===1&&detail.turns[0].id===attestation.turn_id&&detail.turns[0].prompt===videoPrompt&&!detail.turns[0].job_id,'The original unsubmitted turn changed.');
+    const original=await read('/v1/assets/'+state.asset_id),copy=await read('/v1/assets/'+state.copy_id);verifyCopy(original,copy);
+    record('resume_original_source',original);record('resume_normalized_copy',copy);
+    const cap=feed.capabilities.find((value:any)=>value.id==='video-ltx25');
+    check(cap&&(cap.available||canPrepare(cap))&&cap.price_credits===225,'The original native LTX profile is unavailable.');
+    for(const[key,value]of Object.entries({release_id:state.expected_release,runtime_image_digest:state.expected_image,
+      checkpoint_digest:state.expected_checkpoint,adapter_digest:state.expected_adapter}))check(cap[key]===value,'Resumed native pin differs: '+key);
+    const sibling=await siblingBalance(),wallet=await read('/v1/billing/credits');
+    check(wallet.held_credits===sibling.hold&&wallet.available_credits>=345,'Need the original345credit budget with only acknowledged sibling holds.');
+    save({capability:cap,price_version:feed.price_version,wallet_before:wallet,sibling_before:sibling,initial_can_prepare:canPrepare(cap),normalized_copy:copy});
+    await runOriginalVideoPlan();
+   }
    if(state.mode==='video-controls'){
     await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();
     await chooseTask('Create video');await page.getByLabel('Model',{exact:true}).selectOption('video-ltx25');
@@ -350,9 +397,12 @@ test('automatic 30-second reference framing and simple one-reference image creat
    const sibling=await siblingBalance();
    check(wallet.held_credits===sibling.hold&&state.wallet_before.available_credits-wallet.available_credits===225+plan.budget.charged_credits+sibling.consumed-state.sibling_before.consumed,'Video wallet delta differs.');
    const original=await read('/v1/assets/'+state.asset_id);check(original.sha256===state.fixture_sha256,'OriginalJPEGchanged.');
-   const expectedCounts=observe?state.browser_mutations:counts;
-   check(['login','chat','upload','part-url','part-put','complete','copy','turn','plan','approval','quote','job'].every(kind=>expectedCounts[kind]===1)
-     &&(expectedCounts.preparation??0)===(state.initial_can_prepare?1:0)&&!state.blocked_request&&state.quote_verified&&state.approval_verified,
+   const expectedCounts=observe?(state.unsubmitted_resume_intent?state.resume_browser_mutations:state.browser_mutations):counts;
+   const requiredKinds=state.unsubmitted_resume_intent?['login','open','turn','plan','approval','quote','job']:
+    ['login','chat','upload','part-url','part-put','complete','copy','turn','plan','approval','quote','job'];
+   check(requiredKinds.every(kind=>expectedCounts[kind]===1)
+     &&(!state.unsubmitted_resume_intent||state.original_turn_replayed===true)
+     &&(expectedCounts.preparation??0)===(state.initial_can_prepare?1:0)&&!blocked()&&state.quote_verified&&state.approval_verified,
      'Original video request counts differ.');
    if(state.preparation_id){const prep=await read('/v1/model-preparations/'+state.preparation_id);record('settled_preparation',prep);check(prep.state==='ready'&&prep.generation_calls===0&&prep.credits_reserved===0,'Preparation differs.');}
    await answer.screenshot({path:join(dirname(path),'completed-30-second-reference-video.png')});
