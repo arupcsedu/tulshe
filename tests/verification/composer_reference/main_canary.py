@@ -36,6 +36,22 @@ def prior_intent(private, mode):
                for path in private.glob('*/state.json'))
 
 
+def observation_allowed(state):
+    """Only acknowledged jobs or the original free controls case may resume."""
+    if state.get('mode') in {'image-run', 'video-run'}:
+        return isinstance(state.get('job_id'), str) and bool(state['job_id'])
+    if state.get('mode') != 'video-controls' or not state.get('mutation_intent'):
+        return False
+    if any(state.get(key) for key in ('job_id', 'quote_id', 'plan_id', 'planning_intent', 'generation_intent')):
+        return False
+    kinds = {'login', 'chat', 'upload', 'part-url', 'part-put', 'complete', 'copy'}
+    counts = state.get('browser_mutations', {})
+    return (set(counts) == kinds and all(value == 1 for value in counts.values())
+            and all(isinstance(state.get(key), str) and state[key]
+                    for key in ('chat_id', 'project_id', 'asset_id', 'copy_id', 'fixture_sha256'))
+            and state['asset_id'] != state['copy_id'])
+
+
 def fixture(folder, mode):
     """Original geometric artwork; no human likeness or outside source."""
     from PIL import Image, ImageDraw
@@ -72,8 +88,8 @@ def main():
         if folder.parent != PRIVATE.resolve() or args.observe_only.is_symlink():
             parser.error('Observe one exact retained campaign folder.')
         state = json.loads((folder / 'state.json').read_text())
-        if state.get('mode') not in {'image-run', 'video-run'} or not state.get('job_id'):
-            parser.error('Observation requires an acknowledged original job; recover uncertain admission without resubmission.')
+        if not observation_allowed(state):
+            parser.error('Observe an acknowledged original job or the retained free video-controls upload/copy; never resubmit uncertain admission.')
         selected = state['mode']
         if args.account is not None and args.account != state['account']:
             parser.error('Observation must preserve the original account.')
@@ -118,13 +134,21 @@ def main():
     try:
         if not observing and selected != 'smoke' and prior_intent(PRIVATE, selected):
             parser.error('An earlier intent exists; never race or repeat an original case.')
-        config = folder / 'playwright.mjs'
+        # Keep the original failed/successful report and runner log unchanged.
+        # Observation updates the same canonical receipt state through GETs,
+        # but writes its diagnostic evidence to a fresh private subdirectory.
+        report_folder = folder
+        if observing:
+            observation_stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + secrets.token_hex(3)
+            report_folder = folder / 'observations' / observation_stamp
+            report_folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+        config = report_folder / 'playwright.mjs'
         config.write_text('import {defineConfig} from ' + json.dumps(str(ROOT / 'apps/web/node_modules/@playwright/test/index.mjs'))
                           + ';export default defineConfig(' + json.dumps({
                               'testDir': str(Path(__file__).parent), 'testMatch': 'main_canary.spec.ts',
                               'workers': 1, 'retries': 0, 'timeout': 6600000,
-                              'reporter': [['json', {'outputFile': str(folder / 'playwright-results.json')}]],
-                              'outputDir': str(folder / 'playwright-output'),
+                              'reporter': [['json', {'outputFile': str(report_folder / 'playwright-results.json')}]],
+                              'outputDir': str(report_folder / 'playwright-output'),
                               'use': {'trace': 'off', 'screenshot': 'off', 'video': 'off',
                                       'launchOptions': {'args': ['--disable-gpu']}},
                               'projects': [{'name': 'chromium', 'use': {'browserName': 'chromium'}}],
@@ -132,8 +156,9 @@ def main():
         env = {**os.environ, 'TULSHE_COMPOSER_REFERENCE_CANARY': '1',
                'TULSHE_COMPOSER_REFERENCE_STATE': str(folder / 'state.json'),
                'TULSHE_COMPOSER_REFERENCE_OBSERVE': '1' if observing else '0',
+               'TULSHE_COMPOSER_REFERENCE_REPORT_DIRECTORY': str(report_folder),
                'PLAYWRIGHT_NO_COPY_PROMPT': '1'}
-        with (folder / 'runner.log').open('w') as log:
+        with (report_folder / 'runner.log').open('w') as log:
             result = subprocess.run([str(ROOT / '.tools/node-v22.23.5-linux-x64/bin/node'),
                                      str(ROOT / 'apps/web/node_modules/@playwright/test/cli.js'),
                                      'test', '--config', str(config)], cwd=ROOT / 'apps/web',
@@ -141,6 +166,7 @@ def main():
         current = json.loads((folder / 'state.json').read_text())
         print(json.dumps({'passed': result.returncode == 0, 'mode': selected,
                           'state_path': str((folder / 'state.json').relative_to(ROOT)),
+                          'report_directory': str(report_folder.relative_to(ROOT)),
                           'job_id': current.get('job_id'), 'browser_passed': current.get('browser_passed', False),
                           'native_30_second_inference_exercised': selected == 'video-run' and current.get('browser_passed', False),
                           'canonical_decode_and_ledger_audit_required': selected in {'image-run', 'video-run'}}))

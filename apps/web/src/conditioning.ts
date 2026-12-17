@@ -13,7 +13,7 @@ export function storyReferenceError(capability:Capability|undefined,asset:Asset)
  if(!storyReferenceModel(capability))return null;
  const dimensions=referenceDimensions(asset);
  if(!dimensions)return 'Choose a reference image with validated dimensions. Refresh source files if its dimensions are unavailable.';
- if(dimensions.width<32||dimensions.height<32||dimensions.width>2048||dimensions.height>2048||dimensions.width*dimensions.height>4194304)return `This reference is ${dimensions.width} × ${dimensions.height} pixels. Video references must be 32–2048 pixels per side and at most 4,194,304 pixels. Create a compatible copy or choose another image.`;
+ if(dimensions.width<32||dimensions.height<32||dimensions.width>2048||dimensions.height>2048||dimensions.width*dimensions.height>4194304)return `This reference is ${dimensions.width} × ${dimensions.height} pixels. Compatible uploads are resized automatically to 32–2048 pixels per side and at most 4,194,304 pixels. If it cannot be prepared, choose a smaller PNG or JPEG.`;
  if(!Number.isSafeInteger(asset.size_bytes)||asset.size_bytes<1||asset.size_bytes>20971520)return 'Video references must be no larger than 20 MiB. Choose a smaller validated PNG or JPEG.';
  return null;
 }

@@ -20,7 +20,8 @@ test('automatic 30-second reference framing and simple one-reference image creat
  const workspace=state.account==='bob'?'workspace_beta':'workspace_alpha',user='user_'+state.account;
  const observe=process.env.TULSHE_COMPOSER_REFERENCE_OBSERVE==='1',smoke=state.mode==='smoke',video=state.mode.startsWith('video-'),videoRun=state.mode==='video-run';
  check(['smoke','video-controls','video-run','image-run'].includes(state.mode),'Unknown case.');
- check(observe?['image-run','video-run'].includes(state.mode)&&typeof state.job_id==='string':!state.mutation_intent,'Original intents cannot be repeated.');
+ check(observe?state.mode==='video-controls'?!!state.chat_id&&!!state.asset_id&&!!state.copy_id&&!state.job_id&&!state.planning_intent&&!state.generation_intent:
+  ['image-run','video-run'].includes(state.mode)&&typeof state.job_id==='string':!state.mutation_intent,'Original intents cannot be repeated.');
  const save=(patch:Record<string,unknown>)=>{Object.assign(state,patch);writeFileSync(path,JSON.stringify(state,null,2)+'\n',{mode:0o600});};
  const record=(key:string,value:unknown)=>save({receipts:{...state.receipts,[key]:value}});
  const counts:Record<string,number>={};
@@ -174,6 +175,35 @@ test('automatic 30-second reference framing and simple one-reference image creat
   const feed=await read('/v1/capabilities');
   const chooseTask=async(name:string)=>{await page.getByRole('button',{name:'Add files and tools',exact:true}).click();await page.getByRole('menuitemradio',{name,exact:true}).click();};
   const send=page.getByRole('main').getByRole('button',{name:'Send',exact:true});
+  const verifyCopy=(original:any,copy:any)=>{
+   const lineage=copy.reference_copy,policy=video?'video-reference-copy-v1':'image-reference-copy-v1',parent=lineage?.source_assets?.[0];
+   check(original.id===state.asset_id&&original.sha256===state.fixture_sha256&&original.size_bytes===state.fixture_size
+    &&original.workspace_id===workspace&&original.project_id===state.project_id&&original.mime_type==='image/jpeg'&&original.state==='ready','Original JPEG identity or bytes changed.');
+   check(copy.id===state.copy_id&&copy.id!==original.id&&copy.workspace_id===workspace&&copy.project_id===state.project_id&&copy.state==='ready'
+    &&copy.manifest===null&&lineage?.purpose===policy&&lineage.policy_version===policy&&lineage.no_crop===video
+    &&lineage.original_sources_unchanged===true&&lineage.source_assets?.length===1&&parent?.asset_id===original.id
+    &&parent.sha256===original.sha256&&parent.workspace_id===workspace&&parent.project_id===state.project_id
+    &&parent.mime_type===original.mime_type&&parent.size_bytes===original.size_bytes
+    &&Date.parse(copy.expires_at)>Date.now()&&Date.parse(copy.expires_at)<=Date.parse(original.expires_at),'Canonical reference_copy lineage differs.');
+   const width=copy.technical?.width,height=copy.technical?.height;
+   check(copy.mime_type==='image/png'&&Number.isSafeInteger(width)&&Number.isSafeInteger(height)&&width>height
+    &&width<=(video?2048:1024)&&height>=32&&(video||width%32===0&&height%32===0),'Reference must automatically become an upright bounded PNG.');
+  };
+  const verifyVideoFormats=async()=>{
+   await page.getByLabel('Prompt',{exact:true}).fill(videoPrompt);
+   for(const id of['video-ltx25','video-wan22']){
+    await page.getByLabel('Model',{exact:true}).selectOption(id);
+    await page.getByLabel('Reference image',{exact:true}).selectOption(state.copy_id);
+    for(const resolution of['480p','720p','1080p'])for(const aspect of['16:9','9:16']){
+     await page.getByLabel('Video resolution',{exact:true}).selectOption(resolution);
+     await page.getByLabel('Video aspect ratio',{exact:true}).selectOption(aspect);
+     await page.getByLabel('Duration (seconds)',{exact:true}).fill('30');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
+     await expect(send).toBeEnabled();
+     await expect(page.getByRole('checkbox',{name:/accept the crop/i})).toHaveCount(0);
+     await expect(page.getByRole('button',{name:'Create compatible copy',exact:true})).toHaveCount(0);
+    }
+   }
+  };
   if(!observe){
    await page.getByRole('button',{name:'New chat',exact:true}).first().click();
    if(smoke||video){
@@ -222,23 +252,9 @@ test('automatic 30-second reference framing and simple one-reference image creat
    await expect.poll(()=>state.copy_id??null,{timeout:120000}).not.toBeNull();
    await expect.poll(async()=>(await read('/v1/assets/'+state.copy_id)).state,{timeout:120000}).toBe('ready');
    const copy=await read('/v1/assets/'+state.copy_id);record('normalized_copy',copy);save({normalized_copy:copy});
-   const width=copy.technical?.width??copy.manifest?.width,height=copy.technical?.height??copy.manifest?.height;
-   check(copy.mime_type==='image/png'&&Number.isSafeInteger(width)&&Number.isSafeInteger(height)&&width>height
-    &&width<=(video?2048:1024)&&height>=32&&(video||width%32===0&&height%32===0),'Reference must automatically become an upright bounded PNG.');
-   check(copy.manifest?.original_sources_unchanged===true&&copy.manifest?.source_assets?.[0]?.sha256===state.fixture_sha256,'Original source lineage is missing.');
+   verifyCopy(original,copy);
    if(video){
-    for(const id of['video-ltx25','video-wan22']){
-     await page.getByLabel('Model',{exact:true}).selectOption(id);
-     await page.getByLabel('Reference image',{exact:true}).selectOption(state.copy_id);
-     for(const resolution of['480p','720p','1080p'])for(const aspect of['16:9','9:16']){
-      await page.getByLabel('Video resolution',{exact:true}).selectOption(resolution);
-      await page.getByLabel('Video aspect ratio',{exact:true}).selectOption(aspect);
-      await page.getByLabel('Duration (seconds)',{exact:true}).fill('30');await page.getByLabel('Duration (seconds)',{exact:true}).blur();
-      await expect(send).toBeEnabled();
-      await expect(page.getByRole('checkbox',{name:/accept the crop/i})).toHaveCount(0);
-      await expect(page.getByRole('button',{name:'Create compatible copy',exact:true})).toHaveCount(0);
-     }
-    }
+    await verifyVideoFormats();
     const unchanged=await read('/v1/assets/'+state.asset_id);check(unchanged.sha256===original.sha256&&unchanged.mime_type==='image/jpeg','Normalization modified the original.');
     check(counts.copy===1&&!counts.quote&&!counts.job&&!counts.turn&&!state.blocked_request,'Copy or submission count differs.');
     await page.screenshot({path:join(dirname(path),'automatic-video-framing.png')});
@@ -275,6 +291,20 @@ test('automatic 30-second reference framing and simple one-reference image creat
    }
   }else{
    await page.goto(origin+'/#/create/'+state.chat_id);save({observation_only:true});
+   if(state.mode==='video-controls'){
+    await expect(page.getByLabel('Model',{exact:true})).toBeEnabled();
+    await chooseTask('Create video');await page.getByLabel('Model',{exact:true}).selectOption('video-ltx25');
+    const original=await read('/v1/assets/'+state.asset_id),copy=await read('/v1/assets/'+state.copy_id);
+    verifyCopy(original,copy);record('observed_original_source',original);record('observed_normalized_copy',copy);
+    await verifyVideoFormats();
+    const unchanged=await read('/v1/assets/'+state.asset_id);check(unchanged.sha256===state.fixture_sha256,'Original upload changed after controls inspection.');
+    check(Object.keys(counts).every(kind=>['login','open'].includes(kind))&&counts.login===1&&counts.open===1
+      &&state.browser_mutations.copy===1&&!state.browser_mutations.quote&&!state.browser_mutations.job&&!state.browser_mutations.plan
+      &&!state.blocked_request,'Observation repeated or attempted a source/paid mutation.');
+    await page.screenshot({path:join(process.env.TULSHE_COMPOSER_REFERENCE_REPORT_DIRECTORY??dirname(path),'automatic-video-framing.png')});
+    save({browser_passed:true,automatic_copy_verified:true,reference_30_second_controls_verified:true,tested_format_count:12,
+      native_30_second_inference_exercised:false,controls_observation_passed:true,controls_observed_at:new Date().toISOString()});return;
+   }
   }
   const answer=page.getByRole('article',{name:'Assistant response 1',exact:true}),ring=answer.getByRole('progressbar');
   const deadline=Date.now()+(videoRun?6000000:1500000);let job:any;

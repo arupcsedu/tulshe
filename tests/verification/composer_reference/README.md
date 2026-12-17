@@ -96,3 +96,10 @@ idempotency receipt without submitting a replacement. Never delete intent
 journals or locks to make another paid attempt possible. Commit only sanitized
 audit summaries; private runtime files and media URLs are not reproducibility
 artifacts.
+
+`--observe-only` also accepts an original `video-controls` case whose upload and
+single free copy were acknowledged. It opens the retained chat and uses GETs to
+verify the existing original and the public `reference_copy` lineage, then
+checks all twelve30second controls without another upload, copy or paid POST.
+Observation reports are written to a fresh `observations/` subdirectory, so the
+original report and runner log are preserved.
