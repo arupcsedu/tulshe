@@ -18,7 +18,7 @@ PROFILES={'text-qwen35-9b':('qwen35-9b-plain-v1','text','native-vllm-text'),
           'image-flux-klein-pair-edit':('flux-klein-pair-v1','image-pair','native-diffusers-pair-image'),
           'text-qwen38-27b-64k-bf16':('qwen38-27b-64k-bf16-v1','research64k-bf16','native-sglang-text-64k-bf16'),
           'image-flux-klein':('flux-klein-base-v1','image','native-diffusers-image'),
-          'image-flux-klein-edit':('flux-klein-reference-v1','image','native-diffusers-image'),
+          'image-flux-klein-edit':('flux-klein-reference-v1','image-reference','native-diffusers-image'),
           'song-acestep15':('acestep15-song-v1','music','native-acestep-music'),
           'video-kandinsky6-lite':('kandinsky6-lite-video-v1','video','native-kandinsky6-video'),
           'video-kandinsky-native720':('kandinsky6-native720-v1','video-native720','native-kandinsky-video-hd'),
@@ -133,9 +133,9 @@ def installed_record(key,device):
 
 def private_service(settings,kind):
     """Canonical configured origin/identity for health only; never inference."""
-    image=kind=='image'
-    url_key={'image':'TULSHE_IMAGE_URL','music':'TULSHE_MUSIC_URL','video':'TULSHE_VIDEO_URL'}[kind]
-    endpoint='http://127.0.0.1:'+{'image':'18101','music':'18105','video':'18106'}[kind]
+    image=kind in {'image','image-reference'}
+    url_key={'image':'TULSHE_IMAGE_URL','image-reference':'TULSHE_IMAGE_URL','music':'TULSHE_MUSIC_URL','video':'TULSHE_VIDEO_URL'}[kind]
+    endpoint='http://127.0.0.1:'+{'image':'18101','image-reference':'18101','music':'18105','video':'18106'}[kind]
     token_key='TULSHE_IMAGE_TOKEN_FILE'if image else'TULSHE_MEDIA_TOKEN_FILE'
     default=str(ROOT/('.data/image-runtime.token'if image else'.data/media-runtime.token'))
     if os.getenv(url_key,endpoint)!=endpoint or settings.get(url_key,endpoint)!=endpoint:
@@ -280,7 +280,7 @@ def runtime_profile(capability_id):
         if os.getenv(flag)!='1'or settings.get(flag)!='1':raise ValueError('model_disabled')
         if capability_id in {'image-flux-klein','image-flux-klein-edit'}:
             from services.workers.image.registry import MODELS
-            model=MODELS[capability_id];private_service(settings,'image')
+            model=MODELS[capability_id];private_service(settings,key)
             pins={'model_id':model['model_id'],'release_id':model['release_id'],
                   'checkpoint_digest':model['checkpoint_digest'],'upstream_revision':model['revision']}
             if capability_id=='image-flux-klein-edit':
@@ -387,7 +387,7 @@ def live(profile,*,transport=None):
             health=response.json();expected={('adapter_digest'if key=='conditioning_adapter_digest'else key):value for key,value in profile['pins'].items()}
             return response.status_code==200 and ltx.health_matches(health,expected)
         except (OSError,ValueError,TypeError,KeyError,httpx.HTTPError):return False
-    if profile['controller_key'] in {'image','music','video','video-native720'}:
+    if profile['controller_key'] in {'image','image-reference','music','video','video-native720'}:
         try:
             import httpx
             key=profile['controller_key']

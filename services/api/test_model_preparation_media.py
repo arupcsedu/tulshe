@@ -17,7 +17,7 @@ class ColdMediaProfiles(unittest.TestCase):
   for key,name in(('TULSHE_IMAGE_TOKEN_FILE','image-runtime.token'),('TULSHE_MEDIA_TOKEN_FILE','media-runtime.token')):
    token=self.root/'.data'/name;token.write_text('unit-private-token-'+'x'*48);token.chmod(0o600);self.settings[key]=str(token)
   self.settings.update(TULSHE_IMAGE_URL='http://127.0.0.1:18101',TULSHE_MUSIC_URL='http://127.0.0.1:18105',TULSHE_VIDEO_URL='http://127.0.0.1:18106')
-  self.cells={prep.PROFILES[c][1]:{'assigned_device':prep.DEVICES[c],'id':SHA,'image':'sha256:'+SHA,'fingerprint':SHA}for c in MEDIA};self.write_cells()
+  self.cells={prep.PROFILES[c][1]:{'assigned_device':prep.DEVICES[c],'id':SHA,'image':'sha256:'+SHA,'fingerprint':SHA}for c in MEDIA};self.cells['image-reference']={'assigned_device':0,'id':'e'*64,'image':'sha256:'+'f'*64,'fingerprint':SHA};self.write_cells()
   from services.workers.media.native import video_hd
   self.hd=video_hd;self.hdcfg={'base_url':'http://127.0.0.1:18115','model_id':video_hd.MODEL,'release_id':video_hd.profile()['release_id'],'checkpoint_digest':video_hd.CHECKPOINT,'runtime_image_digest':'sha256:'+SHA,'adapter_digest':video_hd.source_digest(),'upstream_revision':video_hd.REVISION}
   for p in (patch.object(prep,'ROOT',self.root),patch.object(prep,'operator_settings',side_effect=lambda:self.settings),patch.dict(os.environ,self.settings),patch.object(video_hd,'configuration',return_value=(self.hdcfg,'unit-private-token-'+'x'*48))):
@@ -73,15 +73,16 @@ class ColdMediaProfiles(unittest.TestCase):
    self.assertNotIn('preparation',prep.decorate(None,W,{'capabilities':[cap]})['capabilities'][0])
 
 class ColdImageReferenceProfiles(ColdMediaProfiles):
- def test_reference_preparation_reuses_image_cell_but_freezes_reference_identity(self):
+ def test_reference_preparation_uses_dedicated_reference_cell_and_freezes_reference_identity(self):
   from services.workers.image import reference,registry
   value=prep.runtime_profile(reference.CAPABILITY);base=prep.runtime_profile('image-flux-klein')
   self.assertEqual(value['profile_id'],'flux-klein-reference-v1')
-  self.assertEqual(value['controller_key'],'image');self.assertEqual(value['physical_device'],0)
-  self.assertEqual(value['pins']['runtime_image_digest'],base['pins']['runtime_image_digest'])
+  self.assertEqual(value['controller_key'],'image-reference');self.assertEqual(value['physical_device'],0)
+  self.assertEqual(value['pins']['runtime_image_digest'],self.cells['image-reference']['image'])
+  self.assertNotEqual(value['pins']['runtime_image_digest'],base['pins']['runtime_image_digest'])
   self.assertEqual(value['pins']['release_id'],reference.RELEASE)
   self.assertEqual(value['pins']['conditioning_adapter_digest'],reference.source_digest())
-  health={'ready':True,'qualified':False,'capability_id':'image-flux-klein',**base['pins']}
+  health={'ready':True,'qualified':False,'capability_id':'image-flux-klein',**base['pins'],'runtime_image_digest':value['pins']['runtime_image_digest']}
   health['reference_edit_profile']=reference.profile(health)
   calls=[]
   def response(request):calls.append(request.method);return httpx.Response(200,json=health)

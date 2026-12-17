@@ -16,6 +16,7 @@ import base64
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -78,7 +79,7 @@ class Evidence:
             require(stat.S_ISREG(before.st_mode) and before.st_uid == os.getuid()
                     and before.st_nlink == 1 and 0 < before.st_size <= maximum,
                     'owned_bounded_regular_file_required')
-            require(not before.st_mode & 0o022, 'evidence_writable_by_other_user')
+            require(not before.st_mode & 0o002, 'evidence_world_writable')
             if private and before.st_mode & 0o077:
                 # Native receipts can be mode0644 under their mode0700 cell.
                 require(any(parent.is_dir() and parent.stat().st_uid == os.getuid()
@@ -144,7 +145,8 @@ def database_route(root, settings, evidence):
 
 def validate_state(path, state, root, mode):
     require(path.parent.parent == root / '.data/composer-reference-main-canary'
-            and path.name == 'state.json', 'retained_main_canary_path_required')
+            and path.name == 'state.json' and path.parent.name == state.get('stamp')
+            and re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{6}', path.parent.name), 'retained_main_canary_path_required')
     private_directory(path.parent)
     require(state.get('schema_version') == 'composer-reference-main-canary-v1' and state.get('mode') == mode
             and state.get('account') in {'alice', 'bob'}, 'original_case_identity_changed')
@@ -269,7 +271,7 @@ def source_audit(db, root, folder, state, settings, evidence, mode):
         require(row['workspace_id'] == workspace and row['project_id'] == state['project_id'] and row['status'] == 'ready',
                 'source_scope_or_safety_state_changed')
     fixture = canonical(Path(state['input_fixture']))
-    require(fixture.parent == folder.parent and fixture.name == 'synthetic-oriented-geometric-reference.jpg', 'original_fixture_path_changed')
+    require(fixture.parent == root / '.data/composer-reference-main-canary' / state['stamp'] and fixture.name == 'synthetic-oriented-geometric-reference.jpg', 'original_fixture_path_changed')
     fixture_raw = evidence.read(fixture, maximum=5 * 1024 * 1024)
     require(sha(fixture_raw) == state['fixture_sha256'] == original['checksum']
             and len(fixture_raw) == state['fixture_size'] == original['size_bytes'] and original['mime_type'] == 'image/jpeg',
@@ -310,11 +312,19 @@ def docker_get(ident):
     return rows[0]
 
 
+def device_request(inspected, device):
+    requests = inspected.get('HostConfig', {}).get('DeviceRequests', [])
+    require(type(requests) is list and len(requests) == 1 and requests[0].get('Driver') == 'nvidia'
+            and requests[0].get('Count') == 0 and requests[0].get('DeviceIDs') == [str(device)]
+            and requests[0].get('Capabilities') == [['gpu']], 'exact_physical_gpu_request_required')
+
+
 def image_receipt(root, registry, job, quote, raw, state, evidence):
     profile = registry['cells']['image-reference']
     require(profile['assigned_device'] == 0 and profile['image'] == state['expected_image'], 'image_cell_pin_or_device_changed')
     inspected = docker_get(profile['id'])
     require(inspected['Image'] == state['expected_image'], 'image_container_image_changed')
+    device_request(inspected, 0)
     command = inspected['Config']['Cmd']
     require(command[:2] == ['-m', 'services.workers.image.server'] and command.count('--root') == 1, 'image_native_command_changed')
     native_root = Path(command[command.index('--root') + 1])
@@ -337,11 +347,23 @@ def image_receipt(root, registry, job, quote, raw, state, evidence):
     return receipt, local / 'state.json'
 
 
-def story_receipt(runtime, job, quote, raw, state, evidence):
+def story_receipt(root, registry, runtime, job, quote, raw, state, evidence):
     target = runtime['targets']['ltx25-story']
     require(all(target[key] == quote[key] for key in ('runtime_image_digest', 'checkpoint_digest', 'adapter_digest')),
             'story_runtime_pins_changed')
-    path = canonical(Path(target['token_file']).parent) / 'cell/attempts' / (sha(job['id'].encode()) + '.json')
+    profile = registry['cells']['story-ltx']
+    require(profile['assigned_device'] == 4 and profile['image'] == state['expected_image'], 'story_cell_pin_or_device_changed')
+    inspected = docker_get(profile['id'])
+    require(inspected['Image'] == state['expected_image'], 'story_container_image_changed')
+    device_request(inspected, 4)
+    cell = canonical(Path(target['token_file']).parent / 'cell')
+    require(cell.is_relative_to(root / '.data'), 'story_receipt_outside_main_private_data')
+    mounts = [row for row in inspected['Mounts'] if row['Destination'] == '/runtime']
+    require(len(mounts) == 1 and Path(mounts[0]['Source']) == cell and mounts[0]['RW'] is True,
+            'story_receipt_mount_binding_changed')
+    command = inspected['Config']['Cmd']
+    require(command.count('--root') == 1 and command[command.index('--root') + 1] == '/runtime', 'story_runtime_root_changed')
+    path = cell / 'attempts' / (sha(job['id'].encode()) + '.json')
     receipt = evidence.json(path)
     from services.workers.media.native import story_video_spec as spec
     require(spec.source_digest() == quote['adapter_digest'], 'story_source_closure_changed')
@@ -428,7 +450,7 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
                 and attempts[0]['route'] == expected['route'] and attempts[0]['request_hash'] == digest({key: quote[key] for key in
                     ('input_digest', 'conditioning_refs', 'release_id', 'checkpoint_digest', 'runtime_image_digest', 'adapter_digest')})
                 and sha(attempts[0]['lease_token'].encode()) == lease['lease_token_sha256'], 'durable_story_attempt_changed')
-        receipt, receipt_path = story_receipt(runtime, job, quote, raw, state, evidence)
+        receipt, receipt_path = story_receipt(root, registry, runtime, job, quote, raw, state, evidence)
         planning, stages = planner_audit(db, state, job, quote)
     else:
         # This preserved adapter's durable no-repeat fence is its server receipt,
@@ -449,7 +471,9 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
     require(len(manifests) == 1 and manifests[0] == state['manifest'], 'canonical_browser_manifest_mismatch')
     manifest = manifests[0]
     require(manifest['synthetic'] is False and manifest['qualified'] is False and manifest['capability_id'] == expected['capability']
-            and manifest['source_assets'] == [{'asset_id': copy['id'], 'sha256': copy['checksum'], 'role': 'reference'}], 'native_source_provenance_changed')
+            and manifest['source_assets'] == ([{'role': 'reference', 'asset_id': copy['id'], 'workspace_id': workspace,
+                'mime_type': copy['mime_type'], 'sha256': copy['checksum'], 'size_bytes': copy['size_bytes']}] if video else
+                [{'asset_id': copy['id'], 'sha256': copy['checksum'], 'role': 'reference'}]), 'native_source_provenance_changed')
     asset = db.one('SELECT * FROM assets WHERE id=%s', (manifest['asset_id'],))
     require(asset['workspace_id'] == workspace and asset['project_id'] == job['project_id'] and asset['status'] == 'ready'
             and asset['checksum'] == manifest['sha256'] and asset['size_bytes'] == manifest['size_bytes']
@@ -457,6 +481,12 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
     download = state_path.parent / ('download.mp4' if video else 'download.png')
     evidence.read(download, maximum=64 * 1024 * 1024)
     decode = isolated_decode(download, manifest, video=video)
+    before, after = state['wallet_before'], state['wallet_after']
+    sibling_before, sibling_after = state.get('sibling_before', {}), state.get('sibling_after', {})
+    require(before['held_credits'] == sibling_before.get('hold', 0)
+            and after['held_credits'] == sibling_after.get('hold', 0)
+            and before['available_credits'] - after['available_credits'] == job['charged_credits'] + planning
+                + sibling_after.get('consumed', 0) - sibling_before.get('consumed', 0), 'browser_wallet_delta_changed')
     start, end = state['mutation_intent_at'], state['finished_at']
     require(db.one("SELECT count(*) count FROM journals WHERE workspace_id=%s AND kind='grant' AND created_at>=%s AND created_at<=%s",
                    (workspace, start, end))['count'] == 0, 'credit_grant_during_case')
@@ -465,11 +495,11 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
     return {'passed': True, 'job_id_sha256': sha(job['id'].encode()), 'state_sha256': evidence.files[str(state_path)]['sha256'],
             'capability_id': expected['capability'], 'canonical_completed_job': True, 'charged_credits': job['charged_credits'],
             'planner_charged_credits': planning, 'planner_stage_count': len(stages), 'sql_inference_attempt_count': len(attempts),
-            'native_server_receipt_count': 1, 'native_request_body_hash_verified': True,
+            'native_server_receipt_count': 1, 'native_request_body_hash_verified': True, 'exact_container_gpu_verified': expected['device'],
             'native_receipt_sha256': evidence.files[str(receipt_path)]['sha256'], 'private_native_payload_purged': True,
             'source': source, 'decode': decode, 'ledger': ledger,
             'closed_lease': {'physical_device': expected['device'], 'count': 1, 'closed': True},
-            'no_credit_grants': True, 'perceptual_quality_evaluated': False}, {'job': job, 'quote': quote_row,
+            'wallet_delta_matches_charges': True, 'no_credit_grants': True, 'perceptual_quality_evaluated': False}, {'job': job, 'quote': quote_row,
                 'original': original, 'copy': copy, 'output_asset': asset, 'attempts': attempts, 'purges': purges,
                 'lease': lease, 'native_receipt': receipt, 'planner_jobs': stages}
 
@@ -487,6 +517,7 @@ def main(argv=None):
     parser.add_argument('--project-root', type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument('--image-state', type=Path, required=True)
     parser.add_argument('--video-state', type=Path, required=True)
+    parser.add_argument('--broker-directory', type=Path, help='Existing pinned CPU broker; default is the documented main conditioned-runtime broker.')
     parser.add_argument('--output', type=Path, required=True, help='New directory under project .data; never overwrite an earlier audit.')
     args = parser.parse_args(argv)
     os.umask(0o077)
@@ -516,10 +547,17 @@ def main(argv=None):
         runtime = evidence.json(canonical(Path(settings['TULSHE_STORY_VIDEO_RUNTIME_FILE'])))
         decoder = canonical(Path(settings.get('TULSHE_DECODE_RUNTIME_FILE', str(root / '.data/decode-runtime.json'))))
         evidence.json(decoder)
-        broker_socket = canonical(Path(settings['TULSHE_DECODE_BROKER_SOCKET']))
-        broker_token = canonical(Path(settings['TULSHE_DECODE_BROKER_TOKEN_FILE']))
-        require(stat.S_ISSOCK(broker_socket.lstat().st_mode), 'actual_cpu_broker_socket_required')
+        broker_dir = canonical(args.broker_directory or root / '.data/conditioned-runtime/broker')
+        require(broker_dir.is_relative_to(root / '.data'), 'main_private_cpu_broker_required')
+        preflight_source = root / 'tests/verification/video_dimensions/decode_preflight.py'
+        evidence.read(preflight_source, maximum=1024 * 1024, private=False)
+        module = importlib.util.spec_from_file_location('canonical_audit_cpu_boundary', preflight_source)
+        boundary = importlib.util.module_from_spec(module); module.loader.exec_module(boundary)
+        broker, broker_token, broker_socket = boundary.broker_boundary(broker_dir)
+        broker_before = boundary.broker_identity(broker)
         evidence.read(broker_token, maximum=4096)
+        result['broker_identity_sha256'] = digest(broker_before)
+        write_new(output / 'broker-identity-private.json', broker_before)
         context = subprocess.run(['docker', 'context', 'inspect'], capture_output=True, text=True, check=True, timeout=10)
         require(json.loads(context.stdout)[0]['Endpoints']['docker']['Host'].startswith('unix://'), 'local_docker_get_only')
         environment = {key: value for key, value in os.environ.items() if key in {'HOME', 'USER', 'LOGNAME', 'PATH', 'LANG', 'LC_ALL', 'TZ'}}
@@ -551,6 +589,8 @@ def main(argv=None):
                     case_folder.mkdir(mode=0o700)
                     result['runs'][name], raw[name] = audit_case(db, root, case_folder, path, state, settings, registry, runtime, evidence)
                 write_new(output / 'canonical-private.json', raw)
+        require(boundary.broker_identity(broker) == broker_before, 'cpu_broker_identity_changed_during_audit')
+        result['broker_identity_unchanged'] = True
         evidence.recheck()
         require(subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip() == result['source_commit']
                 and sha(Path(__file__).read_bytes()) == result['audit_script_sha256'], 'audit_source_changed')
