@@ -460,9 +460,30 @@ def story_receipt(root, registry, runtime, job, quote, raw, state, evidence):
     return receipt, path
 
 
-def planner_audit(db, state, job, quote):
+def accepted_approval_deadline(plan, job, quote, quote_row):
+    """Admission stayed within the original window; readable content can outlive it."""
+    payload, authorization = plan['payload'], quote['video_planning']
+    approved_at = datetime.fromisoformat(authorization['approved_at'].replace('Z', '+00:00'))
+    deadline = datetime.fromisoformat(authorization['expires_at'].replace('Z', '+00:00'))
+    proposal = payload.get('proposal')
+    require(type(proposal) is dict and proposal.get('proposal_sha256')
+            == digest({key:value for key,value in proposal.items() if key != 'proposal_sha256'}),
+            'accepted_proposal_content_seal_changed')
+    require(approved_at.tzinfo is not None and deadline.tzinfo is not None and plan['expires_at'] == deadline
+            and approved_at <= quote_row['created_at'] <= job['created_at'] < deadline
+            and authorization['approved_at'] == payload.get('approved_at')
+            and authorization['approval_id'] == payload.get('approval_id')
+            and authorization['approved_prompt'] == payload.get('approved_prompt')
+            and authorization['proposal_sha256'] == proposal.get('proposal_sha256')
+            and authorization['grounding_sha256'] == proposal.get('grounding_sha256'),
+            'original_approval_deadline_or_seals_changed')
+
+
+def planner_audit(db, state, job, quote, quote_row):
     plan = db.one('SELECT * FROM video_prompt_plans WHERE id=%s', (state['plan_id'],))
     payload = plan['payload']
+    accepted_approval_deadline(plan, job, quote, quote_row)
+    require(plan['request_hash'] == state['receipts']['ready_plan']['draft_sha256'], 'original_plan_draft_hash_changed')
     require(plan['workspace_id'] == job['workspace_id'] and plan['user_id'] == job['user_id']
             and plan['project_id'] == job['project_id'] and plan['quote_id'] == job['quote_id'] and plan['state'] == 'approved'
             and quote['video_planning']['id'] == plan['id'] and quote['input']['prompt'] == payload['approved_prompt'], 'approved_scene_plan_binding_changed')
@@ -534,7 +555,7 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
                     ('input_digest', 'conditioning_refs', 'release_id', 'checkpoint_digest', 'runtime_image_digest', 'adapter_digest')})
                 and sha(attempts[0]['lease_token'].encode()) == lease['lease_token_sha256'], 'durable_story_attempt_changed')
         receipt, receipt_path = story_receipt(root, registry, runtime, job, quote, raw, state, evidence)
-        planning, stages = planner_audit(db, state, job, quote)
+        planning, stages = planner_audit(db, state, job, quote, quote_row)
     else:
         # This preserved adapter's durable no-repeat fence is its server receipt,
         # not an invented SQL inference_attempts row. Record the actual count.
@@ -585,6 +606,49 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
             'wallet_delta_matches_charges': True, 'no_credit_grants': True, 'perceptual_quality_evaluated': False}, {'job': job, 'quote': quote_row,
                 'original': original, 'copy': copy, 'output_asset': asset, 'attempts': attempts, 'purges': purges,
                 'lease': lease, 'native_receipt': receipt, 'planner_jobs': stages}
+
+
+def canonical_plan_request(captured):
+    """Apply the API's declared defaults to the captured original HTTP body."""
+    require(type(captured) is dict, 'captured_plan_request_required')
+    if 'body' in captured:
+        require(set(captured) <= {'body','captured_at','idempotency_key'} and type(captured['body']) is dict,
+                'captured_plan_request_wrapper_changed')
+        captured = captured['body']
+    allowed = {'prompt','capability_id','parameters','project_id','reference_asset_id','master_asset_id',
+               'master_offset_ms','chat_id','chat_turn_id'}
+    require(set(captured) <= allowed and isinstance(captured.get('prompt'),str)
+            and captured.get('capability_id') in {'video-ltx25','video-wan22'}, 'captured_plan_request_fields_changed')
+    # PlanCreate.model_dump(exclude_none=True) supplies these two defaults before
+    # video_planning.create seals the request. No source/model/approval is added.
+    return {key:value for key,value in {'parameters':{},'master_offset_ms':0,**captured}.items() if value is not None}
+
+
+def blocked_plan_retention(plan, terminal, captured_request, observed):
+    """Bind a retained failed receipt to live or normally erased SQL metadata."""
+    payload = plan['payload']
+    require(plan['state'] in {'blocked','expired'} and plan['quote_id'] is None and not payload.get('approval_id') and not payload.get('approved_prompt'),
+            'original_blocked_plan_was_approved_or_reactivated')
+    require(plan['request_hash'] == terminal['draft_sha256'] == digest(canonical_plan_request(captured_request))
+            and plan['expires_at'] == datetime.fromisoformat(terminal['expires_at'].replace('Z', '+00:00')),
+            'original_failed_request_seal_changed')
+    proposal = terminal.get('proposal')
+    require(type(proposal) is dict and re.fullmatch('[a-f0-9]{64}', str(proposal.get('proposal_sha256', '')))
+            and re.fullmatch('[a-f0-9]{64}', str(proposal.get('grounding_sha256', '')))
+            and proposal['proposal_sha256'] == digest({key:value for key,value in proposal.items() if key != 'proposal_sha256'}),
+            'retained_failed_proposal_seal_invalid')
+    hashes = {key:proposal[key] for key in ('proposal_sha256', 'grounding_sha256')}
+    if plan['state'] == 'blocked':
+        require(not payload.get('content_removed') and payload.get('proposal') == proposal
+                and payload.get('critic') == terminal.get('critic'), 'live_failed_plan_differs_from_frozen_receipt')
+        return {'sql_state':'blocked', 'content_removed':False, 'request_hash_verified':True, 'proposal_hashes_verified':True}
+    require(plan['state'] == 'expired' and payload.get('content_removed') is True
+            and plan['expires_at'] <= datetime.now(timezone.utc) and plan['updated_at'] >= plan['expires_at']
+            and plan['updated_at'] >= observed, 'failed_plan_erasure_not_bound_to_original_expiry')
+    require(payload.get('retained_hashes') == hashes and payload.get('proposal') is None and payload.get('critic') is None
+            and payload.get('request', {}).get('prompt') == '[Expired video draft]', 'erased_failed_plan_hashes_or_redaction_changed')
+    return {'sql_state':'expired', 'content_removed':True, 'request_hash_verified':True, 'proposal_hashes_verified':True,
+            'ordinary_retention_respected':True}
 
 
 def compiler_campaign_audit(db, root, state_path, state, image_state, image_result, video_result, evidence):
@@ -662,9 +726,11 @@ def compiler_campaign_audit(db, root, state_path, state, image_state, image_resu
     workspace = 'workspace_beta' if old['account'] == 'bob' else 'workspace_alpha'
     scope = (workspace, 'user_' + old['account'], old['project_id'])
     require(old_plan['workspace_id'] == workspace and old_plan['user_id'] == scope[1]
-            and old_plan['project_id'] == old['project_id'] and old_plan['state'] == 'blocked'
-            and old_plan['quote_id'] is None and not old_plan['payload'].get('approval_id')
-            and not old_plan['payload'].get('approved_prompt'), 'original_blocked_plan_was_approved_or_reactivated')
+            and old_plan['project_id'] == old['project_id'], 'original_failed_plan_scope_changed')
+    retention = blocked_plan_retention(old_plan, terminal, old['receipts']['plan_request'], observed)
+    require(db.one("SELECT count(*) count FROM audit WHERE workspace_id=%s AND user_id=%s AND resource_id=%s AND action=%s",
+                   (workspace, scope[1], old['plan_id'], 'video_plan.approval_requested'))['count'] == 0,
+            'original_failed_plan_received_approval')
     for table in ('jobs', 'quotes', 'video_prompt_plans'):
         require(db.one('SELECT count(*) count FROM ' + table + ' WHERE workspace_id=%s AND user_id=%s AND project_id=%s AND created_at<=%s',
                        (*scope, historical['observed_at']))['count'] == 0, 'failed_case_historical_zero_admissions_changed')
@@ -696,7 +762,8 @@ def compiler_campaign_audit(db, root, state_path, state, image_state, image_resu
     total = charged + image_result['charged_credits'] + video_result['charged_credits'] + video_result['planner_charged_credits']
     require(total <= state['campaign_maximum_total'] <= state['campaign_credit_cap'], 'campaign_actual_charge_cap_exceeded')
     return {'original_failed_plan_retained': True, 'original_failed_plan_id_sha256': sha(old['plan_id'].encode()),
-            'original_failed_plan_state': 'blocked', 'original_plan_approved_or_reactivated': False,
+            'original_failed_plan_state': 'blocked', 'original_plan_retention': retention,
+            'original_terminal_receipt_sha256': evidence.files[str(terminal_path)]['sha256'], 'original_plan_approved_or_reactivated': False,
             'original_planner_calls': 5, 'original_planner_charged_credits': 100, 'original_planner_reserved_credits': 0,
             'original_native_video_quotes': 0, 'original_native_video_jobs': 0,
             'original_historical_zero_admissions_verified': True, 'compiler_fix_committed_and_deployed': True,

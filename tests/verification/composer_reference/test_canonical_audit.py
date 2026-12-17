@@ -206,9 +206,14 @@ def test_resume_requires_historical_zero_admissions_and_same_single_canonical_tu
 def campaign_fixture(private, monkeypatch):
     old_path, old, _, _ = resume_fixture(private)
     old['plan_id'] = 'vplan_blocked'
+    request={'prompt':'A synthetic sculpture turns slowly.','capability_id':'video-ltx25','parameters':{'duration_seconds':30},'master_offset_ms':0}
+    old['receipts']['plan_request']=request
+    proposal={'grounding_sha256':'f'*64,'compiled_prompt':'A synthetic sculpture turns slowly.'}
+    proposal['proposal_sha256']=audit.digest(proposal)
     old['resume_browser_mutations'] = {name:1 for name in ['login','open','turn','plan']}
     write(old_path, old)
-    terminal={'id':'vplan_blocked','state':'blocked','budget':{'model_calls_used':5,'charged_credits':100,'reserved_credits':0}}
+    terminal={'id':'vplan_blocked','state':'blocked','budget':{'model_calls_used':5,'charged_credits':100,'reserved_credits':0},
+              'draft_sha256':audit.digest(request),'expires_at':'2026-12-17T04:40:00+00:00','proposal':proposal,'critic':{'verdict':'block'}}
     write(old_path.parent/'terminal-blocked-plan.json',terminal)
     root=old_path.parents[3]
     protocol=root/'services/api/video_planning_protocol.py';protocol.parent.mkdir(parents=True);protocol.write_text('# corrected committed compiler\n')
@@ -239,8 +244,11 @@ def campaign_fixture(private, monkeypatch):
         def one(self, query, values):
             if 'SELECT * FROM video_prompt_plans' in query:
                 return {'id':'vplan_blocked','workspace_id':'workspace_alpha','user_id':'user_alice','project_id':'project_original',
-                        'state':self.blocked_state,'quote_id':None,'payload':{}}
-            if 'created_at<=' in query:return {'count':0}
+                        'state':self.blocked_state,'quote_id':None,'request_hash':audit.digest(request),
+                        'expires_at':audit.datetime.fromisoformat(terminal['expires_at']),
+                        'updated_at':audit.datetime.fromisoformat('2026-12-17T04:29:00+00:00'),
+                        'payload':{'proposal':proposal,'critic':terminal['critic']}}
+            if 'created_at<=' in query or 'FROM audit' in query:return {'count':0}
             if 'capability_id' in query:return {'count':self.native_count}
             return {'count':1}
         def all(self, query, values):
@@ -268,3 +276,76 @@ def test_campaign_fails_closed_on_old_native_work_reactivation_or_extra_spending
     else:new['planner_charged_credits']=121;message='campaign_actual_charge_cap_exceeded'
     with pytest.raises(ValueError,match=message):
         audit.compiler_campaign_audit(db,root,path,state,{'job_id':'job_image'},{'charged_credits':20},new,audit.Evidence())
+
+
+def erased_failure():
+    request={'prompt':'Original synthetic test scene','capability_id':'video-ltx25','parameters':{'duration_seconds':30},'master_offset_ms':0}
+    proposal={'grounding_sha256':'a'*64,'compiled_prompt':'Original synthetic test scene'}
+    proposal['proposal_sha256']=audit.digest(proposal)
+    expires=audit.datetime.fromisoformat('2026-12-17T04:50:00+00:00')
+    observed=audit.datetime.fromisoformat('2026-12-17T04:25:00+00:00')
+    terminal={'draft_sha256':audit.digest(request),'expires_at':expires.isoformat(),'proposal':proposal,'critic':{'verdict':'block'}}
+    plan={'state':'expired','quote_id':None,'request_hash':audit.digest(request),'expires_at':expires,
+          'updated_at':audit.datetime.fromisoformat('2026-12-17T04:51:00+00:00'),
+          'payload':{'content_removed':True,'proposal':None,'critic':None,'request':{'prompt':'[Expired video draft]'},
+                     'retained_hashes':{k:proposal[k]for k in('proposal_sha256','grounding_sha256')}}}
+    return plan,terminal,request,observed
+
+
+def test_legitimate_failed_plan_expiry_uses_hashes_without_extending_or_restoring_content(monkeypatch):
+    plan,terminal,request,observed=erased_failure()
+    class Clock(audit.datetime):
+        @classmethod
+        def now(cls, tz=None):return cls.fromisoformat('2026-12-17T05:00:00+00:00')
+    monkeypatch.setattr(audit,'datetime',Clock)
+    result=audit.blocked_plan_retention(plan,terminal,request,observed)
+    assert result['content_removed'] is True and result['ordinary_retention_respected'] is True
+    assert plan['payload']['proposal'] is None and plan['payload']['request']['prompt']=='[Expired video draft]'
+
+
+@pytest.mark.parametrize('fault', ['changed_request','changed_retained_hash','early_erasure','approved','unredacted'])
+def test_retention_tolerance_does_not_accept_tampering_early_erasure_or_reactivation(monkeypatch,fault):
+    plan,terminal,request,observed=erased_failure()
+    class Clock(audit.datetime):
+        @classmethod
+        def now(cls, tz=None):return cls.fromisoformat('2026-12-17T05:00:00+00:00')
+    monkeypatch.setattr(audit,'datetime',Clock)
+    if fault=='changed_request':plan['request_hash']='f'*64
+    elif fault=='changed_retained_hash':plan['payload']['retained_hashes']['proposal_sha256']='f'*64
+    elif fault=='early_erasure':plan['updated_at']=observed
+    elif fault=='approved':plan['state']='approved'
+    else:plan['payload']['request']['prompt']='Unredacted original scene'
+    with pytest.raises(ValueError):audit.blocked_plan_retention(plan,terminal,request,observed)
+
+
+def admission_fixture():
+    proposal={'grounding_sha256':'a'*64,'compiled_prompt':'The sculpture turns slowly.'}
+    proposal['proposal_sha256']=audit.digest(proposal)
+    expiry=audit.datetime.fromisoformat('2026-12-17T05:00:00+00:00')
+    authorization={'approved_at':'2026-12-17T04:33:00+00:00','expires_at':expiry.isoformat(),
+       'approval_id':'approval_original','approved_prompt':proposal['compiled_prompt'],
+       'proposal_sha256':proposal['proposal_sha256'],'grounding_sha256':proposal['grounding_sha256']}
+    plan={'expires_at':expiry,'payload':{'proposal':proposal,**{k:authorization[k]for k in('approved_at','approval_id','approved_prompt')}}}
+    job={'created_at':audit.datetime.fromisoformat('2026-12-17T04:34:01+00:00')}
+    quote={'video_planning':authorization}
+    quote_row={'created_at':audit.datetime.fromisoformat('2026-12-17T04:34:00+00:00')}
+    return plan,job,quote,quote_row
+
+
+def test_readable_accepted_plan_need_not_extend_the_original_approval_window():
+    # The original deadline is in the past when the auditor runs; admission
+    # timestamps and immutable approval seals remain the authority.
+    plan,job,quote,quote_row=admission_fixture()
+    audit.accepted_approval_deadline(plan,job,quote,quote_row)
+    assert plan['expires_at']==audit.datetime.fromisoformat(quote['video_planning']['expires_at'])
+
+
+@pytest.mark.parametrize('fault', ['late_admission','extended_deadline','quote_before_approval','changed_prompt'])
+def test_accepted_job_retention_cannot_reauthorize_late_or_changed_requests(fault):
+    plan,job,quote,quote_row=admission_fixture()
+    if fault=='late_admission':job['created_at']=plan['expires_at']
+    elif fault=='extended_deadline':plan['expires_at']=audit.datetime.fromisoformat('2026-12-17T06:00:00+00:00')
+    elif fault=='quote_before_approval':quote_row['created_at']=audit.datetime.fromisoformat('2026-12-17T04:30:00+00:00')
+    else:plan['payload']['approved_prompt']='An unapproved different prompt.'
+    with pytest.raises(ValueError,match='original_approval_deadline_or_seals_changed'):
+        audit.accepted_approval_deadline(plan,job,quote,quote_row)
