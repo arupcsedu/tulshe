@@ -1,0 +1,98 @@
+Actual-main reference composer verification
+==========================================
+
+These checks use the running application at `http://localhost:5173` and API at
+`http://localhost:8000`. Chromium disables GPU rendering. The coordinator must
+first deploy the source, refresh the model preparation inventory and confirm
+that native model preparation is restricted to physical A100s **0 and 4**.
+The runner never activates GPUs or restarts services directly.
+
+Each mutation case has a permanent original-intent journal and a separate
+process lock. There is at most one `video-run` and one `image-run` admission
+in this campaign, including failed or uncertain requests. They may overlap:
+start the image case only after the video plan is approved and its canonical
+video job is acknowledged, so model preparation cannot interrupt its planner.
+The browser accounts for the other case's canonical hold when inspecting the
+shared wallet. The independent audit must still inspect both ledger journals.
+No credits are granted and no paid operation is retried.
+
+Run from the deployed repository with its Python environment:
+
+```sh
+.venv/bin/python -m pytest -q tests/verification/composer_reference/test_verifiers.py
+
+.venv/bin/python tests/verification/composer_reference/normalization_preflight.py \
+  --broker-directory /raid/arup/tulshe/.data/conditioned-runtime/broker \
+  --decoder-runtime /raid/arup/tulshe/.data/decode-runtime.json \
+  --output /raid/arup/tulshe/.data/NEW-PRIVATE-NORMALIZATION-PREFLIGHT
+
+.venv/bin/python tests/verification/composer_reference/main_canary.py --smoke
+
+.venv/bin/python tests/verification/composer_reference/main_canary.py --video-controls
+```
+
+The CPU preflight exercises the real existing decoder broker and the API's
+normalization helper for all eight JPEG EXIF rotations/reflections. It checks
+orientation against an independent Pillow oracle, exact crop pixels, preserved
+aspect before the final small grid crop, full isolated decoding and unchanged
+original checksums. Only self-created geometric artwork enters the host oracle.
+There are no database or native model calls in that preflight.
+
+`--smoke` permits only fixture login and reads. `--video-controls` additionally
+uploads one synthetic oriented JPEG, permits one free normalization request,
+and checks that all twelve model/format combinations accept30seconds without a
+crop checkbox, manual compatibility-copy action, quote, plan or job. It does
+**not** demonstrate completed30second native generation.
+
+The following two opt-in checks generate real native outputs. Supply the exact
+current deployed image/checkpoint/adapter pins from the approved local runtime
+configuration, without copying credential values into arguments or artifacts:
+
+```sh
+.venv/bin/python tests/verification/composer_reference/main_canary.py --video-run \
+  --expected-release ltx25-formats-49b093a3-v2 \
+  --expected-image sha256:REPLACE_WITH_DEPLOYED_IMAGE_DIGEST \
+  --expected-checkpoint REPLACE_WITH_CHECKPOINT_DIGEST \
+  --expected-adapter REPLACE_WITH_ADAPTER_DIGEST
+
+.venv/bin/python tests/verification/composer_reference/main_canary.py --image-run \
+  --expected-release flux2-klein-e7b7dc27-d037-reference-v1 \
+  --expected-image sha256:REPLACE_WITH_DEPLOYED_IMAGE_DIGEST \
+  --expected-checkpoint REPLACE_WITH_CHECKPOINT_DIGEST \
+  --expected-adapter REPLACE_WITH_CONDITIONING_ADAPTER_DIGEST
+```
+
+The video case has a maximum **345credits**: up to120for one bounded creative
+planner/critic proposal and225for one480p16:9,30second LTX video with the
+automatically normalized reference. It permits one advertised free model
+preparation. It watches the original job for up to100minutes after admission,
+then verifies circular progress,720frames at24fps, browser playback of the
+full30seconds and exact downloaded bytes. This is a functional test, not a
+promise of face identity, perceptual quality or throughput.
+
+The image case has a maximum **150credits** and accepts only the published
+positive price within that bound. Starting with **Create image → Auto**, it
+uploads one arbitrary, non-grid, oriented JPEG. The application must normalize
+it to one PNG reference automatically, choose the native reference-edit model,
+prepare it automatically if advertised, and submit exactly one quote/job. The
+native result must bind the normalized source and retain the original upload.
+
+Across both paid cases the maximum is **495credits**, using existing balance.
+`--account bob` can select the existing Beta account if it already has enough
+balance; the default is Alice/Alpha. The verifier never funds an account.
+
+Raw receipts, authenticated media links, source fixtures and downloads remain
+under `.data/composer-reference-main-canary/` with private permissions. The
+runner prints only status and the retained state location. After an interrupted
+acknowledged job, resume **GET-only** observation (apart from login/chat-open):
+
+```sh
+.venv/bin/python tests/verification/composer_reference/main_canary.py \
+  --observe-only /raid/arup/tulshe/.data/composer-reference-main-canary/ORIGINAL-RUN
+```
+
+If admission acknowledgement is missing, inspect and recover the original
+idempotency receipt without submitting a replacement. Never delete intent
+journals or locks to make another paid attempt possible. Commit only sanitized
+audit summaries; private runtime files and media URLs are not reproducibility
+artifacts.

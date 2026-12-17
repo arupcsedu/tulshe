@@ -1,0 +1,153 @@
+"""Bounded actual-main web checks for automatic video framing and one-image editing.
+
+--smoke reads 30-second controls without uploading or submitting anything.
+--video-controls uploads one synthetic oriented JPEG and permits one free
+reference-copy request, but forbids planning, quotes, preparation and generation.
+--image-run uploads one synthetic JPEG, normalizes it automatically and permits
+one pinned image quote/job plus one advertised free model preparation.
+--video-run uploads that JPEG, plans and approves one30second LTX video.
+An uncertain paid admission must be recovered from its original receipt; never
+start another run. Raw authenticated receipts stay private under .data.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[3]
+PRIVATE = ROOT / '.data/composer-reference-main-canary'
+MODES = {'smoke', 'video-controls', 'video-run', 'image-run'}
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, indent=2) + '\n')
+    path.chmod(0o600)
+
+
+def prior_intent(private, mode):
+    return any(json.loads(path.read_text()).get('mode') == mode
+               and json.loads(path.read_text()).get('mutation_intent')
+               for path in private.glob('*/state.json'))
+
+
+def fixture(folder, mode):
+    """Original geometric artwork; no human likeness or outside source."""
+    from PIL import Image, ImageDraw
+    size = (2401, 3199)
+    image = Image.new('RGB', size, '#18384d')
+    draw = ImageDraw.Draw(image)
+    width, height = size
+    draw.rectangle((0, 0, width // 3, height // 4), fill='#dc4a28')
+    draw.rectangle((width * 2 // 3, height * 3 // 4, width - 1, height - 1), fill='#45dce0')
+    draw.ellipse((width // 4, height // 4, width * 3 // 4, height * 3 // 4), fill='#e9bc46')
+    path = folder / 'synthetic-oriented-geometric-reference.jpg'
+    exif = image.getexif()
+    exif[274] = 6
+    image.save(path, quality=94, exif=exif)
+    path.chmod(0o600)
+    return path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    for name in MODES:
+        mode.add_argument('--' + name, action='store_true')
+    mode.add_argument('--observe-only', type=Path)
+    parser.add_argument('--account', choices=('alice', 'bob'), help='Existing funded fixture account; separate accounts allow concurrent video/image checks.')
+    for pin in ('image', 'checkpoint', 'adapter', 'release'):
+        parser.add_argument('--expected-' + pin)
+    args = parser.parse_args()
+    os.umask(0o077)
+    PRIVATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    observing = args.observe_only is not None
+    if observing:
+        folder = args.observe_only.resolve()
+        if folder.parent != PRIVATE.resolve() or args.observe_only.is_symlink():
+            parser.error('Observe one exact retained campaign folder.')
+        state = json.loads((folder / 'state.json').read_text())
+        if state.get('mode') not in {'image-run', 'video-run'} or not state.get('job_id'):
+            parser.error('Observation requires an acknowledged original job; recover uncertain admission without resubmission.')
+        selected = state['mode']
+        if args.account is not None and args.account != state['account']:
+            parser.error('Observation must preserve the original account.')
+        for pin in ('image', 'checkpoint', 'adapter', 'release'):
+            value = getattr(args, 'expected_' + pin)
+            if value is not None and value != state['expected_' + pin]:
+                parser.error('Observation must preserve original model pins.')
+    else:
+        selected = next(name for name in MODES if getattr(args, name.replace('-', '_')))
+        if selected in {'image-run', 'video-run'}:
+            if not re.fullmatch(r'sha256:[a-f0-9]{64}', args.expected_image or ''):
+                parser.error('Supply the exact deployed --expected-image.')
+            if any(not re.fullmatch('[a-f0-9]{64}', value or '')
+                   for value in (args.expected_checkpoint, args.expected_adapter)):
+                parser.error('Supply exact checkpoint and conditioning adapter digests.')
+            release = ('flux2-klein-e7b7dc27-d037-reference-v1' if selected == 'image-run'
+                       else 'ltx25-formats-49b093a3-v2')
+            if args.expected_release != release:
+                parser.error('Supply the reviewed native release for this case.')
+        if selected != 'smoke' and prior_intent(PRIVATE, selected):
+            parser.error('This case already has an original mutation intent. Inspect it; never repeat uploads or generation automatically.')
+        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + secrets.token_hex(3)
+        folder = PRIVATE / stamp
+        folder.mkdir(mode=0o700)
+        state = {'schema_version': 'composer-reference-main-canary-v1', 'mode': selected,
+                 'account': args.account or 'alice',
+                 'stamp': stamp, 'max_image_credits': 150, 'max_video_credits': 225,
+                 'max_planning_credits': 120,
+                 'max_total_credits': 150 if selected == 'image-run' else 345 if selected == 'video-run' else 0,
+                 'generation_retries': 0, 'no_credit_grants': True,
+                 **{'expected_' + pin: getattr(args, 'expected_' + pin) for pin in ('image', 'checkpoint', 'adapter', 'release')}}
+        if selected != 'smoke':
+            state['input_fixture'] = str(fixture(folder, selected))
+        write(folder / 'state.json', state)
+    lock = PRIVATE / (selected + '-runner.lock')
+    try:
+        descriptor = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        parser.error('A runner is claimed. Inspect its process and retained intent before any recovery.')
+    os.write(descriptor, json.dumps({'pid': os.getpid(), 'folder': str(folder)}).encode())
+    os.close(descriptor)
+    try:
+        if not observing and selected != 'smoke' and prior_intent(PRIVATE, selected):
+            parser.error('An earlier intent exists; never race or repeat an original case.')
+        config = folder / 'playwright.mjs'
+        config.write_text('import {defineConfig} from ' + json.dumps(str(ROOT / 'apps/web/node_modules/@playwright/test/index.mjs'))
+                          + ';export default defineConfig(' + json.dumps({
+                              'testDir': str(Path(__file__).parent), 'testMatch': 'main_canary.spec.ts',
+                              'workers': 1, 'retries': 0, 'timeout': 6600000,
+                              'reporter': [['json', {'outputFile': str(folder / 'playwright-results.json')}]],
+                              'outputDir': str(folder / 'playwright-output'),
+                              'use': {'trace': 'off', 'screenshot': 'off', 'video': 'off',
+                                      'launchOptions': {'args': ['--disable-gpu']}},
+                              'projects': [{'name': 'chromium', 'use': {'browserName': 'chromium'}}],
+                          }) + ');\n')
+        env = {**os.environ, 'TULSHE_COMPOSER_REFERENCE_CANARY': '1',
+               'TULSHE_COMPOSER_REFERENCE_STATE': str(folder / 'state.json'),
+               'TULSHE_COMPOSER_REFERENCE_OBSERVE': '1' if observing else '0',
+               'PLAYWRIGHT_NO_COPY_PROMPT': '1'}
+        with (folder / 'runner.log').open('w') as log:
+            result = subprocess.run([str(ROOT / '.tools/node-v22.23.5-linux-x64/bin/node'),
+                                     str(ROOT / 'apps/web/node_modules/@playwright/test/cli.js'),
+                                     'test', '--config', str(config)], cwd=ROOT / 'apps/web',
+                                    env=env, stdout=log, stderr=subprocess.STDOUT, timeout=6660)
+        current = json.loads((folder / 'state.json').read_text())
+        print(json.dumps({'passed': result.returncode == 0, 'mode': selected,
+                          'state_path': str((folder / 'state.json').relative_to(ROOT)),
+                          'job_id': current.get('job_id'), 'browser_passed': current.get('browser_passed', False),
+                          'native_30_second_inference_exercised': selected == 'video-run' and current.get('browser_passed', False),
+                          'canonical_decode_and_ledger_audit_required': selected in {'image-run', 'video-run'}}))
+        raise SystemExit(result.returncode)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+if __name__ == '__main__':
+    main()
