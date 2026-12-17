@@ -45,6 +45,75 @@ def _evidence_expired(payload):
     try:return any(datetime.fromisoformat(source['expires_at'].replace('Z','+00:00'))<=now()for source in(payload.get('grounding')or{}).get('sources',[]))
     except (ValueError,KeyError,TypeError,OverflowError):return True
 
+def _admitted_content_retained(conn,row):
+    """Retain a historical approval with its exact admitted job, never renew it.
+
+    The original plan expiry remains the approval/quote deadline. Content may
+    outlive that deadline only under the already accepted video's retention and
+    current source/privacy access. Grounding expiry is checked by the caller
+    before this exception; it is never extended to the job's deadline.
+    """
+    p=row['payload']
+    if row['state']!='approved'or not row.get('quote_id')or p.get('content_removed'):
+        return False
+    from fastapi import HTTPException
+    from . import retention
+    from .chat_access import assert_job,assert_asset
+    from .chat_jobs import context_live
+    from services.workers.media.native.story_video_spec import settings
+    try:
+        _access(conn,row,row['user_id'])
+        records=conn.execute('SELECT j.*,q.payload AS accepted_quote,q.created_at AS quote_created_at,q.expires_at AS quote_expires_at '
+            'FROM jobs j JOIN quotes q ON q.id=j.quote_id '
+            'WHERE j.quote_id=%s AND j.workspace_id=%s AND j.project_id=%s AND j.user_id=%s '
+            'AND q.workspace_id=j.workspace_id AND q.project_id=j.project_id AND q.user_id=j.user_id LIMIT 2',
+            (row['quote_id'],row['workspace_id'],row['project_id'],row['user_id'])).fetchall()
+        if len(records)!=1:return False
+        job=records[0];quote=job['payload'];request=p['request'];proposal=p['proposal']
+        _fresh_grounding(p)
+        from .video_planning_protocol import verify_proposal
+        verify_proposal(proposal,p['grounding'],request['capability_id'])
+        expected={'id':row['id'],'approval_id':p['approval_id'],'original_prompt':request['prompt'],
+            'approved_prompt':p['approved_prompt'],'proposal_sha256':proposal['proposal_sha256'],
+            'grounding_sha256':proposal['grounding_sha256'],'approved_at':p['approved_at'],
+            'expires_at':row['expires_at'].isoformat(),'source_urls':[source['url']for source in proposal['sources']],
+            'quality_qualified':False}
+        if (quote!=job['accepted_quote']or quote.get('content_removed')or quote.get('id')!=row['quote_id']
+            or quote.get('workspace_id')!=row['workspace_id']or quote.get('project_id')!=row['project_id']
+            or quote.get('mode')!='video'or quote.get('capability_id')!=request['capability_id']
+            or quote.get('video_planning')!=expected or p.get('approved_by')!=row['user_id']
+            or quote['input'].get('prompt')!=p['approved_prompt']or retention.expired(job)
+            or not datetime.fromisoformat(p['approved_at'])<=job['quote_created_at']<=row['expires_at']
+            or job['created_at']>job['quote_expires_at']):return False
+        if (settings(request['capability_id'],quote['input']['prompt'],quote['parameters'])!=p['settings']
+            or any(quote['input'].get(key)!=request.get(key)for key in('reference_asset_id','master_asset_id'))
+            or quote['input'].get('master_offset_ms',0)!=request.get('master_offset_ms',0)):
+            return False
+        assert_job(conn,row['workspace_id'],row['user_id'],job)
+        if not context_live(conn,quote):return False
+        # A selected source's accepted expiry and live privacy/rights policy
+        # can only shorten retained derived content, never lengthen it.
+        for role in ('reference','master'):
+            ref=quote.get('conditioning_refs',{}).get(role)
+            if ref is None:continue
+            if datetime.fromisoformat(ref['expires_at'].replace('Z','+00:00'))<=now():return False
+            asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND project_id=%s AND status='ready' AND expires_at>clock_timestamp()",
+                (ref['asset_id'],row['workspace_id'],row['project_id'])).fetchone()
+            if not asset or asset['checksum']!=ref['sha256']:return False
+            assert_asset(conn,row['workspace_id'],row['user_id'],asset)
+            from .assets import assert_safe
+            assert_safe(conn,asset)
+        return True
+    except (HTTPException,KeyError,TypeError,ValueError,OverflowError):
+        return False
+
+
+def _content_expired(conn,row):
+    p=row['payload']
+    return bool(p.get('content_removed'))or _evidence_expired(p)or (
+        row['expires_at']<=now()and not _admitted_content_retained(conn,row))
+
+
 def _cancel_stages(conn,row):
     from . import jobs
     for stage in conn.execute('SELECT job_id FROM video_prompt_plan_stages WHERE plan_id=%s',(row['id'],)).fetchall():
@@ -54,7 +123,7 @@ def _cancel_stages(conn,row):
             if job['state']=='queued':jobs.terminal(conn,row['workspace_id'],job['id'],'cancelled')
 
 def public(conn,row):
-    p=row['payload'];expired=row['expires_at']<=now()or _evidence_expired(p)
+    p=row['payload'];expired=_content_expired(conn,row)
     state='expired'if expired else row['state']
     if expired:
         # Access expires at the read boundary even if the coordinator is down.
@@ -412,14 +481,19 @@ def _advance(ident):
 
 def erase_expired(conn):
     # Discover without a plan lock, then take workspace -> plan -> job locks.
-    candidates=conn.execute("SELECT id,workspace_id FROM video_prompt_plans WHERE COALESCE(payload->>'content_removed','false')<>'true' ORDER BY expires_at LIMIT 10").fetchall()
+    candidates=conn.execute("SELECT id,workspace_id FROM video_prompt_plans WHERE COALESCE(payload->>'content_removed','false')<>'true' ORDER BY updated_at,id LIMIT 10").fetchall()
     erased=0
     for candidate in candidates:
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(candidate['workspace_id'],))
         row=conn.execute("SELECT * FROM video_prompt_plans WHERE id=%s AND COALESCE(payload->>'content_removed','false')<>'true' FOR UPDATE SKIP LOCKED",(candidate['id'],)).fetchone()
         if not row:continue
         p=row['payload']
-        if row['expires_at']>now()and not _evidence_expired(p):continue
+        if not _content_expired(conn,row):
+            # Rotate retained approvals as well as live drafts through this
+            # bounded scan. Old retained approvals must not starve erasure of
+            # other expired drafts or evidence. No approval deadline changes.
+            conn.execute('UPDATE video_prompt_plans SET updated_at=clock_timestamp() WHERE id=%s',(row['id'],))
+            continue
         _cancel_stages(conn,row)
         request=p['request']
         safe={'request':{'prompt':'[Expired video draft]','capability_id':request['capability_id']},'settings':p['settings'],
