@@ -83,7 +83,7 @@ def test_exact_source_selection_and_reviewed_visual_proposal_are_distinct():
     assert result['sources'][0]['license'] == 'US Government' and result['sources'][0]['source_kind'] == 'primary'
     assert result['verified_facts'][0]['quote_sha256'] == hashlib.sha256(QUOTE.encode()).hexdigest()
     assert result['quality_qualified'] is False and result['requires_user_approval'] is True
-    assert result['compiled_prompt'].startswith('Scene 1: American infantry fights')
+    assert '\n\nScene 1: American infantry fights' in result['compiled_prompt']
     assert QUOTE not in result['compiled_prompt']
     assert 'No modern vehicles' in result['compiled_prompt']
     assert p.verify_proposal(result, packet, 'video-wan22') == result
@@ -560,8 +560,7 @@ def test_long_creative_brief_exposes_profile_specific_remaining_scene_budget(cap
     prefix, encoded = p.planner_prompt(original, ctx, empty_grounding(), 30, capability).split('UNTRUSTED_DATA=', 1)
     data = json.loads(encoded);budget = data['compiled_prompt_budget']
     constraints = data['resolved_context']['user_constraints']
-    expected_formatting = (6 * len('Scene 1: ') + 5 + 1 if capability == 'video-wan22'
-                           else 5 * len(' The view cuts to ') + 2)
+    expected_formatting = len('Global requirements:\n') + 2 + (6 * len('Scene 1: ') + 5 if capability == 'video-wan22' else 5)
     assert budget == {'maximum_characters': 2000, 'literal_constraint_characters': len('\n'.join(constraints)),
                       'formatting_characters': expected_formatting, 'reserve_characters': 32}
     assert data['max_total_scene_description_characters'] == 2000 - budget['literal_constraint_characters'] - expected_formatting - 32
@@ -650,10 +649,10 @@ def test_compiler_keeps_full_exclusion_when_scene_contains_only_near_match_or_tr
     raw = plan(factual=False);raw['scenes'][0]['description'] = 'An unnamed robot runs. '+near_match
     packet = empty_grounding()
     result = proposal(capability=capability, original=original, ctx=ctx, packet=packet, raw=raw)
-    assert result['compiled_prompt'].endswith('No still shots')
+    assert result['compiled_prompt'].startswith('Global requirements:\nNo still shots\n\n')
     assert near_match in result['compiled_prompt']
     with pytest.raises(p.ProtocolError):
-        p.validate_edited_prompt(result['compiled_prompt'].rsplit('No still shots', 1)[0], result, packet)
+        p.validate_edited_prompt(result['compiled_prompt'].replace('No still shots', ''), result, packet)
 
 
 @pytest.mark.parametrize('capability', p.CAPABILITIES)
@@ -665,9 +664,11 @@ def test_compiler_does_not_deduplicate_a_constraint_broken_by_scene_join_format(
     raw['scenes'][0]['description'] = 'A robot runs.'
     raw['scenes'][1]['description'] = 'A robot jumps. No still shots.'
     result = proposal(10, capability, original, ctx, empty_grounding(), raw)
-    # Flattening descriptions would contain span, but neither renderer's
-    # actual scene formatting does. Its complete literal must still be added.
-    assert result['compiled_prompt'].endswith(span)
+    # WAN scene labels interrupt the literal span; LTX neutral joins retain it.
+    # Either way the complete requirement survives exactly, without duplicate
+    # action instructions after the timeline.
+    assert span in result['compiled_prompt']
+    assert result['compiled_prompt'].count(span) == 1
     assert 'No still shots' in result['compiled_prompt']
 
 
@@ -1025,8 +1026,8 @@ def test_model_scene_timing_cannot_override_the_selected_duration():
 def test_model_specific_compilation_and_exact_2000_character_limit():
     wan = proposal(duration=6)
     ltx = proposal(duration=6, capability='video-ltx25')
-    assert wan['compiled_prompt'].startswith('Scene 1:') and '\nScene 2:' in wan['compiled_prompt']
-    assert 'Scene 1:' not in ltx['compiled_prompt'] and 'The view cuts to ' in ltx['compiled_prompt']
+    assert '\n\nScene 1:' in wan['compiled_prompt'] and '\nScene 2:' in wan['compiled_prompt']
+    assert 'Scene 1:' not in ltx['compiled_prompt'] and 'The view cuts to ' not in ltx['compiled_prompt']
     raw = plan(30)
     for scene in raw['scenes']:
         scene['description'] = 'A' * 650
@@ -1217,7 +1218,8 @@ def test_critic_reviews_effective_render_constraints_as_proposals_without_specul
     data = json.loads(data)
     assert data['review_contract'] == {'requires_user_approval': True,
         'corrections_status': 'proposed_pending_user_approval',
-        'effective_render_constraints': p.render_constraints(result), 'required_checked_fact_ids': ['fact_1'], 'review_scope': 'current_exact_render_prompt'}
+        'effective_render_constraints': p.render_constraints(result), 'required_checked_fact_ids': ['fact_1'], 'review_scope': 'current_exact_render_prompt',
+        'timeline_policy': {'mode': 'scene_sequence', 'segments': 'ordered scene descriptions; cuts only when explicitly described', 'invented_cuts_allowed': False}}
     assert data['original_request'] == original and data['proposed_brief']['corrections'] == raw['corrections']
     assert '1945' not in ' '.join(data['review_contract']['effective_render_constraints'])
     assert data['render_prompt_to_review'] == (exact if edited else result['compiled_prompt'])
@@ -1254,3 +1256,109 @@ def test_actual_grounding_validator_integrates_with_protocol_using_transport_fix
     tampered['evidence_sha256'] = p.digest({k: v for k, v in tampered.items() if k != 'evidence_sha256'})
     with pytest.raises(p.ProtocolError):
         proposal(packet=tampered, raw=raw)
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_thirty_second_continuous_shot_preserves_six_time_windows_without_invented_cuts(capability):
+    original = ('Animate this original golden geometric sculpture turning slowly on its pedestal in a blue studio. '
+                'Keep the red and cyan corner accents. A locked camera shows one continuous30second shot with soft morning light. '
+                'There are no people or text.')
+    ctx = dict(context('creative'), user_constraints=[original])
+    raw = plan(30, factual=False)
+    for index, scene in enumerate(raw['scenes']):
+        scene['description'] = f'The same sculpture continues its slow rotation under the same locked camera, phase {index+1}.'
+    packet = empty_grounding()
+    result = proposal(30, capability, original, ctx, packet, raw)
+    prompt = result['compiled_prompt']
+    assert 'The view cuts to' not in prompt
+    assert 'One continuous shot.' in prompt
+    assert prompt.count(original) == 1 and prompt.startswith('Global requirements:\n'+original)
+    assert not prompt.endswith(original)
+    for index in range(6):
+        assert f'{index*5}–{(index+1)*5}s' in prompt
+        assert raw['scenes'][index]['description'] in prompt
+    assert len(prompt) <= 2000
+    assert p.verify_proposal(result, packet, capability) == result
+    assert p.validate_edited_prompt(prompt, result, packet) == prompt
+    planner = json.loads(p.planner_prompt(original, ctx, packet, 30, capability).split('UNTRUSTED_DATA=', 1)[1])
+    critic_text, critic = p.critic_prompt(original, result, packet).split('UNTRUSTED_DATA=', 1)
+    critic = json.loads(critic)
+    assert planner['timeline_policy']['mode'] == critic['review_contract']['timeline_policy']['mode'] == 'continuous_shot'
+    assert planner['timeline_policy']['invented_cuts_allowed'] is False
+    assert 'not automatically separate shots' in critic_text and 'actual contradictions' in critic_text
+    if capability == 'video-wan22':
+        from services.workers.media.native.story_video_spec import scene_plan
+        native = scene_plan(prompt, {'duration_seconds': 30, 'seed': 42})
+        assert native['source_scenes'] == 6
+        assert all('same continuous shot' in shot['prompt'] for shot in native['shots'])
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_scene_sequence_preserves_explicit_scene_cuts_without_inventing_additional_edits(capability):
+    original = 'A fictional robot runs, then the view cuts to the robot jumping. No modern vehicles.'
+    ctx = dict(context('creative'), user_constraints=['No modern vehicles'])
+    raw = plan(10, factual=False)
+    raw['scenes'][0]['description'] = 'A fictional robot runs.'
+    raw['scenes'][1]['description'] = 'The view cuts to the robot jumping.'
+    result = proposal(10, capability, original, ctx, empty_grounding(), raw)
+    assert result['compiled_prompt'].count('The view cuts to') == 1
+    assert 'One continuous shot.' not in result['compiled_prompt']
+    assert 'No modern vehicles' in result['compiled_prompt']
+
+
+@pytest.mark.parametrize('original,continuous', [
+    ('One continuous30second shot of a cube rotating.', True),
+    ('A single 30-second take of a cube rotating.', True),
+    ('An unbroken shot of a cube rotating.', True),
+    ('A locked camera shows the sculpture; no cuts.', True),
+    ('A locked camera films a cube, then a cut reveals a sphere.', False),
+    ('Do not use a single shot; make a montage of fictional objects.', False),
+])
+def test_continuity_policy_follows_literal_user_intent(original, continuous):
+    assert p._continuous_shot(original) is continuous
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_continuous_factual_timeline_keeps_visible_correction_and_exact_exclusions(capability):
+    original = 'Create one continuous shot of D-Day fighting at Omaha Beach in 1945. No modern vehicles.'
+    ctx = context();ctx['user_constraints'] = [original]
+    raw = plan(30)
+    raw['corrections'] = [{'original_text': '1945', 'replacement_fact_id': 'fact_1', 'explanation': 'The source gives1944.'}]
+    packet = grounding();result = proposal(30, capability, original, ctx, packet, raw)
+    prompt = result['compiled_prompt']
+    assert '1944' in prompt and '1945' not in prompt and 'No modern vehicles' in prompt
+    assert 'The view cuts to' not in prompt and result['corrections'] == raw['corrections']
+    assert p.verify_proposal(result, packet, capability) == result
+    with pytest.raises(p.ProtocolError):
+        p.validate_edited_prompt(prompt.replace('No modern vehicles', ''), result, packet)
+
+
+@pytest.mark.parametrize('capability', p.CAPABILITIES)
+def test_legacy_sealed_proposals_rebuild_exactly_but_arbitrary_rehashed_renders_are_rejected(capability):
+    packet = grounding();result = proposal(10, capability, packet=packet)
+    legacy = deepcopy(result)
+    legacy['compiled_prompt'] = p._legacy_compile_prompt(legacy, capability)
+    legacy['proposal_sha256'] = p.digest({key: value for key, value in legacy.items() if key != 'proposal_sha256'})
+    assert p.verify_proposal(legacy, packet, capability) == legacy
+    changed = deepcopy(legacy);changed['compiled_prompt'] += ' An unrelated invented scene.'
+    changed['proposal_sha256'] = p.digest({key: value for key, value in changed.items() if key != 'proposal_sha256'})
+    with pytest.raises(p.ProtocolError):
+        p.verify_proposal(changed, packet, capability)
+
+
+def test_legacy_proposal_at_old_render_limit_survives_new_global_header_overhead():
+    original = 'A fictional robot moves. Keep blue.'
+    ctx = dict(context('creative'), user_constraints=['Keep blue.'])
+    packet = empty_grounding();raw = plan(15, factual=False)
+    for scene in raw['scenes']:
+        scene['description'] = 'A'*600
+    legacy = proposal(15, 'video-wan22', original, ctx, packet, raw)
+    for scene in legacy['scenes']:
+        scene['description'] = 'A'*650
+    def old_render():
+        return '\n'.join('Scene '+str(row['index']+1)+': '+row['description'] for row in legacy['scenes'])+'\nKeep blue.'
+    legacy['scenes'][-1]['description'] += 'A'*(2000-len(old_render()))
+    legacy['compiled_prompt'] = old_render()
+    legacy['proposal_sha256'] = p.digest({key: value for key, value in legacy.items() if key != 'proposal_sha256'})
+    assert len(legacy['compiled_prompt']) == 2000
+    assert p.verify_proposal(legacy, packet, 'video-wan22') == legacy

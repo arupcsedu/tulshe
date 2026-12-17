@@ -546,6 +546,56 @@ def context_prompt(original, duration, capability, *, selected_sources=None, out
     return _base_prompt('context resolver', data, CONTEXT_SCHEMA)
 
 
+def _continuous_shot(original):
+    """Recognize literal continuity requests without inventing camera edits.
+
+    A locked camera alone does not imply a single take: it may still appear in
+    an explicitly requested montage. Ambiguous/conflicting prose remains for
+    the scene planner and critic to resolve against the authoritative request.
+    """
+    if re.search(r'\b(?:no|without)\s+(?:camera\s+|scene\s+)?cuts?\b|একটানা', original, re.I):
+        return True
+    pattern = re.compile(r'\b(?:(?:one|single)\s+(?:(?:continuous|unbroken|uninterrupted)\s*)?|(?:continuous|unbroken|uninterrupted)\s*)'
+                         r'(?:\d+\s*[- ]?seconds?\s+)?(?:shot|take)\b', re.I)
+    for match in pattern.finditer(original):
+        before = original[:match.start()]
+        if not re.search(r'(?:do\s+not|don.t|not|never|avoid|exclude|without)\s+(?:(?:use|show|make|a|an)\s+){0,4}$', before, re.I):
+            return True
+    return False
+
+
+def _timeline_policy(original):
+    continuous = _continuous_shot(original)
+    return {'mode': 'continuous_shot' if continuous else 'scene_sequence',
+            'segments': 'consecutive time windows of the same uninterrupted shot' if continuous else
+                        'ordered scene descriptions; cuts only when explicitly described',
+            'invented_cuts_allowed': False}
+
+
+def _render_prompt(scenes, constraints, anchors, capability, continuous):
+    if continuous:
+        elapsed = 0
+        windows = []
+        for row in scenes:
+            end = elapsed + row['duration_seconds']
+            interval = str(elapsed)+'–'+str(end)+'s'
+            prefix = ('Scene '+str(row['index'] + 1)+': '+interval+' of the same continuous shot: '
+                      if capability == 'video-wan22' else interval+': ')
+            windows.append(prefix+row['description'])
+            elapsed = end
+        timeline = '\n'.join(windows)
+    elif capability == 'video-wan22':
+        timeline = '\n'.join('Scene '+str(row['index'] + 1)+': '+row['description'] for row in scenes)
+    else:
+        timeline = ' '.join(row['description'] for row in scenes)
+    # Literal requirements are global guidance, not a second scene sequence or
+    # a replay of the source request appended after the planned action.
+    retained = [text for text in constraints if text not in timeline]
+    global_requirements = 'Global requirements:\n'+'\n'.join(retained) if retained else ''
+    continuity = ('One continuous shot. All timeline segments continue the same view without cuts.' if continuous else '')
+    return '\n\n'.join(value for value in [' '.join(anchors), global_requirements, continuity, timeline] if value)
+
+
 def planner_prompt(original, context, grounding, duration, capability, critique=None, *, selected_sources=None, output_format=None,
                    previous_scene_descriptions=None, previous_unresolved_questions=None):
     _request(original, duration, capability)
@@ -557,6 +607,7 @@ def planner_prompt(original, context, grounding, duration, capability, critique=
     data = {'original_request': original, 'resolved_context': context,
             'captured_evidence': _model_evidence(grounding, sources, facts), 'duration_seconds': duration,
             'capability_id': capability, 'required_scene_durations': scene_durations(duration),
+            'timeline_policy': _timeline_policy(original),
             'previous_critic': _map_critic_references(critique, fact_aliases),
             'instructions': 'Select existing fact IDs; never emit new factual text as verified. '
             'Use only the provided short fact labels such as fact_1 exactly in every fact reference; source_1 labels identify attribution sources, not facts. '
@@ -572,6 +623,9 @@ def planner_prompt(original, context, grounding, duration, capability, critique=
             'Keep genuine missing required reference, permission or factual-evidence concerns as concrete questions. '
             'Choose concise source facts and descriptions: their compiled prompt including constraints must fit 2000 characters. '
             'The scene count, 0-based indexes and durations must exactly match required_scene_durations. '
+            'These bounded segments are time windows, not automatic camera cuts. Respect timeline_policy and the original camera/continuity requirements. '
+            'For a continuous shot, describe the same subject and setting progressing within one uninterrupted view; never restart the action or introduce a new shot between windows. '
+            'Add a cut or scene transition only when the request or an explicit reviewed scene description calls for it. '
             'Do not turn fighting or other requested movement into stillness. '
             'For explicit alternate history, preserve the requested fictional departure and do not relabel it as historical fact. '
             + ('The selected WAN profile is silent; propose visual camera and style choices only, without sound design.'
@@ -583,12 +637,10 @@ def planner_prompt(original, context, grounding, duration, capability, critique=
         # these are planning hints, never a relaxation of compile_prompt().
         count = len(scene_durations(duration))
         constraint_characters = len('\n'.join(context['user_constraints']))
-        if capability == 'video-wan22':
-            formatting = sum(len('Scene '+str(index + 1)+': ') for index in range(count)) + count - 1
-            formatting += 1 if constraint_characters else 0
-        else:
-            formatting = (count - 1) * len(' The view cuts to ')
-            formatting += 2 if constraint_characters else 0
+        scaffold = [{'index': index, 'duration_seconds': seconds, 'description': ''}
+                    for index, seconds in enumerate(scene_durations(duration))]
+        formatting = len(_render_prompt(scaffold, context['user_constraints'], [], capability,
+                                        _continuous_shot(original))) - constraint_characters
         reserve = 32
         available = max(0, MAX_COMPILED_CHARACTERS - constraint_characters - formatting - reserve)
         maximum = min(count * 700, available)
@@ -701,7 +753,7 @@ def _plan_fields(value, original, context, facts, duration):
               'VIDEO_PLAN_DATE_CONFLICT', 'Show the requested year and sourced correction explicitly before approval.')
 
 
-def compile_prompt(proposal, capability):
+def _legacy_compile_prompt(proposal, capability):
     _need(capability in CAPABILITIES, 'VIDEO_PLAN_INPUT')
     # Source passages remain evidence data shown with citations. Copying raw
     # source text into the renderer could turn an injected page instruction
@@ -726,7 +778,19 @@ def compile_prompt(proposal, capability):
     return prompt
 
 
-def parse_plan(output, original, context, grounding, duration, capability):
+def compile_prompt(proposal, capability):
+    _need(capability in CAPABILITIES, 'VIDEO_PLAN_INPUT')
+    constraints = render_constraints(proposal)
+    existing_years = _positive_years(' '.join(row['description'] for row in proposal['scenes']))
+    anchors = ['Historical setting year: '+year+'.' for year in _corrected_years(proposal) if year not in existing_years]
+    prompt = _render_prompt(proposal['scenes'], constraints, anchors, capability,
+                            _continuous_shot(proposal['original_prompt']))
+    _need(_text(prompt, MAX_COMPILED_CHARACTERS), 'VIDEO_PLAN_PROMPT_LIMIT',
+          'The proposed video prompt exceeds the selected 2000-character limit; shorten it before approval.')
+    return prompt
+
+
+def _parse_plan(output, original, context, grounding, duration, capability, compiler):
     _request(original, duration, capability)
     context = parse_context(context, original)
     sources, facts = _evidence(grounding)
@@ -744,9 +808,13 @@ def parse_plan(output, original, context, grounding, duration, capability):
         'scenes': value['scenes'], 'grounding_sha256': digest(grounding),
         'requires_user_approval': True, 'quality_qualified': False,
         'unresolved_questions': value['unresolved_questions']}
-    result['compiled_prompt'] = compile_prompt(result, capability)
+    result['compiled_prompt'] = compiler(result, capability)
     result['proposal_sha256'] = digest(result)
     return result
+
+
+def parse_plan(output, original, context, grounding, duration, capability):
+    return _parse_plan(output, original, context, grounding, duration, capability, compile_prompt)
 
 
 def verify_proposal(proposal, grounding, capability):
@@ -757,9 +825,22 @@ def verify_proposal(proposal, grounding, capability):
           'The proposed scene brief changed after planning.')
     raw = {'selected_fact_ids': [row['id'] for row in proposal['verified_facts']],
            **{key: deepcopy(proposal[key]) for key in ('creative_choices', 'scenes', 'corrections', 'unresolved_questions')}}
-    rebuilt = parse_plan(raw, proposal['original_prompt'], proposal['context'], grounding,
-                         sum(row['duration_seconds'] for row in proposal['scenes']), capability)
-    _need(rebuilt == proposal, 'VIDEO_PLAN_CHANGED', 'The proposed scene brief no longer matches its source evidence.')
+    arguments = (raw, proposal['original_prompt'], proposal['context'], grounding,
+                 sum(row['duration_seconds'] for row in proposal['scenes']), capability)
+    try:
+        rebuilt = parse_plan(*arguments)
+    except ProtocolError as error:
+        if error.code != 'VIDEO_PLAN_PROMPT_LIMIT':
+            raise
+        rebuilt = None
+    if rebuilt != proposal:
+        # Already sealed proposals retain their exact historical render and
+        # digest, including a legacy prompt exactly at its old size boundary.
+        # Full source/scene validation still runs; only the known compiler is
+        # different. Arbitrary edited renders cannot enter this path.
+        legacy = _parse_plan(*arguments, _legacy_compile_prompt)
+        _need(legacy == proposal, 'VIDEO_PLAN_CHANGED', 'The proposed scene brief no longer matches its source evidence.')
+        return legacy
     return deepcopy(rebuilt)
 
 
@@ -781,12 +862,17 @@ def critic_prompt(original, proposal, grounding, edited_prompt=None, *, selected
                 'corrections_status': 'proposed_pending_user_approval',
                 'effective_render_constraints': render_constraints(proposal),
                 'required_checked_fact_ids': list(semantic_proposal['selected_fact_ids']),
-                'review_scope': 'current_exact_render_prompt'},
+                'review_scope': 'current_exact_render_prompt',
+                'timeline_policy': _timeline_policy(original)},
             'render_prompt_to_review': edited_prompt if edited_prompt is not None else proposal['compiled_prompt'],
             'user_edited_render_prompt': edited_prompt is not None,
             'instructions': 'Review the EXACT render_prompt_to_review, not merely the prior scene descriptions. '
             'Use only the provided short fact labels such as fact_1 exactly in checked_fact_ids; never retype opaque provenance hashes. '
             'Check source support, date conflicts, anachronisms, original subjects/actions/exclusions, feasible motion and scene continuity. '
+            'Timeline segments are bounded chronological time windows, not automatically separate shots. '
+            'For an explicit continuous take, all segments must continue one uninterrupted view; a new camera cut is a concrete defect. '
+            'A Global requirements block states shared constraints applying throughout the following timeline, not a second sequence or action restart. '
+            'Do not reject that label or a repeated literal constraint alone; still reject actual contradictions, missing requirements or incoherent action. '
             'Compare entity names exactly as written in the selected quotations, including nested units, departments and parent organizations. '
             'Do not assert that an entity name is absent when the quotation explicitly contains it. An explicitly quoted nested organization label supports that named relationship; '
             'do not infer additional membership, dates or actions beyond the quotation. '
