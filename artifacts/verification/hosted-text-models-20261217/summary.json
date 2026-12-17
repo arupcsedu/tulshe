@@ -1,0 +1,59 @@
+{
+  "api_credits_or_subscriptions_purchased": false,
+  "counts_note": "The 223 CPU tests already include the 63 Gemini and 12 completion-receipt tests. The 13 context tests are separate. Browser counts have tool-session evidence; see frontend.json for retained-report limits.",
+  "credit_grants": 0,
+  "deployment": "default-disabled hosted execution; setup UI deployed",
+  "native_generation_calls": 0,
+  "native_gpu_cells_preserved": 25,
+  "not_claimed": [
+    "A successful real hosted connection",
+    "Supplier invoice qualification",
+    "Hosted image/audio/video/research support",
+    "New GPU inference qualification"
+  ],
+  "passed": true,
+  "physical_gpu_allowlist": [
+    0,
+    4
+  ],
+  "private_material_excluded": [
+    "API keys",
+    "session credentials",
+    "signed URLs",
+    "raw request or response bodies",
+    "private configuration paths",
+    "full wallet history",
+    "owned database DSNs"
+  ],
+  "provider_choices": [
+    "OpenAI",
+    "Claude (Anthropic)",
+    "Gemini (Google)"
+  ],
+  "real_hosted_generation_calls": 0,
+  "remaining_dependencies": [
+    "Approved private developer API credential profiles",
+    "Actual account/model access and sufficient API quota or credits",
+    "Reviewed destination/retention terms, prices and account spending limits",
+    "One bounded completed real prompt per provider with authoritative usage"
+  ],
+  "schema_version": "hosted-text-verification-v1",
+  "scope": "Explicit text chat and eligible bounded same-chat context only; no hosted media/research activation.",
+  "source_commit": "04c06d401c9986f38a7d0c59d10801c6c7ca9534",
+  "tests": {
+    "backend_gateway_cli_cpu": 223,
+    "chat_browser": 61,
+    "context_cpu": 13,
+    "contracts": {
+      "fixtures": 14,
+      "schemas": 160,
+      "snapshots": 157
+    },
+    "deployed_ui_setup_choices": 3,
+    "deployment_checks": 63,
+    "global_invariants": 14,
+    "hosted_browser": 10,
+    "owned_postgres": 38,
+    "web_units": 1184
+  }
+}

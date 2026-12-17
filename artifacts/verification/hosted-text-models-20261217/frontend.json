@@ -1,0 +1,43 @@
+{
+  "browser": [
+    {
+      "evidence_note": "Case counts are recorded in successful tool-session output. The retained last-run file attests no failures; it is not a detailed case-count or source manifest.",
+      "last_run_sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+      "last_run_status": "passed",
+      "reported_passed_cases": 10,
+      "suite": "hosted_models"
+    },
+    {
+      "evidence_note": "Case counts are recorded in successful tool-session output. The retained last-run file attests no failures; it is not a detailed case-count or source manifest.",
+      "last_run_sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903",
+      "last_run_status": "passed",
+      "reported_passed_cases": 61,
+      "suite": "chat_regressions"
+    }
+  ],
+  "finished_at": "2026-12-17T19:47:24.261451+00:00",
+  "passed": true,
+  "source_commit": "04c06d401c9986f38a7d0c59d10801c6c7ca9534",
+  "started_at": "2026-12-17T19:47:20.930879+00:00",
+  "typescript_and_build": [
+    {
+      "name": "units",
+      "passed": true
+    },
+    {
+      "name": "typescript",
+      "passed": true
+    },
+    {
+      "name": "build",
+      "passed": true
+    }
+  ],
+  "unit_tests": {
+    "failed": 0,
+    "passed": 1184,
+    "pending": 0,
+    "report_sha256": "f8d7fd314154596811643a5d82546ab270d755727359d79887f155793c8f49ec",
+    "total": 1184
+  }
+}

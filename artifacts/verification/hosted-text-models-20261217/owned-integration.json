@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "gpu_calls": 0,
+  "hosted_api_calls": 0,
+  "main_database_touched": false,
+  "owned_resources_removed": true,
+  "passed": true,
+  "prior_failed_runs_retained_privately": true,
+  "pytest_log_sha256": "ee6886934a46d883adb6477f10d7d2ebeafd616804394ee6ff05927b85e31abe",
+  "pytest_summary": "38 passed, 1 warning in 55.57s",
+  "source_commit": "04c06d401c9986f38a7d0c59d10801c6c7ca9534",
+  "suites": {
+    "chat_jobs": 16,
+    "existing_provider": 10,
+    "hosted_text": 12
+  },
+  "suppliers": "MockTransport only; offline pinned CPU decoder for existing media regressions",
+  "synthetic_http_only": true,
+  "tests": 38
+}

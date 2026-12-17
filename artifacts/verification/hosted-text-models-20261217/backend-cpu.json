@@ -1,0 +1,32 @@
+{
+  "failures": 0,
+  "finished_at": "2026-12-17T19:45:16.737841+00:00",
+  "gpu_calls": 0,
+  "hosted_supplier_calls": 0,
+  "main_database_calls": 0,
+  "passed": true,
+  "report_sha256": "84adc53ba98ee291b1ea8802fbd6872218fd24b706e1438afdbe49ff5c91cac7",
+  "schema_version": "hosted-text-backend-cpu-v1",
+  "source_sha256": {
+    "services/api/capacity.py": "bb491bef8fa490f6e81d0773ab870797e46011e54eb21751444405bff154ee55",
+    "services/api/catalog.py": "d1c74b7e405cd4230d5e082680cfea90c17f5cabc7fe31cabfd8589dc29c5bb4",
+    "services/api/external_text.py": "b5962ea18eb4006c166baab4f1ea69b46f4dcf63436152bf2690a0eb899a95e2",
+    "services/api/jobs.py": "16183873489657cb8c5003937fe76168492eed4a4d195fa71a1a531df3cbd419",
+    "services/api/migrations/049_external_text_capacity.sql": "2d836ec3571ca0729f22e2b9912b6df1b1d2ca4195e3a58fd41fda85f48546e8",
+    "services/api/runtime_cleanup.py": "3e45846a86d8c0680d4b48d132e71a9e7d260f862341ee2fb46c38d9808532e9",
+    "services/api/worker.py": "e744ff2e19263854fd62914affa1b7b4f9901db2a0a01377cb3a96c0c272ddf8",
+    "services/provider_gateway/gemini_text.py": "efc1c5f56a44eb164e3d3602615c56304a03ca2ec5b39c1cd13986ea149d04ba",
+    "services/provider_gateway/text_models.py": "51b642d906557296dd780616c9e64bf93c194651022a5c09c4d1e0726d4fd28a"
+  },
+  "started_at": "2026-12-17T19:45:09.959691+00:00",
+  "suites": [
+    "services/api/test_external_text.py",
+    "services/provider_gateway/test_text_models.py",
+    "services/provider_gateway/test_text_mcp.py",
+    "services/provider_gateway/test_gemini_text.py",
+    "services/provider_gateway/test_text_completion_receipts.py",
+    "tools/test_mcp_text.py"
+  ],
+  "supplier_http": "MockTransport only; local MCP transport tests use owned fixture services",
+  "tests": 223
+}

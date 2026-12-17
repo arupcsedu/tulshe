@@ -1,0 +1,22 @@
+{
+  "blocked_mutations": 0,
+  "chat_creation_calls": 0,
+  "credit_grants": 0,
+  "draft_and_model_preserved": true,
+  "finished_at": "2026-12-17T19:45:09.039Z",
+  "fixture_logins": 1,
+  "hosted_choices_text_only": true,
+  "hosted_generation_calls": 0,
+  "model_preparation_calls": 0,
+  "native_generation_calls": 0,
+  "passed": true,
+  "provider_setup_choices": [
+    "openai",
+    "anthropic",
+    "google"
+  ],
+  "quote_calls": 0,
+  "schema_version": "hosted-text-deployed-ui-v1",
+  "source_commit": "04c06d401c9986f38a7d0c59d10801c6c7ca9534",
+  "started_at": "2026-12-17T19:45:01.848Z"
+}
