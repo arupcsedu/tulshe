@@ -149,3 +149,41 @@ original-intent restriction remains in force. The maximum revised budget is
 within the existing495credit campaign cap. A terminal plan failure is captured
 immediately and ends the case without approval, native admission or another
 revision.
+
+Reproduce CPU and owned-database checks
+--------------------------------------
+
+Run parser/routing and verifier checks without invoking a model:
+
+```sh
+.venv/bin/python -m pytest -q services/api/test_video_planning_protocol.py \
+  services/api/test_image_routing.py services/api/test_model_preparation_media.py \
+  tests/verification/composer_reference
+```
+
+Database suites require an explicitly owned disposable PostgreSQL instance.
+Do not point these tests at the application database. The existing custody
+helper pins the image, publishes only on a fresh loopback port and removes
+only its own nonce-labelled container, volume and network:
+
+```python
+import os, secrets, subprocess, sys
+from pathlib import Path
+from tests.verification.owned_postgres import owned_postgres
+
+folder = Path('.data').resolve() / ('reference-cpu-' + secrets.token_hex(6))
+with owned_postgres(folder) as (dsn, receipt):
+    env = {**os.environ, 'DATABASE_URL': dsn, 'TULSHE_PROFILE': 'cpu-dev',
+           'TULSHE_MODEL_PREPARATION_ENABLED': '0',
+           'TULSHE_MODEL_PREPARATION_OWNED_TEST': '1',
+           'TULSHE_VERIFY_PG_CUSTODY_FILE': str(folder / 'custody.json'),
+           'CUDA_VISIBLE_DEVICES': '', 'NVIDIA_VISIBLE_DEVICES': 'void'}
+    modules = ['test_reference_copy_owned', 'test_image_reference_copy_owned',
+               'test_image_edit', 'test_image_edit_publication', 'test_conditioning',
+               'test_model_preparation_owned', 'test_video_planning_owned',
+               'test_video_planning_budget_repair_owned',
+               'test_video_planning_dependencies_owned']
+    subprocess.run([sys.executable, '-m', 'pytest', '-q',
+                    *['services/api/' + name + '.py' for name in modules]],
+                   env=env, check=True)
+```
