@@ -33,7 +33,8 @@ export function composerModel(feed: Capabilities | null, type: CreationType, dif
     &&candidate.external!==true&&(type==='image'&&hasImageReference?isSingleReferenceImage(candidate):candidate.auto_eligible!==false&&(story||!candidate.conditioning&&!candidate.supports_reference_images));
   const ready=route?.available===true&&candidate?.available===true&&['dev_ready','staging_qualified','production_eligible'].includes(candidate.readiness??'');
   const cold=route?.available===false&&canPrepare(candidate);
-  const capability = choice === 'auto' && (!compatible||!ready&&!cold) ? undefined : candidate;
+  const sourceCompatible=type!=='image'||!hasImageReference||isSingleReferenceImage(candidate)||isPairImage(candidate);
+  const capability = !sourceCompatible||choice === 'auto' && (!compatible||!ready&&!cold) ? undefined : candidate;
   return {capability, route: choice === 'auto' ? route : undefined};
 }
 
@@ -116,6 +117,10 @@ export function isSingleReferenceImage(capability?:Capability):boolean {
 }
 export function singleReferenceImageModel(feed:Capabilities|null):Capability|undefined {
  return feed?.capabilities.find(cap=>isSingleReferenceImage(cap)&&(cap.available===true&&cap.readiness!=='blocked'||canPrepare(cap)));
+}
+export function singleImageReferenceError(capability:Capability|undefined,referenceID:string):string|null {
+ if(!referenceID||isSingleReferenceImage(capability)||isPairImage(capability))return null;
+ return 'This draft includes a reference image. Choose Auto or a compatible reference-image model, or remove the reference before creating.';
 }
 export function supportsImageReferences(capability?: Capability): boolean {
   return capability?.supports_reference_images === true && capability.inputs?.includes('image') === true;

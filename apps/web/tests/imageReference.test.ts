@@ -83,3 +83,20 @@ it('automatically normalizes single-image EXIF and unaligned dimensions with imm
  expect(compatibleReferenceCopy(readySingle,original,{...copy,reference_copy:{...copy.reference_copy,source_assets:[{...copy.reference_copy.source_assets[0],sha256:'b'.repeat(64)}]}})).toBe(false);
  expect(canCreateReferenceCopy(readySingle,copy,'project','alpha')).toBe(false);
 });
+
+import {singleImageReferenceError} from '../src/composer';
+it('blocks a one-reference draft from switching or restoring to text-only image generation',()=>{
+ const feed=referenceFeed(),base=feed.capabilities.find(cap=>cap.id==='image-flux-klein')!;
+ expect(composerModel(feed,'image','standard',base.id,false,true).capability).toBeUndefined();
+ expect(singleImageReferenceError(base,'reference')).toContain('reference image');
+ expect(singleImageReferenceError(undefined,'reference')).toContain('remove the reference');
+ expect(singleImageReferenceError(readySingle,'reference')).toBeNull();
+ expect(singleImageReferenceError(base,'')).toBeNull();
+ expect(composerModel(feed,'image','standard',base.id,false,false).capability?.id).toBe(base.id);
+});
+it('keeps explicit two-reference editing separate from a saved single-reference field',()=>{
+ const pair={...readySingle,id:'image-flux-klein-pair-edit',route:'native-diffusers-pair-image',conditioning:undefined};
+ const feed={...referenceFeed(),capabilities:[pair]};
+ expect(composerModel(feed,'image','standard',pair.id,false,true).capability?.id).toBe(pair.id);
+ expect(singleImageReferenceError(pair,'saved-single-source')).toBeNull();
+});

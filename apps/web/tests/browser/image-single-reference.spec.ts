@@ -4,7 +4,7 @@ import feed from '../../../../contracts/fixtures/capabilities.json' with {type:'
 import baseQuote from '../../../../contracts/fixtures/quote.json' with {type:'json'};
 import baseJob from '../../../../contracts/fixtures/job.json' with {type:'json'};
 
-for(const [cold,scanning] of [[false,false],[true,false],[false,true]])test(`one optional project image uses ${cold?'cold':'ready'} Auto reference generation with ${scanning?'scanning':'ready'} source and no extra approval`,async({page})=>{
+for(const [cold,scanning,restored] of [[false,false,false],[true,false,false],[false,true,false],[false,false,true]])test(`one optional project image uses ${cold?'cold':'ready'} Auto with ${scanning?'scanning':restored?'restored incompatible':'ready'} source and no extra approval`,async({page})=>{
  const template=feed.capabilities[0];
  const base={...template,id:'image-flux-klein',mode:'image',name:'FLUX text to image',model_id:'black-forest-labs/FLUX.2-klein-4B',route:'native-diffusers-image',release_id:'base-test-v1',environment_profile:'gpu-staging',available:true,readiness:'dev_ready',inputs:['text'],outputs:['image'],supports_reference_images:false,parameters:{width:{type:'integer',default:512},height:{type:'integer',default:512},num_inference_steps:{type:'integer',default:4},seed:{type:'integer',default:0}},limits:{max_width:1024,max_height:1024},price_credits:20};
  const single={...base,id:'image-flux-klein-edit',name:'FLUX single reference',release_id:'reference-test-v1',inputs:['text','image'],supports_reference_images:true,auto_eligible:false,conditioning_adapter_digest:'a'.repeat(64),conditioning:{target:'flux2-klein-reference',reference_image:'required',master_audio:'unsupported',model_conditions_on_audio:false,performer_consent_required:false,adapter_digest:'a'.repeat(64)}};
@@ -35,16 +35,32 @@ for(const [cold,scanning] of [[false,false],[true,false],[false,true]])test(`one
   }
   await routeRequest.fulfill({json:body});
  });
- await page.addInitScript(({user,workspace,project,reference})=>sessionStorage.setItem(`tulshe:draft:${user}:${workspace}`,JSON.stringify({group:'image',capabilityID:'auto',difficulty:'standard',projectID:project,prompt:'',conditioning:{reference,master:'',offset:0,subject:'',evidence:'',acceptedAt:''}})),{user:session.user.id,workspace:'workspace_alpha',project:project.id,reference:scanning?original.id:''});
+ await page.addInitScript(({user,workspace,project,reference,choice})=>sessionStorage.setItem(`tulshe:draft:${user}:${workspace}`,JSON.stringify({group:'image',capabilityID:choice,difficulty:'standard',projectID:project,prompt:'',conditioning:{reference,master:'',offset:0,subject:'',evidence:'',acceptedAt:''}})),{user:session.user.id,workspace:'workspace_alpha',project:project.id,reference:scanning||restored?original.id:'',choice:restored?'image-flux-klein':'auto'});
  await page.goto('/');
- await expect(page.getByRole('button',{name:scanning?'Replace reference image':'Add reference image',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:scanning||restored?'Replace reference image':'Add reference image',exact:true})).toBeVisible();
+ if(restored){
+  await expect(page.getByRole('alert')).toContainText('This draft includes a reference image');
+  await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue(original.id);
+  await expect(page.getByRole('button',{name:'Create',exact:true}).last()).toBeDisabled();
+  expect(quoted).toBeUndefined();expect(submitted).toBe(0);expect(copies).toBe(0);
+  await page.getByLabel('Model',{exact:true}).selectOption('auto');
+ }
  await page.getByLabel('Prompt',{exact:true}).fill('Turn the reference scene into a watercolor painting.');
- if(!scanning)await page.getByLabel('Reference image',{exact:true}).selectOption(original.id);
+ if(!scanning&&!restored)await page.getByLabel('Reference image',{exact:true}).selectOption(original.id);
  await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue(copy.id);
  await expect(page.getByLabel('Model',{exact:true})).toHaveValue('auto');
+ await expect(page.getByLabel('Model',{exact:true}).locator('option[value="image-flux-klein"]')).toHaveCount(0);
+ // A stale/manual DOM option must not bypass the same guard used by restored drafts.
+ await page.getByLabel('Model',{exact:true}).evaluate((select:HTMLSelectElement)=>{const option=new Option('Text-only stale option','image-flux-klein');option.dataset.testStale='true';select.add(option);select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));});
+ await expect(page.getByLabel('Model',{exact:true})).toHaveValue('auto');
+ await page.getByLabel('Model',{exact:true}).evaluate((select:HTMLSelectElement)=>select.querySelector('option[data-test-stale]')?.remove());
+ await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue(copy.id);
+ expect(quoted).toBeUndefined();expect(submitted).toBe(0);
+
  await expect(page.getByRole('checkbox')).toHaveCount(0);
  await page.getByRole('button',{name:'Remove reference image',exact:true}).click();
  await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue('');
+ await expect(page.getByLabel('Model',{exact:true}).locator('option[value="image-flux-klein"]')).toHaveCount(1);
  await page.getByLabel('Reference image',{exact:true}).selectOption(copy.id);
  await page.getByRole('button',{name:'Create',exact:true}).last().click();
  await expect.poll(()=>submitted).toBe(1);
