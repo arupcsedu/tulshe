@@ -1,0 +1,192 @@
+{
+  "audit_script_sha256": "6f53ea06c0d3adbabd6567646a1bd2e40ce74050c6bb96806931dca24493fd30",
+  "broker_identity_sha256": "7f300b2f26c15a99359bb672d52be8472fbbcbb71abe8d75412c08a5cb6ad334",
+  "broker_identity_unchanged": true,
+  "campaign": {
+    "campaign_actual_charged_credits": 405,
+    "campaign_credit_cap": 495,
+    "campaign_maximum_total": 465,
+    "compiler_fix_committed_and_deployed": true,
+    "native_video_generation_retries": 0,
+    "no_credit_grants": true,
+    "original_failed_plan_id_sha256": "f58aaedd4bfece1f17bccf41669f4e3cd95bbacb5315a05a3a77b65bf4992729",
+    "original_failed_plan_retained": true,
+    "original_failed_plan_state": "blocked",
+    "original_historical_zero_admissions_verified": true,
+    "original_native_video_jobs": 0,
+    "original_native_video_quotes": 0,
+    "original_plan_approved_or_reactivated": false,
+    "original_plan_retention": {
+      "content_removed": true,
+      "ordinary_retention_respected": true,
+      "proposal_hashes_verified": true,
+      "request_hash_verified": true,
+      "sql_state": "expired"
+    },
+    "original_planner_calls": 5,
+    "original_planner_charged_credits": 100,
+    "original_planner_reserved_credits": 0,
+    "original_terminal_receipt_sha256": "836323e9f98c52c350d284a6841d9936b5e48f099d131dce3c36065e6ee8d6c0",
+    "successful_image_charged_credits": 20,
+    "successful_video_charged_credits": 225,
+    "successful_video_planner_charged_credits": 60
+  },
+  "cpu_broker_decode_only": true,
+  "credit_grants": 0,
+  "database_system_identifier_sha256": "4a25d3106d3e419be60a2ab9ca8e1601d0502f5bc13adf8d49ad692377372d43",
+  "finished_at": "2026-12-17T05:18:49.752319+00:00",
+  "lifecycle_actions": 0,
+  "main_sql_read_only": true,
+  "native_generation_calls": 0,
+  "passed": true,
+  "runs": {
+    "image-run": {
+      "canonical_completed_job": true,
+      "capability_id": "image-flux-klein-edit",
+      "charged_credits": 20,
+      "closed_lease": {
+        "closed": true,
+        "count": 1,
+        "physical_device": 0
+      },
+      "continuation": {
+        "original_client_abort_retained": false
+      },
+      "decode": {
+        "full_decode": true,
+        "height": 512,
+        "passed": true,
+        "sandbox": {
+          "full_decode": true,
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "network": "none",
+          "policy": "decode-cell-v1",
+          "wall_seconds": 0.3031023647636175
+        },
+        "sha256": "45fd6c6465f7eecebce746bee200b890fad020dbb148956e2ba7c9a2cfe4149f",
+        "size_bytes": 261732,
+        "width": 512
+      },
+      "exact_container_gpu_verified": 0,
+      "job_id_sha256": "b577f027ca70043d85d3a94bfa294fb2880adcea0534f87d036b451cdd7d6e65",
+      "ledger": {
+        "balanced": true,
+        "held_posting_sum": 0,
+        "reserve_count": 1,
+        "settlement_count": 1
+      },
+      "native_receipt_sha256": "169ba90e06356618722bd0510979d132fe20cd09c07bb649e1985b8f74d9e053",
+      "native_request_body_hash_verified": true,
+      "native_server_receipt_count": 1,
+      "no_credit_grants": true,
+      "passed": true,
+      "perceptual_quality_evaluated": false,
+      "planner_charged_credits": 0,
+      "planner_stage_count": 0,
+      "private_native_payload_purged": true,
+      "source": {
+        "copy_sha256": "1228decdd7e30dedc08e3b8fdf3af6dfe8cbc6965334f7b888cc6623ab503756",
+        "duplicate_copy_count": 0,
+        "full_cpu_decode": {
+          "full_decode": true,
+          "height": 768,
+          "passed": true,
+          "sandbox": {
+            "full_decode": true,
+            "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+            "network": "none",
+            "policy": "decode-cell-v1",
+            "wall_seconds": 0.4232909707352519
+          },
+          "sha256": "1228decdd7e30dedc08e3b8fdf3af6dfe8cbc6965334f7b888cc6623ab503756",
+          "size_bytes": 34654,
+          "width": 992
+        },
+        "height": 768,
+        "original_sha256": "d59a72fe8e45574caa17628dc2a8f5b6f45355e85aec9e7abd4c6ef123057ea2",
+        "original_upload_unchanged": true,
+        "width": 992
+      },
+      "sql_inference_attempt_count": 0,
+      "state_sha256": "e9495fa7a215f832d951f80ad5254a50d03d31a18ee8c3f1c5f6bf92124b8c27",
+      "wallet_delta_matches_charges": true
+    },
+    "video-run": {
+      "canonical_completed_job": true,
+      "capability_id": "video-ltx25",
+      "charged_credits": 225,
+      "closed_lease": {
+        "closed": true,
+        "count": 1,
+        "physical_device": 4
+      },
+      "continuation": {
+        "original_client_abort_retained": false
+      },
+      "decode": {
+        "duration_ms": 30000,
+        "frame_rate": 24,
+        "frames": 720,
+        "full_decode": true,
+        "height": 480,
+        "passed": true,
+        "sandbox": {
+          "full_decode": true,
+          "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+          "network": "none",
+          "policy": "decode-cell-v1",
+          "wall_seconds": 1.7312711011618376
+        },
+        "sha256": "0ce3be5ab38e37bfd887fc73f95374a1d3f1ed1d7eab85d3ad3bbc1ff402f671",
+        "size_bytes": 1850044,
+        "width": 854
+      },
+      "exact_container_gpu_verified": 4,
+      "job_id_sha256": "05a1316d714a879ae242b1d566bd4af101a36276d9ec395587cdeb6a291996ac",
+      "ledger": {
+        "balanced": true,
+        "held_posting_sum": 0,
+        "reserve_count": 1,
+        "settlement_count": 1
+      },
+      "native_receipt_sha256": "adae52469022763d574bb049ce9091c7c3362dd27ee0c8346cc12a62f439c75d",
+      "native_request_body_hash_verified": true,
+      "native_server_receipt_count": 1,
+      "no_credit_grants": true,
+      "passed": true,
+      "perceptual_quality_evaluated": false,
+      "planner_charged_credits": 60,
+      "planner_stage_count": 3,
+      "private_native_payload_purged": true,
+      "source": {
+        "copy_sha256": "4aa2d84a5b7d6afebf2e379af79fb6f8c1b1ca3998f746659e289f1494070827",
+        "duplicate_copy_count": 0,
+        "full_cpu_decode": {
+          "full_decode": true,
+          "height": 1537,
+          "passed": true,
+          "sandbox": {
+            "full_decode": true,
+            "image_id": "sha256:036541449bce52ee2c5243deb1314fd1d3bbf91f8adcbbbb9fd712b78eaab7ff",
+            "network": "none",
+            "policy": "decode-cell-v1",
+            "wall_seconds": 0.30304507724940777
+          },
+          "sha256": "4aa2d84a5b7d6afebf2e379af79fb6f8c1b1ca3998f746659e289f1494070827",
+          "size_bytes": 95175,
+          "width": 2048
+        },
+        "height": 1537,
+        "original_sha256": "d59a72fe8e45574caa17628dc2a8f5b6f45355e85aec9e7abd4c6ef123057ea2",
+        "original_upload_unchanged": true,
+        "width": 2048
+      },
+      "sql_inference_attempt_count": 1,
+      "state_sha256": "4577410df548bf9379d2cc07d0deaec24010294d2c9b74588e8780a577ef2a6b",
+      "wallet_delta_matches_charges": true
+    }
+  },
+  "schema_version": "composer-reference-canonical-audit-v1",
+  "source_commit": "a5d554a8d49b8f2a1365c747357e2c8d05f62903",
+  "started_at": "2026-12-17T05:18:46.312057+00:00"
+}

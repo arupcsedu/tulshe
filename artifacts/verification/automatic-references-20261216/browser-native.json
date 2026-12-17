@@ -1,0 +1,70 @@
+{
+  "human_perceptual_quality_evaluated": false,
+  "native_gpu_devices": {
+    "image": 0,
+    "video": 4
+  },
+  "runs": {
+    "image": {
+      "browser_image": {
+        "height": 512,
+        "width": 512
+      },
+      "browser_mutations": {
+        "chat": 1,
+        "complete": 1,
+        "copy": 1,
+        "job": 1,
+        "login": 1,
+        "part-put": 1,
+        "part-url": 1,
+        "preparation": 1,
+        "quote": 1,
+        "turn": 1,
+        "upload": 1
+      },
+      "browser_passed": true,
+      "download_sha256_verified": true,
+      "expected_adapter": "3fb54c076352513aa5889e783e5a721f41ce6bbcc458ec88796e6b20ed3438c9",
+      "expected_checkpoint": "d84b269db35a50f33bfd2abeedd6c2beebef7f84f04420a98940eafc2d2cf3f6",
+      "expected_image": "sha256:0d46f53ab7932d57451e825ad2c348de0583671196fb8d53597f3da8419971f6",
+      "expected_release": "flux2-klein-e7b7dc27-d037-reference-v1",
+      "finished_at": "2026-12-17T04:17:31.556Z"
+    },
+    "video": {
+      "browser_media": {
+        "duration": 30,
+        "height": 480,
+        "width": 854
+      },
+      "browser_mutations": {
+        "approval": 1,
+        "chat": 1,
+        "complete": 1,
+        "copy": 1,
+        "job": 1,
+        "login": 1,
+        "part-put": 1,
+        "part-url": 1,
+        "plan": 1,
+        "quote": 1,
+        "turn": 1,
+        "upload": 1
+      },
+      "browser_passed": true,
+      "circle_completed_100": true,
+      "download_sha256_verified": true,
+      "expected_adapter": "57ec70ae21cb5c383e379822499d0b83414c173baa7a864ded6cc7b47b736223",
+      "expected_checkpoint": "81a7ebaa2d8ad4c09b8dd705fa82e65252591ddd931414a79efba471b1c486b4",
+      "expected_image": "sha256:10d9a027c8fccebd16b482d96c5507b87fe768fb0721368b87191ef683dc2e05",
+      "expected_release": "ltx25-formats-49b093a3-v2",
+      "finished_at": "2026-12-17T05:09:48.149Z",
+      "native_30_second_inference_exercised": true,
+      "normal_speed_full_playback": true,
+      "processing_circle_observed": true
+    }
+  },
+  "schema_version": "composer-reference-browser-native-v1",
+  "scope": "One completed native single-reference image and one completed native LTX 480p 16:9 30-second video; other model/format combinations were controls checks only.",
+  "source_commit": "a5d554a8d49b8f2a1365c747357e2c8d05f62903"
+}
