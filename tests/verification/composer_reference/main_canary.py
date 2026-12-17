@@ -38,6 +38,42 @@ def prior_intent(private, mode):
                for path in private.glob('*/state.json'))
 
 
+def prior_compiler_fix_case(private, exclude=None):
+    return any(path.parent != exclude and json.loads(path.read_text()).get('intent_variant') == 'after-compiler-fix-v1'
+               for path in private.glob('*/state.json'))
+
+
+def compiler_fix_case_allowed(original, proof, original_sha256, compiler_sha256, at=None):
+    """One distinct revised request after a proven terminal compiler failure."""
+    if (original.get('mode') != 'video-run' or not original.get('plan_id')
+            or any(original.get(key) for key in ('job_id', 'quote_id', 'generation_intent'))
+            or any(original.get('receipts', {}).get(key) for key in ('job', 'quote'))):
+        return False
+    bindings = {'schema_version': 'composer-reference-compiler-fix-attestation-v1',
+                'original_state_sha256': original_sha256, 'original_plan_id': original['plan_id'],
+                'original_chat_id': original.get('chat_id'), 'original_project_id': original.get('project_id'),
+                'user_id': 'user_' + original.get('account', ''),
+                'workspace_id': 'workspace_beta' if original.get('account') == 'bob' else 'workspace_alpha',
+                'original_plan_state': 'blocked', 'original_planning_calls': 5,
+                'original_planning_charged_credits': 100, 'original_planning_reserved_credits': 0,
+                'original_video_quote_count': 0, 'original_video_job_count': 0,
+                'completed_image_state': 'completed', 'completed_image_charged_credits': 20,
+                'completed_image_held_credits': 0, 'compiler_source_sha256': compiler_sha256,
+                'deployed_compiler_source_sha256': compiler_sha256,
+                'failure_code': 'compiler-introduced-camera-cut', 'campaign_credit_cap': 495}
+    if any(proof.get(key) != value or value is None for key, value in bindings.items()):
+        return False
+    if (not re.fullmatch('[a-f0-9]{40}', str(proof.get('compiler_fix_commit', '')))
+            or not re.fullmatch('[a-f0-9]{64}', compiler_sha256)
+            or not isinstance(proof.get('completed_image_job_id'), str) or not proof['completed_image_job_id']):
+        return False
+    try:
+        observed = datetime.fromisoformat(proof['observed_at'].replace('Z', '+00:00'))
+        return observed.tzinfo is not None and 0 <= ((at or datetime.now(timezone.utc)) - observed).total_seconds() <= 1800
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def observation_allowed(state):
     """Only acknowledged jobs or the original free controls case may resume."""
     if state.get('mode') in {'image-run', 'video-run'}:
@@ -116,6 +152,8 @@ def main():
     mode.add_argument('--observe-only', type=Path)
     mode.add_argument('--resume-unsubmitted', type=Path,
                       help='Resume only the original client-aborted video case, with a fresh private zero-admission SQL attestation.')
+    parser.add_argument('--after-compiler-fix', type=Path,
+                        help='One distinct revised video request after an attested terminal compiler failure; never resumes the blocked plan.')
     parser.add_argument('--account', choices=('alice', 'bob'), help='Existing funded fixture account; separate accounts allow concurrent video/image checks.')
     for pin in ('image', 'checkpoint', 'adapter', 'release'):
         parser.add_argument('--expected-' + pin)
@@ -124,6 +162,33 @@ def main():
     PRIVATE.mkdir(parents=True, exist_ok=True, mode=0o700)
     observing = args.observe_only is not None
     resuming = args.resume_unsubmitted is not None
+    after_fix = args.after_compiler_fix is not None
+    if after_fix and (not args.video_run or observing or resuming):
+        parser.error('--after-compiler-fix requires a fresh --video-run case.')
+    if after_fix:
+        original_folder = args.after_compiler_fix.resolve()
+        if original_folder.parent != PRIVATE.resolve() or args.after_compiler_fix.is_symlink():
+            parser.error('Choose the exact retained original blocked case.')
+        compiler_proof_path = original_folder / 'compiler-fix-attestation.json'
+        try:
+            info = compiler_proof_path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077 or not 0 < info.st_size <= 65536):
+                raise ValueError('A private owned compiler-fix SQL attestation is required')
+            compiler_proof = json.loads(compiler_proof_path.read_text())
+            original_bytes = (original_folder / 'state.json').read_bytes()
+            original_state = json.loads(original_bytes)
+            compiler_sha256 = hashlib.sha256((ROOT / 'services/api/video_planning_protocol.py').read_bytes()).hexdigest()
+            if not compiler_fix_case_allowed(original_state, compiler_proof, hashlib.sha256(original_bytes).hexdigest(), compiler_sha256):
+                raise ValueError('The terminal compiler failure, deployed correction or settled campaign budget is unproven')
+            subprocess.run(['git', 'merge-base', '--is-ancestor', compiler_proof['compiler_fix_commit'], 'HEAD'],
+                           cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            if args.account is not None and args.account != original_state['account']:
+                raise ValueError('The revised request must retain the funded original account')
+            if prior_compiler_fix_case(PRIVATE):
+                raise ValueError('The single compiler-fix revision case already exists; never create another')
+        except (OSError, ValueError, TypeError, subprocess.SubprocessError) as error:
+            parser.error(str(error))
     if observing or resuming:
         requested = args.observe_only if observing else args.resume_unsubmitted
         folder = requested.resolve()
@@ -164,18 +229,26 @@ def main():
                        else 'ltx25-formats-49b093a3-v2')
             if args.expected_release != release:
                 parser.error('Supply the reviewed native release for this case.')
-        if selected != 'smoke' and prior_intent(PRIVATE, selected):
+        if selected != 'smoke' and not after_fix and prior_intent(PRIVATE, selected):
             parser.error('This case already has an original mutation intent. Inspect it; never repeat uploads or generation automatically.')
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + secrets.token_hex(3)
         folder = PRIVATE / stamp
         folder.mkdir(mode=0o700)
         state = {'schema_version': 'composer-reference-main-canary-v1', 'mode': selected,
-                 'account': args.account or 'alice',
+                 'account': args.account or (original_state['account'] if after_fix else 'alice'),
                  'stamp': stamp, 'max_image_credits': 150, 'max_video_credits': 225,
                  'max_planning_credits': 120,
                  'max_total_credits': 150 if selected == 'image-run' else 345 if selected == 'video-run' else 0,
                  'generation_retries': 0, 'no_credit_grants': True,
                  **{'expected_' + pin: getattr(args, 'expected_' + pin) for pin in ('image', 'checkpoint', 'adapter', 'release')}}
+        if after_fix:
+            state.update(intent_variant='after-compiler-fix-v1', prompt_revision='continuous-shot-timing-beats-v2',
+                         prior_blocked_case_state=str(original_folder / 'state.json'), prior_blocked_plan_id=original_state['plan_id'],
+                         compiler_fix_commit=compiler_proof['compiler_fix_commit'], compiler_source_sha256=compiler_sha256,
+                         compiler_fix_attestation_path=str(compiler_proof_path),
+                         compiler_fix_attestation_sha256=hashlib.sha256(compiler_proof_path.read_bytes()).hexdigest(),
+                         campaign_credit_cap=495, campaign_previous_charged_credits=120,
+                         campaign_maximum_total=465)
         if selected != 'smoke':
             state['input_fixture'] = str(fixture(folder, selected))
         write(folder / 'state.json', state)
@@ -187,7 +260,13 @@ def main():
     os.write(descriptor, json.dumps({'pid': os.getpid(), 'folder': str(folder)}).encode())
     os.close(descriptor)
     try:
-        if not observing and not resuming and selected != 'smoke' and prior_intent(PRIVATE, selected):
+        if after_fix:
+            current_original = (original_folder / 'state.json').read_bytes()
+            if (prior_compiler_fix_case(PRIVATE, exclude=folder)
+                    or not compiler_fix_case_allowed(json.loads(current_original), compiler_proof,
+                                                     hashlib.sha256(current_original).hexdigest(), compiler_sha256)):
+                parser.error('The retained failure changed or the one compiler-fix case was already claimed.')
+        if not observing and not resuming and not after_fix and selected != 'smoke' and prior_intent(PRIVATE, selected):
             parser.error('An earlier intent exists; never race or repeat an original case.')
         # Keep the original failed/successful report and runner log unchanged.
         # Observation updates the same canonical receipt state through GETs,

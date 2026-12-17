@@ -130,3 +130,141 @@ def test_gpu_boundary_accepts_only_the_exact_single_physical_a100():
     for device in (0, 4):
         audit.device_request({'HostConfig':{'DeviceRequests':[{'Driver':'nvidia','Count':0,
             'DeviceIDs':[str(device)],'Capabilities':[['gpu']]}]}}, device)
+
+
+def resume_fixture(private):
+    root = private / 'main'
+    case = root / '.data/composer-reference-main-canary/20261217T040933Z-a52527'
+    case.mkdir(parents=True, mode=0o700)
+    original = {'mode':'video-run', 'stamp':case.name, 'account':'alice', 'blocked_request':'video plan binding differs',
+        'chat_id':'chat_original', 'project_id':'project_original', 'asset_id':'asset_original', 'copy_id':'asset_copy',
+        'fixture_sha256':'a'*64, 'fixture_size':1000, 'generation_retries':0,
+        'expected_release':'ltx25-formats-49b093a3-v2', 'expected_image':'sha256:'+'b'*64,
+        'expected_checkpoint':'c'*64, 'expected_adapter':'d'*64, 'mutation_intent_at':'2026-12-17T04:09:00+00:00',
+        'max_total_credits':345, 'max_video_credits':225, 'max_planning_credits':120,
+        'browser_mutations':{name:1 for name in ['login','chat','upload','part-url','part-put','complete','copy','turn','plan']},
+        'receipts':{'turn':{'turn':{'id':'turn_original','job_id':None}}}}
+    snapshot = case / 'observations/20261217T041300Z-abcdef/original-state-before-unsubmitted-resume.json'
+    snapshot.parent.mkdir(parents=True, mode=0o700); write(snapshot, original)
+    attestation = {'schema_version':'composer-reference-unsubmitted-attestation-v1',
+        'state_sha256':audit.sha(snapshot.read_bytes()), 'workspace_id':'workspace_alpha', 'user_id':'user_alice',
+        'chat_id':'chat_original', 'project_id':'project_original', 'turn_id':'turn_original',
+        'turn_idempotency_key':'original-key', 'source_asset_id':'asset_original','copy_asset_id':'asset_copy',
+        'source_sha256':'a'*64,'plan_count':0,'job_count':0,'quote_count':0,'observed_at':'2026-12-17T04:12:00+00:00'}
+    attestation_path = write(case / 'unsubmitted-attestation.json', attestation)
+    state = {**original, 'unsubmitted_resume_intent':True, 'unsubmitted_resume_at':'2026-12-17T04:13:00+00:00',
+        'original_turn_replayed':True,'resume_attestation_sha256':audit.sha(attestation_path.read_bytes()),
+        'resume_browser_mutations':{name:1 for name in ['login','open','turn','plan','approval','quote','job']}}
+    return case / 'state.json', state, snapshot, attestation_path
+
+
+def test_resumed_browser_boundary_preserves_the_blocked_local_plan_and_counts_one_upstream_continuation(private):
+    path, state, _, _ = resume_fixture(private)
+    assert audit.browser_boundary(state, 'video-run') is True
+    assert audit.retained_resume(path, state, audit.Evidence())['plan_count'] == 0
+    state['resume_browser_mutations']['plan'] = 2
+    with pytest.raises(ValueError, match='original_mutations_repeated'):
+        audit.browser_boundary(state, 'video-run')
+
+
+@pytest.mark.parametrize('patch', [{'resume_blocked_request':'another failure'}, {'original_turn_replayed':False},
+                                   {'blocked_request':'different original failure'}])
+def test_resume_flag_cannot_bypass_unrelated_browser_failures(private, patch):
+    _, state, _, _ = resume_fixture(private);state.update(patch)
+    with pytest.raises(ValueError, match='original_client_abort_continuation_boundary_changed'):
+        audit.browser_boundary(state, 'video-run')
+
+
+def test_resume_proof_rejects_a_changed_original_asset_or_modified_attestation(private):
+    path, state, _, attest_path = resume_fixture(private)
+    state['copy_id'] = 'other_copy'
+    with pytest.raises(ValueError, match='original_unsubmitted_intent_changed'):
+        audit.retained_resume(path, state, audit.Evidence())
+    state['copy_id'] = 'asset_copy';value=json.loads(attest_path.read_text());value['job_count']=1;write(attest_path,value)
+    with pytest.raises(ValueError, match='resume_attestation_changed'):
+        audit.retained_resume(path, state, audit.Evidence())
+
+
+def test_resume_requires_historical_zero_admissions_and_same_single_canonical_turn(private):
+    path, state, _, _ = resume_fixture(private)
+    job = {'id':'job_only', 'workspace_id':'workspace_alpha','user_id':'user_alice','project_id':'project_original'}
+    class DB:
+        historical = 0
+        def one(self, query, values):
+            return {'count':self.historical if 'created_at<=' in query else 1}
+        def all(self, query, values):
+            return [{'id':'turn_original','job_id':'job_only','idempotency_key':'original-key','ordinal':1,
+                     'created_at':audit.datetime.fromisoformat('2026-12-17T04:10:00+00:00')}]
+    db = DB()
+    result = audit.resume_audit(db,state,job,audit.Evidence(),path)
+    assert result['historical_zero_admissions_verified'] and result['canonical_video_job_count']==1
+    db.historical = 1
+    with pytest.raises(ValueError, match='historical_zero_admission_sql_proof_failed'):
+        audit.resume_audit(db,state,job,audit.Evidence(),path)
+
+
+def campaign_fixture(private, monkeypatch):
+    old_path, old, _, _ = resume_fixture(private)
+    old['plan_id'] = 'vplan_blocked'
+    old['resume_browser_mutations'] = {name:1 for name in ['login','open','turn','plan']}
+    write(old_path, old)
+    terminal={'id':'vplan_blocked','state':'blocked','budget':{'model_calls_used':5,'charged_credits':100,'reserved_credits':0}}
+    write(old_path.parent/'terminal-blocked-plan.json',terminal)
+    root=old_path.parents[3]
+    protocol=root/'services/api/video_planning_protocol.py';protocol.parent.mkdir(parents=True);protocol.write_text('# corrected committed compiler\n')
+    protocol.chmod(0o644);source_sha=audit.sha(protocol.read_bytes())
+    state={'intent_variant':'after-compiler-fix-v1','prompt_revision':'continuous-shot-timing-beats-v2',
+           'campaign_credit_cap':495,'campaign_previous_charged_credits':120,'campaign_maximum_total':465,'max_total_credits':345,
+           'prior_blocked_case_state':str(old_path),'prior_blocked_plan_id':'vplan_blocked','account':'alice',
+           'chat_id':'chat_new','project_id':'project_new','asset_id':'asset_new','copy_id':'copy_new','job_id':'job_new',
+           'compiler_fix_commit':'e'*40,'compiler_source_sha256':source_sha,'mutation_intent_at':'2026-12-17T04:31:00+00:00'}
+    attestation={'schema_version':'composer-reference-compiler-fix-attestation-v1','observed_at':'2026-12-17T04:30:00+00:00',
+        'original_state_sha256':audit.sha(old_path.read_bytes()),'original_plan_id':'vplan_blocked','original_chat_id':'chat_original',
+        'original_project_id':'project_original','user_id':'user_alice','workspace_id':'workspace_alpha','original_plan_state':'blocked',
+        'original_planning_calls':5,'original_planning_charged_credits':100,'original_planning_reserved_credits':0,
+        'original_video_quote_count':0,'original_video_job_count':0,'completed_image_job_id':'job_image','completed_image_state':'completed',
+        'completed_image_charged_credits':20,'completed_image_held_credits':0,'compiler_fix_commit':'e'*40,
+        'compiler_source_sha256':source_sha,'deployed_compiler_source_sha256':source_sha,'failure_code':'compiler-introduced-camera-cut',
+        'campaign_credit_cap':495}
+    attestation_path=write(old_path.parent/'compiler-fix-attestation.json',attestation)
+    state.update(compiler_fix_attestation_path=str(attestation_path),compiler_fix_attestation_sha256=audit.sha(attestation_path.read_bytes()))
+    state_path=old_path.parent.parent/'20261217T043100Z-abcdef/state.json'
+    monkeypatch.setattr(audit.subprocess,'check_output',lambda *a,**k:protocol.read_bytes())
+    monkeypatch.setattr(audit.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0))
+    monkeypatch.setattr(audit,'ledger_audit',lambda *a,**k:None)
+    monkeypatch.setattr(audit,'lease_audit',lambda *a,**k:None)
+    class DB:
+        native_count=0
+        blocked_state='blocked'
+        def one(self, query, values):
+            if 'SELECT * FROM video_prompt_plans' in query:
+                return {'id':'vplan_blocked','workspace_id':'workspace_alpha','user_id':'user_alice','project_id':'project_original',
+                        'state':self.blocked_state,'quote_id':None,'payload':{}}
+            if 'created_at<=' in query:return {'count':0}
+            if 'capability_id' in query:return {'count':self.native_count}
+            return {'count':1}
+        def all(self, query, values):
+            return [{'id':'stage_'+str(index),'workspace_id':'workspace_alpha','project_id':'project_original','state':'completed',
+                     'charge_state':'settled','max_credits':20,'charged_credits':20,'released_credits':0,
+                     'updated_at':audit.datetime.fromisoformat('2026-12-17T04:29:00+00:00')}for index in range(5)]
+    return DB(),root,state_path,state
+
+
+def test_campaign_counts_all_failed_planner_costs_and_never_relabels_the_old_plan(private,monkeypatch):
+    db,root,path,state=campaign_fixture(private,monkeypatch)
+    result=audit.compiler_campaign_audit(db,root,path,state,{'job_id':'job_image'},{'charged_credits':20},
+             {'charged_credits':225,'planner_charged_credits':60},audit.Evidence())
+    assert result['campaign_actual_charged_credits']==405
+    assert result['original_failed_plan_state']=='blocked' and result['original_plan_approved_or_reactivated']is False
+    assert result['original_planner_charged_credits']==100 and result['original_native_video_jobs']==0
+
+
+@pytest.mark.parametrize('failure', ['native_admission','reactivated_plan','overspend'])
+def test_campaign_fails_closed_on_old_native_work_reactivation_or_extra_spending(private,monkeypatch,failure):
+    db,root,path,state=campaign_fixture(private,monkeypatch)
+    new={'charged_credits':225,'planner_charged_credits':60}
+    if failure=='native_admission':db.native_count=1;message='original_blocked_plan_created_native_video'
+    elif failure=='reactivated_plan':db.blocked_state='approved';message='original_blocked_plan_was_approved_or_reactivated'
+    else:new['planner_charged_credits']=121;message='campaign_actual_charge_cap_exceeded'
+    with pytest.raises(ValueError,match=message):
+        audit.compiler_campaign_audit(db,root,path,state,{'job_id':'job_image'},{'charged_credits':20},new,audit.Evidence())

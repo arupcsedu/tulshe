@@ -101,6 +101,50 @@ def test_unsubmitted_resume_requires_zero_canonical_admissions(field):
     assert not runner.unsubmitted_resume_allowed(state, {**proof, field: 1}, 'b' * 64, at)
 
 
+def compiler_failure_case():
+    original = {'mode': 'video-run', 'account': 'alice', 'plan_id': 'plan-terminal',
+                'chat_id': 'chat-original', 'project_id': 'project-original', 'receipts': {}}
+    at = datetime(2026, 12, 17, 5, 0, tzinfo=timezone.utc)
+    proof = {'schema_version': 'composer-reference-compiler-fix-attestation-v1', 'observed_at': at.isoformat(),
+             'original_state_sha256': 'a' * 64, 'original_plan_id': original['plan_id'],
+             'original_chat_id': original['chat_id'], 'original_project_id': original['project_id'],
+             'user_id': 'user_alice', 'workspace_id': 'workspace_alpha',
+             'original_plan_state': 'blocked', 'original_planning_calls': 5,
+             'original_planning_charged_credits': 100, 'original_planning_reserved_credits': 0,
+             'original_video_quote_count': 0, 'original_video_job_count': 0,
+             'completed_image_job_id': 'job-image', 'completed_image_state': 'completed',
+             'completed_image_charged_credits': 20, 'completed_image_held_credits': 0,
+             'compiler_source_sha256': 'b' * 64, 'deployed_compiler_source_sha256': 'b' * 64,
+             'compiler_fix_commit': 'c' * 40, 'failure_code': 'compiler-introduced-camera-cut', 'campaign_credit_cap': 495}
+    return original, proof, at
+
+
+def test_new_compiler_fix_case_requires_exact_terminal_failure_and_deployed_source():
+    original, proof, at = compiler_failure_case()
+    assert runner.compiler_fix_case_allowed(original, proof, 'a' * 64, 'b' * 64, at)
+    assert not runner.compiler_fix_case_allowed(original, proof, 'd' * 64, 'b' * 64, at)
+    assert not runner.compiler_fix_case_allowed(original, proof, 'a' * 64, 'd' * 64, at)
+    assert not runner.compiler_fix_case_allowed(original, proof, 'a' * 64, 'b' * 64, at + timedelta(minutes=31))
+
+
+@pytest.mark.parametrize(('field', 'value'), [('original_plan_state', 'uncertain'), ('original_video_job_count', 1),
+    ('original_video_quote_count', 1), ('original_planning_reserved_credits', 20), ('original_planning_charged_credits', 120),
+    ('completed_image_charged_credits', 150), ('completed_image_held_credits', 20), ('campaign_credit_cap', 600),
+    ('deployed_compiler_source_sha256', 'd' * 64)])
+def test_new_compiler_fix_case_never_overrides_uncertain_paid_or_overbudget_results(field, value):
+    original, proof, at = compiler_failure_case()
+    assert not runner.compiler_fix_case_allowed(original, {**proof, field: value}, 'a' * 64, 'b' * 64, at)
+
+
+def test_only_one_postfix_case_can_ever_be_created_even_before_mutation(tmp_path):
+    assert not runner.prior_compiler_fix_case(tmp_path)
+    folder = tmp_path / 'revised'
+    folder.mkdir()
+    (folder / 'state.json').write_text(json.dumps({'intent_variant': 'after-compiler-fix-v1', 'mutation_intent': False}))
+    assert runner.prior_compiler_fix_case(tmp_path)
+    assert not runner.prior_compiler_fix_case(tmp_path, exclude=folder)
+
+
 @pytest.mark.parametrize('orientation', range(1, 9))
 def test_orientation_oracle_accepts_exact_rotated_and_mirrored_fixtures(tmp_path, orientation):
     from PIL import Image, ImageOps

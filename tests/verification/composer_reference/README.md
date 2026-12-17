@@ -123,3 +123,29 @@ It permits no new upload, copy or chat, then submits the original30second plan
 and job at most once within the same345credit limit. A changed or already
 resumed case is rejected. Every future plan attempt records its exact request
 body/key privately before validating or forwarding it.
+
+An attested terminal compiler failure has a separate, single revised-request
+case. It never resumes or overrides the blocked proposal:
+
+```sh
+.venv/bin/python tests/verification/composer_reference/main_canary.py --video-run \
+  --after-compiler-fix /raid/arup/tulshe/.data/composer-reference-main-canary/ORIGINAL-VIDEO-RUN \
+  --expected-release ltx25-formats-49b093a3-v2 \
+  --expected-image sha256:REPLACE_WITH_DEPLOYED_IMAGE_DIGEST \
+  --expected-checkpoint REPLACE_WITH_CHECKPOINT_DIGEST \
+  --expected-adapter REPLACE_WITH_ADAPTER_DIGEST
+```
+
+The original folder's private `compiler-fix-attestation.json` must prove that
+the original critic blocked the compiler-introduced camera cut, all five text
+calls settled100credits with zero holds, and no native video quote/job was
+accepted. It also binds the completed20credit image, deployed corrected
+compiler source hash and ancestor fix commit. The revised request uses a new
+chat, original upload, normalized copy, turn and plan with explicit uninterrupted
+shot/timing-beat wording. Its intent variant and source revision remain in the
+new case state. There can be only one such case globally, and the ordinary
+original-intent restriction remains in force. The maximum revised budget is
+345credits, so the100settled failure +20image +345revision is **465credits**,
+within the existing495credit campaign cap. A terminal plan failure is captured
+immediately and ends the case without approval, native admission or another
+revision.

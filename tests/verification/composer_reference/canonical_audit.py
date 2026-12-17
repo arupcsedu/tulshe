@@ -143,6 +143,94 @@ def database_route(root, settings, evidence):
     return call.args[1].value
 
 
+def browser_boundary(state, mode):
+    """Distinguish one blocked local request from an upstream submission.
+
+    The retained client-aborted plan is never erased or called successful.
+    A continuation is accepted only with its separate mutation ledger and the
+    historical SQL/source/turn proof checked by resume_audit below.
+    """
+    counts = state.get('browser_mutations', {})
+    resuming = state.get('unsubmitted_resume_intent') is True
+    initial = {'login', 'chat', 'upload', 'part-url', 'part-put', 'complete', 'copy', 'turn', 'plan'}
+    if resuming:
+        require(mode == 'video-run' and state.get('blocked_request') == 'video plan binding differs'
+                and not state.get('resume_blocked_request') and state.get('original_turn_replayed') is True,
+                'original_client_abort_continuation_boundary_changed')
+        require(set(counts) == initial and all(value == 1 for value in counts.values()),
+                'original_aborted_request_ledger_changed')
+        effective = state.get('resume_browser_mutations', {})
+        names = {'login', 'open', 'turn', 'plan', 'approval', 'quote', 'job'}
+    else:
+        require(not state.get('blocked_request') and not state.get('resume_blocked_request'), 'browser_boundary_violation')
+        effective = counts
+        names = {'login', 'chat', 'upload', 'part-url', 'part-put', 'complete', 'copy', 'turn', 'quote', 'job'}
+        if mode == 'video-run': names |= {'plan', 'approval'}
+    require(all(effective.get(name) == 1 for name in names)
+            and effective.get('preparation', 0) == (1 if state.get('initial_can_prepare') else 0)
+            and set(effective) <= names | {'preparation'}, 'original_mutations_repeated')
+    require(set(state.get('observation_mutations', {})) <= {'login', 'open'}, 'unexpected_observation_mutations')
+    return resuming
+
+
+def retained_resume(path, state, evidence):
+    """Read the operator's historical zero-admission attestation and old state."""
+    if state.get('unsubmitted_resume_intent') is not True:
+        return None
+    attestation_path = path.parent / 'unsubmitted-attestation.json'
+    attestation = evidence.json(attestation_path)
+    require(evidence.files[str(attestation_path)]['sha256'] == state['resume_attestation_sha256'], 'resume_attestation_changed')
+    snapshots = list(path.parent.glob('observations/*/original-state-before-unsubmitted-resume.json'))
+    require(len(snapshots) == 1, 'single_retained_pre_resume_state_required')
+    original = evidence.json(snapshots[0])
+    require(evidence.files[str(snapshots[0])]['sha256'] == attestation['state_sha256'], 'original_aborted_state_changed')
+    require(original.get('blocked_request') == 'video plan binding differs'
+            and not any(original.get(key) for key in ('plan_id', 'quote_id', 'job_id', 'generation_intent', 'unsubmitted_resume_intent'))
+            and not any(original.get('receipts', {}).get(key) for key in ('plan', 'quote', 'job')),
+            'original_client_abort_had_upstream_receipt')
+    preserved = ('account', 'mode', 'stamp', 'chat_id', 'project_id', 'asset_id', 'copy_id', 'fixture_sha256', 'fixture_size',
+                 'expected_release', 'expected_image', 'expected_checkpoint', 'expected_adapter', 'browser_mutations',
+                 'mutation_intent_at', 'max_total_credits', 'max_video_credits', 'max_planning_credits', 'generation_retries')
+    require(all(original.get(key) == state.get(key) for key in preserved), 'original_unsubmitted_intent_changed')
+    original_turn = original['receipts']['turn']['turn']
+    bindings = {'schema_version': 'composer-reference-unsubmitted-attestation-v1',
+                'chat_id': state['chat_id'], 'project_id': state['project_id'], 'turn_id': original_turn['id'],
+                'workspace_id': 'workspace_beta' if state['account'] == 'bob' else 'workspace_alpha',
+                'user_id': 'user_' + state['account'], 'source_asset_id': state['asset_id'], 'copy_asset_id': state['copy_id'],
+                'source_sha256': state['fixture_sha256'], 'plan_count': 0, 'job_count': 0, 'quote_count': 0}
+    require(all(attestation.get(key) == value for key, value in bindings.items())
+            and state['receipts']['turn']['turn']['id'] == original_turn['id'] and original_turn.get('job_id') is None,
+            'original_turn_or_zero_admission_attestation_changed')
+    observed = datetime.fromisoformat(attestation['observed_at'].replace('Z', '+00:00'))
+    resumed = datetime.fromisoformat(state['unsubmitted_resume_at'].replace('Z', '+00:00'))
+    require(observed.tzinfo is not None and resumed.tzinfo is not None and 0 <= (resumed - observed).total_seconds() <= 1800,
+            'resume_not_bound_to_recent_zero_admission_proof')
+    return attestation
+
+
+def resume_audit(db, state, job, evidence, state_path):
+    attestation = retained_resume(state_path, state, evidence)
+    if attestation is None: return {'original_client_abort_retained': False}
+    scope = (job['workspace_id'], job['user_id'], job['project_id'])
+    for table in ('jobs', 'quotes', 'video_prompt_plans'):
+        require(db.one('SELECT count(*) count FROM ' + table + ' WHERE workspace_id=%s AND user_id=%s AND project_id=%s AND created_at<=%s',
+                       (*scope, attestation['observed_at']))['count'] == 0, 'historical_zero_admission_sql_proof_failed')
+    turns = db.all('SELECT * FROM chat_turns WHERE chat_id=%s ORDER BY ordinal', (state['chat_id'],))
+    require(len(turns) == 1 and turns[0]['id'] == attestation['turn_id'] and turns[0]['job_id'] == job['id']
+            and turns[0]['idempotency_key'] == attestation['turn_idempotency_key'] and turns[0]['ordinal'] == 1
+            and turns[0]['created_at'] <= datetime.fromisoformat(attestation['observed_at'].replace('Z', '+00:00')),
+            'original_turn_was_not_replayed')
+    require(db.one('SELECT count(*) count FROM video_prompt_plans WHERE workspace_id=%s AND user_id=%s AND project_id=%s', scope)['count'] == 1,
+            'more_than_one_upstream_plan')
+    require(db.one("SELECT count(*) count FROM jobs WHERE workspace_id=%s AND user_id=%s AND project_id=%s AND payload->>'capability_id'=%s",
+                   (*scope, VIDEO['capability']))['count'] == 1, 'more_than_one_video_job')
+    require(db.one("SELECT count(*) count FROM quotes WHERE workspace_id=%s AND user_id=%s AND project_id=%s AND payload->>'capability_id'=%s",
+                   (*scope, VIDEO['capability']))['count'] == 1, 'more_than_one_video_quote')
+    return {'original_client_abort_retained': True, 'historical_zero_admissions_verified': True,
+            'original_turn_idempotently_replayed': True, 'canonical_video_plan_count': 1, 'canonical_video_job_count': 1,
+            'canonical_video_quote_count': 1, 'generation_retries': 0}
+
+
 def validate_state(path, state, root, mode):
     require(path.parent.parent == root / '.data/composer-reference-main-canary'
             and path.name == 'state.json' and path.parent.name == state.get('stamp')
@@ -153,21 +241,15 @@ def validate_state(path, state, root, mode):
     require(state.get('browser_passed') is True and state.get('download_sha256_verified') is True
             and state.get('mutation_intent') is True and state.get('generation_intent') is True
             and state.get('generation_retries') == 0 and state.get('no_credit_grants') is True
-            and not state.get('blocked_request') and state.get('quote_verified') is True,
+            and state.get('quote_verified') is True,
             'completed_acknowledged_original_canary_required')
     for key in ('job_id', 'quote_id', 'chat_id', 'project_id', 'asset_id', 'copy_id'):
         require(type(state.get(key)) is str and re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}', state[key]), 'invalid_canary_identity')
-    counts = state.get('browser_mutations', {})
-    names = ['login', 'chat', 'upload', 'part-url', 'part-put', 'complete', 'copy', 'turn', 'quote', 'job']
+    browser_boundary(state, mode)
     if mode == 'video-run':
-        names += ['plan', 'approval']
         require(state.get('normal_speed_full_playback') is True and state.get('circle_completed_100') is True
                 and state.get('native_30_second_inference_exercised') is True and state.get('approval_verified') is True,
                 'completed_30_second_browser_video_required')
-    require(all(counts.get(name) == 1 for name in names)
-            and counts.get('preparation', 0) == (1 if state.get('initial_can_prepare') else 0), 'original_mutations_repeated')
-    require(set(counts) <= set(names) | {'preparation'}
-            and set(state.get('observation_mutations', {})) <= {'login', 'open'}, 'unexpected_browser_mutations')
     require(state.get('price_credits') == (225 if mode == 'video-run' else state.get('capability', {}).get('price_credits'))
             and type(state['price_credits']) is int and 0 < state['price_credits'] <= (225 if mode == 'video-run' else 150),
             'canary_price_budget_changed')
@@ -442,6 +524,7 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
                     {'duration_seconds': 30, 'resolution': '480p', 'aspect_ratio': '16:9', 'width': 854, 'height': 480}.items())
                 and quote['conditioning_refs']['duration_ms'] == 30000 and quote['conditioning_refs']['master_offset_ms'] == 0
                 and set(quote['conditioning_refs']) == {'reference', 'duration_ms', 'master_offset_ms'}, 'accepted_30_second_video_geometry_changed')
+    resumed = resume_audit(db, state, job, evidence, state_path)
     ledger = ledger_audit(db, job)
     lease = lease_audit(db, job, expected['device'])
     attempts = db.all('SELECT * FROM inference_attempts WHERE job_id=%s', (job['id'],))
@@ -494,7 +577,7 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
                    (workspace, start, end))['count'] == 0, 'new_credit_lot_during_case')
     return {'passed': True, 'job_id_sha256': sha(job['id'].encode()), 'state_sha256': evidence.files[str(state_path)]['sha256'],
             'capability_id': expected['capability'], 'canonical_completed_job': True, 'charged_credits': job['charged_credits'],
-            'planner_charged_credits': planning, 'planner_stage_count': len(stages), 'sql_inference_attempt_count': len(attempts),
+            'planner_charged_credits': planning, 'planner_stage_count': len(stages), 'continuation': resumed, 'sql_inference_attempt_count': len(attempts),
             'native_server_receipt_count': 1, 'native_request_body_hash_verified': True, 'exact_container_gpu_verified': expected['device'],
             'native_receipt_sha256': evidence.files[str(receipt_path)]['sha256'], 'private_native_payload_purged': True,
             'source': source, 'decode': decode, 'ledger': ledger,
@@ -502,6 +585,125 @@ def audit_case(db, root, folder, state_path, state, settings, registry, runtime,
             'wallet_delta_matches_charges': True, 'no_credit_grants': True, 'perceptual_quality_evaluated': False}, {'job': job, 'quote': quote_row,
                 'original': original, 'copy': copy, 'output_asset': asset, 'attempts': attempts, 'purges': purges,
                 'lease': lease, 'native_receipt': receipt, 'planner_jobs': stages}
+
+
+def compiler_campaign_audit(db, root, state_path, state, image_state, image_result, video_result, evidence):
+    """Account for the rejected five-stage plan rather than hiding its costs.
+
+    The compiler correction creates one fresh request revision. This function
+    neither approves the blocked plan nor converts it into the successful one.
+    """
+    variant = state.get('intent_variant')
+    if variant is None:
+        require(not state.get('prior_blocked_case_state'), 'unrecorded_compiler_revision')
+        return None
+    require(variant == 'after-compiler-fix-v1' and state.get('prompt_revision') == 'continuous-shot-timing-beats-v2'
+            and not state.get('unsubmitted_resume_intent'), 'fresh_compiler_revision_required')
+    require(state.get('campaign_credit_cap') == 495 and state.get('campaign_previous_charged_credits') == 120
+            and state.get('campaign_maximum_total') == 465 and state['max_total_credits'] == 345,
+            'campaign_revision_budget_changed')
+    old_path = canonical(Path(state['prior_blocked_case_state']))
+    require(old_path != state_path and old_path.name == 'state.json' and old_path.parent.parent == state_path.parent.parent,
+            'original_blocked_case_must_be_retained_separately')
+    old = evidence.json(old_path)
+    require(old.get('mode') == 'video-run' and old.get('plan_id') == state['prior_blocked_plan_id']
+            and old.get('account') == state['account'] and old.get('generation_retries') == 0
+            and not old.get('browser_passed') and not old.get('generation_intent')
+            and not any(old.get(key) for key in ('quote_id', 'job_id'))
+            and not any(old.get('receipts', {}).get(key) for key in ('quote', 'job', 'approval')),
+            'original_failed_plan_had_video_admission')
+    require(old['chat_id'] != state['chat_id'] and old['project_id'] != state['project_id']
+            and old['asset_id'] != state['asset_id'] and old['copy_id'] != state['copy_id'], 'new_revision_reused_original_intent_identity')
+    require(old.get('unsubmitted_resume_intent') is True and old.get('original_turn_replayed') is True
+            and old.get('blocked_request') == 'video plan binding differs' and not old.get('resume_blocked_request'),
+            'original_failed_plan_client_history_changed')
+    historical = retained_resume(old_path, old, evidence)
+    require(historical is not None, 'original_preplan_zero_admission_proof_required')
+    old_counts = old['resume_browser_mutations']
+    require(set(old_counts) == {'login', 'open', 'turn', 'plan'} and all(value == 1 for value in old_counts.values()),
+            'original_failed_plan_requests_repeated')
+    attestation_path = canonical(Path(state['compiler_fix_attestation_path']))
+    require(attestation_path == old_path.parent / 'compiler-fix-attestation.json', 'compiler_attestation_path_changed')
+    attestation = evidence.json(attestation_path)
+    require(evidence.files[str(attestation_path)]['sha256'] == state['compiler_fix_attestation_sha256'],
+            'compiler_fix_attestation_changed')
+    require(attestation.get('original_state_sha256') == evidence.files[str(old_path)]['sha256'],
+            'blocked_state_changed_after_compiler_fix_attestation')
+    bindings = {'schema_version': 'composer-reference-compiler-fix-attestation-v1',
+        'original_plan_id': old['plan_id'], 'original_chat_id': old['chat_id'], 'original_project_id': old['project_id'],
+        'user_id': 'user_' + old['account'], 'workspace_id': 'workspace_beta' if old['account'] == 'bob' else 'workspace_alpha',
+        'original_plan_state': 'blocked', 'original_planning_calls': 5, 'original_planning_charged_credits': 100,
+        'original_planning_reserved_credits': 0, 'original_video_quote_count': 0, 'original_video_job_count': 0,
+        'completed_image_job_id': image_state['job_id'], 'completed_image_state': 'completed',
+        'completed_image_charged_credits': 20, 'completed_image_held_credits': 0,
+        'compiler_fix_commit': state['compiler_fix_commit'], 'compiler_source_sha256': state['compiler_source_sha256'],
+        'deployed_compiler_source_sha256': state['compiler_source_sha256'], 'failure_code': 'compiler-introduced-camera-cut',
+        'campaign_credit_cap': 495}
+    require(all(attestation.get(key) == value for key, value in bindings.items()), 'compiler_fix_attestation_binding_changed')
+    observed = datetime.fromisoformat(attestation['observed_at'].replace('Z', '+00:00'))
+    new_start = datetime.fromisoformat(state['mutation_intent_at'].replace('Z', '+00:00'))
+    require(observed.tzinfo is not None and new_start.tzinfo is not None and 0 <= (new_start - observed).total_seconds() <= 1800,
+            'new_request_not_bound_to_recent_compiler_fix_proof')
+    terminal_path = old_path.parent / 'terminal-blocked-plan.json'
+    terminal = evidence.json(terminal_path)
+    require(terminal['id'] == old['plan_id'] and terminal['state'] == 'blocked'
+            and terminal['budget']['model_calls_used'] == 5 and terminal['budget']['charged_credits'] == 100
+            and terminal['budget']['reserved_credits'] == 0 and not terminal.get('approval_id') and not terminal.get('approved_prompt'),
+            'retained_original_terminal_failure_changed')
+    commit, expected_source = state['compiler_fix_commit'], state['compiler_source_sha256']
+    require(re.fullmatch('[a-f0-9]{40}', commit) and re.fullmatch('[a-f0-9]{64}', expected_source), 'compiler_source_pins_required')
+    source_path = 'services/api/video_planning_protocol.py'
+    require(sha(evidence.read(root / source_path, maximum=1024 * 1024, private=False)) == expected_source,
+            'deployed_compiler_source_changed')
+    committed = subprocess.check_output(['git', 'show', commit + ':' + source_path], cwd=root)
+    require(sha(committed) == expected_source and subprocess.run(['git', 'merge-base', '--is-ancestor', commit, 'HEAD'], cwd=root).returncode == 0,
+            'compiler_fix_not_in_committed_deployed_history')
+    old_plan = db.one('SELECT * FROM video_prompt_plans WHERE id=%s', (old['plan_id'],))
+    workspace = 'workspace_beta' if old['account'] == 'bob' else 'workspace_alpha'
+    scope = (workspace, 'user_' + old['account'], old['project_id'])
+    require(old_plan['workspace_id'] == workspace and old_plan['user_id'] == scope[1]
+            and old_plan['project_id'] == old['project_id'] and old_plan['state'] == 'blocked'
+            and old_plan['quote_id'] is None and not old_plan['payload'].get('approval_id')
+            and not old_plan['payload'].get('approved_prompt'), 'original_blocked_plan_was_approved_or_reactivated')
+    for table in ('jobs', 'quotes', 'video_prompt_plans'):
+        require(db.one('SELECT count(*) count FROM ' + table + ' WHERE workspace_id=%s AND user_id=%s AND project_id=%s AND created_at<=%s',
+                       (*scope, historical['observed_at']))['count'] == 0, 'failed_case_historical_zero_admissions_changed')
+    for table in ('jobs', 'quotes'):
+        require(db.one('SELECT count(*) count FROM ' + table + " WHERE workspace_id=%s AND user_id=%s AND project_id=%s AND payload->>'capability_id'=%s",
+                       (*scope, VIDEO['capability']))['count'] == 0, 'original_blocked_plan_created_native_video')
+    require(db.one('SELECT count(*) count FROM video_prompt_plans WHERE workspace_id=%s AND user_id=%s AND project_id=%s',scope)['count'] == 1,
+            'original_blocked_case_has_extra_plans')
+    stages = db.all('SELECT s.stage,j.* FROM video_prompt_plan_stages s JOIN jobs j ON j.id=s.job_id WHERE s.plan_id=%s ORDER BY s.created_at,s.stage',
+                    (old['plan_id'],))
+    require(len(stages) == 5 and len({row['id'] for row in stages}) == 5, 'original_five_planner_stages_not_retained')
+    charged = 0
+    for job in stages:
+        require(job['workspace_id'] == workspace and job['project_id'] == old['project_id']
+                and job['state'] == 'completed' and job['charge_state'] == 'settled'
+                and job['max_credits'] == job['charged_credits'] == 20 and job['released_credits'] == 0
+                and job['updated_at'] <= observed,
+                'original_failed_planner_stage_not_settled')
+        ledger_audit(db,job); lease_audit(db,job,0)
+        require(db.one("SELECT count(*) count FROM inference_attempts WHERE job_id=%s AND state='completed'",(job['id'],))['count']==1,
+                'original_failed_planner_native_attempt_repeated')
+        charged += job['charged_credits']
+    require(charged == 100 and image_result['charged_credits'] == 20
+            and charged + image_result['charged_credits'] == state['campaign_previous_charged_credits'],
+            'retained_campaign_previous_charges_changed')
+    # The frozen successful image receipt is independently audited above; never
+    # count an anonymous allowance/grant as the prior twenty-credit operation.
+    require(image_state['job_id'] != state['job_id'], 'campaign_image_job_identity_reused')
+    total = charged + image_result['charged_credits'] + video_result['charged_credits'] + video_result['planner_charged_credits']
+    require(total <= state['campaign_maximum_total'] <= state['campaign_credit_cap'], 'campaign_actual_charge_cap_exceeded')
+    return {'original_failed_plan_retained': True, 'original_failed_plan_id_sha256': sha(old['plan_id'].encode()),
+            'original_failed_plan_state': 'blocked', 'original_plan_approved_or_reactivated': False,
+            'original_planner_calls': 5, 'original_planner_charged_credits': 100, 'original_planner_reserved_credits': 0,
+            'original_native_video_quotes': 0, 'original_native_video_jobs': 0,
+            'original_historical_zero_admissions_verified': True, 'compiler_fix_committed_and_deployed': True,
+            'successful_image_charged_credits': 20, 'successful_video_charged_credits': video_result['charged_credits'],
+            'successful_video_planner_charged_credits': video_result['planner_charged_credits'],
+            'campaign_actual_charged_credits': total, 'campaign_maximum_total': 465, 'campaign_credit_cap': 495,
+            'no_credit_grants': True, 'native_video_generation_retries': 0}
 
 
 def write_new(path, value):
@@ -588,6 +790,10 @@ def main(argv=None):
                     case_folder = output / name
                     case_folder.mkdir(mode=0o700)
                     result['runs'][name], raw[name] = audit_case(db, root, case_folder, path, state, settings, registry, runtime, evidence)
+                video_path, video_state = states['video-run']
+                _image_path, image_state = states['image-run']
+                result['campaign'] = compiler_campaign_audit(db, root, video_path, video_state, image_state,
+                    result['runs']['image-run'], result['runs']['video-run'], evidence)
                 write_new(output / 'canonical-private.json', raw)
         require(boundary.broker_identity(broker) == broker_before, 'cpu_broker_identity_changed_during_audit')
         result['broker_identity_unchanged'] = True

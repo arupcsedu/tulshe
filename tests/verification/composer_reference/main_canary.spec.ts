@@ -10,13 +10,18 @@ const origin='http://localhost:5173',api='http://localhost:8000';
 const hash=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
 function check(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
 const prompt='Use this reference image to create a cinematic illustration of the same original golden geometric sculpture. Keep its silhouette and red and cyan corner accents. Add soft morning light and a dark blue background.';
-const videoPrompt='Animate this original golden geometric sculpture turning slowly on its pedestal in a blue studio. Keep the red and cyan corner accents. A locked camera shows one continuous30second shot with soft morning light. There are no people or text.';
+const originalVideoPrompt='Animate this original golden geometric sculpture turning slowly on its pedestal in a blue studio. Keep the red and cyan corner accents. A locked camera shows one continuous30second shot with soft morning light. There are no people or text.';
+const revisedVideoPrompt='Animate this original golden geometric sculpture rotating slowly on a pedestal in the same blue studio. Keep the red and cyan corner accents and soft morning light. Use a single locked camera and one uninterrupted 30-second shot with no cuts or scene changes. Treat each 5-second interval as the next timing beat of that same shot; continue the same gentle motion through all six beats. No people or text.';
 const videoParameters={duration_seconds:30,resolution:'480p',aspect_ratio:'16:9',width:854,height:480};
 
 test('automatic 30-second reference framing and simple one-reference image creation',async({browser})=>{
  test.skip(process.env.TULSHE_COMPOSER_REFERENCE_CANARY!=='1','Opt-in bounded actual-main checks only.');
  const path=process.env.TULSHE_COMPOSER_REFERENCE_STATE!;
  const state=JSON.parse(readFileSync(path,'utf8'));
+ const videoPrompt=state.prompt_revision==='continuous-shot-timing-beats-v2'?revisedVideoPrompt:originalVideoPrompt;
+ if(state.intent_variant==='after-compiler-fix-v1')check(state.prompt_revision==='continuous-shot-timing-beats-v2'
+  &&state.prior_blocked_plan_id&&state.compiler_source_sha256&&state.campaign_credit_cap===495
+  &&state.campaign_previous_charged_credits===120&&state.campaign_maximum_total===465,'The single revised compiler-fix case is unbound.');
  const resuming=process.env.TULSHE_COMPOSER_REFERENCE_RESUME_UNSUBMITTED==='1';
  const attestation=resuming?JSON.parse(readFileSync(process.env.TULSHE_COMPOSER_REFERENCE_RESUME_ATTESTATION!,'utf8')):null;
  check(['alice','bob'].includes(state.account),'Only the two existing fixture accounts are supported.');
@@ -245,11 +250,23 @@ test('automatic 30-second reference framing and simple one-reference image creat
    const planned=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/video-plans'&&response.request().method()==='POST');
    save({planning_intent:true,planning_intent_at:new Date().toISOString(),prompt_sha256:hash(videoPrompt)});
    await expect(send).toBeEnabled();await send.click();check((await planned).ok(),'Original video plan failed; do not repeat.');
-   await expect(page.getByRole('heading',{name:'Your video proposal is ready',exact:true})).toBeVisible({timeout:900000});
-   const ready=await read('/v1/video-plans/'+state.plan_id);record('ready_plan',ready);
+   const planningDeadline=Date.now()+900000;let ready:any;
+   do{
+    ready=await read('/v1/video-plans/'+state.plan_id);record('latest_plan',ready);
+    if(ready.state==='ready')break;
+    if(['blocked','failed','uncertain','cancelled','expired'].includes(ready.state)){
+     record('terminal_plan',ready);save({planning_terminal_without_generation:true});
+     throw new Error('The original video proposal is terminal '+ready.state+'. Retain its budget/critic evidence; do not approve, retry or submit a replacement.');
+    }
+    await page.waitForTimeout(2000);
+   }while(Date.now()<planningDeadline);
+   record('ready_plan',ready);
+   await expect(page.getByRole('heading',{name:'Your video proposal is ready',exact:true})).toBeVisible({timeout:30000});
    check(ready.state==='ready'&&ready.proposal?.context.kind==='creative'&&ready.proposal.sources.length===0&&ready.proposal.verified_facts.length===0
      &&ready.budget.max_credits===120&&ready.budget.model_calls_used<=6&&ready.budget.charged_credits+ready.budget.reserved_credits<=120,
      'Creative proposal or bounded planning budget differs.');
+   if(state.intent_variant==='after-compiler-fix-v1')check(!ready.proposal.compiled_prompt.includes('The view cuts to '),
+    'The corrected continuous-shot compiler reintroduced the known camera cut.');
    check(ready.output_format?.width===854&&ready.output_format?.height===480&&ready.output_format?.resolution==='480p'
      &&ready.proposal.scenes.reduce((total:number,scene:any)=>total+scene.duration_seconds,0)===30,'Planned format/duration differs.');
    const admitted=page.waitForResponse(response=>new URL(response.url()).pathname==='/v1/jobs'&&response.request().method()==='POST',{timeout:900000});
