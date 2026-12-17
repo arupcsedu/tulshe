@@ -65,9 +65,10 @@ test('explicit video continues the exact selection after readiness and rejects m
  assert.equal(m.autoPreparationCurrent(intent,context),true);
  for(const change of [{choice:'auto'},{choice:'video-wan22-performer'},{capability:{...video,id:'video-wan22-performer'}},{capability:{...video,mode:'image'}},{draft:'changed audio or duration'},{revision:9},{generation:5},{preparation:{...preparation,key:'another-original-key'}},{creating:false}])assert.equal(m.autoPreparationCurrent(intent,{...context,...change}),false);
 });
-test('automatic warm-up applies to every video choice and keeps other explicit modes manual',()=>{
+test('automatic warm-up applies to image and video choices and keeps explicit text and music manual',()=>{
  for(const choice of ['auto','video-kandinsky6-lite','video-kandinsky-native720','video-wan22-performer','video-ltx25-audio'])assert.equal(m.preparationContinuesCreation('video',choice),true);
- for(const group of ['text','image','music','research']){assert.equal(m.preparationContinuesCreation(group,'auto'),true);assert.equal(m.preparationContinuesCreation(group,'explicit-model'),false);}
+ for(const choice of ['auto','image-flux-klein','image-flux-klein-edit','image-flux-klein-pair-edit'])assert.equal(m.preparationContinuesCreation('image',choice),true);
+ for(const group of ['text','music','research']){assert.equal(m.preparationContinuesCreation(group,'auto'),true);assert.equal(m.preparationContinuesCreation(group,'explicit-model'),false);}
 });
 test('long preparation polling follows accepted server expiry and has a bounded legacy fallback',()=>{
  const original=make();const extended=new Date(original.created_at_ms+1800000).toISOString();
@@ -91,4 +92,19 @@ for(const[id,profile,retired]of[['video-ltx25','ltx25-formats-v2','ltx25-story-v
  const receipt={...status('ready'),capability_id:id,profile_id:profile};
  assert.equal(m.acceptPreparation(original,receipt).state,'ready');
  assert.throws(()=>m.acceptPreparation(original,{...receipt,profile_id:retired}));
+});
+
+for(const[id,profile]of[['image-flux-klein','flux-klein-base-v1'],['image-flux-klein-edit','flux-klein-reference-v1'],['image-flux-klein-pair-edit','flux-klein-pair-v1']])test('explicit image continuation binds the original source and preparation: '+id,()=>{
+ const image={...cap,id,mode:'image',preparation:{available:true,profile_id:profile}};
+ const original=m.newPreparation(image,'alice','alpha',key);
+ const preparation=m.acceptPreparation(original,{...status('ready'),capability_id:id,profile_id:profile});
+ const intent={generation:4,revision:8,draft:'prompt/ordered-references/source-hashes/image-controls/quoted-terms',choice:id,key,capability_id:id,profile_id:profile};
+ const context={generation:4,revision:8,draft:intent.draft,choice:id,capability:{...image,available:true,preparation:undefined},preparation,creating:true};
+ assert.equal(m.autoPreparationCurrent(intent,context),true);
+ for(const change of [{choice:'auto'},{choice:'image-z-turbo'},{capability:{...image,id:'image-z-turbo'}},{capability:{...image,mode:'text'}},{capability:{...image,mode:'video'}},{draft:'changed source/order/prompt/controls/price/model-terms'},{revision:9},{generation:5},{preparation:{...preparation,key:'another-original-key'}},{preparation:{...preparation,profile_id:'different-profile'}},{creating:false}])assert.equal(m.autoPreparationCurrent(intent,{...context,...change}),false);
+});
+test('an explicit text selection cannot inherit image or video continuation permission',()=>{
+ const preparation=m.acceptPreparation(make(),status('ready'));
+ const intent={generation:4,revision:8,draft:'text',choice:cap.id,key,capability_id:cap.id,profile_id:'qwen35-9b-plain-v1'};
+ for(const mode of ['text','image','video'])assert.equal(m.autoPreparationCurrent(intent,{generation:4,revision:8,draft:'text',choice:cap.id,capability:{...cap,mode},preparation,creating:true}),false);
 });

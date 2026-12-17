@@ -17,7 +17,7 @@ export function preparationDeadline(value:PreparationDraft):number {
  const expires=Date.parse(value.result?.expires_at??'');
  return Number.isFinite(expires)&&expires>value.created_at_ms?expires:value.created_at_ms+900000;
 }
-export function preparationContinuesCreation(group:string,choice:string):boolean{return group==='video'||choice==='auto';}
+export function preparationContinuesCreation(group:string,choice:string):boolean{return group==='video'||group==='image'||choice==='auto';}
 export function mayStartPreparation(current:PreparationDraft|null,capabilityID:string):boolean {return !current||current.body.capability_id===capabilityID||['ready','failed','expired'].includes(current.state);}
 export function newPreparation(capability:Capability,user:string,workspace:string,key:string):PreparationDraft {
  if(!canPrepare(capability)||!user||!workspace||!/^[a-zA-Z0-9_.:-]{16,160}$/.test(key))throw new Error('Preparation scope is unavailable.');
@@ -43,12 +43,13 @@ export function preparationMessage(value:PreparationDraft|null):string {
  return value.result?.error?.message??'Model preparation ended. Your draft is saved and no credits were reserved.';
 }
 
-// Auto and explicit video creation share this in-memory intent. Restoring a
+// Auto and explicit image/video creation share this in-memory intent. Restoring a
 // preparation never restores permission to create. Scope/revision include every
 // draft edit, ordered uploads, project and the original model selection.
 export interface AutoPreparationIntent {generation:number;revision:number;draft:string;choice:string;key:string;capability_id:string;profile_id:string;}
 export function autoPreparationCurrent(intent:AutoPreparationIntent,context:{generation:number;revision:number;draft:string;choice:string;capability?:Capability;preparation:PreparationDraft|null;creating:boolean}):boolean {
- return context.creating&&context.choice===intent.choice&&(intent.choice==='auto'||intent.choice===intent.capability_id&&context.capability?.mode==='video')&&intent.generation===context.generation&&intent.revision===context.revision
+ const explicitMode=intent.capability_id.startsWith('video-')?'video':intent.capability_id.startsWith('image-')?'image':null;
+ return context.creating&&context.choice===intent.choice&&(intent.choice==='auto'||intent.choice===intent.capability_id&&explicitMode!==null&&context.capability?.mode===explicitMode)&&intent.generation===context.generation&&intent.revision===context.revision
   &&context.draft===intent.draft&&context.capability?.id===intent.capability_id
   &&context.preparation?.key===intent.key&&context.preparation.body.capability_id===intent.capability_id&&context.preparation.profile_id===intent.profile_id;
 }

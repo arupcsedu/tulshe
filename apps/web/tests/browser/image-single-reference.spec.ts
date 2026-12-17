@@ -4,7 +4,7 @@ import feed from '../../../../contracts/fixtures/capabilities.json' with {type:'
 import baseQuote from '../../../../contracts/fixtures/quote.json' with {type:'json'};
 import baseJob from '../../../../contracts/fixtures/job.json' with {type:'json'};
 
-for(const [cold,scanning,restored] of [[false,false,false],[true,false,false],[false,true,false],[false,false,true]])test(`one optional project image uses ${cold?'cold':'ready'} Auto with ${scanning?'scanning':restored?'restored incompatible':'ready'} source and no extra approval`,async({page})=>{
+for(const [cold,scanning,restored,explicit] of [[false,false,false,false],[true,false,false,false],[false,true,false,false],[false,false,true,false],[true,false,false,true]])test(`one optional project image uses ${cold?'cold':'ready'} ${explicit?'explicit':'Auto'} with ${scanning?'scanning':restored?'restored incompatible':'ready'} source and no extra approval`,async({page})=>{
  const template=feed.capabilities[0];
  const base={...template,id:'image-flux-klein',mode:'image',name:'FLUX text to image',model_id:'black-forest-labs/FLUX.2-klein-4B',route:'native-diffusers-image',release_id:'base-test-v1',environment_profile:'gpu-staging',available:true,readiness:'dev_ready',inputs:['text'],outputs:['image'],supports_reference_images:false,parameters:{width:{type:'integer',default:512},height:{type:'integer',default:512},num_inference_steps:{type:'integer',default:4},seed:{type:'integer',default:0}},limits:{max_width:1024,max_height:1024},price_credits:20};
  const single={...base,id:'image-flux-klein-edit',name:'FLUX single reference',release_id:'reference-test-v1',inputs:['text','image'],supports_reference_images:true,auto_eligible:false,conditioning_adapter_digest:'a'.repeat(64),conditioning:{target:'flux2-klein-reference',reference_image:'required',master_audio:'unsupported',model_conditions_on_audio:false,performer_consent_required:false,adapter_digest:'a'.repeat(64)}};
@@ -31,11 +31,11 @@ for(const [cold,scanning,restored] of [[false,false,false],[true,false,false],[f
   }
   if(path==='/v1/jobs/job_image_single')body=completed;
   if(path==='/v1/quotes'){
-   quoted=request.postDataJSON();body={...baseQuote,...single,id:'quote_image_single',capability_id:single.id,mode:'image',max_credits:20,price_version:feed.price_version,expires_at:new Date(Date.now()+300000).toISOString(),input:quoted?.input,parameters:quoted?.parameters,routing:{version:feed.routing.version,selection:'auto',...route(single.id,'standard')},retention_days:single.retention_days};
+   quoted=request.postDataJSON();body={...baseQuote,...single,id:'quote_image_single',capability_id:single.id,mode:'image',max_credits:20,price_version:feed.price_version,expires_at:new Date(Date.now()+300000).toISOString(),input:quoted?.input,parameters:quoted?.parameters,routing:{version:feed.routing.version,selection:quoted?.capability_id==='auto'?'auto':'explicit',...route(single.id,'standard')},retention_days:single.retention_days};
   }
   await routeRequest.fulfill({json:body});
  });
- await page.addInitScript(({user,workspace,project,reference,choice})=>sessionStorage.setItem(`tulshe:draft:${user}:${workspace}`,JSON.stringify({group:'image',capabilityID:choice,difficulty:'standard',projectID:project,prompt:'',conditioning:{reference,master:'',offset:0,subject:'',evidence:'',acceptedAt:''}})),{user:session.user.id,workspace:'workspace_alpha',project:project.id,reference:scanning||restored?original.id:'',choice:restored?'image-flux-klein':'auto'});
+ await page.addInitScript(({user,workspace,project,reference,choice})=>sessionStorage.setItem(`tulshe:draft:${user}:${workspace}`,JSON.stringify({group:'image',capabilityID:choice,difficulty:'standard',projectID:project,prompt:'',conditioning:{reference,master:'',offset:0,subject:'',evidence:'',acceptedAt:''}})),{user:session.user.id,workspace:'workspace_alpha',project:project.id,reference:scanning||restored?original.id:'',choice:explicit?single.id:restored?'image-flux-klein':'auto'});
  await page.goto('/');
  await expect(page.getByRole('button',{name:scanning||restored?'Replace reference image':'Add reference image',exact:true})).toBeVisible();
  if(restored){
@@ -48,11 +48,11 @@ for(const [cold,scanning,restored] of [[false,false,false],[true,false,false],[f
  await page.getByLabel('Prompt',{exact:true}).fill('Turn the reference scene into a watercolor painting.');
  if(!scanning&&!restored)await page.getByLabel('Reference image',{exact:true}).selectOption(original.id);
  await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue(copy.id);
- await expect(page.getByLabel('Model',{exact:true})).toHaveValue('auto');
+ await expect(page.getByLabel('Model',{exact:true})).toHaveValue(explicit?single.id:'auto');
  await expect(page.getByLabel('Model',{exact:true}).locator('option[value="image-flux-klein"]')).toHaveCount(0);
  // A stale/manual DOM option must not bypass the same guard used by restored drafts.
  await page.getByLabel('Model',{exact:true}).evaluate((select:HTMLSelectElement)=>{const option=new Option('Text-only stale option','image-flux-klein');option.dataset.testStale='true';select.add(option);select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));});
- await expect(page.getByLabel('Model',{exact:true})).toHaveValue('auto');
+ await expect(page.getByLabel('Model',{exact:true})).toHaveValue(explicit?single.id:'auto');
  await page.getByLabel('Model',{exact:true}).evaluate((select:HTMLSelectElement)=>select.querySelector('option[data-test-stale]')?.remove());
  await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue(copy.id);
  expect(quoted).toBeUndefined();expect(submitted).toBe(0);
@@ -62,9 +62,10 @@ for(const [cold,scanning,restored] of [[false,false,false],[true,false,false],[f
  await expect(page.getByLabel('Reference image',{exact:true})).toHaveValue('');
  await expect(page.getByLabel('Model',{exact:true}).locator('option[value="image-flux-klein"]')).toHaveCount(1);
  await page.getByLabel('Reference image',{exact:true}).selectOption(copy.id);
+ if(explicit)await page.getByLabel('Model',{exact:true}).selectOption(single.id);
  await page.getByRole('button',{name:'Create',exact:true}).last().click();
  await expect.poll(()=>submitted).toBe(1);
  expect(copies).toBe(1);expect(preparations).toBe(cold?1:0);
- expect(quoted).toMatchObject({capability_id:'auto',mode_group:'image',input:{reference_asset_id:copy.id,asset_ids:[],prompt:'Turn the reference scene into a watercolor painting.'}});
+ expect(quoted).toMatchObject({capability_id:explicit?single.id:'auto',mode_group:'image',input:{reference_asset_id:copy.id,asset_ids:[],prompt:'Turn the reference scene into a watercolor painting.'}});
  await expect(page.getByRole('heading',{name:'Ready',exact:true})).toBeVisible();
 });

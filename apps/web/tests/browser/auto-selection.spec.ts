@@ -177,7 +177,7 @@ for(const target of explicitVideoTargets.slice(-2))test(target.id+' offers 1..30
 });
 
 
-for(const target of targets.slice(0,3))test('explicit '+target.group+' keeps its existing separate preparation behavior',async({page})=>{
+for(const target of targets.slice(0,2))test('explicit '+target.group+' keeps its existing separate preparation behavior',async({page})=>{
  const api=await studio(page,target,{explicit:true});await api.region.getByRole('button',{name:'Prepare model',exact:true}).click();
  await expect(api.region.getByRole('button',{name:'Create',exact:true})).toBeEnabled();expect(api.counts).toEqual({prepare:1,quote:0,job:0});expect(api.unexpected).toEqual([]);
 });
