@@ -66,6 +66,7 @@ cd /raid/arup/tulshe
 .data/datasets/kubric5d/venv/bin/python -m ml.ltx_lab.kubric_evaluation \
   --root /raid/arup/tulshe/.data/datasets/kubric5d \
   --import-id IMPORT_ID \
+  --expected-manifest-digest TRUSTED_REGISTERED_MANIFEST_SHA256 \
   --output /raid/arup/tulshe/.data/datasets/kubric5d/NEW_REPORT.json \
   --workers 4
 ```
@@ -74,6 +75,26 @@ Use the implementation checkout while it remains isolated in a worktree.
 Dependencies are CPU `opencv-python-headless==4.12.0.88` and `numpy==2.2.6`.
 Reports refuse overwrite. Optional `--maximum-records` produces an explicitly
 partial diagnostic, never release qualification.
+
+The expected digest is now required by both the CLI and Python `calibrate`
+function. Obtain it from the trusted registered dataset-import receipt or an
+independently pinned operator record. Copying a self-declared digest from the
+same mutable manifest does not authenticate its validation cohort. The input
+guard checks this pin before opening validation records or assets, then opens
+only selected validation video/pose inputs and their source metadata. It does
+not reopen train/test records, reference images or the archive. Historical
+failed reports and their source pins remain unchanged.
+
+In older reports, `test_records_used=0` describes scored records. The previous
+import revalidation still read corpus files, so that field is not an attestation
+that sealed files were never opened. New reports carry an explicit input scope.
+
+Selected video and pose bytes are copied through root-anchored, no-follow
+descriptors into a fresh private temporary directory and checked against their
+trusted provenance hashes. Scoring opens these copies, preserving the original
+relative camera filenames. A later source rename, symlink swap or byte change
+cannot redirect scoring. Temporary copies are bounded to 4 GiB per run and
+removed on success or failure; successful cleanup precedes report publication.
 
 ## Concrete human source-review packet
 

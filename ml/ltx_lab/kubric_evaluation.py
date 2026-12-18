@@ -282,40 +282,43 @@ def summary(rows):
         'focal_change_evaluations': sum(row['focal_changed'] for row in rows)}
 
 
-def calibrate(root, import_id, output, *, workers=2, maximum_records=None, progress=lambda *_: None):
+def calibrate(root, import_id, output, *, expected_manifest_digest, workers=2, maximum_records=None, progress=lambda *_: None):
     import cv2
     import numpy as np
-    from ml.ltx_lab.kubric import verify_import
+    from ml.ltx_lab.kubric_validation_scope import prepare as prepare_inputs,assert_sources
     if type(workers) is not int or not 1 <= workers <= 8:
         raise ValueError('EVALUATOR_WORKER_BOUNDS')
     if maximum_records is not None and (type(maximum_records) is not int or not 1 <= maximum_records <= 240):
         raise ValueError('EVALUATOR_RECORD_BOUNDS')
     root = Path(root); output = Path(output)
     source_digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-    manifest = verify_import(root, import_id)
     if output.exists(): raise ValueError('EVALUATOR_OUTPUT_EXISTS')
-    records = [json.loads(line) for line in (root / manifest['splits']['validation']['records_file']).read_text().splitlines()]
-    if any(row['split'] != 'validation' for row in records): raise ValueError('EVALUATOR_VALIDATION_ONLY')
-    groups = sorted({row['group_id'] for row in records}, key=lambda g: digest({'fold_seed': 1729, 'group': g}))
-    if len(groups) != 15: raise ValueError('EVALUATOR_VALIDATION_GROUP_COUNT')
-    calibration_groups = set(groups[:7]); assessment_groups = set(groups[7:])
-    if maximum_records is not None:
-        records = records[:maximum_records]
-    start = time.perf_counter(); outputs = []
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for index, rows in enumerate(pool.map(lambda row: assess_record(root, row), records)):
-            outputs.extend(rows); progress(index + 1, len(records))
-    by_fold = {}
-    for fold, selected in [('calibration', calibration_groups), ('assessment', assessment_groups)]:
-        by_fold[fold] = {}
-        for condition in ['known_intrinsics', 'assumed_intrinsics']:
-            by_fold[fold][condition] = summary([row for row in outputs
-                if row['group_id'] in selected and row['intrinsics_condition'] == condition])
+    with prepare_inputs(root,import_id,expected_manifest_digest=expected_manifest_digest,maximum_records=maximum_records)as inputs:
+        manifest=inputs['manifest']
+        groups = sorted({row['group_id'] for row in inputs['validation_records']}, key=lambda g: digest({'fold_seed': 1729, 'group': g}))
+        if len(groups) != 15: raise ValueError('EVALUATOR_VALIDATION_GROUP_COUNT')
+        calibration_groups = set(groups[:7]); assessment_groups = set(groups[7:])
+        records=inputs['selected_records'];assessment_root=inputs['assessment_root']
+        start = time.perf_counter(); outputs = []
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for index, rows in enumerate(pool.map(lambda row: assess_record(assessment_root, row), records)):
+                outputs.extend(rows); progress(index + 1, len(records))
+        by_fold = {}
+        for fold, selected in [('calibration', calibration_groups), ('assessment', assessment_groups)]:
+            by_fold[fold] = {}
+            for condition in ['known_intrinsics', 'assumed_intrinsics']:
+                by_fold[fold][condition] = summary([row for row in outputs
+                    if row['group_id'] in selected and row['intrinsics_condition'] == condition])
+        assert_sources(inputs['input_scope']['source_sha256'])
+        input_scope=dict(inputs['input_scope'])
+    # Cleanup finishes before a report can claim the temporary input lifecycle.
+    input_scope['snapshot_cleanup_completed']=True
     if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != source_digest:
         raise ValueError('EVALUATOR_SOURCE_CHANGED_DURING_RUN')
     report = {'schema_version': METHOD, 'method_id': METHOD, 'policy': POLICY,
         'policy_digest': digest(POLICY), 'evaluator_source_sha256': source_digest,
         'dataset_manifest_digest': manifest['manifest_digest'], 'import_id': import_id,
+        'input_scope':input_scope,
         'source_split': 'validation_only', 'calibration_groups': sorted(calibration_groups),
         'assessment_groups': sorted(assessment_groups), 'test_records_used': 0,
         'packages': {'opencv': cv2.__version__, 'numpy': np.__version__},
@@ -340,13 +343,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--import-id', required=True); parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--expected-manifest-digest',required=True,
+                        help='Exact SHA256 from a trusted registered dataset-import receipt or pinned operator record, not this manifest.')
     parser.add_argument('--workers', type=int, default=2)
     parser.add_argument('--maximum-records', type=int)
     args = parser.parse_args(argv)
     def progress(current, total):
         if current % 20 == 0 or current == total:
             print(json.dumps({'camera_clips_assessed': current, 'total': total}), flush=True)
-    result = calibrate(args.root, args.import_id, args.output, workers=args.workers,
+    result = calibrate(args.root, args.import_id, args.output,expected_manifest_digest=args.expected_manifest_digest,workers=args.workers,
                        maximum_records=args.maximum_records, progress=progress)
     print(json.dumps(result, indent=2, sort_keys=True))
 
