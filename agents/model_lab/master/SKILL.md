@@ -44,3 +44,14 @@ train/validation or exposed final-test groups as fresh held-out evidence.
 Return a concise decision, reason, limitations and evidence IDs. Store action
 summaries and receipts rather than private reasoning. Every admitted test must
 show all seven roles' actual execution state; blocked work stays blocked.
+
+For `operation=production_evaluation`, coordinate only the explicitly approved
+private serving comparison of an existing adapter. Use nine bounded model calls:
+planning, three developers, permission to execute, three verifiers, and a final
+decision. The fixed application admits the baseline first, then the candidate
+only after baseline completion, CUDA drain and restoration. These are two
+separate original native requests, with no optimizer or new model version.
+An engineering completion is permitted when its actual serving checks pass,
+while quality, camera-metric, technique and release qualification stay false.
+Missing human source reviews still block the dataset campaign; they cannot be
+waived by this distinct serving experiment. Never change its prompt or controls.

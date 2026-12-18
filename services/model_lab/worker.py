@@ -11,6 +11,13 @@ from ml.ltx_lab import bridge
 
 def cleanup(row):
  """Observe, cancel and restore the original operation; publish no outputs."""
+ if row.get('operation')=='production_evaluation':
+  from services.api import model_lab_production_jobs
+  with transaction()as conn:
+   lab.cleanup_authority(conn,row)
+   state=model_lab_production_jobs.cleanup_children(conn,row)
+  if not state.get('done'):raise NativeUncertain('MODEL_LAB_PRODUCTION_CLEANUP_PENDING')
+  return lab.finish_cleanup(row)
  with transaction()as conn:
   lab.cleanup_authority(conn,row)
   actions=conn.execute('SELECT * FROM model_lab_native_actions WHERE experiment_id=%s ORDER BY created_at,action_id',(row['id'],)).fetchall()
@@ -48,6 +55,9 @@ def execute(row):
  thread=threading.Thread(target=heartbeat,daemon=True);thread.start()
  try:
   if row.get('cleanup_only'):cleanup(row)
+  elif row.get('operation')=='production_evaluation':
+   from .production_orchestrator import ProductionOrchestrator
+   ProductionOrchestrator(row,guard).run()
   else:Orchestrator(row,guard).run()
  except NativeUncertain:
   # Leave the durable action and experiment recoverable. Expiring this lease

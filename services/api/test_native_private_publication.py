@@ -60,7 +60,7 @@ def studio(environment,factory,monkeypatch,tmp_path):
     conn.execute("INSERT INTO admin_actions(id,operator_id,session_hash,idempotency_key,request_hash,kind,parameters,state,result) VALUES(%s,'operator',%s,%s,%s,%s,'{}','completed',%s)",
       (ident,identity.token_hash(environment['sessions']['operator']['token']),ident,'a'*64,'native_training.'+kinds[ident],db.jsonb(value)))
     conn.execute("INSERT INTO native_training_actions(action_id,workspace_id,owner_id,device,execution_state) VALUES(%s,'alpha','owner_a',%s,'done')",(ident,p['device']))
-  monkeypatch.setattr(jobs,'capabilities',lambda plan,workspace_id=None:{'capabilities':private.capabilities(30,workspace_id)})
+  monkeypatch.setattr(jobs,'capabilities',lambda plan,workspace_id=None,capability_id=None:{'capabilities':private.capabilities(30,workspace_id)})
   monkeypatch.setattr(capacity,'device_unavailable',lambda _device:False)
   monkeypatch.setattr(state.registry,'adapter_bundle',lambda *_:{'adapter.json':'e30=','adapter_model.safetensors':'YQ=='},raising=False)
   @contextmanager

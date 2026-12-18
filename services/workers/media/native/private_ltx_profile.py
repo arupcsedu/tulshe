@@ -1,0 +1,220 @@
+"""Closed private LTX serving protocol. Importing it never loads CUDA.
+
+This profile establishes engineering execution only. A signature does not grant
+training, perceptual-quality, curriculum-completion or redistribution authority.
+"""
+from __future__ import annotations
+
+import base64
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives import serialization
+
+from . import story_video_spec as story
+from .validation import MediaError
+
+SCHEMA = 'ltx-private-production-native-v1'
+PROFILE_ID = 'ltx25-private-production-v1'
+WORKER_MODULE = 'services.workers.media.native.private_ltx_worker'
+CELL = 'private-ltx-eval'
+PORT = 18128
+DEVICE = 4
+BASE_IMAGE = 'sha256:10d9a027c8fccebd16b482d96c5507b87fe768fb0721368b87191ef683dc2e05'
+CONFIG_ENV = 'TULSHE_PRIVATE_LTX_RUNTIME_FILE'
+MAX_SECONDS = 1800
+MAX_RESPONSE = story.MAX_BYTES * 4 // 3 + 512 * 1024
+ROOT = Path(__file__).resolve().parents[4]
+ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
+SHA = re.compile(r'^[0-9a-f]{64}$')
+IMAGE = re.compile(r'^sha256:[0-9a-f]{64}$')
+UUID = re.compile(r'^GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+PIN_FIELDS = {'runtime_image_digest','executor_digest','binding_source_digest',
+              'story_source_digest','physical_uuid'}
+CONTEXT_FIELDS = {'experiment_id','config_sha256','campaign_id','head_epoch','pair_digest',
+                  'variant','native_action_id','native_attempt_id','parent_lease_token','parent_worker_id'}
+
+
+def require(value, code):
+    if not value:
+        raise MediaError(code, code)
+
+
+def packed(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+
+
+def digest(value):
+    return hashlib.sha256(packed(value)).hexdigest()
+
+
+def file_sha(path):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def private_read(path, maximum=1024 * 1024):
+    path = Path(path)
+    require(path.is_absolute() and path.resolve() == path, 'PRIVATE_LTX_PATH')
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as stream:
+        before = os.fstat(stream.fileno())
+        require(stat.S_ISREG(before.st_mode) and before.st_uid == os.getuid()
+                and not before.st_mode & 0o077 and before.st_nlink == 1
+                and 0 < before.st_size <= maximum, 'PRIVATE_LTX_FILE')
+        raw = stream.read(maximum + 1)
+        after = os.fstat(stream.fileno())
+    seal = lambda row: (row.st_dev,row.st_ino,row.st_size,row.st_mtime_ns,row.st_ctime_ns)
+    require(len(raw) == before.st_size and seal(before) == seal(after) == seal(path.lstat()),
+            'PRIVATE_LTX_FILE_CHANGED')
+    return raw
+
+
+def load(path, maximum=1024 * 1024):
+    try:
+        return json.loads(private_read(path, maximum))
+    except (ValueError, UnicodeError):
+        raise MediaError('PRIVATE_LTX_JSON', 'PRIVATE_LTX_JSON') from None
+
+
+def atomic(path, value, *, exclusive=False):
+    """Owner-private durable journal; native requests persist before any POST."""
+    import secrets
+    path = Path(path)
+    require(path.parent.is_dir() and path.parent.resolve() == path.parent
+            and not path.parent.stat().st_mode & 0o077, 'PRIVATE_LTX_DIRECTORY')
+    temporary = path.with_name(path.name + '.' + secrets.token_hex(8))
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(packed(value)); stream.flush(); os.fsync(stream.fileno())
+        if exclusive:
+            os.link(temporary, path, follow_symlinks=False)
+            temporary.unlink()
+        else:
+            os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try: os.fsync(directory)
+        finally: os.close(directory)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def pins(value):
+    require(type(value) is dict and set(value) == PIN_FIELDS, 'PRIVATE_LTX_PINS')
+    require(all(type(item)is str for item in value.values())and IMAGE.fullmatch(str(value['runtime_image_digest']))
+            and UUID.fullmatch(str(value['physical_uuid']))
+            and all(SHA.fullmatch(str(value[key])) for key in PIN_FIELDS - {'runtime_image_digest','physical_uuid'}),
+            'PRIVATE_LTX_PINS')
+    return value
+
+
+def parameters(prompt, value):
+    story.require_format(value)
+    normalized = story.settings('video-ltx25', prompt, value)
+    require(value == normalized and normalized['duration_seconds'] == 5
+            and normalized['resolution'] == '480p' and normalized['aspect_ratio'] == '16:9'
+            and normalized['seed'] == 42 and normalized['num_inference_steps'] == 30,
+            'PRIVATE_LTX_BOUNDED_PROFILE')
+    return normalized
+
+
+def context(value):
+    require(type(value) is dict and set(value) == CONTEXT_FIELDS, 'PRIVATE_LTX_CONTEXT')
+    require(all(type(value[key]) is str and ID.fullmatch(value[key]) for key in
+                ['experiment_id','campaign_id','native_action_id','native_attempt_id','parent_lease_token','parent_worker_id'])
+            and all(SHA.fullmatch(str(value[key])) for key in ['config_sha256','pair_digest'])
+            and type(value['head_epoch']) is int and value['head_epoch'] > 0
+            and type(value['variant'])is str and value['variant'] in {'baseline','candidate'}, 'PRIVATE_LTX_CONTEXT')
+    return value
+
+
+def public_key(raw):
+    try:
+        key = serialization.load_pem_public_key(raw)
+        require(isinstance(key, Ed25519PublicKey), 'PRIVATE_LTX_SIGNING_KEY')
+        return key
+    except (TypeError, ValueError):
+        raise MediaError('PRIVATE_LTX_SIGNING_KEY', 'PRIVATE_LTX_SIGNING_KEY') from None
+
+
+def signed(value, key):
+    require(type(value) is dict and 'signature' not in value, 'PRIVATE_LTX_SIGNATURE')
+    return {**value, 'signature': base64.b64encode(key.sign(packed(value))).decode('ascii')}
+
+
+def verify(value, key):
+    require(type(value) is dict and type(value.get('signature')) is str, 'PRIVATE_LTX_SIGNATURE')
+    body = {key_: item for key_, item in value.items() if key_ != 'signature'}
+    try:
+        key.verify(base64.b64decode(value['signature'], validate=True), packed(body))
+    except Exception:
+        raise MediaError('PRIVATE_LTX_SIGNATURE', 'PRIVATE_LTX_SIGNATURE') from None
+    return body
+
+
+def validate_envelope(value, profile, key, *, now=None):
+    body = verify(value, key)
+    fields = {'schema_version','request_id','workspace_id','job_id','context','pins',
+              'source_adapter_campaign_id','adapter_sha256','approval_digest','prompt','prompt_digest',
+              'reference_digest','settings_digest','command_digest','parameters','conditioning_refs',
+              'assets','issued_at','expires_at'}
+    require(set(body) == fields and body['schema_version'] == SCHEMA, 'PRIVATE_LTX_ENVELOPE')
+    require(all(type(body[key_]) is str and ID.fullmatch(body[key_]) for key_ in
+                ['request_id','workspace_id','job_id','source_adapter_campaign_id']), 'PRIVATE_LTX_SCOPE')
+    context(body['context']); pins(body['pins'])
+    require(body['pins'] == {key_: profile[key_] for key_ in PIN_FIELDS}, 'PRIVATE_LTX_RUNTIME_CHANGED')
+    require(type(body['prompt'])is str and 1<=len(body['prompt'])<=2000
+            and all(type(body[key_])is str and SHA.fullmatch(body[key_]) for key_ in
+                ['adapter_sha256','approval_digest','prompt_digest','settings_digest','command_digest'])
+            and hashlib.sha256(body['prompt'].encode()).hexdigest() == body['prompt_digest'], 'PRIVATE_LTX_PAIR_CHANGED')
+    parameters(body['prompt'], body['parameters'])
+    from .story_video_runtime import validate_refs
+    validate_refs(body['conditioning_refs'], workspace_id=body['workspace_id'], duration_seconds=5, master_offset_ms=0)
+    roles = {'reference'} if body['reference_digest'] is not None else set()
+    require(set(body['conditioning_refs']) == roles | {'duration_ms','master_offset_ms'}
+            and type(body['assets']) is dict and set(body['assets']) == roles
+            and (not roles or body['reference_digest'] == body['conditioning_refs']['reference']['sha256']),
+            'PRIVATE_LTX_REFERENCE')
+    try:
+        issued = datetime.fromisoformat(body['issued_at']); expires = datetime.fromisoformat(body['expires_at'])
+        at = now or datetime.now(timezone.utc)
+        require(issued.tzinfo is not None and expires.tzinfo is not None
+                and issued <= at < expires and 0 < (expires-issued).total_seconds() <= MAX_SECONDS + 120,
+                'PRIVATE_LTX_EXPIRED')
+    except (ValueError,TypeError):
+        raise MediaError('PRIVATE_LTX_EXPIRED', 'PRIVATE_LTX_EXPIRED') from None
+    return body
+
+
+def health(profile, *, ready):
+    return {'schema_version':SCHEMA,'profile_id':PROFILE_ID,'ready':ready,
+            **{key:profile[key] for key in PIN_FIELDS}, 'physical_device':DEVICE,
+            'qualified':False,'synthetic':False,'private_evaluation_only':True,
+            'quality_qualified':False,'release_qualified':False}
+
+
+def source_files():
+    """New image closure; none of the historical runtime digests is extended."""
+    paths = set()
+    for directory in ['services/workers/media/native','services/asset_processing']:
+        paths.update(str(path.relative_to(ROOT)) for path in (ROOT/directory).glob('*.py')
+                     if not path.name.startswith('test_'))
+    paths.update(['services/__init__.py','services/workers/__init__.py','services/workers/media/__init__.py',
+                  'services/workers/gpu_device.py','services/workers/gpu_policy.py',
+                  'services/model_lab/__init__.py','services/model_lab/production.py',
+                  'ml/__init__.py','ml/ltx_lab/__init__.py','ml/ltx_lab/campaign.py','ml/ltx_lab/spec.py',
+                  'ml/native/__init__.py','ml/native/profiles.py',
+                  'infra/sandbox/Dockerfile','infra/sandbox/fonts.conf',
+                  'services/workers/media/native/story_wan_manifest.json'])
+    return {name:file_sha(ROOT/name) for name in sorted(paths)}
+
+
+def source_digest():
+    return digest(source_files())

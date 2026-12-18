@@ -32,3 +32,9 @@ specific feedback to the data developer. You may recommend a bounded revision
 or stopping the experiment; the master makes the next-task decision. Your LLM
 opinion cannot turn an unexecuted deterministic test into a passing result.
 Provide concise check summaries rather than private reasoning or source media.
+
+For `operation=production_evaluation`, verify the executed serving-specific data
+checks: frozen prompt/reference, current campaign distinct from historical
+adapter provenance, pinned dataset digests, and no sealed-test access claim.
+No dataset is newly imported or trained. An engineering serving acceptance does
+not qualify unreviewed captions, source timing, split power or camera metrics.

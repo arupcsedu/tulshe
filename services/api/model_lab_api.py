@@ -6,6 +6,16 @@ from . import model_lab,model_lab_curriculum
 
 router=APIRouter(prefix='/v1/model-lab',tags=['Model lab'])
 
+@router.get('/production-evaluation/schema')
+def production_evaluation_schema(request:Request):
+ from . import model_lab_production
+ with transaction()as conn:return model_lab_production.schema(conn,request)
+
+@router.post('/production-evaluations',status_code=201)
+def create_production_evaluation(request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_production
+ with transaction()as conn:return model_lab_production.create(conn,request,body)
+
 @router.post('/curriculum/campaigns/{campaign_id}/revisions',status_code=201)
 def create_campaign_revision(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
  from . import model_lab_revisions
@@ -68,7 +78,7 @@ def experiment(experiment_id:str,request:Request):
 @router.get('/experiments/{experiment_id}/artifacts/{filename}')
 def artifact(experiment_id:str,filename:str,request:Request):
  with transaction()as conn:entry,raw=model_lab.artifact(conn,request,experiment_id,filename)
- disposition='inline'if entry['mime_type']=='image/gif'else'attachment'
+ disposition='inline'if entry['mime_type']in {'image/gif','video/mp4'}else'attachment'
  return Response(raw,media_type=entry['mime_type'],headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Disposition':disposition+'; filename="'+entry['filename']+'"','ETag':'"'+entry['sha256']+'"'})
 
 @router.post('/experiments',status_code=202)

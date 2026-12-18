@@ -63,7 +63,9 @@ def role_manifest(*,required=False):
   if required:fail(503,'model_lab_skills_unavailable','The seven reviewed application-agent skills must be installed before admission.')
   return [{**r,'skill_available':False}for r in deepcopy(ROLES)]
 
-def candidate_id(row):return 'ltx25-candidate-'+row['id']
+def candidate_id(row):
+ if row.get('operation')=='production_evaluation':return None
+ return 'ltx25-candidate-'+row['id']
 
 def scope(conn,request,*,write=False):
  user,workspace=identity.scoped(conn,request,write=write)
@@ -174,8 +176,21 @@ def public(conn,row):
  summaries=metrics.aggregate(row['config'],records,candidate_id(row))
  agents=[{**role,**next((t for t in tasks if t['role']==role['id']),{'status':'pending','summary':'','evidence':{}}),'feedback':[e for e in events if e['role']==role['id']]}for role in ROLES]
  from . import model_lab_artifacts
- artifact_rows=model_lab_artifacts.public(row)if row['created_at']+timedelta(days=row['config'].get('retention_days',30))>now()else[]
- return {key:row[key]for key in ('id','request_id','status','config','config_sha256','cancel_requested','attempt','recovery_required','error_code','created_at','updated_at','finished_at')}|{'baseline_version_id':BASE_VERSION,'candidate_version_id':version['id']if version else None,'agents':agents,'metrics':summaries,'measurements':records,'reviews':reviews,'decisions':[e for e in events if e['kind']=='master_decision'],'events':events,'agent_calls':agent_calls,'artifacts':artifact_rows,'credit_usage':{'ceiling':row['config']['parameters']['max_credits'],'admitted':sum(c['credits']for c in agent_calls),'charged':sum(c['charged_credits']or 0 for c in agent_calls),'held':sum(max(0,c['credits']-(c['charged_credits']or 0)-(c['released_credits']or 0))for c in agent_calls if c['job_id']),'operating_cost_usd':None},'release_gate':release_gate(row,tasks,summaries,reviews,version),'cost_status':'Credits are tracked separately; actual operating cost is unavailable without an approved cost source.'}
+ artifact_rows=model_lab_artifacts.public(row,conn=conn)if row['created_at']+timedelta(days=row['config'].get('retention_days',30))>now()else[]
+ result={key:row[key]for key in ('id','request_id','status','config','config_sha256','cancel_requested','attempt','recovery_required','error_code','created_at','updated_at','finished_at')}|{'operation':row.get('operation','train_evaluate'),'baseline_version_id':BASE_VERSION,'candidate_version_id':version['id']if version else None,'agents':agents,'metrics':summaries,'measurements':records,'reviews':reviews,'decisions':[e for e in events if e['kind']=='master_decision'],'events':events,'agent_calls':agent_calls,'artifacts':artifact_rows,'credit_usage':{'ceiling':row['config']['parameters']['max_credits'],'admitted':sum(c['credits']for c in agent_calls),'charged':sum(c['charged_credits']or 0 for c in agent_calls),'held':sum(max(0,c['credits']-(c['charged_credits']or 0)-(c['released_credits']or 0))for c in agent_calls if c['job_id']),'operating_cost_usd':None},'release_gate':release_gate(row,tasks,summaries,reviews,version),'cost_status':'Credits are tracked separately; actual operating cost is unavailable without an approved cost source.'}
+ if row.get('operation')=='production_evaluation':
+  from . import model_lab_production_jobs
+  result['production_jobs']=model_lab_production_jobs.public_children(conn,row)
+  result['candidate_adapter_sha256']=row['config']['production']['adapter_sha256']
+  result['source_adapter_campaign_id']=row['config']['production']['source_adapter_campaign_id']
+  media_jobs=result['production_jobs']['jobs'].values()
+  media_admitted=conn.execute("SELECT coalesce(sum(max_credits),0)n FROM jobs WHERE workspace_id=%s AND payload->>'internal_purpose'='model_lab_production'AND payload->'model_lab_production_context'->>'experiment_id'=%s",(row['workspace_id'],row['id'])).fetchone()['n']
+  result['credit_usage']['admitted']+=media_admitted
+  result['credit_usage']['charged']+=sum(j['charged_credits']for j in media_jobs)
+  result['credit_usage']['held']+=sum(max(0,j['max_credits']-j['charged_credits']-j['released_credits'])for j in model_lab_production_jobs._children(conn,row)if j['charge_state']=='reserved')
+  result['release_gate']={'qualified':False,'production_eligible':False,'missing':['curriculum_technique_matrix','qualified_primary_metric','independent_quality_reviews','release_rights'],
+   'reason':'Private serving engineering qualification does not perform training, qualify model quality, close the curriculum or authorize release.'}
+ return result
 
 def artifact(conn,request,ident,filename):
  user,workspace=scope(conn,request);row=_current(conn,ident,workspace['id'])
@@ -185,7 +200,7 @@ def artifact(conn,request,ident,filename):
  if len(owners)!=1 or row['owner_id']!=owners[0]['user_id']:fail(404,'model_lab_artifact_unavailable','The original private model owner changed.')
  if conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account' AND subject_id=%s",(row['owner_id'],)).fetchone():fail(404,'model_lab_artifact_unavailable','The original private model rights were withdrawn.')
  from . import model_lab_artifacts
- return model_lab_artifacts.read(row,filename)
+ return model_lab_artifacts.read(row,filename,conn=conn)
 
 def get(conn,request,ident=None,*,request_id=None):
  _,workspace=scope(conn,request)
@@ -221,11 +236,11 @@ def review(conn,request,ident,body):
   event(conn,ident,'master','human_review',{'review_id':review_id,'kind':body['kind'],'decision':body['decision']})
  return public(conn,row)
 
-def delegation_valid(value,current_stepup_expiry,*,at=None):
+def delegation_valid(value,current_stepup_expiry,*,at=None,max_seconds=3600):
  try:
   if type(value)is not dict or set(value)!={'admitted_at','admitted_stepup_expires_at','execution_expires_at'}:return False
   admitted=datetime.fromisoformat(value['admitted_at']);original=datetime.fromisoformat(value['admitted_stepup_expires_at']);deadline=datetime.fromisoformat(value['execution_expires_at']);at=at or now()
-  return bool(all(x.tzinfo is not None for x in(admitted,original,deadline,current_stepup_expiry,at))and current_stepup_expiry==original and original>admitted and admitted<=at<deadline and 0<(deadline-admitted).total_seconds()<=3600)
+  return bool(type(max_seconds)is int and 1<=max_seconds<=7200 and all(x.tzinfo is not None for x in(admitted,original,deadline,current_stepup_expiry,at))and current_stepup_expiry==original and original>admitted and admitted<=at<deadline and 0<(deadline-admitted).total_seconds()<=max_seconds)
  except (ValueError,TypeError,KeyError,AttributeError):return False
 
 def authority(conn,row,*,allow_cancel=False):
@@ -239,13 +254,17 @@ def authority(conn,row,*,allow_cancel=False):
  AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
  AND m.role IN ('owner','admin','editor') FOR UPDATE OF e""",(row['id'],row['lease_token'],row['worker_id'])).fetchone()
  if not current:fail(409,'model_lab_lease_lost','This experiment no longer has current execution authority.')
- if not delegation_valid(current['config'].get('authorization'),current.pop('delegation_stepup_expires_at')):fail(409,'model_lab_delegation_changed','The bounded execution delegation expired or its original strong-authentication record changed.')
+ if not delegation_valid(current['config'].get('authorization'),current.pop('delegation_stepup_expires_at'),max_seconds=7200 if current.get('operation')=='production_evaluation'else 3600):fail(409,'model_lab_delegation_changed','The bounded execution delegation expired or its original strong-authentication record changed.')
  if current['cancel_requested']and not allow_cancel:fail(409,'model_lab_cancelled','Cancellation was requested; only status recovery and cleanup are allowed.')
  if digest(current['config'])!=current['config_sha256']:fail(409,'model_lab_config_changed','The immutable experiment identity is invalid.')
  from .admin import private_workspace_owner
  if private_workspace_owner(conn,current['workspace_id'])!=current['owner_id']:fail(409,'model_lab_owner_changed','The experiment workspace owner changed.')
- ready=readiness()
- if ready.get('enabled')is not True or runtime_pins(ready)!=current['config']['runtime']:fail(409,'model_lab_runtime_changed','The reviewed runtime, dataset or rights record changed.')
+ if current.get('operation')=='production_evaluation':
+  from . import model_lab_production
+  model_lab_production.authority(conn,current)
+ else:
+  ready=readiness()
+  if ready.get('enabled')is not True or runtime_pins(ready)!=current['config']['runtime']:fail(409,'model_lab_runtime_changed','The reviewed runtime, dataset or rights record changed.')
  if digest(role_manifest(required=True))!=current['config']['agents']['digest']:fail(409,'model_lab_skills_changed','The reviewed application-agent skills changed after admission.')
  operations.assert_route(conn,{'capability_id':base.CAPABILITY_ID,'model_id':base.MODEL_ID,'provider':'local'},accepted=True)
  return current
@@ -261,7 +280,7 @@ def claim(worker_id,lease_seconds=120):
   recovering=row['status']!='queued'
   token=uid('ll')
   row=conn.execute("UPDATE model_lab_experiments SET status=CASE WHEN cancel_requested THEN 'cancel_requested' ELSE 'running' END,worker_id=%s,lease_token=%s,lease_until=clock_timestamp()+%s*interval '1 second',attempt=attempt+1,recovery_required=%s,updated_at=now() WHERE id=%s RETURNING *",(worker_id,token,lease_seconds,recovering,row['id'])).fetchone()
-  if row['cancel_requested']and not row['cleanup_only']and conn.execute("SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s AND execution_state IN ('preparing','running','uncertain','restoring')",(row['id'],)).fetchone():
+  if row['cancel_requested']and not row['cleanup_only']and conn.execute("SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s AND(execution_state IN ('preparing','running','uncertain','restoring')OR(%s AND execution_state='planned'))",(row['id'],row.get('operation')=='production_evaluation')).fetchone():
    row=conn.execute('UPDATE model_lab_experiments SET cleanup_only=true WHERE id=%s RETURNING *',(row['id'],)).fetchone()
    event(conn,row['id'],'master','cleanup_only_recovery',{'code':'cancellation_requested','no_new_compute':True})
    cancel_child_jobs(conn,row['id'])
@@ -269,7 +288,7 @@ def claim(worker_id,lease_seconds=120):
    if row['cleanup_only']:cleanup_authority(conn,row)
    else:authority(conn,row,allow_cancel=True)
   except HTTPException as error:
-   unresolved=conn.execute("SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s AND workspace_id=%s AND execution_state IN ('preparing','running','uncertain','restoring')",(row['id'],row['workspace_id'])).fetchone()
+   unresolved=conn.execute("SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s AND workspace_id=%s AND(execution_state IN ('preparing','running','uncertain','restoring')OR(%s AND execution_state='planned'))",(row['id'],row['workspace_id'],row.get('operation')=='production_evaluation')).fetchone()
    if unresolved:
     row=conn.execute("UPDATE model_lab_experiments SET status='cancel_requested',cancel_requested=true,cleanup_only=true,error_code=%s,updated_at=now() WHERE id=%s RETURNING *",(error.detail.get('code','model_lab_authority_changed'),row['id'])).fetchone()
     event(conn,row['id'],'master','cleanup_only_recovery',{'code':error.detail.get('code','model_lab_authority_changed'),'no_new_compute':True})
@@ -311,7 +330,10 @@ def finish_cleanup(row):
   event(conn,row['id'],'master','cleanup_finished',{'no_new_compute':True,'no_publication':True})
 
 def cancel_child_jobs(conn,experiment_id):
- return conn.execute("UPDATE jobs SET cancel_requested=true,updated_at=now() WHERE id IN (SELECT job_id FROM model_lab_agent_calls WHERE experiment_id=%s) AND state NOT IN ('completed','partial','failed','cancelled')",(experiment_id,)).rowcount
+ count=conn.execute("UPDATE jobs SET cancel_requested=true,updated_at=now() WHERE id IN (SELECT job_id FROM model_lab_agent_calls WHERE experiment_id=%s) AND state NOT IN ('completed','partial','failed','cancelled')",(experiment_id,)).rowcount
+ from . import model_lab_production_jobs
+ model_lab_production_jobs.cancel_for_experiment(conn,experiment_id)
+ return count
 
 def _bounded_metadata(value):
  import json
@@ -370,6 +392,8 @@ def agent_call_bind(conn,row,slot,quote_id,job_id,credits):
  except ValueError:device=None
  if payload.get('internal_purpose')!='model_lab'or payload.get('model_lab_context')!=expected or payload.get('capability_id')!='text-qwen38-27b-64k-bf16'or payload.get('mode')!='text'or payload.get('route')!='native-sglang-text-64k-bf16'or device!=0 or type(payload.get('parameters',{}).get('max_output_tokens'))is not int or not 1<=payload['parameters']['max_output_tokens']<=512:fail(409,'model_lab_agent_scope','Only the frozen local text-agent route and bounded output may be bound to this experiment.')
  used=conn.execute('SELECT coalesce(sum(credits),0) total FROM model_lab_agent_calls WHERE experiment_id=%s',(row['id'],)).fetchone()['total']
+ if row.get('operation')=='production_evaluation':
+  used+=conn.execute("SELECT coalesce(sum(max_credits),0)n FROM jobs WHERE workspace_id=%s AND payload->>'internal_purpose'='model_lab_production'AND payload->'model_lab_production_context'->>'experiment_id'=%s",(row['workspace_id'],row['id'])).fetchone()['n']
  if used+credits>row['config']['parameters']['max_credits']:fail(402,'model_lab_agent_budget_exhausted','This admission exceeds the experiment credit ceiling.')
  return conn.execute('UPDATE model_lab_agent_calls SET quote_id=%s,job_id=%s,credits=%s WHERE id=%s RETURNING *',(quote_id,job_id,credits,prior['id'])).fetchone()
 
@@ -407,13 +431,18 @@ def child_live(conn,job_id,payload):
  if context!=expected or actual.get('model_lab_context')!=expected or actual.get('internal_purpose')!='model_lab'or row['child_workspace']!=row['workspace_id']or row['child_operator']!=row['operator_id']or row['child_max_credits']!=row['child_credits']:return False
  if any(actual.get(key)!=payload.get(key)for key in ('capability_id','mode','route','parameters'))or actual.get('capability_id')!='text-qwen38-27b-64k-bf16'or actual.get('mode')!='text'or actual.get('route')!='native-sglang-text-64k-bf16':return False
  if type(actual.get('parameters',{}).get('max_output_tokens'))is not int or not 1<=actual['parameters']['max_output_tokens']<=512:return False
- if digest(row['config'])!=row['config_sha256']or not delegation_valid(row['config'].get('authorization'),row['child_stepup_expiry']):return False
+ if digest(row['config'])!=row['config_sha256']or not delegation_valid(row['config'].get('authorization'),row['child_stepup_expiry'],max_seconds=7200 if row.get('operation')=='production_evaluation'else 3600):return False
  if row['workspace_plan']not in config.PLANS or row['workspace_retention_days']is not None and row['workspace_retention_days']<1:return False
  owners=conn.execute("SELECT u.id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.role='owner' AND u.deleted_at IS NULL ORDER BY u.id",(row['workspace_id'],)).fetchall()
  if len(owners)!=1 or owners[0]['id']!=row['owner_id']or conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account' AND subject_id=%s",(row['owner_id'],)).fetchone():return False
  try:
-  available=readiness()
-  if available.get('enabled')is not True or runtime_pins(available)!=row['config']['runtime']or digest(role_manifest(required=True))!=row['config']['agents']['digest']:return False
+  if row.get('operation')=='production_evaluation':
+   from . import model_lab_production
+   if not model_lab_production.authority_readonly(conn,row):return False
+  else:
+   available=readiness()
+   if available.get('enabled')is not True or runtime_pins(available)!=row['config']['runtime']:return False
+  if digest(role_manifest(required=True))!=row['config']['agents']['digest']:return False
   operations.assert_route(conn,{'capability_id':base.CAPABILITY_ID,'model_id':base.MODEL_ID,'provider':'local'},accepted=True)
  except (HTTPException,ValueError,OSError,KeyError,TypeError):return False
  return True
@@ -489,12 +518,25 @@ def finish(row,status,error_code=None):
  if status not in TERMINAL or error_code is not None and(not isinstance(error_code,str)or not ID.fullmatch(error_code)):raise ValueError('MODEL_LAB_FINISH_SCHEMA')
  with transaction()as conn:
   current=authority(conn,row,allow_cancel=status in {'cancelled','blocked','failed'})
+  if current.get('operation')=='production_evaluation'and status!='completed':
+   from . import model_lab_production_jobs
+   children=model_lab_production_jobs.public_children(conn,current)['jobs']
+   pending=any(j['state']not in config.TERMINAL for j in children.values())or conn.execute("SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s AND execution_state<>'done'",(row['id'],)).fetchone()
+   if pending:
+    cancel_child_jobs(conn,row['id'])
+    conn.execute("UPDATE model_lab_experiments SET status='cancel_requested',cancel_requested=true,cleanup_only=true,error_code=%s,updated_at=now(),lease_until=NULL WHERE id=%s",(error_code or 'model_lab_production_cleanup_required',row['id']))
+    event(conn,row['id'],'master','cleanup_only_recovery',{'code':error_code,'no_new_compute':True,'operation':'production_evaluation'})
+    return
   unresolved=conn.execute("SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s AND execution_state IN ('preparing','running','uncertain','restoring')",(row['id'],)).fetchone()
   if unresolved and status in {'completed','cancelled'}:fail(409,'model_lab_native_unresolved','An unresolved native attempt must remain fenced until status recovery confirms custody.')
   if status=='completed':
    if current['cancel_requested']:fail(409,'model_lab_cancelled','A cancelled experiment cannot publish a candidate.')
    if conn.execute("SELECT 1 FROM model_lab_tasks WHERE experiment_id=%s AND status<>'completed'",(row['id'],)).fetchone():fail(409,'model_lab_agents_incomplete','All seven actual agent roles must finish before completion.')
-   if not conn.execute('SELECT 1 FROM model_lab_versions WHERE experiment_id=%s',(row['id'],)).fetchone():fail(409,'model_lab_native_incomplete','A completed experiment requires its actual native-trained candidate version.')
+   if current.get('operation')=='production_evaluation':
+    from . import model_lab_production_jobs
+    evidence=model_lab_production_jobs.observe(conn,current)
+    if evidence.get('state')!='completed'or evidence.get('evidence',{}).get('paired_native_completed')is not True:fail(409,'model_lab_production_incomplete','Both original canonical media jobs require verified completed native production receipts.')
+   elif not conn.execute('SELECT 1 FROM model_lab_versions WHERE experiment_id=%s',(row['id'],)).fetchone():fail(409,'model_lab_native_incomplete','A completed experiment requires its actual native-trained candidate version.')
   else:cancel_child_jobs(conn,row['id'])
   conn.execute('UPDATE model_lab_experiments SET status=%s,error_code=%s,finished_at=now(),updated_at=now(),lease_until=NULL WHERE id=%s',(status,error_code,row['id']))
   event(conn,row['id'],'master','finished',{'status':status,'error_code':error_code})

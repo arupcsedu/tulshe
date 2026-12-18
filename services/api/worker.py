@@ -19,6 +19,9 @@ def cancelled(ident):
         if row['payload'].get('internal_purpose')=='model_lab':
             from .model_lab import child_live
             return not child_live(conn,ident,row['payload'])
+        if row['payload'].get('internal_purpose')=='model_lab_production':
+            from .model_lab_production_jobs import child_live
+            return not child_live(conn,ident,row['payload'])
         if row['payload'].get('chat')or 'private_chat_ids'in row['payload']:
             from .chat_jobs import runtime_live
             return not runtime_live(conn,row['payload'])
@@ -129,7 +132,8 @@ def _claim(queue,job_id,start_before):
             instant=execution_accounting.db_clock(conn)
             if job["state"] in config.TERMINAL or outbox["done"] or (outbox["workflow_id"] is not None and job_id!=job['id']) or (outbox["lease_until"] is not None and outbox["lease_until"]>instant):continue
             if start_before is not None and not conn.execute('SELECT clock_timestamp()<%s AS open',(start_before,)).fetchone()['open']:raise _ClaimWindowClosed()
-            if not capacity.claimable(conn,job,outbox):continue
+            from . import model_lab_production_jobs as production_jobs
+            if not production_jobs.recovery_claimable(conn,job,outbox) and not capacity.claimable(conn,job,outbox):continue
             updated=execution_accounting.grant(conn,job,outbox,start_before=start_before)
             # claimable advances the fair-share clock and may lazily create a
             # capacity row. Crossing the cutoff must roll those changes back,
@@ -245,6 +249,9 @@ def _execute(job,lost):
     native_video_hd=q['environment_profile']=='gpu-staging' and q['route']=='native-kandinsky-video-hd' and q['mode']=='video'
     native_music120=q['environment_profile']=='gpu-staging' and q['route']=='native-acestep-music-120' and q['mode']=='song'
     native_story=q['environment_profile']=='gpu-staging' and q['route']=='native-story-video' and q['mode']=='video'
+    production_recovery=False
+    if native_story and q.get('internal_purpose')=='model_lab_production':
+        with transaction()as conn:production_recovery=bool(conn.execute('SELECT 1 FROM inference_attempts WHERE job_id=%s',(ident,)).fetchone())
     native_conditioned=q['environment_profile']=='gpu-staging' and q['route']=='native-conditioned-video' and q['mode']=='video'
     live_research='research' in q['mode'] and q['route']=='wikipedia-readonly' and q['environment_profile']=='live-read-only'
     model_research='research' in q['mode'] and q['route']=='wikipedia-qwen38-research' and q['environment_profile']=='research-staging'
@@ -255,10 +262,10 @@ def _execute(job,lost):
     native_export=q['mode']=='export' and q['route']=='editor-export'
     result={"provenance":{"environment_profile":q['environment_profile'],"synthetic":not (native_private or native_maya or native_image or native_pair or native_text or native_speech or native_media or native_music120 or native_video720 or native_video_hd or native_conditioned or native_story or live_research or model_research or web_reasoning or original_reasoning or web_research or document_research or external_provider),"release_id":q["release_id"],"model_id":q['model_id'],"engine":q["route"]}}
     try:
-        if interrupted() and not external_provider:raise InterruptedError('Work was cancelled before worker execution')
+        if interrupted() and not external_provider and not production_recovery:raise InterruptedError('Work was cancelled before worker execution')
         if external_provider and lost.is_set():raise LeaseLost('Provider execution lease was lost')
         from .operations import assert_route
-        if not external_provider:
+        if not external_provider and not production_recovery:
             with transaction() as conn:assert_route(conn,q,accepted=True)
         if config.PROFILE!='cpu-dev' and q['environment_profile']=='cpu-dev' and not native_export:raise ValueError('Fixture generation is forbidden outside the explicit development profile')
         if document_research and q['environment_profile']!='workspace-documents-local':raise ValueError('The local workspace document profile changed')
@@ -274,7 +281,7 @@ def _execute(job,lost):
                 decision_summary='Use the accepted '+q['mode']+' profile; do not substitute an unapproved source or model.'))
             activity.record(job,activity.row('research-retrieval','Evidence retriever','Retrieve authorized evidence','running',
                 'Starting retrieval within the accepted source, page and evidence limits.',tool_name=q['route']))
-        elif q['mode'] in {'image','song','speech','effects','video'} and not provider_recovery:
+        elif q['mode'] in {'image','song','speech','effects','video'} and not provider_recovery and not production_recovery:
             from services.workers.media.scene_planning import plan_media,activity as scene_activity
             plan=plan_media(q);planned=scene_activity(plan)
             activity.record(job,activity.row('media-scene-plan','Media scene planner','Check the scene and audio brief','completed',planned['summary'],
@@ -353,6 +360,26 @@ def _execute(job,lost):
                 if sglang_text:cache_args.update(runtime_profile=sglang_text.RUNTIME_PROFILE,text_profile_sha256=q['text_profile_sha256'])
                 if structured:cache_args['output_profile']=q['output_profile']
                 result.update(generate_text(q['input']['prompt'],q['parameters'],job_id=ident,workspace_id=workspace,request_id=ident,on_token=lambda piece:_token(ident,piece,job),cancelled=interrupted,model_id=q['model_id'],release_id=q['release_id'],checkpoint_digest=q.get('checkpoint_digest'),runtime_image_digest=q.get('runtime_image_digest'),tokenizer_digest=q.get('tokenizer_digest'),template_digest=q.get('template_digest'),upstream_revision=q.get('upstream_revision'),limits={'input_tokens':q['limits']['max_input_tokens'],'output_tokens':q['parameters'].get('max_output_tokens',q['limits']['max_output_tokens'])},**cache_args))
+        elif native_story and q.get('internal_purpose')=='model_lab_production':
+            from . import model_lab_production_jobs as production_jobs
+            from services.workers.media.native.private_ltx_client import execute_variant, recover_variant
+            with transaction()as conn:
+                conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
+                current=jobs.internal_job(conn,workspace,ident,True)
+                if not _owns(conn,job):raise LeaseLost('Private production dispatch lease changed')
+                if current['state']in config.TERMINAL:raise InterruptedError('Private production is already terminal')
+                if not production_recovery:
+                    if current['cancel_requested']:raise InterruptedError('Private production cancelled')
+                    production_jobs.validate_accepted(conn,q)
+                from .db import digest
+                request_hash=digest({'input_digest':q['input_digest'],'context':q['model_lab_production_context']})
+                inserted=conn.execute('INSERT INTO inference_attempts(job_id,workspace_id,route,request_hash,lease_token)VALUES(%s,%s,%s,%s,%s)ON CONFLICT DO NOTHING RETURNING job_id',
+                    (ident,workspace,q['route'],request_hash,job.get('_lease_token'))).fetchone()
+            path,mime,metadata=(execute_variant if inserted else recover_variant)(job,cancelled=interrupted)
+            if mime!='video/mp4':raise ValueError('Private production requires a complete MP4')
+            result['provenance'].update({k:q[k]for k in ('checkpoint_digest','runtime_image_digest','adapter_digest')})
+            _publish(job,result,path,mime,metadata)
+            return
         elif native_story:
             from . import story_video
             from .db import digest
@@ -601,8 +628,11 @@ def _execute(job,lost):
     except InterruptedError:
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
-            jobs.internal_job(conn,workspace,ident,True)
-            if _owns(conn,job):jobs.terminal(conn,workspace,ident,"cancelled",**_terminal_options(job))
+            current=jobs.internal_job(conn,workspace,ident,True)
+            if _owns(conn,job):
+                from . import model_lab_production_jobs as production_jobs
+                if production_jobs.native_unresolved(conn,current):production_jobs.defer_recovery(conn,job)
+                else:jobs.terminal(conn,workspace,ident,"cancelled",**_terminal_options(job))
     except LeaseLost:pass
     except Exception as exc:
         with transaction() as conn:
@@ -610,7 +640,9 @@ def _execute(job,lost):
             current=jobs.internal_job(conn,workspace,ident,True)
             if _owns(conn,job):
                 error={"code":"worker_failed","message":"The worker could not validate a complete result. Your hold was released.","details":failure_details(exc)}
-                if tool_workflow:jobs.terminal(conn,workspace,ident,'failed',error=error,**_terminal_options(job))
+                from . import model_lab_production_jobs as production_jobs
+                if production_jobs.native_unresolved(conn,current):production_jobs.defer_recovery(conn,job)
+                elif tool_workflow:jobs.terminal(conn,workspace,ident,'failed',error=error,**_terminal_options(job))
                 elif sglang_text and not jobs.text_profile_current(current['payload']):_withdrawn_text(conn,job)
                 elif native_text and not structured and current['output_text']:jobs.terminal(conn,workspace,ident,'partial',0,{'text':current['output_text'],'provenance':result['provenance'],'notice':'Saved partial text; no automatic inference replay or charge without final usage.'},error)
                 else:jobs.terminal(conn,workspace,ident,"failed",error=error,**_terminal_options(job))
@@ -618,6 +650,10 @@ def _execute(job,lost):
 def _publish(job,result,path,mime,metadata):
     """Commit verified bytes and result together, after cancellation arbitration."""
     q=job['payload'];ident=job['id'];workspace=job['workspace_id'];asset_id=uid('asset')
+    from . import model_lab_production_jobs as production_jobs
+    if production_jobs.selected(q):
+        metadata=production_jobs.canonical_metadata(job,metadata)
+        production_jobs.validate_file(job,path,metadata)
     from . import image_edit,image_pair,native_private
     reference_policy=image_pair if image_pair.selected(q) else image_edit
     manifest={**metadata,**result['provenance'],'schema_version':'1.0.0','asset_id':asset_id,'workspace_id':workspace,'project_id':q['project_id'],'job_id':ident,'capability_id':q['capability_id'],'created_at':now().isoformat(),'expires_at':(now()+timedelta(days=q['retention_days'])).isoformat()}
@@ -645,8 +681,10 @@ def _publish(job,result,path,mime,metadata):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
             if q['route']=='native-story-video':
                 from .story_video import validate_publication,source_expiry
+                from . import model_lab_production_jobs as production_jobs
                 if current['payload']!=q:raise ValueError('Accepted native video input changed before publication')
-                validate_publication(conn,q,manifest)
+                if production_jobs.selected(q):production_jobs.validate_publication(conn,current,manifest)
+                else:validate_publication(conn,q,manifest)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
             if q['route']=='native-conditioned-video':
                 from .conditioning import validate_accepted,source_expiry
@@ -686,8 +724,10 @@ def _publish(job,result,path,mime,metadata):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(conn,workspace,q)).isoformat()
             if q['route']=='native-story-video':
                 from .story_video import validate_publication,source_expiry
+                from . import model_lab_production_jobs as production_jobs
                 if current['payload']!=q:raise ValueError('Accepted native video input changed before publication')
-                validate_publication(conn,q,manifest)
+                if production_jobs.selected(q):production_jobs.validate_publication(conn,current,manifest)
+                else:validate_publication(conn,q,manifest)
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
                 stored_metadata['manifest']=manifest
             if q['route']=='native-conditioned-video':
@@ -808,7 +848,9 @@ def _finish_core(conn,job,result,*,safety_decision=None,safety_asset_id=None,_au
     def story_guard():
         from .story_video import validate_result
         if not _owns(conn,job):raise LeaseLost('A stale native video worker cannot publish or settle')
-        validate_result(conn,current['payload'],result)
+        from . import model_lab_production_jobs as production_jobs
+        if production_jobs.selected(current['payload']):production_jobs.validate_result(conn,current,result)
+        else:validate_result(conn,current['payload'],result)
     if story_model:
         try:story_guard()
         except HTTPException:_invalid_story_video(conn,job,result);return

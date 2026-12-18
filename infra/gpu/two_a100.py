@@ -76,6 +76,7 @@ OPTIONAL_CELLS={
  'native-ace-adapter':Cell('tulshe-native-ace-adapter-gpu4',4,18131,18131,32768,120),
  'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
  'native-ltx-lab':Cell('tulshe-native-ltx-lab-gpu4',4,18127,18127,73728,120),
+ 'private-ltx-eval':Cell('tulshe-private-ltx-eval-gpu4',4,18128,18128,73728,1200),
  'ltx25':Cell('tulshe-conditioned-ltx25-gpu4',4,18119,18119,73728,1200),
  'story-ltx':Cell('tulshe-story-ltx-gpu4',4,18122,18122,73728,1200),
  'story-wan':Cell('tulshe-story-wan-gpu4',4,18121,18121,49152,1200),
@@ -355,14 +356,23 @@ def status(docker):
             'generation_calls':0,'live_model_qualification':False}
 
 
-def idle(device,training_action_id=None,active_job_id=None):
+def idle(device,training_action_id=None,active_job_id=None,cleanup_only=False):
     from services.api.db import transaction
     from services.workers.gpu_policy import physical_device
     with transaction() as conn:
         conn.execute('SELECT pg_advisory_xact_lock(7092123)')
         rows=conn.execute("SELECT id,payload FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchall()
+        production_scope=False
+        if device==4 and active_job_id is not None:
+            own=next((row for row in rows if row['id']==active_job_id),None)
+            if own and own['payload'].get('internal_purpose')=='model_lab_production':
+                from services.api import model_lab_production_jobs as production
+                check=production.validate_cleanup_scope if cleanup_only else production.validate_switch_scope
+                require(check(conn,active_job_id,training_action_id)is True,'The production child switch scope cannot be verified.')
+                production_scope=True
+        require(not cleanup_only or production_scope,'Cleanup custody requires the exact authenticated production child.')
         require(not any(physical_device(row['payload'],DEFAULT_PROFILE)==device and
-                not(row['id']==active_job_id and row['payload'].get('route')=='native-private-adapter') for row in rows),
+                not(row['id']==active_job_id and(row['payload'].get('route')=='native-private-adapter'or production_scope)) for row in rows),
                 'Drain all admitted jobs for this physical GPU before switching cold profiles.')
         require(not conn.execute("SELECT 1 FROM admin_actions WHERE kind='training.music_verify' AND state IN ('queued','running') LIMIT 1").fetchone(),
                 'Drain GPU training before switching profiles.')
@@ -373,12 +383,13 @@ def idle(device,training_action_id=None,active_job_id=None):
         lab=conn.execute("SELECT to_regclass('model_lab_native_actions') AS name").fetchone()
         if lab and lab['name']:
             active=conn.execute("SELECT action_id,execution_state FROM model_lab_native_actions WHERE device=%s AND execution_state IN ('preparing','running','restoring','uncertain')",(device,)).fetchall()
-            require(all(row['action_id']==training_action_id and row['execution_state']in{'preparing','running','restoring'} for row in active),
+            allowed={'preparing','running','restoring'}|({'uncertain'}if cleanup_only and production_scope else set())
+            require(all(row['action_id']==training_action_id and row['execution_state']in allowed for row in active),
                     'Drain or reconcile model-lab custody before switching profiles.')
 
 
 @contextmanager
-def admission_maintenance(device,training_action_id=None,active_job_id=None):
+def admission_maintenance(device,training_action_id=None,active_job_id=None,cleanup_only=False):
     """Fence admission under the same DB lock used by atomic credit holds."""
     from services.api import capacity
     from services.api.db import transaction
@@ -392,7 +403,8 @@ def admission_maintenance(device,training_action_id=None,active_job_id=None):
         with os.fdopen(descriptor,'wb') as stream:
             stream.write(packed(marker));stream.flush();os.fsync(stream.fileno())
     try:
-        if training_action_id is None and active_job_id is None:idle(device)
+        if cleanup_only:idle(device,training_action_id=training_action_id,active_job_id=active_job_id,cleanup_only=True)
+        elif training_action_id is None and active_job_id is None:idle(device)
         else:idle(device,training_action_id=training_action_id,active_job_id=active_job_id)
         yield
     finally:

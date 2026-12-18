@@ -33,3 +33,9 @@ threshold and operational reliability cohort before training selection.
 
 Return the test plan, checks, limitations and evidence IDs to the master. No
 arbitrary network requests, shell code, credentials or private reasoning.
+
+For `operation=production_evaluation`, prepare only the frozen engineering pair:
+5 seconds, 480p, 16:9, seed 42, identical prompt/reference and pinned production
+sampler. Require two actual canonical MP4s, signed native receipts, matching
+settings and restored GPU custody. This checks serving and artifact delivery;
+it computes no perceptual or camera-quality score and selects no quality winner.

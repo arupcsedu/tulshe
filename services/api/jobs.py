@@ -576,7 +576,9 @@ def admit(conn,workspace,user,quote_id,key):
     if q.get('parent_job_id'):immutable['parent_job_id']=q['parent_job_id']
     for field in ('provider_profile_id','provider_profile_digest'):
         if q.get(field):immutable[field]=q[field]
-    cap=validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'),accepted_text_profile_sha256=q.get('text_profile_sha256'),accepted_tool_profile=q.get('tool_profile'),accepted_tool_profile_sha256=q.get('tool_profile_sha256'))
+    from . import model_lab_production_jobs as production_jobs
+    production_child=production_jobs.selected(q)
+    cap=production_jobs.validate_accepted(conn,q) if production_child else validate_quote(conn,workspace,immutable,accepted_output_profile=q.get('output_profile'),accepted_text_profile_sha256=q.get('text_profile_sha256'),accepted_tool_profile=q.get('tool_profile'),accepted_tool_profile_sha256=q.get('tool_profile_sha256'))
     if q['retention_days']>_retention_days(workspace,cap):
         fail(409,'stale_quote','Workspace or model availability terms changed. Create again to obtain a fresh quote. Your draft is saved.')
     if q['route']!='trained-smollm-cpu':
@@ -591,7 +593,7 @@ def admit(conn,workspace,user,quote_id,key):
         if q.get('conditioning',{}).get('target')!=cap.get('conditioning',{}).get('target') or accepted_execution_seconds(q)!=execution_seconds(cap):
             fail(409,'release_withdrawn','The accepted execution budget changed. Request a fresh quote.')
         validate_accepted(conn,q)
-    if q['route']=='native-story-video':
+    if q['route']=='native-story-video' and not production_child:
         from .story_video import validate_accepted
         if q.get('conditioning')!=cap.get('conditioning')or q.get('limits')!=cap.get('limits'):
             fail(409,'release_withdrawn','The accepted native video policy or limits changed. Request a fresh quote.')
@@ -635,6 +637,7 @@ def admit(conn,workspace,user,quote_id,key):
     if q['consent'] and q['consent'].get('provider') not in workspace['provider_allowlist']:fail(403,'provider_not_allowed','This provider is disabled by the workspace administrator.')
     from . import capacity
     resource,policy=capacity.check(conn,q)
+    if production_child:production_jobs.validate_accepted(conn,q)
     if q['route']=='approved-web-qwen38-research':
         from services.research.web_reasoning import assert_current as assert_reasoning
         from services.research.engine import ResearchError
@@ -681,6 +684,7 @@ def admit(conn,workspace,user,quote_id,key):
     audit(conn,workspace["id"],user["user_id"],"job.admitted",ident,{"quote_id":quote_id,"max_credits":q["max_credits"]})
     assert_document_live(conn,q)
     if image_pair.selected(q):image_pair.validate_accepted(conn,q)
+    if production_child:production_jobs.validate_accepted(conn,q)
     return public_job(get_job(conn,workspace["id"],ident),conn=conn)
 
 def terminal(conn,workspace,ident,state,charged=0,result=None,error=None,*,expected_worker_lease=None,publication_guard=None):
@@ -710,8 +714,12 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
             raise LeaseLost('A stale worker cannot commit settlement after a blocked credit lot')
     if worker_refund_fenced:check_worker_lease()
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
-    if job['payload'].get('internal_purpose')=='model_lab'and state in {'completed','partial'}:
-        from .model_lab import child_live
+    if job['payload'].get('internal_purpose')=='model_lab_production' and state=='partial':
+        state,charged,result='cancelled',0,None
+    if job['payload'].get('internal_purpose')in {'model_lab','model_lab_production'}and state in {'completed','partial'}:
+        if job['payload'].get('internal_purpose')=='model_lab_production':
+            from .model_lab_production_jobs import child_live
+        else:from .model_lab import child_live
         if not child_live(conn,ident,job['payload']):
             state,charged,result='cancelled',0,None
             conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
@@ -759,8 +767,11 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
             conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
     from . import image_pair
     if state=='completed' and job['payload'].get('route')=='native-story-video':
-        from .story_video import validate_result
-        validate_result(conn,job['payload'],result)
+        from . import model_lab_production_jobs as production_jobs
+        if production_jobs.selected(job['payload']):production_jobs.validate_result(conn,job,result)
+        else:
+            from .story_video import validate_result
+            validate_result(conn,job['payload'],result)
     if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
     from .external_text import selected as external_text_selected,publication_guard as external_text_guard
     if state=='completed' and external_text_selected(job['payload']):external_text_guard(conn,job['payload'],result,job_id=ident)
@@ -772,8 +783,10 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     if worker_refund_fenced:check_worker_lease()
     if publication_guard:publication_guard()
     if state=='completed' and job['payload'].get('route')=='native-story-video':
-        from .story_video import validate_result
-        validate_result(conn,job['payload'],result)
+        if production_jobs.selected(job['payload']):production_jobs.validate_result(conn,job,result)
+        else:
+            from .story_video import validate_result
+            validate_result(conn,job['payload'],result)
     if state=='completed' and image_pair.selected(job['payload']):image_pair.validate_result_publication(conn,job['payload'],result)
     if state=='completed'and job['payload'].get('route')=='native-private-adapter':
         from .native_private import validate_result
@@ -794,6 +807,6 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     current=public_job(internal_job(conn,workspace,ident),conn=conn)
     cursor=emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
     from .notifications import service as notification_service
-    if job['payload'].get('internal_purpose')not in {'video_prompt_plan','model_lab'}:
+    if job['payload'].get('internal_purpose')not in {'video_prompt_plan','model_lab','model_lab_production'}:
         notification_service().enqueue_job_state(conn,ident,int(cursor.rsplit(':',1)[1]),state)
     return public_job(internal_job(conn,workspace,ident),conn=conn)

@@ -34,3 +34,9 @@ activation grants and previously exposed cohorts do not transfer automatically.
 Send failed cases and actionable feedback to the evaluation developer, then
 recommend the next bounded test to the master. Use concise findings and
 evidence IDs; never expose private reasoning or approve a release by opinion.
+
+For `operation=production_evaluation`, verify the serving-specific executed
+checks for fixed paired settings and two completed canonical MP4 assets. Treat
+this as private engineering evidence only. A failed camera estimator, missing
+human review or incomplete technique matrix remains explicitly unqualified;
+neither a completed video nor this verdict establishes model improvement.

@@ -30,3 +30,10 @@ is required before claiming native full-state resume.
 Return actual failed case IDs, evidence-backed verdicts and bounded corrections
 to the training developer and master. No private reasoning, raw keys, arbitrary
 paths, shell commands or self-certified native success.
+
+For `operation=production_evaluation`, verify actual canonical baseline and
+candidate serving receipts for the existing approved adapter, including exact
+runtime/input hashes, completed outputs, native drain and prior-profile restore.
+The audited private runtime requires the candidate's real LoRA factors to reach
+both production stages. No new optimizer or gradients are expected here; use
+the existing adapter's training approval. Accept only checks actually evidenced.

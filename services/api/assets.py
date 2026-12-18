@@ -9,7 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 from contextlib import contextmanager
 from . import config
-from .db import now, uid, jsonb
+from .db import now, uid, jsonb,digest
 from .errors import fail
 from .jobs import project
 from . import object_store
@@ -71,6 +71,31 @@ def assert_safe(conn,row):
     from .reference_copy import assert_current
     assert_current(conn,row)
 
+
+def _production_requires_drain(conn,job):
+    """Keep a private worker's custody through reference withdrawal.
+
+    A durable inference intent can precede its private journal or GPU prepare
+    acknowledgement. Absence of those later records does not prove no POST.
+    Stock Story jobs retain their existing cancellation behavior.
+    """
+    if job['payload'].get('internal_purpose')!='model_lab_production':return False
+    from .model_lab_production_jobs import _context
+    from fastapi import HTTPException
+    try:ctx=_context(job['payload'])
+    except HTTPException:return True
+    parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s AND workspace_id=%s',(ctx['experiment_id'],job['workspace_id'])).fetchone()
+    action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()
+    attempt=conn.execute('SELECT 1 FROM inference_attempts WHERE job_id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
+    if(not parent or parent.get('operation')!='production_evaluation'or parent['config_sha256']!=ctx['config_sha256']
+        or digest(parent['config'])!=ctx['config_sha256']or not action or action['experiment_id']!=parent['id']
+        or action['workspace_id']!=job['workspace_id']or action['attempt_id']!=ctx['native_attempt_id']or action['device']!=4):return True
+    if action['execution_state']=='done':
+        proof=action['evidence']
+        return not((proof.get('native_process_drained')is True and proof.get('prior_profile_restored')is True)
+                   or(proof.get('never_dispatched')is True and not attempt))
+    return bool(attempt or action['execution_state']!='planned')
+
 def tombstone(conn,workspace,ident):
     """Revoke an original and its recorded derivative lineage in one transaction."""
     conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
@@ -111,6 +136,10 @@ def tombstone(conn,workspace,ident):
                              "ORDER BY id FOR UPDATE",(workspace,ids,ids)).fetchall()
         for job in stories:
             conn.execute('UPDATE jobs SET cancel_requested=true WHERE id=%s',(job['id'],))
+            if _production_requires_drain(conn,job):
+                # The exact original canonical worker keeps its lease, hold and
+                # GPU seat until signed terminal status and restoration settle.
+                continue
             jobs.terminal(conn,workspace,job['id'],'cancelled',error={
                 'code':'story_source_changed','message':'An original video source was withdrawn. The hold was released.'})
             conn.execute('DELETE FROM quarantined_results WHERE job_id=%s',(job['id'],))

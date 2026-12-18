@@ -46,8 +46,12 @@ def cleanup(limit=20):
                     from .music120 import purge
                     acknowledged=purge(row['job_id'],row['workspace_id'])
                 elif row['route']=='native-story-video':
-                    from services.workers.media.native.story_video_client import purge_story_video
-                    acknowledged=purge_story_video(row['job_id'],row['workspace_id'],capability_id=row['payload']['capability_id'])
+                    if row['payload'].get('internal_purpose')=='model_lab_production':
+                        from services.workers.media.native.private_ltx_client import purge_variant
+                        acknowledged=purge_variant({'id':row['job_id'],'workspace_id':row['workspace_id'],'payload':row['payload']})
+                    else:
+                        from services.workers.media.native.story_video_client import purge_story_video
+                        acknowledged=purge_story_video(row['job_id'],row['workspace_id'],capability_id=row['payload']['capability_id'])
                 elif row['route']=='native-conditioned-video':
                     from services.workers.media.native.conditioned_client import purge_conditioned
                     acknowledged=purge_conditioned(row['job_id'],row['workspace_id'],target=row['payload']['conditioning']['target'])

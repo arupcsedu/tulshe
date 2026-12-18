@@ -7,6 +7,7 @@ import re
 import stat
 from . import config
 from .errors import fail
+from fastapi import HTTPException
 
 NAME=re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$')
 SHA=re.compile(r'^[0-9a-f]{64}$')
@@ -56,14 +57,56 @@ def _manifest(fd,row):
  if total>row['config']['parameters']['max_storage_bytes']:raise ValueError('MODEL_LAB_ARTIFACT_STORAGE')
  return rows
 
-def public(row):
+def _production_files(conn,row):
+ """Project actual retained canonical MP4s; never copy or invent previews."""
+ from . import assets,model_lab_production_jobs
+ from services.workers.media.native.story_video_spec import MAX_BYTES
+ jobs=conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND state='completed'AND payload->>'internal_purpose'='model_lab_production'AND payload->'model_lab_production_context'->>'experiment_id'=%s ORDER BY id LIMIT 3",(row['workspace_id'],row['id'])).fetchall()
+ if len(jobs)>2:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_DUPLICATE')
+ samples=row['config']['evaluation']['samples']
+ if len(samples)!=1:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_COHORT')
+ sample=samples[0];result=[];seen=set()
+ for job in jobs:
+  proof=model_lab_production_jobs.canonical_child_receipt(conn,job['id'],row['workspace_id'])
+  if proof['experiment_id']!=row['id']or proof['experiment_config_sha256']!=row['config_sha256']:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_SCOPE')
+  variant=proof['variant']
+  if variant not in {'baseline','candidate'}or variant in seen:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_VARIANT')
+  asset=assets.get_asset(conn,row['workspace_id'],proof['asset_id'])
+  limit=min(MAX_BYTES,row['config']['parameters']['max_storage_bytes']//2)
+  if(asset['status']!='ready'or asset['project_id']!=row['config']['project_id']or asset['mime_type']!='video/mp4'
+   or not 1024<=asset['size_bytes']<=limit or asset['size_bytes']!=proof['output_size_bytes']or asset['checksum']!=proof['output_sha256']):
+   raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_CHANGED')
+  entry={'filename':variant+'.mp4','sha256':asset['checksum'],'size_bytes':asset['size_bytes'],'mime_type':'video/mp4',
+   'role':variant+'-preview','variant':variant,'sample_id':sample['id'],'seed':sample['seed']}
+  result.append((entry,asset));seen.add(variant)
+ return sorted(result,key=lambda item:item[0]['variant'])
+
+
+def public(row,*,conn=None):
+ if row.get('operation')=='production_evaluation':
+  if conn is None:return []
+  try:rows=[entry for entry,_ in _production_files(conn,row)]
+  except(HTTPException,OSError,ValueError,KeyError,TypeError):return []
+  return [{**item,'url':'/v1/model-lab/experiments/'+row['id']+'/artifacts/'+item['filename']}for item in rows]
  try:
   with directory(row)as fd:rows=_manifest(fd,row)
  except (OSError,ValueError,KeyError,TypeError,json.JSONDecodeError):return []
  return [{**item,'url':'/v1/model-lab/experiments/'+row['id']+'/artifacts/'+item['filename']}for item in rows]
 
-def read(row,filename):
+def read(row,filename,*,conn=None):
  if not NAME.fullmatch(filename):fail(404,'model_lab_artifact_unavailable','This artifact is unavailable.')
+ if row.get('operation')=='production_evaluation':
+  try:
+   if conn is None or filename not in {'baseline.mp4','candidate.mp4'}:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_NAME')
+   selected=next((item for item in _production_files(conn,row)if item[0]['filename']==filename),None)
+   if selected is None:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_UNAVAILABLE')
+   entry,asset=selected
+   from .assets import plaintext
+   with plaintext(asset)as path:
+    with path.open('rb')as stream:raw=stream.read(entry['size_bytes']+1)
+   if len(raw)!=entry['size_bytes']or hashlib.sha256(raw).hexdigest()!=entry['sha256']:raise ValueError('MODEL_LAB_PRODUCTION_ARTIFACT_BYTES')
+   return entry,raw
+  except(HTTPException,OSError,ValueError,KeyError,TypeError):fail(404,'model_lab_artifact_unavailable','This retained private MP4 is unavailable or its immutable proof changed.')
  try:
   with directory(row)as fd:
    entry=next((item for item in _manifest(fd,row)if item['filename']==filename),None)

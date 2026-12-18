@@ -277,6 +277,13 @@ class PrivateAdapterBinding(binding.NativeLTXStoryBinding):
             workspace_id=self.workspace_id, campaign_id=self.campaign_id)
         _require(approval['runtime_image_digest'] == self.runtime_image_digest, 'PRODUCTION_RUNTIME_CHANGED')
         command = super().command(prompt, parameters, output, reference_path=reference_path)
+        worker = self.private_profile.get('private_evaluation_worker')
+        if worker is not None:
+            _require(worker == 'services.workers.media.native.private_ltx_worker'
+                     and command[:3] == ['/opt/ltx/bin/python', '-m',
+                                         'services.workers.media.native.story_ltx_worker'],
+                     'PRODUCTION_PRIVATE_WORKER')
+            command[2] = worker
         if self.variant == 'candidate': command.extend(['--lora', str(adapter_path), '1.0'])
         return command
 
@@ -297,8 +304,58 @@ def normalized_command_digest(command):
     return digest(value)
 
 
+def normalized_command_digest_v2(command, *, variant, model_path, approved_adapter_path,
+                                 adapter_sha256, reference_path=None, reference_sha256=None):
+    """Normalize exact verified inputs while retaining every generation setting.
+
+    Callers verify the full base snapshot before construction/execution; this
+    binds its named files without hashing the entire snapshot again per digest.
+    """
+    _require(type(command) is list and 1 <= len(command) <= 128
+             and all(type(item) is str and 0 < len(item) <= 16000 and '\0' not in item for item in command)
+             and variant in {'baseline','candidate'}, 'PRODUCTION_COMMAND')
+    value = list(command); root = Path(model_path).absolute()
+    _require(root.resolve() == root and root.is_dir(), 'PRODUCTION_COMMAND_MODEL_SCOPE')
+    adapter, observed, _ = _file(approved_adapter_path, limit=MAX_ADAPTER_BYTES)
+    _require(SHA.fullmatch(str(adapter_sha256)) and observed == adapter_sha256, 'PRODUCTION_ADAPTER_CHANGED')
+    component_pins = {item['path']: item['sha256'] for item in pins.FILES}
+    flags = {'transformer':'--transformer-path','text_encoder':'--text-encoder-path',
+             'video_vae':'--video-vae-path','audio_vae':'--audio-vae-path',
+             'spatial_upsampler':'--spatial-upsampler-path','distilled_lora':'--distilled-lora'}
+    for role, flag in flags.items():
+        _require(value.count(flag) == 1, 'PRODUCTION_COMMAND_COMPONENT')
+        index = value.index(flag) + 1; expected = root / pins.COMPONENT_FILES[role]
+        _require(index < len(value) and value[index] == str(expected)
+                 and expected.resolve() == expected, 'PRODUCTION_COMMAND_COMPONENT')
+        value[index] = '<base:' + role + ':' + component_pins[pins.COMPONENT_FILES[role]] + '>'
+    _require(value.count('--output-path') == 1, 'PRODUCTION_COMMAND_OUTPUT')
+    index = value.index('--output-path') + 1
+    _require(index < len(value) and Path(value[index]).is_absolute(), 'PRODUCTION_COMMAND_OUTPUT')
+    value[index] = '<native-output.mp4>'
+    _require(value.count('--lora') == (1 if variant == 'candidate' else 0), 'PRODUCTION_COMMAND_ADAPTER')
+    if variant == 'candidate':
+        index = value.index('--lora') + 1
+        _require(index + 1 < len(value) and value[index] == str(adapter)
+                 and value[index + 1] == '1.0', 'PRODUCTION_COMMAND_ADAPTER')
+        value[index] = '<private-adapter:' + adapter_sha256 + '>'
+    if reference_path is None:
+        _require(reference_sha256 is None and '--image' not in value, 'PRODUCTION_COMMAND_REFERENCE')
+    else:
+        reference, observed, _ = _file(reference_path, limit=video_spec.MAX_SOURCE_BYTES)
+        _require(SHA.fullmatch(str(reference_sha256)) and observed == reference_sha256
+                 and value.count('--image') == 1, 'PRODUCTION_REFERENCE_CHANGED')
+        index = value.index('--image') + 1
+        _require(index + 2 < len(value) and value[index:index+3] == [str(reference),'0','1.0'],
+                 'PRODUCTION_COMMAND_REFERENCE')
+        value[index] = '<accepted-reference:' + reference_sha256 + '>'
+    return digest({'schema_version':'ltx-production-command-v2','variant':variant,
+                   'components_digest':pins.CHECKPOINT_DIGEST,'argv':value})
+
+
 def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, prompt, parameters,
-               output_root, reference_path=None, reference_sha256=None):
+               output_root, reference_path=None, reference_sha256=None, command_schema_version=1,
+               approved_pair_id=None, head_epoch=None, campaign_dataset_digest=None,
+               source_adapter_campaign_id=None):
     """Prepare matched real production argv; does not execute or admit either job.
 
     Optional reference_path is supplied by the trusted asset resolver, never an
@@ -309,7 +366,24 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
     geometry = video_spec.geometry('video-ltx25', values)
     output_root = _directory(output_root)
     _require(profile.get('capability_id') == 'video-ltx25', 'PRODUCTION_PROFILE')
-    adapter_path, approval = resolve_private_adapter(store, adapter_sha256, workspace_id=workspace_id, campaign_id=campaign_id)
+    _require(type(command_schema_version) is int and command_schema_version in {1,2}, 'PRODUCTION_COMMAND_SCHEMA')
+    if command_schema_version == 1:
+        _require(all(item is None for item in [approved_pair_id,head_epoch,campaign_dataset_digest,source_adapter_campaign_id]),
+                 'PRODUCTION_COMMAND_SCHEMA')
+        _require('private_evaluation_worker' not in profile, 'PRODUCTION_PRIVATE_WORKER')
+    else:
+        _require(type(approved_pair_id) is str and IDENT.fullmatch(approved_pair_id)
+                 and type(campaign_id) is str and IDENT.fullmatch(campaign_id)
+                 and type(head_epoch) is int and head_epoch > 0
+                 and SHA.fullmatch(str(campaign_dataset_digest))
+                 and (source_adapter_campaign_id is None or type(source_adapter_campaign_id) is str)
+                 and IDENT.fullmatch(source_adapter_campaign_id or campaign_id), 'PRODUCTION_PAIR_LINEAGE')
+        profile = deepcopy(profile)
+        _require(profile.get('private_evaluation_worker', 'services.workers.media.native.private_ltx_worker')
+                 == 'services.workers.media.native.private_ltx_worker', 'PRODUCTION_PRIVATE_WORKER')
+        profile['private_evaluation_worker'] = 'services.workers.media.native.private_ltx_worker'
+    source_campaign = source_adapter_campaign_id or campaign_id
+    adapter_path, approval = resolve_private_adapter(store, adapter_sha256, workspace_id=workspace_id, campaign_id=source_campaign)
     _require(profile.get('runtime_image_digest') == approval['runtime_image_digest'], 'PRODUCTION_RUNTIME_CHANGED')
     from services.workers.media.native.story_video_runtime import verify_snapshot
     verify_snapshot(profile)
@@ -324,15 +398,19 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
         'approval_digest': approval['digest'], 'prompt_digest': hashlib.sha256(prompt.encode()).hexdigest(),
         'reference_digest': reference_sha256, 'parameters': values, 'runtime_image_digest': approval['runtime_image_digest'],
         'binding_source_digest': source_digest()}
+    if command_schema_version == 2:
+        identity.update(command_schema_version=2,approved_pair_id=approved_pair_id,head_epoch=head_epoch,
+            campaign_dataset_digest=campaign_dataset_digest,source_adapter_campaign_id=source_campaign,
+            source_adapter_dataset_digest=approval['dataset_digest'])
     pair_id = digest(identity); folder = _directory(output_root / pair_id, create=True)
     _require(not any((folder / (variant + suffix)).exists() for variant in ['baseline','candidate']
                      for suffix in ['.mp4','.native.mp4']), 'PRODUCTION_EXISTING_OUTPUT')
     # Both variants take identical private approval/snapshot/control paths;
     # candidate-only validation overhead must not bias performance comparisons.
     baseline = PrivateAdapterBinding(profile, store=store, adapter_sha256=adapter_sha256,
-        workspace_id=workspace_id, campaign_id=campaign_id, output_root=folder, variant='baseline')
+        workspace_id=workspace_id, campaign_id=source_campaign, output_root=folder, variant='baseline')
     candidate = PrivateAdapterBinding(profile, store=store, adapter_sha256=adapter_sha256,
-        workspace_id=workspace_id, campaign_id=campaign_id, output_root=folder)
+        workspace_id=workspace_id, campaign_id=source_campaign, output_root=folder)
     commands = {'baseline': baseline.command(prompt, values, folder / 'baseline.native.mp4', reference_path=reference_path),
                 'candidate': candidate.command(prompt, values, folder / 'candidate.native.mp4', reference_path=reference_path)}
     settings = {'pipeline': 'ltx_pipelines.ti2vid_two_stages', 'stage_1_steps': 30,
@@ -344,9 +422,16 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
         'base_revision': pins.UPSTREAM_REVISION, 'native_source_revision': pins.NATIVE_SOURCE_REVISION,
         'prompt_enhancement': False, 'quantization': None,
         'postprocessing': 'story_ltx_binding.generate: native64-grid-center-crop-no-rescale; exact-duration h264+aac'}
-    pair = {'schema_version': SCHEMA + '-pair', 'pair_id': pair_id, **identity,
+    if command_schema_version == 2:
+        settings.update(stage_1='joint-av',stage_2='video-refine-preserve-stage1-audio',adapter_strength=1.0)
+    command_digests = {key: normalized_command_digest(value) for key,value in commands.items()}
+    if command_schema_version == 2:
+        command_digests = {variant:normalized_command_digest_v2(command,variant=variant,
+            model_path=profile['model_path'],approved_adapter_path=adapter_path,adapter_sha256=adapter_sha256,
+            reference_path=reference_path,reference_sha256=reference_sha256) for variant,command in commands.items()}
+    pair = {'schema_version': SCHEMA + ('-pair-v2' if command_schema_version == 2 else '-pair'), 'pair_id': pair_id, **identity,
         'settings': settings, 'settings_digest': digest(settings), 'commands': commands,
-        'command_digests': {key: normalized_command_digest(value) for key, value in commands.items()},
+        'command_digests': command_digests,
         'outputs': {variant: str(folder / (variant + '.mp4')) for variant in ['baseline','candidate']},
         'canonical_browser_endpoint': '/v1/model-lab/production-evaluations',
         'native_execution_verified': False, 'browser_verified': False,
@@ -418,4 +503,143 @@ def validate_completed_pair(pair_path, proof_paths, *, canonical_job_lookup, out
     return {'schema_version': SCHEMA + '-completed-pair', 'pair_digest': declared,
         'settings_digest': pair['settings_digest'], 'outputs': outputs,
         'native_execution_verified': True, 'browser_verified': True,
+        'quality_qualified': False, 'release_qualified': False}
+
+
+def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
+                               canonical_parent_lookup, browser_capture_path,
+                               receipt_public_key_file, receipt_public_key_sha256,
+                               output_validator=None):
+    """Verify one actual dashboard admission and its two signed native results.
+
+    Lookup callbacks read trusted retained server receipts, never browser input.
+    Each proof entry supplies the native ``result`` and host ``custody`` files.
+    This is an operator-side post-run audit, not an HTTP admission or permission
+    to train, select a winning model, complete a technique or release weights.
+    """
+    from services.workers.media.native import private_ltx_profile as native_profile
+    from services.workers.media.native.private_ltx_adapter import validate_application
+
+    def matches(value, expected):
+        return type(value) is dict and all(key in value and type(value[key]) is type(item)
+                                          and value[key] == item for key, item in expected.items())
+
+    pair, _ = _json(pair_path)
+    unsigned = deepcopy(pair); declared = unsigned.pop('digest', None)
+    _require(pair.get('schema_version') == SCHEMA + '-pair-v2'
+             and pair.get('command_schema_version') == 2 and digest(unsigned) == declared
+             and pair.get('binding_source_digest') == source_digest()
+             and digest(pair.get('settings')) == pair.get('settings_digest')
+             and type(proof_paths) is dict and set(proof_paths) == {'baseline', 'candidate'},
+             'PRODUCTION_PAIR_CHANGED')
+    _require(pair['settings']['parameters'] == video_spec.settings('video-ltx25', 'Fixed approved prompt.', {
+        'duration_seconds': 5, 'resolution': '480p', 'aspect_ratio': '16:9', 'seed': 42})
+             and pair['settings']['output_frames'] == 120, 'PRODUCTION_PAIR_CHANGED')
+    key_path, key_sha, _ = _file(receipt_public_key_file, limit=16384)
+    _require(SHA.fullmatch(str(receipt_public_key_sha256)) and key_sha == receipt_public_key_sha256,
+             'PRODUCTION_RECEIPT_KEY_CHANGED')
+    key = native_profile.public_key(key_path.read_bytes())
+    capture, capture_sha = _json(browser_capture_path)
+    body = capture.get('body')
+    _require(type(body) is dict and set(body) == {'request_id', 'approved_pair_id', 'expected_head_epoch'}
+             and type(body['request_id']) is str and IDENT.fullmatch(body['request_id'])
+             and type(body['expected_head_epoch']) is int
+             and body['approved_pair_id'] == pair['approved_pair_id']
+             and body['expected_head_epoch'] == pair['head_epoch']
+             and capture.get('method') == 'POST' and capture.get('url_path') == pair['canonical_browser_endpoint']
+             and capture.get('response_status') == 201, 'PRODUCTION_BROWSER_RECEIPT')
+    response = capture.get('response', {})
+    parent_id = response.get('id')
+    _require(type(parent_id) is str and IDENT.fullmatch(parent_id), 'PRODUCTION_BROWSER_RECEIPT')
+    parent = canonical_parent_lookup(pair['workspace_id'], parent_id)
+    parent_expected = {'id': parent_id, 'workspace_id': pair['workspace_id'], 'state': 'completed',
+        'operation': 'production_evaluation', 'request_id': body['request_id'], 'request_body_digest': digest(body),
+        'approved_pair_id': pair['approved_pair_id'], 'campaign_id': pair['campaign_id'],
+        'head_epoch': pair['head_epoch'], 'pair_digest': declared,
+        'runtime_image_digest': pair['runtime_image_digest'], 'quality_qualified': False, 'release_qualified': False,
+        **{name: pair[name] for name in ['source_adapter_campaign_id', 'source_adapter_dataset_digest',
+                                       'adapter_sha256', 'approval_digest', 'prompt_digest',
+                                       'reference_digest', 'settings_digest']}}
+    roles = {'data_developer', 'training_developer', 'evaluation_developer',
+             'data_verifier', 'training_verifier', 'evaluation_verifier', 'master'}
+    _require(matches(parent, parent_expected) and parent.get('all_agent_jobs_completed') is True
+             and type(parent.get('agent_roles_complete')) is list
+             and len(parent['agent_roles_complete']) == 7 and set(parent['agent_roles_complete']) == roles
+             and type(parent.get('canonical_agent_job_ids')) is list
+             and len(parent['canonical_agent_job_ids']) == len(set(parent['canonical_agent_job_ids'])) == 9
+             and all(type(item) is str and IDENT.fullmatch(item) for item in parent['canonical_agent_job_ids'])
+             and all(SHA.fullmatch(str(parent.get(name))) for name in ['config_sha256', 'authority_sha256',
+                                                                      'executor_digest', 'source_digest']),
+             'PRODUCTION_CANONICAL_PARENT')
+    folder = _directory(Path(pair_path).absolute().parent)
+    if output_validator is None:
+        from services.workers.media.native.story_video_runtime import validate_output
+        output_validator = validate_output
+    outputs = []; seen_jobs = set(); seen_attempts = set(); seen_actions = set()
+    for variant in ['baseline', 'candidate']:
+        entry = proof_paths[variant]
+        _require(type(entry) is dict and set(entry) == {'result', 'custody'}, 'PRODUCTION_EXECUTION_RECEIPT')
+        result, result_sha = _json(entry['result']); custody, custody_sha = _json(entry['custody'])
+        signed = result.get('metadata')
+        _require(result.get('state') == 'completed', 'PRODUCTION_EXECUTION_RECEIPT')
+        proof = native_profile.verify(signed, key)
+        job_id = proof.get('canonical_job_id')
+        _require(type(job_id) is str and IDENT.fullmatch(job_id) and job_id not in seen_jobs,
+                 'PRODUCTION_CANONICAL_JOB')
+        canonical = canonical_job_lookup(pair['workspace_id'], job_id)
+        shared = {'pair_digest': declared, 'variant': variant, 'settings_digest': pair['settings_digest'],
+            'prompt_digest': pair['prompt_digest'], 'reference_digest': pair['reference_digest'],
+            'adapter_sha256': pair['adapter_sha256'] if variant == 'candidate' else None,
+            'runtime_image_digest': pair['runtime_image_digest'], 'executor_digest': parent['executor_digest'],
+            'binding_source_digest': pair['binding_source_digest'],
+            'command_digest': pair['command_digests'][variant],
+            'native_execution_verified': True, 'native_process_drained': True}
+        _require(matches(proof, shared) and matches(canonical, {**shared,
+            'id': job_id, 'workspace_id': pair['workspace_id'], 'state': 'completed',
+            'internal_purpose': 'model_lab_production', 'prior_profile_restored': True,
+            'experiment_id': parent_id, 'experiment_config_sha256': parent['config_sha256'],
+            'parent_request_id': body['request_id'], 'parent_request_body_digest': digest(body),
+            'source_digest': parent['source_digest'], 'command_schema_version': 2,
+            'native_receipt_sha256': native_profile.digest(signed),
+            'custody_receipt_sha256': native_profile.digest(custody)}), 'PRODUCTION_CANONICAL_JOB')
+        context = proof.get('context')
+        native_profile.context(context)
+        _require(matches(context, {'experiment_id': parent_id, 'config_sha256': parent['config_sha256'],
+            'campaign_id': pair['campaign_id'], 'head_epoch': pair['head_epoch'], 'pair_digest': declared,
+            'variant': variant, 'native_action_id': canonical.get('native_action_id'),
+            'native_attempt_id': canonical.get('native_attempt_id')})
+            and proof.get('request_id') == canonical.get('request_id') == context['native_attempt_id']
+            and context['native_attempt_id'] not in seen_attempts and context['native_action_id'] not in seen_actions
+            and matches(proof, {'schema_version': native_profile.SCHEMA, 'workspace_id': pair['workspace_id'],
+                'campaign_id': pair['campaign_id'], 'head_epoch': pair['head_epoch'],
+                'approved_adapter_sha256': pair['adapter_sha256'], 'source_adapter_campaign_id': pair['source_adapter_campaign_id'],
+                'approval_digest': pair['approval_digest'], 'command_schema_version': 2,
+                'physical_device': 4, 'base_revision': pins.UPSTREAM_REVISION,
+                'checkpoint_digest': pins.CHECKPOINT_DIGEST, 'original_sources_unchanged': True,
+                'private_evaluation_only': True, 'qualified': False, 'quality_qualified': False,
+                'release_qualified': False, 'synthetic': False})
+            and native_profile.UUID.fullmatch(str(proof.get('physical_uuid')))
+            and matches(custody, {'schema_version': native_profile.SCHEMA, 'context': context, 'job_id': job_id,
+                                 'native_confirmed': True, 'restored': True}), 'PRODUCTION_NATIVE_CUSTODY')
+        application = validate_application(proof.get('adapter_application'), variant=variant,
+                                           adapter_sha256=pair['adapter_sha256'])
+        output = folder / (variant + '.mp4')
+        _require(pair['outputs'][variant] == str(output), 'PRODUCTION_OUTPUT_SCOPE')
+        _, observed_sha, size = _file(output, limit=video_spec.MAX_BYTES)
+        _require(size >= 1024 and observed_sha == proof.get('sha256') == canonical.get('output_sha256')
+                 and proof.get('size_bytes') == canonical.get('output_size_bytes') == size,
+                 'PRODUCTION_OUTPUT_CHANGED')
+        decoded = output_validator(output, 'video-ltx25', pair['settings']['parameters'], has_master=False)
+        _require(matches(decoded, {'sha256': observed_sha, 'codec': 'h264+aac', 'frame_count': 120})
+                 and decoded.get('decode_sandbox', {}).get('full_decode') is True, 'PRODUCTION_MP4_DECODE')
+        seen_jobs.add(job_id); seen_attempts.add(context['native_attempt_id']); seen_actions.add(context['native_action_id'])
+        outputs.append({'variant': variant, 'sha256': observed_sha, 'size_bytes': size,
+            'canonical_job_id': job_id, 'result_file_sha256': result_sha,
+            'native_receipt_sha256': native_profile.digest(signed), 'custody_file_sha256': custody_sha,
+            'adapter_application_digest': native_profile.digest(application)})
+    return {'schema_version': SCHEMA + '-completed-pair-v2', 'pair_digest': declared,
+        'settings_digest': pair['settings_digest'], 'canonical_experiment_id': parent_id,
+        'browser_capture_sha256': capture_sha, 'receipt_public_key_sha256': key_sha,
+        'canonical_agent_job_ids': parent['canonical_agent_job_ids'], 'agent_roles_complete': sorted(roles),
+        'outputs': outputs, 'native_execution_verified': True, 'browser_verified': True,
         'quality_qualified': False, 'release_qualified': False}

@@ -3,15 +3,15 @@ import {readArtifact} from '../artifacts';
 import type {LabArtifact} from './types';
 export const MAX_LAB_ARTIFACT_BYTES=64*1024*1024;
 export function artifactPath(experimentID:string,artifact:LabArtifact):string|null {
- if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/.test(artifact.filename)||!/^[a-f0-9]{64}$/.test(artifact.sha256)||!Number.isSafeInteger(artifact.size_bytes)||artifact.size_bytes<1||artifact.size_bytes>MAX_LAB_ARTIFACT_BYTES||!['image/gif','application/json','application/octet-stream'].includes(artifact.mime_type))return null;
+ if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/.test(artifact.filename)||!/^[a-f0-9]{64}$/.test(artifact.sha256)||!Number.isSafeInteger(artifact.size_bytes)||artifact.size_bytes<1||artifact.size_bytes>MAX_LAB_ARTIFACT_BYTES||!['image/gif','video/mp4','application/json','application/octet-stream'].includes(artifact.mime_type))return null;
  const path=`/v1/model-lab/experiments/${encodeURIComponent(experimentID)}/artifacts/${encodeURIComponent(artifact.filename)}`;
  return artifact.url===path?path:null;
 }
 export function pairedArtifacts(artifacts:LabArtifact[]){
  const groups=new Map<string,{sampleID:string;seed:number;baseline?:LabArtifact;candidate?:LabArtifact;ambiguous?:boolean}>();
  for(const artifact of artifacts){
-  if(artifact.mime_type!=='image/gif'||!artifact.sample_id||!Number.isSafeInteger(artifact.seed)||!['baseline','candidate'].includes(artifact.variant??''))continue;
-  const key=JSON.stringify([artifact.sample_id,artifact.seed]),group=groups.get(key)??{sampleID:artifact.sample_id,seed:artifact.seed!};
+  if(!['image/gif','video/mp4'].includes(artifact.mime_type)||!artifact.sample_id||!Number.isSafeInteger(artifact.seed)||!['baseline','candidate'].includes(artifact.variant??''))continue;
+  const key=JSON.stringify([artifact.sample_id,artifact.seed,artifact.mime_type]),group=groups.get(key)??{sampleID:artifact.sample_id,seed:artifact.seed!};
   if(artifact.variant==='baseline'){if(group.baseline)group.ambiguous=true;else group.baseline=artifact;}
   if(artifact.variant==='candidate'){if(group.candidate)group.ambiguous=true;else group.candidate=artifact;}
   groups.set(key,group);

@@ -31,3 +31,9 @@ canonical executor on physical 0/4; no agent may start another model, alter
 device assignments, bypass a fault fence or retry uncertain acceptance.
 Return public summaries, checks and evidence IDs, never private reasoning,
 credentials, executable code or caller-selected paths.
+
+For `operation=production_evaluation`, the adapter already exists and has its own
+recorded training provenance. Check exact base, runtime, approved adapter hash,
+strength 1.0, and application in both native production stages. This operation
+runs no optimizer, resume or recipe search and produces no new training version.
+Do not require new gradients from a serving test or infer quality from serving.

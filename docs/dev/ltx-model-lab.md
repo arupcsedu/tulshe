@@ -3,7 +3,13 @@
 The next campaign is specified in the
 [sequential dataset and release plan](ltx25-dataset-curriculum-plan.md). It keeps
 one dataset open until its technique matrix and release/no-release report are
-complete. The external-data recipes in that plan are not yet implemented here.
+complete. Kubric import and bounded native resource probes are implemented;
+the full external-data technique matrix remains unexecuted.
+
+The separate [private production comparison](ltx-private-production-evaluation.md)
+uses an already trained adapter and real canonical MP4 jobs. It has its own
+server-approved pair and runtime, requires no new training, and preserves the
+original pilot described below. It cannot qualify a camera metric or release.
 
 Open **Model lab** in the web navigation (`/#/model-lab`). The lab is separate
 from the chat composer. A workspace member can inspect experiments; starting
