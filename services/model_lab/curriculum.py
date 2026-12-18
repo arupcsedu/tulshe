@@ -26,7 +26,7 @@ TECHNIQUES = (
 PREREQUISITES = (
     ('dataset_import', 'Verified source and media import'),
     ('split_audit', 'Grouped splits and leakage audit'),
-    ('resource_profile', 'Measured two-A100 resource profile'),
+    ('resource_profile', 'Measured native resource profile'),
     ('baseline', 'Matched production baseline'),
     ('metric_qualification', 'Qualified evaluator and rights'),
     ('matrix_freeze', 'Frozen recipes, cohorts and budgets'),
