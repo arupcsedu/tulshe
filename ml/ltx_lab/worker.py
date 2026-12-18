@@ -35,6 +35,20 @@ def write(path, value):
         stream.write(spec.packed(value)); stream.flush(); os.fsync(stream.fileno())
 
 
+def private_diagnostic_message(error):
+    """Bounded operator-only detail; credentials, URLs and paths are removed."""
+    if not isinstance(error,(RuntimeError,ValueError,ImportError,OSError,TypeError,AssertionError)):
+        return 'Diagnostic withheld for this exception type.'
+    message=' '.join(str(error)[:2048].split())
+    message=re.sub(r'https?://\S+','<url>',message,flags=re.I)
+    message=re.sub(r'\bBearer\s+[A-Za-z0-9._+/=-]+','Bearer <redacted>',message,flags=re.I)
+    message=re.sub(r'\b(token|secret|password|api[_-]?key|authorization)\s*[:=]\s*[^\s,;]+',r'\1=<redacted>',message,flags=re.I)
+    message=re.sub(r'(?<!\w)/(?:[^\s:,;()\[\]<>]+)','<path>',message)
+    message=re.sub(r'\b[A-Za-z0-9_+/=-]{32,}\b','<identifier>',message)
+    message=''.join(char for char in message if char.isprintable())
+    return message[:512]
+
+
 def gpu_configuration(environ=None):
     env = os.environ if environ is None else environ
     path = env.get('TULSHE_NATIVE_GPU_LOCK'); uuid = env.get('TULSHE_NATIVE_GPU_UUID', '')
@@ -75,6 +89,7 @@ def child(raw, result_path, receipt_path):
         receipt['state'] = 'cancelled' if isinstance(error, (InterruptedError, KeyboardInterrupt)) else 'failed'
         receipt['error_code'] = getattr(error, 'code', 'LAB_OPERATION_FAILED')
         receipt['error_class'] = type(error).__name__
+        receipt['private_error_message'] = private_diagnostic_message(error)
         import traceback
         receipt['frames'] = [{'file': Path(x.filename).name, 'line': x.lineno, 'function': x.name}
                              for x in traceback.extract_tb(error.__traceback__)[-12:]]

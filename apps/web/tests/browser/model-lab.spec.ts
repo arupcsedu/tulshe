@@ -6,17 +6,27 @@ import {labSchema,labExperiment} from '../modelLabFixture';
 import {createHash} from 'node:crypto';
 test.skip(process.env.TULSHE_MODEL_LAB_UI_REGRESSION!=='1','Use the dedicated CPU-only Model lab configuration.');
 const WEB='http://127.0.0.1:5197';
-async function studio(page:Page,{signedIn=true,readonly=false,lostACK=false,empty=false,noRecord=false,delayDetail=false,artifacts=false,corruptArtifact=false}:{signedIn?:boolean;readonly?:boolean;lostACK?:boolean;empty?:boolean;noRecord?:boolean;delayDetail?:boolean;artifacts?:boolean;corruptArtifact?:boolean}={}){
+type WorkspaceRole='owner'|'admin'|'editor'|'viewer'|'billing_manager';
+async function studio(page:Page,{signedIn=true,readonly=false,lostACK=false,empty=false,noRecord=false,delayDetail=false,artifacts=false,corruptArtifact=false,role='owner',newCandidate=false,pendingAdmission=false}:{signedIn?:boolean;readonly?:boolean;lostACK?:boolean;empty?:boolean;noRecord?:boolean;delayDetail?:boolean;artifacts?:boolean;corruptArtifact?:boolean;role?:WorkspaceRole;newCandidate?:boolean;pendingAdmission?:boolean}={}){
  const schema=labSchema(),experiment=labExperiment(),counts={create:0,recover:0,cancel:0,review:0},bodies:unknown[]=[],unexpected:string[]=[];let revoked=false,recorded=!empty,releaseDetail=()=>{};const waitingDetail=new Promise<void>(resolve=>{releaseDetail=resolve;});
- const artifactReads:string[]=[];const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64'),adapter=Buffer.from('synthetic-adapter-fixture');
+ const reads={versions:0,billing:0,purchases:0,stepups:0};const artifactReads:string[]=[];
+ const identity=()=>({...session,workspaces:[...session.workspaces.map(workspace=>({...workspace,role})),{id:'workspace_beta',name:'Beta Studio',plan:'creator',role:'owner'}]});
+ if(newCandidate){schema.versions=schema.versions.filter(version=>version.kind==='baseline');experiment.status='running';experiment.candidate_version_id=null;}
+const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64'),adapter=Buffer.from('synthetic-adapter-fixture');
  if(artifacts)experiment.artifacts=['baseline','candidate'].map(variant=>({filename:variant+'-sample1.gif',sha256:createHash('sha256').update(gif).digest('hex'),size_bytes:gif.length,mime_type:'image/gif',role:'preview',variant,sample_id:'sample1',seed:42,url:`/v1/model-lab/experiments/${experiment.id}/artifacts/${variant}-sample1.gif`})).concat([{filename:'adapter.safetensors',sha256:createHash('sha256').update(adapter).digest('hex'),size_bytes:adapter.length,mime_type:'application/octet-stream',role:'adapter',url:`/v1/model-lab/experiments/${experiment.id}/artifacts/adapter.safetensors`}]);
  if(readonly)schema.authorization={can_create:false,can_cancel:false,can_review:false,reason:'Read-only workspace member'};
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
   if(!['http:','https:'].includes(url.protocol))return route.continue();if(url.origin!==WEB){unexpected.push('foreign request');return route.abort();}
   if(!path.startsWith('/v1/'))return route.continue();const reply=(value:unknown,status=200)=>route.fulfill({status,json:value});
-  if(path==='/v1/auth/config')return reply({fixture_login_enabled:true});if(path==='/v1/me')return signedIn?reply({...session,workspaces:[...session.workspaces,{id:'workspace_beta',name:'Beta Studio',plan:'creator',role:'owner'}]}):reply({detail:{code:'unauthenticated',message:'Sign in required.'}},401);
+  if(path==='/v1/auth/config')return reply({fixture_login_enabled:true,oidc_enabled:false,step_up_methods:['fixture'],web_sign_in_url:'',web_step_up_url:'',platforms:{}});if(path==='/v1/me')return signedIn?reply(identity()):reply({detail:{code:'unauthenticated',message:'Sign in required.'}},401);
   if(method==='GET'){
+   if(['/v1/auth/sessions','/v1/auth/identities',`/v1/workspaces/workspace_alpha/members`,`/v1/workspaces/workspace_alpha/support-grants`,`/v1/workspaces/workspace_alpha/invites`,`/v1/workspaces/workspace_alpha/audit`].includes(path))return reply({items:[]});
+   if(path==='/v1/billing/plans')return reply({currency:'USD',plans:{creator:{price_minor:0,credits:50000,active_jobs:2,retention_days:30}},packs:[]});
+   if(path==='/v1/workspaces/workspace_alpha/settings')return reply({name:'Synthetic workspace',spend_ceiling:500,monthly_spend_ceiling:5000,per_job_spend_ceiling:500,retention_days:30,provider_allowlist:[],training_opt_in:false});
+   if(path==='/v1/billing/config'){reads.billing++;return ['owner','admin','billing_manager'].includes(role)?reply({fixture_enabled:false,channels:{},owner_token:'synthetic-fixture'}):reply({detail:{code:'permission_denied',message:'Billing access is required.'}},403);}
+   if(path==='/v1/purchases'){reads.purchases++;return ['owner','admin','billing_manager'].includes(role)?reply({items:[]}):reply({detail:{code:'permission_denied',message:'Billing access is required.'}},403);}
+   if(path==='/v1/model-lab/versions'){reads.versions++;return reply({versions:schema.versions});}
    if(path==='/v1/capabilities')return reply({...feed,chat:{enabled:false}});
    if(['/v1/projects','/v1/jobs','/v1/assets/uploads'].includes(path))return reply({items:[],next_cursor:null});
    if(path==='/v1/billing/credits')return reply({workspace_id:'workspace_alpha',available_credits:50000,paid_credits:50000,held_credits:0});
@@ -28,12 +38,14 @@ async function studio(page:Page,{signedIn=true,readonly=false,lostACK=false,empt
    if(path.startsWith('/v1/model-lab/experiments/by-request/')){counts.recover++;return recorded?reply(experiment):reply({detail:{code:'experiment_not_found',message:'No experiment recorded.'}},404);}
    if(path==='/v1/model-lab/experiments/'+experiment.id){if(delayDetail)await waitingDetail;return reply(experiment);}
   }
+  if(method==='POST'&&path==='/v1/auth/step-up'){reads.stepups++;return reply({verified:true,expires_at:'2099-01-01T00:00:00Z'});}
   if(method==='POST'&&path==='/v1/model-lab/experiments'){counts.create++;const body=req.postDataJSON();expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);expect(req.headers()['idempotency-key']).toBe(body.request_id);expect(req.headers()['x-workspace-id']).toBe('workspace_alpha');bodies.push(body);Object.assign(experiment,{request_id:body.request_id,status:'queued',config:{parameters:body,evaluation:{cohort_digest:'synthetic-cohort'}}});recorded=!noRecord;if(lostACK)return route.abort('failed');return reply(experiment,202);}
   if(method==='POST'&&path==='/v1/model-lab/experiments/'+experiment.id+'/cancel'){counts.cancel++;Object.assign(experiment,{status:'cancel_requested'});return reply(experiment);}
   if(method==='POST'&&path==='/v1/model-lab/experiments/'+experiment.id+'/reviews'){counts.review++;const body=req.postDataJSON();experiment.reviews.push({kind:body.kind,decision:body.decision,evidence_id:body.evidence_id,reviewer_id:'independent-synthetic-reviewer',created_at:'2026-12-17T19:00:00Z'});return reply(experiment);}
   unexpected.push(method+' '+path);return reply({detail:{code:'unexpected_fixture_call',message:'No live API calls are allowed.'}},418);
  });
- await page.goto(WEB+'/#/model-lab');return {schema,experiment,counts,bodies,unexpected,artifactReads,finishDetail:releaseDetail,commit(){recorded=true;},revoke(){revoked=true;}};
+ if(pendingAdmission)await page.addInitScript(()=>sessionStorage.setItem('tulshe:submission:user_alice:workspace_alpha:model-lab',JSON.stringify({requestID:'request_synthetic_pending_123456',userID:'user_alice',workspaceID:'workspace_alpha'})));
+ await page.goto(WEB+'/#/model-lab');return {schema,experiment,counts,bodies,unexpected,artifactReads,reads,publishCandidate(){experiment.candidate_version_id='candidate_synthetic';schema.versions.push({id:'candidate_synthetic',kind:'candidate',state:'experimental',label:'Actual synthetic server candidate',experiment_id:experiment.id});},finishDetail:releaseDetail,commit(){recorded=true;},revoke(){revoked=true;}};
 }
 test('Model lab is separate from chat and requires a signed-in workspace',async({page})=>{
  const f=await studio(page,{signedIn:false});await expect(page.getByRole('heading',{name:'Sign in to Model lab',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Model lab',exact:true})).toHaveCount(0);expect(f.counts).toEqual({create:0,recover:0,cancel:0,review:0});expect(f.unexpected).toEqual([]);
@@ -74,4 +86,15 @@ test('paired previews and adapter downloads use authenticated checksum-verified 
 });
 test('a checksum-mismatched preview is never displayed',async({page})=>{
  const f=await studio(page,{artifacts:true,corruptArtifact:true});await page.getByRole('button',{name:'lab_synthetic completed · lora',exact:false}).click();await page.getByRole('button',{name:'Load baseline preview',exact:true}).click();await expect(page.getByRole('alert')).toContainText('checksum');await expect(page.getByRole('img',{name:'baseline result for sample1, generation seed 42',exact:true})).toHaveCount(0);expect(f.counts.create).toBe(0);expect(f.artifactReads).toHaveLength(1);
+});
+test('a newly polled candidate refreshes versions once without changing the selected run or recipe draft',async({page})=>{
+ const f=await studio(page,{newCandidate:true});await page.getByRole('button',{name:'lab_synthetic running · lora',exact:false}).click();await expect(page.getByRole('region',{name:'Experiment status'})).toBeVisible();await page.getByText('New training experiment',{exact:true}).click();await page.getByLabel('LoRA rank',{exact:true}).selectOption('4');await page.getByLabel('Credit limit',{exact:true}).fill('250');await page.getByRole('checkbox',{name:/I reviewed the dataset rights/}).check();f.publishCandidate();
+ await expect(page.getByLabel('Model version',{exact:true})).toHaveValue('candidate_synthetic',{timeout:12000});expect(f.reads.versions).toBe(1);await expect(page.getByRole('region',{name:'Experiment status'})).toContainText('lab_synthetic');await expect(page.getByLabel('LoRA rank',{exact:true})).toHaveValue('4');await expect(page.getByLabel('Credit limit',{exact:true})).toHaveValue('250');await expect(page.getByRole('checkbox',{name:/I reviewed the dataset rights/})).toBeChecked();expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('version discovery keeps an uncertain admission receipt and never retries it',async({page})=>{
+ const f=await studio(page,{newCandidate:true,pendingAdmission:true});await page.getByRole('button',{name:'lab_synthetic running · lora',exact:false}).click();await expect(page.getByRole('region',{name:'Unconfirmed experiment'})).toContainText('request_synthetic_pending_123456');f.publishCandidate();await expect(page.getByLabel('Model version',{exact:true})).toHaveValue('candidate_synthetic',{timeout:12000});await expect(page.getByRole('region',{name:'Unconfirmed experiment'})).toBeVisible();await page.getByText('New training experiment',{exact:true}).click();await expect(page.getByRole('button',{name:'Start bounded experiment'})).toBeDisabled();expect(f.reads.versions).toBe(1);expect(f.counts.create).toBe(0);expect(f.counts.recover).toBe(0);expect(f.unexpected).toEqual([]);
+});
+for(const role of ['editor','viewer','owner','admin','billing_manager'] as const)test(`Account keeps ${role} identity verification separate from billing permissions`,async({page})=>{
+ const f=await studio(page,{role});await page.getByRole('button',{name:'Account',exact:true}).click();await expect(page.getByRole('button',{name:'Verify local test identity',exact:true})).toBeVisible();await page.getByRole('button',{name:'Verify local test identity',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Local test identity verification expires'})).toBeVisible();expect(f.reads.stepups).toBe(1);await expect(page.getByRole('alert').filter({hasText:'Billing access is required'})).toHaveCount(0);
+ if(['owner','admin','billing_manager'].includes(role)){expect(f.reads.billing).toBeGreaterThan(0);expect(f.reads.purchases).toBeGreaterThan(0);}else{expect(f.reads.billing).toBe(0);expect(f.reads.purchases).toBe(0);}expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });

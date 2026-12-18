@@ -58,6 +58,13 @@ def _training(packet):
   'operating_cost_not_invented':timing.get('actual_operating_cost')is None and isinstance(timing.get('cost_status'),str)and bool(timing['cost_status']),
  }
  if 'adapter_sha256'in native:checks['packet_adapter_matches_confirmed_receipt']=native['adapter_sha256']==receipt.get('adapter_sha256')
+ if config.get('parameters',{}).get('mode')=='reference_lora':
+  reference=native.get('reference_conditioning',{});rows=reference.get('checks',[])
+  expected={(sample['source_sample_id'],variant,sample['seed'])for sample in config['evaluation']['samples']for variant in ('baseline','candidate')}
+  valid=type(rows)is list and all(type(item)is dict for item in rows)
+  actual={(item.get('sample_id'),item.get('variant'),item.get('seed'))for item in rows}if valid else set()
+  checks['actual_reference_prefix_coverage']=valid and len(rows)==len(expected)and actual==expected and reference.get('enabled')is True and reference.get('checked_samples')==len(expected)
+  checks['actual_reference_prefix_exact']=valid and bool(rows)and reference.get('all_samples_exact')is True and reference.get('exact_samples')==len(expected)and all(item.get('reference_prefix_exact')is True and item.get('reference_latent_planes')==1 and _finite(item.get('reference_prefix_tokens'),positive=True)and _finite(item.get('reference_prefix_elements'),positive=True)for item in rows)
  return checks
 
 def _evaluation(packet):
@@ -80,6 +87,9 @@ def _evaluation(packet):
    item=by_id[metric];checks[key]=item['paired']is True and item['n']==expected>=2 and item['ci95']is not None
   checks['same_fixed_evaluation_cohort']=all(row['cohort_digest']==config['evaluation']['cohort_digest']and row['settings_digest']==config['evaluation']['settings_digest']for row in checked)
   checks['identity_and_human_quality_unqualified']=native.get('quality_qualified')is False and all(not row['qualified']and row['status']=='unavailable'for row in summaries if row['id']in {'identity_similarity','reference_similarity','human_quality','lip_sync'})
+  if config['parameters']['mode']=='reference_lora':
+   performance=[item for item in checked if item['metric_id']in {'synchronized_denoising_seconds','peak_vram_bytes'}]
+   checks['reference_and_warmup_bound_to_each_measured_pair']=len(performance)==expected*4 and all(item['raw'].get('reference_prefix_exact')is True and item['raw'].get('reference_latent_planes')==1 and item['raw'].get('warmup_iterations')==config['evaluation']['settings']['warmup_iterations']==1 and item['raw'].get('generation_steps')==8 and item['raw'].get('reset_peak')is True for item in performance)
  except (ValueError,TypeError,KeyError):pass
  return checks
 

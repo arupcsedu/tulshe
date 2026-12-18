@@ -110,6 +110,8 @@ def configuration(body,ready):
  params=validate_input(body);pins=runtime_pins(ready);manifest=dataset_manifest()
  if manifest.get('id')!=DATASET_ID or manifest.get('digest')!=pins['dataset_digest']:fail(503,'model_lab_dataset_changed','The reviewed original dataset identity changed.')
  settings={key:params[key]for key in ('width','height','num_frames','frame_rate','evaluation_seeds')}
+ settings.update(conditioning_mode=params['mode'],sampler='8-step-unguided-video-only-Euler',generation_steps=8,
+  objective='video-velocity-mse',objective_sigma=0.5,warmup_iterations=1)
  # Original generated fixture prompts are public, immutable evaluation inputs.
  samples=[];heldout=[r for r in manifest.get('scenes',[])if r['split']=='evaluation']
  if len(heldout)!=2:fail(503,'model_lab_dataset_changed','The original held-out cohort is incomplete.')

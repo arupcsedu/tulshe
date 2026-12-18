@@ -339,11 +339,42 @@ def test_per_sample_performance_preserves_scope_and_never_becomes_operating_cost
     from services.api.model_lab_metrics import validate
     value,config=_native_measurements_fixture();extra=[]
     for loss in value['result']['measurements']:
-        for metric,number,method in [('synchronized_denoising_seconds',1.25,'ltx25-warmed-loss-preview-cuda-synchronized-wall-v1'),
-            ('peak_vram_bytes',1024,'ltx25-warmed-loss-preview-peak-allocated-v1')]:
+        for metric,number,method in [('synchronized_denoising_seconds',1.25,'ltx25-warmed-loss-preview-cuda-synchronized-wall-v2'),
+            ('peak_vram_bytes',1024,'ltx25-warmed-loss-preview-peak-allocated-v2')]:
             extra.append({**loss,'metric_id':metric,'value':number,'method_id':method,
-                'raw':{'generation_steps':8,'loss_forward_passes':1,'reset_peak':True}})
+                'raw':{'generation_steps':8,'loss_forward_passes':1,'warmup_iterations':1,'reset_peak':True}})
     value['result']['measurements'].extend(extra)
     records=bridge.canonical_measurements(value,{'id':'experiment-1'},config)
     assert len(records)==12 and not any(r['metric_id']in {'operating_cost_usd','gpu_seconds','latency_seconds'}for r in records)
     for record in records:validate(record,config,'ltx25-candidate-experiment-1')
+
+
+def test_reference_prefix_survives_every_euler_update_including_final_step():
+    torch=pytest.importorskip('torch')
+    from .engine import preserve_reference_prefix,reference_latent_evidence
+    original=torch.arange(40,dtype=torch.float32).reshape(1,10,4);prefix=original[:,:2].clone();state=original.clone()
+    for _ in range(8):
+        state=preserve_reference_prefix(state-.125,prefix)
+        assert torch.equal(state[:,:2],prefix)
+    assert torch.equal(state[:,2:],original[:,2:]-1)
+    assert torch.equal(original,torch.arange(40,dtype=torch.float32).reshape(1,10,4))
+    assert preserve_reference_prefix(state,None)is state
+    with pytest.raises(NativeError):preserve_reference_prefix(state,torch.zeros(2,2,4))
+    latent=state.reshape(1,5,2,1,4).permute(0,4,1,2,3).contiguous()
+    clean=original.reshape(1,5,2,1,4).permute(0,4,1,2,3).contiguous()
+    assert reference_latent_evidence(latent,clean,True)=={'reference_prefix_exact':True,
+        'reference_latent_planes':1,'reference_prefix_tokens':2,'reference_prefix_elements':8}
+    assert reference_latent_evidence(latent,clean,False)['reference_prefix_exact']is None
+    changed=latent.clone();changed[:,:,0]+=1
+    with pytest.raises(NativeError)as error:reference_latent_evidence(changed,clean,True)
+    assert error.value.code=='LAB_REFERENCE_PREFIX_CHANGED'
+
+
+def test_private_diagnostic_retains_bounded_shape_error_without_paths_or_credentials():
+    from .worker import private_diagnostic_message
+    raw='Tensor shape mismatch (1, 64, 128) at /raid/private/weights.safetensors; token=short-secret Bearer abc123 https://example.test/?signature=private '+('a'*100)+'\n'
+    value=private_diagnostic_message(RuntimeError(raw))
+    assert 'Tensor shape mismatch (1, 64, 128)'in value and len(value)<=512
+    assert all(secret not in value for secret in ['/raid/','short-secret','abc123','signature=private','https://','a'*40,'\n'])
+    assert len(private_diagnostic_message(ValueError('x '*2000)))<=512
+    assert private_diagnostic_message(KeyboardInterrupt('private'))=='Diagnostic withheld for this exception type.'

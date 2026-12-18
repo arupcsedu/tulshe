@@ -135,11 +135,33 @@ def _loss(model, cached, seed, scale_factors, reference):
     return error[mask].mean()
 
 
+def preserve_reference_prefix(state, prefix):
+    """Keep accepted clean reference tokens after every numerical sampler step."""
+    if prefix is None:return state
+    spec.require(state.ndim==prefix.ndim==3 and state.shape[0]==prefix.shape[0]
+        and state.shape[2]==prefix.shape[2] and 0<prefix.shape[1]<=state.shape[1], 'LAB_REFERENCE_SHAPE')
+    result=state.clone();result[:,:prefix.shape[1]]=prefix
+    return result
+
+
+def reference_latent_evidence(sample, clean, enabled):
+    """Verify the decoded sampler latent against the admitted clean latent plane."""
+    import torch
+    if not enabled:return {'reference_prefix_exact':None,'reference_latent_planes':0,
+        'reference_prefix_tokens':0,'reference_prefix_elements':0}
+    spec.require(sample.ndim==clean.ndim==5 and sample.shape==clean.shape,'LAB_REFERENCE_SHAPE')
+    spec.require(torch.equal(sample[:,:,0],clean[:,:,0]),'LAB_REFERENCE_PREFIX_CHANGED')
+    return {'reference_prefix_exact':True,'reference_latent_planes':1,
+        'reference_prefix_tokens':sample.shape[3]*sample.shape[4],
+        'reference_prefix_elements':sample[:,:,0].numel()}
+
+
 def _sample(model, cached, seed, scale_factors, reference, guard):
     import torch
     from ltx_core.components.patchifiers import VideoLatentPatchifier
     modality, _, _, shape = _modality(cached, seed, 1., scale_factors, reference=reference)
     state = modality.latent
+    reference_prefix=state[:,:shape[3]*shape[4]].clone()if reference else None
     # Eight unguided Euler steps: a disclosed engineering sampler, not the public two-stage pipeline.
     with torch.no_grad():
         for index in range(8):
@@ -147,7 +169,9 @@ def _sample(model, cached, seed, scale_factors, reference, guard):
             modality, _, _, _ = _modality(cached, seed, sigma, scale_factors,
                 reference=reference, latent_override=state)
             velocity, _ = model(video=modality, audio=None, perturbations=None)
-            state = modality.latent - velocity / 8
+            state = preserve_reference_prefix(modality.latent - velocity / 8, reference_prefix)
+    if reference:
+        spec.require(torch.equal(state[:,:reference_prefix.shape[1]],reference_prefix),'LAB_REFERENCE_PREFIX_CHANGED')
     from ltx_core.types import VideoLatentShape
     b, c, f, h, w = shape
     return VideoLatentPatchifier(patch_size=1).unpatchify(state,
@@ -176,7 +200,7 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
     optimizer = torch.optim.AdamW(list(params.values()), lr=settings['learning_rate'], weight_decay=0.)
     manifest = dataset.dataset_manifest(); training = [x for x in manifest['scenes'] if x['split'] == 'train']
     heldout = [x for x in manifest['scenes'] if x['split'] == 'evaluation']
-    reference = settings['mode'] == 'reference_lora'; measures = []; samples = []; grad_norms = []; losses = []
+    reference = settings['mode'] == 'reference_lora'; measures = []; samples = []; grad_norms = []; losses = []; prefix_checks=[]
     evaluation_pairs = [(heldout[index % 2], settings['eval_seeds'][index // 2]
         if settings['sample_count'] == 4 else settings['eval_seeds'][index % 2])
         for index in range(settings['sample_count'])]
@@ -193,6 +217,14 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
         for scene, seed in evaluation_pairs:
             guard(); value = cached(scene)
             observed_peaks.append(torch.cuda.max_memory_allocated())
+            # One identical warmup pass per sample/variant keeps first-call
+            # kernel setup outside the measured loss + preview interval.
+            with torch.no_grad():warm_loss=_loss(model,value,seed,scale,reference)
+            if settings['generate_samples']:
+                warm_sample=_sample(model,value,seed,scale,reference,guard)
+                del warm_sample
+            torch.cuda.synchronize();del warm_loss
+            observed_peaks.append(torch.cuda.max_memory_allocated())
             torch.cuda.synchronize();torch.cuda.reset_peak_memory_stats();sample_started=time.perf_counter()
             with torch.no_grad(): loss = float(_loss(model, value, seed, scale, reference))
             spec.require(math.isfinite(loss), 'LAB_NONFINITE_LOSS')
@@ -205,16 +237,21 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
             # Retain the same bounded cohort for both variants, never evaluate training examples.
             if settings['generate_samples']:
                 sample = _sample(model, value, seed, scale, reference, guard)
+                prefix_evidence=reference_latent_evidence(sample,value['latents'],reference)
+                if reference:prefix_checks.append({'sample_id':scene['sample_id'],'variant':variant,'seed':seed,**prefix_evidence})
+            else:prefix_evidence={'reference_prefix_exact':None,'reference_latent_planes':0,
+                'reference_prefix_tokens':0,'reference_prefix_elements':0}
             torch.cuda.synchronize();sample_seconds=time.perf_counter()-sample_started
             sample_peak=torch.cuda.max_memory_allocated();observed_peaks.append(sample_peak)
             for metric,value_measured,method in [
-                ('synchronized_denoising_seconds',sample_seconds,'ltx25-warmed-loss-preview-cuda-synchronized-wall-v1'),
-                ('peak_vram_bytes',sample_peak,'ltx25-warmed-loss-preview-peak-allocated-v1')]:
+                ('synchronized_denoising_seconds',sample_seconds,'ltx25-warmed-loss-preview-cuda-synchronized-wall-v2'),
+                ('peak_vram_bytes',sample_peak,'ltx25-warmed-loss-preview-peak-allocated-v2')]:
                 measures.append({'sample_id':scene['sample_id'],'variant':variant,'metric_id':metric,
                     'value':value_measured,'status':'measured','reason':None,'cohort_digest':cohort_digest,
                     'prompt_digest':scene['prompt_digest'],'seed':seed,'settings_digest':settings_digest,
                     'version_id':version_ids[variant],'method_id':method,'qualified':False,
-                    'raw':{'generation_steps':8 if settings['generate_samples']else 0,'loss_forward_passes':1,'reset_peak':True}})
+                    'raw':{'generation_steps':8 if settings['generate_samples']else 0,'loss_forward_passes':1,
+                        'warmup_iterations':1,'reset_peak':True,**prefix_evidence}})
             if settings['generate_samples']:
                 path = output / f'{variant}-{scene["sample_id"]}-{seed}.safetensors'
                 save_file({'latent': sample}, str(path)); path.chmod(0o600)
@@ -222,6 +259,8 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
                     'latent_path': path.name, 'latent_sha256': spec.file_sha(path)})
             progress('evaluate-' + variant, len([x for x in measures if x['variant'] == variant and x['metric_id']=='heldout_denoising_loss']), len(cohort))
     evaluate('baseline')
+    observed_peaks.append(torch.cuda.max_memory_allocated())
+    torch.cuda.synchronize();torch.cuda.reset_peak_memory_stats()
     model.train()
     for step in range(settings['steps']):
         guard(); optimizer.zero_grad(set_to_none=True)
@@ -231,6 +270,7 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
         spec.require(math.isfinite(norm) and norm > 0, 'LAB_ZERO_OR_NONFINITE_GRADIENT')
         optimizer.step(); torch.cuda.synchronize(); grad_norms.append(norm); losses.append(float(loss.detach()))
         progress('train', step + 1, settings['steps'])
+    training_peak=torch.cuda.max_memory_allocated();observed_peaks.append(training_peak)
     saved = {name: value.detach().cpu().contiguous() for name, value in params.items()}
     delta = math.sqrt(sum(float((saved[name] - initial[name]).double().square().sum()) for name in saved))
     spec.require(math.isfinite(delta) and delta > 0, 'LAB_ADAPTER_UNCHANGED')
@@ -248,7 +288,8 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
         'quality_qualified':False,'license_scope':'Original fixture CC0; base LTX terms still apply. No commercial release grant.'}))
     adapter_manifest.chmod(0o600)
     observed_peaks.append(torch.cuda.max_memory_allocated())
-    optimizer.zero_grad(set_to_none=True);del optimizer;loss=None
+    optimizer.zero_grad(set_to_none=True);optimizer.state.clear();del optimizer;loss=None
+    gc.collect();torch.cuda.synchronize()
     evaluate('candidate'); peak = max(observed_peaks+[torch.cuda.max_memory_allocated()])
     del params, model, modules; _empty(torch)
     artifacts = [{'role': 'adapter', 'path': adapter.name, 'sha256': adapter_sha, 'size_bytes': adapter.stat().st_size}]
@@ -285,17 +326,29 @@ def run(base, output, config, *, cancelled=lambda: False, progress=lambda *_: No
                     'cohort_digest': cohort_digest, 'prompt_digest': sample['prompt_digest'], 'seed': sample['seed'],
                     'settings_digest': settings_digest, 'version_id': version_ids[variant],
                     'method_id': 'unqualified-no-score-v1', 'qualified': False, 'raw': {}})
+    if reference and settings['generate_samples']:
+        spec.require(len(prefix_checks)==2*len(cohort) and all(row['reference_prefix_exact']is True for row in prefix_checks),
+            'LAB_REFERENCE_EVIDENCE_INCOMPLETE')
     result = {'schema_version': 'ltx-lab-measurement-v1', 'state': 'completed',
         'profile_id': spec.PROFILE_ID, 'base_checkpoint_digest': spec.base.CHECKPOINT_DIGEST,
         'dataset_digest': manifest['digest'], 'cohort_digest': cohort_digest,
         'settings': settings, 'settings_digest': settings_digest, 'adapter_sha256': adapter_sha,
         'measurements': measures, 'artifacts': artifacts,
         'training': {'updates': len(losses), 'losses': losses, 'grad_norms': grad_norms,
-                     'adapter_delta_l2': delta, 'trainable_parameters': sum(x.numel() for x in saved.values())},
+                     'adapter_delta_l2': delta, 'trainable_parameters': sum(x.numel() for x in saved.values()),
+                     'peak_vram_bytes':training_peak},
         'timing': {'wall_seconds': time.monotonic()-started, 'gpu_allocated_seconds': time.monotonic()-gpu_started,
                    'peak_vram_bytes': peak, 'actual_operating_cost': None,
                    'cost_status': 'No independently validated allocation rate.'},
         'full_state_resume_supported': False, 'quality_qualified': False,
+        'reference_conditioning':{'enabled':reference,'checked_samples':len(prefix_checks),
+            'exact_samples':sum(row['reference_prefix_exact']is True for row in prefix_checks),
+            'all_samples_exact':all(row['reference_prefix_exact']is True for row in prefix_checks)if prefix_checks else None,
+            'checks':prefix_checks,'qualification_scope':'Exact first VAE latent frame only; no pixel, face identity or perceptual qualification.'},
+        'performance_scope':{'sample_warmup_iterations':1,'sample_measured_iterations':1,
+            'sample_interval':'Synchronized held-out loss forward plus eight Euler preview steps and any reference integrity check; excludes warmup, model/text loading, VAE decode and artifact writes.',
+            'peak_method':'Reset allocated-memory peak after each sample warmup; training peak captured separately before candidate evaluation.',
+            'candidate_optimizer_state_cleared':True},
         'scope': 'Original synthetic video-only targeted LoRA engineering pilot; loss is not perceptual quality.'}
     (output/'measurement.json').write_bytes(spec.packed(result)); (output/'measurement.json').chmod(0o600)
     return result

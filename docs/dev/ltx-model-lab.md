@@ -133,6 +133,19 @@ stopped and all native custody resolved. It preserves the old stopped revision,
 credentials, original model containers and an explicit rollback journal; it
 never starts a model. Create a new operator configuration directory for the new
 runtime rather than modifying an admitted experiment.
+If executor source also changes, additionally pass
+`--expected-current-executor OLD_EXECUTOR_SHA256`. The old stage and container
+must both match that explicit digest; the new stage records the reviewed new
+executor and image. An unresolved native operation always blocks an upgrade.
+
+The reference recipe preserves the accepted clean first latent-frame prefix
+after every Euler update, including the final one. Native evidence verifies that
+prefix separately from visual identity or perceptual consistency. Evaluation
+settings freeze conditioning mode, sampler, objective, noise level and warmup;
+results from different conditioning modes cannot share a comparison cohort.
+Each measured sample follows one identical untimed warmup pass. Training memory
+peaks are recorded separately, and optimizer state/gradients are removed before
+candidate inference measurements.
 
 The coordinator is excluded from ordinary default startup and from `all` unless
 the explicit runtime flag is enabled. Each run freezes the six runtime/data/rights

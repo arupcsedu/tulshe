@@ -5,7 +5,7 @@ import os
 
 def run():
     import torch
-    from .engine import attach_lora, adapter_tensors
+    from .engine import attach_lora, adapter_tensors, preserve_reference_prefix, reference_latent_evidence
     assert os.getenv('CUDA_VISIBLE_DEVICES', '') == ''
     assert not torch.cuda.is_initialized()
     class Attention(torch.nn.Module):
@@ -32,11 +32,28 @@ def run():
     for name,value in before_weights.items():
         parent,leaf=name.rsplit('.',1); assert torch.equal(model.get_submodule(parent).base.get_parameter(leaf),value)
     assert all(k.startswith('diffusion_model.transformer_blocks.')for k in tensors)
+    original=torch.arange(24,dtype=torch.float32).reshape(1,6,4);state=original.clone();prefix=state[:,:2].clone()
+    for _ in range(8):state=preserve_reference_prefix(state-.125,prefix)
+    assert torch.equal(state[:,:2],prefix)
+    assert torch.equal(state[:,2:],torch.arange(24,dtype=torch.float32).reshape(1,6,4)[:,2:]-1)
+    assert preserve_reference_prefix(state,None)is state
+    latent=state.reshape(1,3,2,1,4).permute(0,4,1,2,3).contiguous()
+    clean=original.reshape(1,3,2,1,4).permute(0,4,1,2,3).contiguous()
+    evidence=reference_latent_evidence(latent,clean,True)
+    assert evidence=={'reference_prefix_exact':True,'reference_latent_planes':1,
+        'reference_prefix_tokens':2,'reference_prefix_elements':8}
+    corrupted=latent.clone();corrupted[:,:,0]+=1
+    from ml.native.profiles import NativeError
+    try:reference_latent_evidence(corrupted,clean,True)
+    except NativeError as error:assert error.code=='LAB_REFERENCE_PREFIX_CHANGED'
+    else:raise AssertionError('Changed reference prefix must fail closed')
     assert not torch.cuda.is_initialized()
     return {'schema_version':'ltx-lab-cpu-tensor-probe-v1','passed':True,'device':'cpu',
         'torch_version':torch.__version__,'updates':2,'gradient_norms':norms,
         'trainable_parameters':sum(x.numel()for x in tensors.values()),'base_weights_unchanged':True,
-        'adapter_changed_output':True,'native_ltx_model_loaded':False,'gpu_calls':0,'quality_qualified':False}
+        'adapter_changed_output':True,'reference_prefix_preserved':True,'reference_prefix_evidence':evidence,
+        'unconditioned_update_unchanged':True,
+        'native_ltx_model_loaded':False,'gpu_calls':0,'quality_qualified':False}
 
 
 if __name__=='__main__': print(json.dumps(run(),sort_keys=True))

@@ -173,3 +173,37 @@ def test_create_failures_restore_old_canonical_name_without_deleting_a_revision(
     journal=json.loads(next(world.lab_directory.glob('upgrade-*.json')).read_bytes());assert journal['phase']=='rolled_back'
     assert all(not row['State']['Running']for row in world.docker.rows.values()if row['Name'].startswith('/'+ctl.CELLS[spec.CELL].name))
     assert not any(op[0]in {'remove','stop','start'}for op in world.docker.operations)
+
+
+def set_prior_executor(world,value,*,container_value=None):
+    row=world.docker.rows[world.old_id]
+    row['Config']['Labels']['com.tulshe.ltx-lab.executor_digest']=container_value or value
+    stage=json.loads((world.lab_directory/'stage.json').read_bytes());stage['executor_digest']=value
+    stage['stage_digest']=spec.digest({k:v for k,v in stage.items()if k!='stage_digest'})
+    ctl.private(world.lab_directory/'stage.json',stage)
+    current=json.loads((ctl.STATE/'applied.json').read_bytes())
+    current['cells'][spec.CELL]['fingerprint']=ctl.fingerprint(row);ctl.private(ctl.STATE/'applied.json',current)
+
+
+def test_reviewed_executor_change_requires_explicit_matching_prior_digest(world):
+    old_executor='e'*64;set_prior_executor(world,old_executor)
+    with pytest.raises(NativeError)as error:world.lab_installer.upgrade(world.old_image)
+    assert error.value.code=='LAB_UPGRADE_EXPLICIT_OLD_EXECUTOR_REQUIRED'and not world.docker.operations
+    value=world.lab_installer.upgrade(world.old_image,old_executor)
+    assert value['executor_digest']==spec.source_digest()and value['executor_digest']!=old_executor
+    row=world.docker.inspect(value['container_id'])
+    assert row['Config']['Labels']['com.tulshe.ltx-lab.executor_digest']==spec.source_digest()
+    assert world.lab_installer.upgrade(world.old_image,old_executor)['already_upgraded']
+
+
+@pytest.mark.parametrize('flag',[None,'f'*64,'bad-digest'])
+def test_unreviewed_or_mismatched_prior_executor_never_renames_a_cell(world,flag):
+    set_prior_executor(world,'e'*64)
+    with pytest.raises(NativeError):world.lab_installer.upgrade(world.old_image,flag)
+    assert not world.docker.operations
+
+
+def test_container_label_and_stage_must_agree_on_original_executor(world):
+    set_prior_executor(world,'e'*64,container_value='d'*64)
+    with pytest.raises(NativeError)as error:world.lab_installer.upgrade(world.old_image,'e'*64)
+    assert error.value.code=='LAB_UPGRADE_EXECUTOR_CHANGED'and not world.docker.operations

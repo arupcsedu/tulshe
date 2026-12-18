@@ -41,3 +41,23 @@ def test_evaluation_verifier_rejects_unpaired_missing_duplicate_or_promoted_clai
 
 def test_unknown_role_cannot_be_claimed_as_a_verifier():
  with pytest.raises(ValueError):v.run('master',packet())
+
+def reference_packet():
+ p=packet();p['config']=cfg(mode='reference_lora')
+ rows=[{'sample_id':sample['source_sample_id'],'variant':variant,'seed':sample['seed'],'reference_prefix_exact':True,'reference_latent_planes':1,'reference_prefix_tokens':100,'reference_prefix_elements':12800}for sample in p['config']['evaluation']['samples']for variant in ('baseline','candidate')]
+ p['native']['reference_conditioning']={'enabled':True,'checked_samples':4,'exact_samples':4,'all_samples_exact':True,'checks':rows}
+ for item in p['measurements']:
+  item['cohort_digest']=p['config']['evaluation']['cohort_digest'];item['settings_digest']=p['config']['evaluation']['settings_digest']
+  if item['metric_id']in {'synchronized_denoising_seconds','peak_vram_bytes'}:item['raw'].update(reference_prefix_exact=True,reference_latent_planes=1,warmup_iterations=1,generation_steps=8,reset_peak=True)
+ return p
+
+def test_reference_contract_requires_actual_complete_latent_and_warmup_evidence():
+ for role in ('training_verifier','evaluation_verifier'):assert v.run(role,reference_packet())['passed']
+
+@pytest.mark.parametrize('mutation',[lambda p:p['native']['reference_conditioning']['checks'].pop(),lambda p:p['native']['reference_conditioning']['checks'][0].update(reference_prefix_exact=False),lambda p:p['native']['reference_conditioning'].update(all_samples_exact=False),lambda p:p['native']['reference_conditioning']['checks'][0].update(seed=999)])
+def test_reference_prefix_missing_changed_or_unpaired_blocks_training_verifier(mutation):
+ p=reference_packet();mutation(p);assert not v.run('training_verifier',p)['passed']
+
+def test_missing_reference_or_warmup_raw_evidence_blocks_evaluation_verifier():
+ p=reference_packet();next(row for row in p['measurements']if row['metric_id']=='peak_vram_bytes')['raw']['warmup_iterations']=0
+ assert not v.run('evaluation_verifier',p)['passed']

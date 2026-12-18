@@ -26,12 +26,13 @@ export default function ModelLab({userID,workspaceID,onError}:{userID:string;wor
  const [pending,setPending]=useState<LabPending|null>(null),[busy,setBusy]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [confirmed,setConfirmed]=useState(false),[reviewKind,setReviewKind]=useState('quality'),[decision,setDecision]=useState('approve'),[notes,setNotes]=useState(''),[evidenceID,setEvidenceID]=useState('');
  const epoch=useRef(0),locked=useRef(false),selectedRef=useRef(''),loadRevision=useRef(0),onFailure=useRef(onError);onFailure.current=onError;
+ const versionRequests=useRef(new Set<string>()),versionRevision=useRef(0);
  const scopeMatches=()=>requestContext().userID===userID&&requestContext().workspaceID===workspaceID;
  const current=(generation:number)=>generation===epoch.current&&scopeMatches();
  function fail(error:unknown){setError(errorText(error));if(error instanceof APIError&&[401,403].includes(error.status)){setSchema(null);setDetail(null);setExperiments([]);if(error.status===401||error.code==='workspace_access_removed')onFailure.current(error);}}
  function accepted(value:LabExperiment){setExperiments(items=>[value,...items.filter(item=>item.id!==value.id)]);setSelectedID(value.id);selectedRef.current=value.id;setDetail(value);}
  async function load(generation=epoch.current){
-  const revision=++loadRevision.current;setLoading(true);
+  const revision=++loadRevision.current;versionRevision.current++;setLoading(true);
   try{const [next,feed]=await Promise.all([labAPI.schema(),labAPI.experiments()]);if(!current(generation)||revision!==loadRevision.current)return;
    if(next.schema_version!=='ltx-model-lab-v1')throw new Error('This Model lab schema is not supported. Refresh after updating the client.');
    setSchema(next);setExperiments(feed.experiments);setCursor(feed.next_cursor);setDraft(old=>Object.keys(old).length?old:{...next.defaults});setConfirmed(false);setError('');
@@ -50,7 +51,7 @@ export default function ModelLab({userID,workspaceID,onError}:{userID:string;wor
   finally{locked.current=false;if(current(generation))setBusy('');}
  }
  useEffect(()=>{
-  const generation=++epoch.current;setSchema(null);setExperiments([]);setDetail(null);setSelectedID('');selectedRef.current='';setDraft({});setConfirmed(false);setNotes('');setEvidenceID('');setNotice('');setError('');
+  const generation=++epoch.current;versionRequests.current.clear();versionRevision.current++;setSchema(null);setExperiments([]);setDetail(null);setSelectedID('');selectedRef.current='';setDraft({});setConfirmed(false);setNotes('');setEvidenceID('');setNotice('');setError('');
   setPending(restorePending(sessionStorage.getItem(pendingKey(userID,workspaceID)),userID,workspaceID));void load(generation);
   return()=>{epoch.current++;};
  },[userID,workspaceID]);
@@ -59,6 +60,14 @@ export default function ModelLab({userID,workspaceID,onError}:{userID:string;wor
   const timer=window.setInterval(async()=>{if(polling||locked.current)return;polling=true;try{const value=await labAPI.experiment(id);if(current(generation)&&selectedRef.current===id){setDetail(value);setExperiments(items=>items.map(item=>item.id===id?value:item));}}catch(error){if(current(generation)&&selectedRef.current===id)fail(error);}finally{polling=false;}},5000);
   return()=>window.clearInterval(timer);
  },[detail?.id,detail?.status]);
+ useEffect(()=>{
+  const candidate=detail?.candidate_version_id;
+  if(!candidate||!schema||schema.versions.some(version=>version.id===candidate)||versionRequests.current.has(candidate))return;
+  versionRequests.current.add(candidate);const generation=epoch.current,revision=++versionRevision.current;
+  // Refresh only the workspace's version feed. Keep this experiment, any new
+  // recipe draft, approval checkbox and uncertain admission receipt unchanged.
+  void labAPI.versions().then(feed=>{if(current(generation)&&revision===versionRevision.current)setSchema(value=>value?{...value,versions:feed.versions}:value);}).catch(error=>{if(current(generation)&&revision===versionRevision.current)fail(error);});
+ },[detail?.candidate_version_id,schema?.versions]);
  const dataset=schema?.datasets.find(value=>value.id===draft.dataset_id),baseline=schema?.versions.find(version=>version.kind==='baseline')??schema?.versions[0];
  const controlsBlocked=!!busy||!!pending||loading||!!error||!schema?.authorization.can_create;
  const modes=Array.isArray(schema?.bounds.modes)?schema.bounds.modes as Array<{id:string;label:string;available:boolean;reason?:string|null}>:[];

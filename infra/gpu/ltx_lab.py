@@ -25,7 +25,7 @@ from ml.native.profiles import require
 DIRECTORY = ROOT/'.data/ltx-lab/profile'
 LABEL = 'com.tulshe.ltx-lab-installer'
 TEMPLATE = 'story-ltx'
-RECIPE_VERSION = 'ltx-lab-runtime-v2-executable-jit'
+RECIPE_VERSION = 'ltx-lab-runtime-v3-reference-performance'
 RECIPE_LABEL = 'com.tulshe.ltx-lab.recipe_version'
 JIT_ENV = {'TMPDIR':'/jit','TORCHINDUCTOR_CACHE_DIR':'/jit/inductor','TRITON_CACHE_DIR':'/jit/triton'}
 
@@ -232,12 +232,14 @@ class Installer:
                 'base_checkpoint_digest':spec.base.CHECKPOINT_DIGEST,'enabled':False,'qualified':False}
             value['stage_digest']=spec.digest(value);ctl.private(DIRECTORY/'stage.json',value)
             return {**value,'model_starts':0,'generation_calls':0,'installed_stopped':True}
-    def upgrade(self,expected_current_image):
+    def upgrade(self,expected_current_image,expected_current_executor=None):
         """Replace only an idle stopped owned lab revision; retain both revisions."""
         from services.api.db import transaction
         from services.api import capacity
         require(isinstance(expected_current_image,str)and re.fullmatch(r'sha256:[a-f0-9]{64}',expected_current_image),
             'LAB_UPGRADE_EXPLICIT_OLD_IMAGE_REQUIRED')
+        require(expected_current_executor is None or isinstance(expected_current_executor,str)
+            and re.fullmatch(r'[a-f0-9]{64}',expected_current_executor),'LAB_UPGRADE_EXECUTOR_PIN')
         with ctl.exclusive():
             with transaction()as conn:
                 capacity.lock(conn);assert_upgrade_idle(conn);ctl.assert_activation_faults_clear(4)
@@ -248,22 +250,31 @@ class Installer:
                 old_stage_raw=private_file(DIRECTORY/'stage.json').read_bytes();old_stage=json.loads(old_stage_raw)
                 require(old_stage.get('stage_digest')==spec.digest({k:v for k,v in old_stage.items()if k!='stage_digest'})
                     and old_stage.get('profile_id')==spec.PROFILE_ID and old_stage.get('container_id')==old['Id']
-                    and old_stage.get('runtime_image_digest')==old['Image'] and old_stage.get('executor_digest')==spec.source_digest(),
+                    and old_stage.get('runtime_image_digest')==old['Image']
+                    and re.fullmatch(r'[a-f0-9]{64}',str(old_stage.get('executor_digest'))),
                     'LAB_UPGRADE_STAGE_CHANGED')
                 ready=self.ready_image();image=ready['runtime_image_digest']
                 journal_path=DIRECTORY/('upgrade-'+ready['recipe_sha256'][:20]+'.json')
                 if journal_path.exists():
                     prior=json.loads(private_file(journal_path,maximum=4*1024*1024).read_bytes())
                     require(prior.get('phase')=='published'and prior.get('old_image')==expected_current_image
-                        and prior.get('new_record')==old_record and old['Image']==image,'LAB_UPGRADE_UNRESOLVED')
+                        and prior.get('new_record')==old_record and old['Image']==image
+                        and old_stage.get('executor_digest')==spec.source_digest(),'LAB_UPGRADE_UNRESOLVED')
+                    require(expected_current_executor==prior.get('old_executor_digest')or
+                        expected_current_executor is None and prior.get('old_executor_digest')==spec.source_digest(),
+                        'LAB_UPGRADE_EXPLICIT_OLD_EXECUTOR_REQUIRED')
                     return {'already_upgraded':True,'runtime_image_digest':image,'model_starts':0,'generation_calls':0}
                 require(old['Image']==expected_current_image and image!=old['Image'],'LAB_UPGRADE_OLD_IMAGE_CHANGED')
                 old_installer_raw=private_file(DIRECTORY/'installer.json',maximum=1024*1024).read_bytes()
                 old_installer=json.loads(old_installer_raw);owner=old['Config'].get('Labels',{}).get(LABEL)
                 require(isinstance(owner,str)and re.fullmatch(r'[a-f0-9]{32}',owner)
                     and old_installer.get('owner')==owner and old_installer.get('phase')=='published','LAB_UPGRADE_OWNER_CHANGED')
-                require(old['Config'].get('Labels',{}).get('com.tulshe.ltx-lab.executor_digest')==spec.source_digest(),
+                old_executor=old_stage['executor_digest']
+                require(old['Config'].get('Labels',{}).get('com.tulshe.ltx-lab.executor_digest')==old_executor,
                     'LAB_UPGRADE_EXECUTOR_CHANGED')
+                require(expected_current_executor==old_executor or
+                    expected_current_executor is None and old_executor==spec.source_digest(),
+                    'LAB_UPGRADE_EXPLICIT_OLD_EXECUTOR_REQUIRED')
                 credentials={name:spec.file_sha(private_file(DIRECTORY/name))for name in
                     ['service.token','transport.key','signing-private.pem','signing-public.pem']}
                 template=self.docker.inspect(deployment['cells'][TEMPLATE]['id'])
@@ -286,6 +297,7 @@ class Installer:
                 ctl.private(archive/'container.json',old)
                 journal={'schema_version':'ltx-lab-upgrade-v2','phase':'rename_intent','old_id':old['Id'],
                     'old_image':old['Image'],'old_record':old_record,'retired_name':retired,'new_image':image,
+                    'old_executor_digest':old_executor,'expected_current_executor':expected_current_executor,
                     'new_owner':body['Labels'][LABEL],'new_body':body,'new_body_sha256':spec.digest(body),
                     'runtime_recipe_version':RECIPE_VERSION,'recipe_sha256':ready['recipe_sha256'],
                     'executor_digest':spec.source_digest(),'credential_sha256':credentials,'archive':str(archive),
@@ -304,7 +316,7 @@ class Installer:
                     require(applied_path.read_bytes()==old_applied_raw and (DIRECTORY/'stage.json').read_bytes()==old_stage_raw
                         and ctl.LAYOUT.read_bytes()==old_layout_raw,'LAB_UPGRADE_PUBLICATION_CAS_CHANGED')
                     merged={**deployment,'cells':{**deployment['cells'],spec.CELL:record}}
-                    value={**old_stage,'container_id':new_id,'runtime_image_digest':image,
+                    value={**old_stage,'container_id':new_id,'runtime_image_digest':image,'executor_digest':spec.source_digest(),
                         'runtime_recipe_version':RECIPE_VERSION,'recipe_sha256':ready['recipe_sha256']}
                     value['stage_digest']=spec.digest({k:v for k,v in value.items()if k!='stage_digest'})
                     journal.update(phase='publication_prepared',new_record=record,new_stage=value,new_applied=merged)
@@ -351,10 +363,11 @@ class Installer:
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['plan','build','stage','upgrade'])
     parser.add_argument('--weights',type=Path,default=ROOT.parent/'.cache/tulshe-models/LTX-2.5-49b093a3')
-    parser.add_argument('--gpu-uuid',default='');parser.add_argument('--expected-current-image');args=parser.parse_args();docker=ctl.Docker()
+    parser.add_argument('--gpu-uuid',default='');parser.add_argument('--expected-current-image')
+    parser.add_argument('--expected-current-executor');args=parser.parse_args();docker=ctl.Docker()
     try:
         installer=Installer(docker,args.weights,args.gpu_uuid)
-        result=installer.upgrade(args.expected_current_image)if args.action=='upgrade'else getattr(installer,args.action)()
+        result=installer.upgrade(args.expected_current_image,args.expected_current_executor)if args.action=='upgrade'else getattr(installer,args.action)()
         print(json.dumps(result,sort_keys=True))
     finally:docker.client.close()
 

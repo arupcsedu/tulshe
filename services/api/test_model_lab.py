@@ -34,6 +34,27 @@ def test_four_samples_distinct_and_lower_learning_rate_supported():
  assert len({s['prompt_digest']for s in config['evaluation']['samples']})==2
  assert len({s['seed']for s in config['evaluation']['samples']})==2
 
+def test_evaluation_freezes_conditioning_sampler_objective_and_warmup():
+ settings=cfg()['evaluation']['settings']
+ assert settings['conditioning_mode']=='lora'
+ assert settings['sampler']=='8-step-unguided-video-only-Euler'and settings['generation_steps']==8
+ assert settings['objective']=='video-velocity-mse'and settings['objective_sigma']==0.5
+ assert settings['warmup_iterations']==1
+
+def test_reference_and_unconditioned_cohort_and_settings_digests_differ():
+ plain=cfg(mode='lora')['evaluation'];reference=cfg(mode='reference_lora')['evaluation']
+ assert plain['samples']==reference['samples']
+ assert plain['settings']['conditioning_mode']=='lora'and reference['settings']['conditioning_mode']=='reference_lora'
+ assert plain['settings_digest']!=reference['settings_digest']and plain['cohort_digest']!=reference['cohort_digest']
+
+@pytest.mark.parametrize('variant',['baseline','candidate'])
+def test_metrics_from_another_conditioning_mode_are_rejected(variant):
+ plain=cfg(mode='lora');reference=cfg(mode='reference_lora');record=measurement(plain,variant)
+ with pytest.raises(ValueError,match='UNPAIRED_MEASUREMENT'):m.validate(record,reference,'candidate-test')
+ # Relabeling a cohort cannot conceal the incompatible conditioning settings.
+ record['cohort_digest']=reference['evaluation']['cohort_digest']
+ with pytest.raises(ValueError,match='UNPAIRED_MEASUREMENT'):m.validate(record,reference,'candidate-test')
+
 @pytest.mark.parametrize('field',['cohort_digest','prompt_digest','seed','settings_digest','version_id','sample_id'])
 def test_unrelated_model_prompt_seed_and_setting_cannot_be_aggregated(field):
  config=cfg();row=measurement(config);row[field]=99 if field=='seed'else'wrong'

@@ -145,7 +145,7 @@ class Orchestrator:
   native_evidence.update(artifact_receipt)
   lab.register_candidate(row,{'adapter_sha256':measured['adapter_sha256'],'runtime_image_digest':row['config']['runtime']['runtime_image_digest'],'executor_digest':row['config']['runtime']['executor_digest'],'native_action_id':action_id})
   lab.record_measurements(row,result['canonical_measurements'])
-  native_fields=('training','timing','quality_qualified','full_state_resume_supported','adapter_sha256','base_checkpoint_digest','dataset_digest','settings_digest','runtime_image_digest','executor_digest')
+  native_fields=('training','timing','quality_qualified','full_state_resume_supported','adapter_sha256','base_checkpoint_digest','dataset_digest','settings_digest','runtime_image_digest','executor_digest','performance_scope','reference_conditioning')
   evidence={**packet,'developers':developers,'native':{key:measured[key]for key in native_fields if key in measured},'native_receipt':native_evidence,'measurements':result['canonical_measurements'],'operation':'Review actual receipts and measurements. Distinguish engineering success from unqualified perceptual quality. Return actionable feedback for the matching developer.'}
   verifiers=self.wave(VERIFIERS,'verify',1,evidence)
   final=self.call('master','master-final',1,{**evidence,'verifiers':verifiers,'operation':'Decide complete if the engineering operation and evidence passed. Record proposed future experiments in feedback. Block any actual integrity/custody/training failure. Never qualify perceptual quality or release rights.'})
