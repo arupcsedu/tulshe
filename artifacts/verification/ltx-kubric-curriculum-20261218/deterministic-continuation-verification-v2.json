@@ -1,0 +1,187 @@
+{
+  "checks": {
+    "all_cuda_drain_and_restore": true,
+    "all_registered_comparison_checks": true,
+    "changed_training_record": true,
+    "exact_two_new_resume_updates": true,
+    "fresh_controls_passed": true,
+    "old_default_failure_preserved": true,
+    "resume_exact_full_state_passed": true,
+    "ten_new_optimizer_updates": true,
+    "three_registered_gpu_operations": true
+  },
+  "comparator": {
+    "cuda_calls": 0,
+    "path": "compare-strict-continuation.py",
+    "sha256": "4c66af258530b628f6e9b2d5bede1b0ef76079052f67cd32fa0f4eda8651c990"
+  },
+  "config_digest": "a16d2d7cca11ee3198004a3502fd463d55fbd44701b59c0990b439b1f34b76cf",
+  "dataset_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+  "deterministic_policy": {
+    "allow_bf16_reduced_precision_reduction": false,
+    "allow_fp16_reduced_precision_reduction": false,
+    "cublas_workspace_config": ":4096:8",
+    "cudnn_allow_tf32": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "cudnn_sdp": false,
+    "deterministic_algorithms": true,
+    "flash_sdp": false,
+    "float32_matmul_precision": "highest",
+    "masked_attention": "SDPA[MATH]",
+    "math_sdp": true,
+    "matmul_allow_tf32": false,
+    "memory_efficient_sdp": false,
+    "optimizer_foreach": false,
+    "optimizer_fused": false,
+    "schema_version": "ltx-kubric-deterministic-v1",
+    "unmasked_attention": "SDPA[MATH]",
+    "warn_only": false
+  },
+  "engine_digest": "27bbab656cd18ef3ea60ae53c0830bab5bc4a23bc28ba865ebf03b07d7f7b227",
+  "executor_digest": "bea3dda8e3e9cde1474a271231ca49e38e5b3fb9761c328c08a648c22e299359",
+  "fresh_comparison_sha256": "1c3a85feaca330ae71810c8b46eed9c9d0271f31206e21413b4f076e228349ea",
+  "image_digest": "sha256:d0240fbf9883fce43126f4716df9cba02c6b386ccc98a3e8bdbb9249228accb3",
+  "independent_root_cpu_comparison_sha256": "3e27c01aeeb49952386d6fb2cfd4741fc5946d490dcb2b8131d5f814745b4a52",
+  "main_app_resume_qualified": false,
+  "native_cpu_tests": {
+    "gpu_calls": 0,
+    "image_digest": "sha256:d0240fbf9883fce43126f4716df9cba02c6b386ccc98a3e8bdbb9249228accb3",
+    "log": "native-cpu71-final.log",
+    "log_sha256": "6a1b4e55ae881e58d3e266c3ed1155a0c352cbdf83358526fea689c73fa69c7a",
+    "passed": 71
+  },
+  "operations": [
+    {
+      "adapter_sha256": "c99afa6239cbaad8b33d58ebc3a9098da4c38cf533262e9c678c0376e6a012f5",
+      "custody": {
+        "drain_confirmed": true,
+        "mutex_held_through_cuda_drain": true,
+        "prior_profile_restored": true
+      },
+      "final_checkpoint": {
+        "files": {
+          "state.pt": {
+            "sha256": "bad066f05dca78d42f08d84f2b9cbb7d68d7a57e4b5665d97b856362d13adc2e",
+            "size_bytes": 4222189
+          },
+          "weights.safetensors": {
+            "sha256": "c99afa6239cbaad8b33d58ebc3a9098da4c38cf533262e9c678c0376e6a012f5",
+            "size_bytes": 2101304
+          }
+        },
+        "manifest_sha256": "c4912957d32f42851a54aa84c9f1fca5c3ad0bef35602b9c7db906c62cded268",
+        "path": "step-00004",
+        "step": 4
+      },
+      "new_updates": 4,
+      "operation": "probe-s00-deterministic-control-a-v2",
+      "peak_allocated_vram_bytes": 38491477504,
+      "receipt_sha256": "4ed420b46a5481eef527c0c2522ed19f1fd6737efd9f00b9c79999bab1a087e4",
+      "result_sha256": "5a1cdd57c5a13b6b6662ff09dee432c9a7ab1921c39a184ac22110d34fd946f0",
+      "resumed_from": null,
+      "timing": {
+        "actual_cost_usd": null,
+        "cache_seconds": 15.463381212204695,
+        "executor_wall_seconds": 25.247233063913882,
+        "training_seconds": 3.18653801176697
+      },
+      "updates": 4
+    },
+    {
+      "adapter_sha256": "c99afa6239cbaad8b33d58ebc3a9098da4c38cf533262e9c678c0376e6a012f5",
+      "custody": {
+        "drain_confirmed": true,
+        "mutex_held_through_cuda_drain": true,
+        "prior_profile_restored": true
+      },
+      "final_checkpoint": {
+        "files": {
+          "state.pt": {
+            "sha256": "bad066f05dca78d42f08d84f2b9cbb7d68d7a57e4b5665d97b856362d13adc2e",
+            "size_bytes": 4222189
+          },
+          "weights.safetensors": {
+            "sha256": "c99afa6239cbaad8b33d58ebc3a9098da4c38cf533262e9c678c0376e6a012f5",
+            "size_bytes": 2101304
+          }
+        },
+        "manifest_sha256": "c4912957d32f42851a54aa84c9f1fca5c3ad0bef35602b9c7db906c62cded268",
+        "path": "step-00004",
+        "step": 4
+      },
+      "new_updates": 4,
+      "operation": "probe-s00-deterministic-control-b-v2",
+      "peak_allocated_vram_bytes": 38491477504,
+      "receipt_sha256": "535ccfa7f6834a0cdf4af53af4bdd53dfbfab06ac613613e598d96ab4e8d233a",
+      "result_sha256": "1c573c7a7f8fd90e391d7c4d0273fb031fcd513216286916d0269b47c453d7f2",
+      "resumed_from": null,
+      "timing": {
+        "actual_cost_usd": null,
+        "cache_seconds": 14.60784357599914,
+        "executor_wall_seconds": 24.199646434746683,
+        "training_seconds": 3.160621498711407
+      },
+      "updates": 4
+    },
+    {
+      "adapter_sha256": "c99afa6239cbaad8b33d58ebc3a9098da4c38cf533262e9c678c0376e6a012f5",
+      "custody": {
+        "drain_confirmed": true,
+        "mutex_held_through_cuda_drain": true,
+        "prior_profile_restored": true
+      },
+      "final_checkpoint": {
+        "files": {
+          "state.pt": {
+            "sha256": "27c7c77d650c70b89d837236d4207c858299295c026a8d29c12ccb89b5da1807",
+            "size_bytes": 4222189
+          },
+          "weights.safetensors": {
+            "sha256": "c99afa6239cbaad8b33d58ebc3a9098da4c38cf533262e9c678c0376e6a012f5",
+            "size_bytes": 2101304
+          }
+        },
+        "manifest_sha256": "b3813124764cc0584e91977096c18d75bcf46b31983baed2054ba641f1549cf4",
+        "path": "step-00004",
+        "step": 4
+      },
+      "new_updates": 2,
+      "operation": "probe-s00-deterministic-resume-v2",
+      "peak_allocated_vram_bytes": 38491477504,
+      "receipt_sha256": "31dc775c3d3dbf718915de8ea3c81dd9308707a1509356c7f2258af99e3f22c8",
+      "result_sha256": "8c610c1e44a41cb91ab167d374f8357d3f3d5de8adecee4c0191b5cd7ad8711d",
+      "resumed_from": {
+        "manifest_sha256": "de8e2b2dc91ba169b38a98a5e0f4903e77ec138ba4e220d687d58a2231a064c8",
+        "step": 2
+      },
+      "timing": {
+        "actual_cost_usd": null,
+        "cache_seconds": 14.660700613632798,
+        "executor_wall_seconds": 22.51135822571814,
+        "training_seconds": 1.723777742125094
+      },
+      "updates": 4
+    }
+  ],
+  "passed": true,
+  "plan_sha256": "60d20fa69b96f63d6c43dcc24fe9d345d64537293cbede07792608baedc465a6",
+  "preserved_default_profile_failure_sha256": "ceb65befaebe837ae44de5643c93c0676e7d60b1877af54800ea1742ad6fb40e",
+  "preserved_preparation_failure": {
+    "correct_label_absence_check_sha256": "13e771b53b8af257a72fb4c97f79258e3a04b33326d28b27d68f042d6f7e6eb1",
+    "directory": "probe-s00-deterministic-control-a",
+    "intent_sha256": "abd0d7ce0d7616c37bf025521d08b72e23d5e61449792abb89ace5d0fcc9857e",
+    "new_gpu_operations": 0,
+    "optimizer_updates": 0,
+    "reconciliation_receipt_sha256": "c0b0b885073fd7be8182431635b0afe3550ff8df123b027cd2193deb37b70a25",
+    "state": "failed_before_probe_container_creation"
+  },
+  "private_full_report_sha256": "0d04644f17ba051055e11bd7f8b3bb6a5228acd459e1cc0f5eff135f7c48bd34",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "resume_comparison_sha256": "3e27c01aeeb49952386d6fb2cfd4741fc5946d490dcb2b8131d5f814745b4a52",
+  "schema_version": "ltx-kubric-deterministic-continuation-verification-v2",
+  "scope": "Opt-in strict-MATH rank4 text/dropout0 four-step numerical-continuation qualification including a changed training record. No main-app automatic resume, full matrix, media quality or release qualification. Prior default-kernel failed comparison remains failed.",
+  "source_commit": "9e2cb3fba921ddff978e1c6bcffc45a1203f60b4",
+  "techniques_completed": false
+}

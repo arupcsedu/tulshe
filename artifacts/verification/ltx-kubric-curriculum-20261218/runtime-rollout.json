@@ -1,0 +1,21 @@
+{
+  "all_other_private_settings_preserved": true,
+  "cpu_jit_exec_ready": true,
+  "cpu_package_ready": true,
+  "executor_digest": "a2185954d190a8abdd6d6b6afa4596ddd02416576be55db90d2f47ac2c79e965",
+  "gpu_calls": 0,
+  "kubric_training_activated": false,
+  "model_starts": 0,
+  "offline_build": true,
+  "old_revision_preserved_stopped": true,
+  "private_settings_changed": [
+    "TULSHE_MODEL_LAB_CONFIG",
+    "TULSHE_MODEL_PREPARATION_INVENTORY_FILE"
+  ],
+  "renewed_pilot_attestations": true,
+  "renewed_preparation_inventory": true,
+  "runtime_image_digest": "sha256:724e162a6a735213b47d8c3730c4b055042f7706888152db59e77a60894c20d1",
+  "schema_version": "kubric-lab-runtime-rollout-v1",
+  "source_commit": "2b8fa7b",
+  "upgraded_container_remains_stopped": true
+}

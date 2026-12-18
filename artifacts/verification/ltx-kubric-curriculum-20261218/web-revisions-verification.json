@@ -1,0 +1,206 @@
+{
+  "schema_version": "kubric-curriculum-live-browser-v1",
+  "mode": "verify",
+  "passed": true,
+  "api_interception": false,
+  "gpu_jobs_submitted": 0,
+  "human_reviews_submitted": 0,
+  "mutations": [
+    {
+      "method": "POST",
+      "path": "/v1/auth/dev-session"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/step-up"
+    }
+  ],
+  "started_at": "2026-12-18T06:32:52.009Z",
+  "original_pilot_modes_available": true,
+  "campaign_id": "campaign_119372ad45f44720aa22ad1babe7e535",
+  "dataset_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+  "prerequisites": [
+    {
+      "id": "dataset_import",
+      "label": "Verified source and media import",
+      "status": "completed",
+      "reason": null
+    },
+    {
+      "id": "split_audit",
+      "label": "Grouped splits and leakage audit",
+      "status": "pending",
+      "reason": "Executed, independently checked evidence is not registered."
+    },
+    {
+      "id": "resource_profile",
+      "label": "Measured native resource profile",
+      "status": "completed",
+      "reason": null
+    },
+    {
+      "id": "baseline",
+      "label": "Matched production baseline",
+      "status": "pending",
+      "reason": "Executed, independently checked evidence is not registered."
+    },
+    {
+      "id": "metric_qualification",
+      "label": "Qualified evaluator and rights",
+      "status": "blocked",
+      "reason": "The automatic camera scorer failed qualification (about 35% type/direction accuracy). Independent camera/caption review or a better qualified scorer is required before freezing the benchmark."
+    },
+    {
+      "id": "matrix_freeze",
+      "label": "Frozen recipes, cohorts and budgets",
+      "status": "pending",
+      "reason": "Executed, independently checked evidence is not registered."
+    }
+  ],
+  "techniques": [
+    {
+      "id": "T0",
+      "status": "pending"
+    },
+    {
+      "id": "T1",
+      "status": "pending"
+    },
+    {
+      "id": "T2",
+      "status": "pending"
+    },
+    {
+      "id": "T3",
+      "status": "pending"
+    },
+    {
+      "id": "T4",
+      "status": "pending"
+    },
+    {
+      "id": "T5",
+      "status": "pending"
+    },
+    {
+      "id": "T6",
+      "status": "pending"
+    },
+    {
+      "id": "T7",
+      "status": "pending"
+    },
+    {
+      "id": "T8",
+      "status": "pending"
+    },
+    {
+      "id": "T9",
+      "status": "pending"
+    }
+  ],
+  "by_request_recovery_verified": true,
+  "revision_form_verified_without_submission": true,
+  "resource_profiles": [
+    {
+      "config_digest": "a3a9415671a2fd982c80b7a6b65bcb4c6e9468383f0a754ed67c12c87a6288a6",
+      "image_digest": "sha256:d4074454e44cde6518cf669db0395d533722d1db8973d73c29bab59ea8995bb1",
+      "executor_digest": "ff9821df196a6cc7c5fec38909cd3c86e0c14c52b5b7aec305e388800cf6d2d1",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "trial_id": "S03",
+      "recipe_digest": "11faa6e1c5536441617a3720e81d07c6493cc93778eec37c6d5c2587a7cdb80b",
+      "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 30.596972533501685,
+        "peak_vram_bytes": 38356338688
+      }
+    },
+    {
+      "config_digest": "5975f115e1dfc9ee2feef9b2dfde25b9af98dffb3051039d6d5151e31a9a1af9",
+      "image_digest": "sha256:d4074454e44cde6518cf669db0395d533722d1db8973d73c29bab59ea8995bb1",
+      "executor_digest": "ff9821df196a6cc7c5fec38909cd3c86e0c14c52b5b7aec305e388800cf6d2d1",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "trial_id": "S14",
+      "recipe_digest": "ac6e12e723867b8e6190a453d9769bf79aeb4a9e53c0dc241fe85b60421d975c",
+      "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 29.39049311168492,
+        "peak_vram_bytes": 38491019776
+      }
+    },
+    {
+      "config_digest": "1dea980b6d8532eb975055ab45f0d4e6dfa8d151a4a337fb69dcb513e290c74e",
+      "image_digest": "sha256:d4074454e44cde6518cf669db0395d533722d1db8973d73c29bab59ea8995bb1",
+      "executor_digest": "ff9821df196a6cc7c5fec38909cd3c86e0c14c52b5b7aec305e388800cf6d2d1",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "trial_id": "S16",
+      "recipe_digest": "79567243b76250c1d74ed34d03c8d2628c7b1850d5edfb4382f3bfa0d6d4b366",
+      "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 29.30615705717355,
+        "peak_vram_bytes": 38337372160
+      }
+    },
+    {
+      "config_digest": "09ac811852848ae0d08c6be73a56f6afc0e22770c9307d604b7f8dee7d9972db",
+      "image_digest": "sha256:d4074454e44cde6518cf669db0395d533722d1db8973d73c29bab59ea8995bb1",
+      "executor_digest": "ff9821df196a6cc7c5fec38909cd3c86e0c14c52b5b7aec305e388800cf6d2d1",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "trial_id": "S05",
+      "recipe_digest": "9bf130ce787fe03a1d6d4c9afc06b709eefcb68084fa3debaf270a4fabed4ca1",
+      "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 32.54951866623014,
+        "peak_vram_bytes": 38524644352
+      }
+    },
+    {
+      "config_digest": "f4fa8957306dcaf2c906361725e410af74005f830ac7a321a2793823c0f5f4b1",
+      "image_digest": "sha256:d4074454e44cde6518cf669db0395d533722d1db8973d73c29bab59ea8995bb1",
+      "executor_digest": "ff9821df196a6cc7c5fec38909cd3c86e0c14c52b5b7aec305e388800cf6d2d1",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "trial_id": "S13",
+      "recipe_digest": "c66c74c7612c7c3ce93ca7a14f218d0b6d2de355ad405ae1a6da846e9db656af",
+      "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 29.88082329928875,
+        "peak_vram_bytes": 38659714048
+      }
+    },
+    {
+      "config_digest": "14e2a77fbb30e935e9852bbda1d17b117fc406b59ff5bbed8ef03ed9ed66f68e",
+      "image_digest": "sha256:1b57a9af34d1fd7a6cf9737169733e165c14a39cc8a95f8faa50ee49b6755770",
+      "executor_digest": "c31548f88e6dddf364c1e92c71dc13c16c22e52a4f2c93795d97f031833fb701",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 30.370845118537545,
+        "peak_vram_bytes": 38337372160
+      }
+    },
+    {
+      "config_digest": "6f9409209b1f62a8cf8d2a551e4bfaddadc6043e5edcc88894392aafd441dd20",
+      "image_digest": "sha256:d4074454e44cde6518cf669db0395d533722d1db8973d73c29bab59ea8995bb1",
+      "executor_digest": "ff9821df196a6cc7c5fec38909cd3c86e0c14c52b5b7aec305e388800cf6d2d1",
+      "engine_digest": "e098b30be69ea48c909fc1af580c7fe2d4bbf2838557ff9cbd39465a7236621c",
+      "trial_id": "S15",
+      "recipe_digest": "8cf4f55f92e69462281c50cf955733c363d5784b47f5ae6ccce603cd0388977f",
+      "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+      "updates": 2,
+      "measurements": {
+        "elapsed_seconds": 29.860289935953915,
+        "peak_vram_bytes": 38337372160
+      }
+    }
+  ],
+  "download": {
+    "filename": "review-packet-camera-v3.zip",
+    "size_bytes": 18624403,
+    "sha256": "338bf9d4076fa2f766509d53867f6bf59ea386678c748fd98fbe9264ffe5a83a"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "baseline_sha256": "d1c5659f39ea28f244c64ac22e44dd501b94421a6b5f58a73fd94f2497ff48c4",
+  "checks": [
+    {
+      "expected": 125,
+      "missing_count": 1,
+      "name": "all_original_container_ids_preserved",
+      "observed_original": 124,
+      "passed": false
+    },
+    {
+      "configuration_changes": 0,
+      "image_changes": 0,
+      "name": "original_images_and_fingerprints_preserved",
+      "original_state_digest": "b1b2ea7837dc9e86955c3a4d784fbf58eda3fdcef2b8274b67db310e6345a728",
+      "passed": true
+    },
+    {
+      "changed_count": 0,
+      "name": "original_running_states_restored",
+      "passed": true
+    },
+    {
+      "approved_retirements": 1,
+      "name": "only_installer_journal_authorized_lab_retirement",
+      "passed": true,
+      "unauthorized_name_changes": 0
+    },
+    {
+      "changed_count": 0,
+      "name": "gpu_zero_original_start_epochs_unchanged",
+      "original_gpu_zero_profiles": 9,
+      "passed": true
+    },
+    {
+      "added_containers": 13,
+      "added_native_probes": 11,
+      "name": "additional_native_probe_containers_stopped",
+      "passed": true,
+      "running_native_probes": 0
+    },
+    {
+      "name": "current_optional_lab_is_stopped",
+      "passed": true
+    },
+    {
+      "name": "gpu_0_fault_fences_clear",
+      "passed": true
+    },
+    {
+      "name": "gpu_0_maintenance_marker_absent",
+      "passed": true
+    },
+    {
+      "name": "gpu_4_fault_fences_clear",
+      "passed": true
+    },
+    {
+      "name": "gpu_4_maintenance_marker_absent",
+      "passed": true
+    },
+    {
+      "name": "database_transaction_is_readonly",
+      "passed": true
+    },
+    {
+      "baseline_lots": 2033,
+      "baseline_wallet_digest": "14555c8be68f4d87d5b16bfbba57fd685bdfd48c0420d429a6a4e229c5a15b85",
+      "current_lots": 2033,
+      "current_wallet_digest": "14555c8be68f4d87d5b16bfbba57fd685bdfd48c0420d429a6a4e229c5a15b85",
+      "name": "wallet_lot_rows_exactly_preserved",
+      "passed": true
+    },
+    {
+      "name": "workspace_available_and_held_balances_preserved",
+      "passed": true,
+      "state_digest": "30e1e173641157737e90c1643bcf4889d94add01911568607c29e7412c701f41",
+      "workspace_count": 1759
+    },
+    {
+      "name": "no_held_credit_leaks",
+      "passed": true,
+      "total_held": 0
+    },
+    {
+      "baseline_active": 0,
+      "current_active": 0,
+      "current_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "name": "no_unexpected_active_jobs",
+      "passed": true
+    },
+    {
+      "baseline_unresolved": 0,
+      "current_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "current_unresolved": 0,
+      "name": "no_unresolved_model_lab_actions",
+      "passed": true
+    },
+    {
+      "admin_active": 0,
+      "name": "no_pending_native_or_admin_work",
+      "native_unresolved": 0,
+      "passed": true
+    },
+    {
+      "name": "financial_accounting_invariants",
+      "passed": true,
+      "terminal_unsettled": 0,
+      "unbalanced_journals": 0,
+      "wallet_projection_drift": 0
+    },
+    {
+      "alive_services": 19,
+      "enabled_services": 19,
+      "expected_services": 19,
+      "name": "all_nineteen_managed_services_alive",
+      "passed": true
+    },
+    {
+      "name": "api_http_healthy",
+      "passed": true
+    },
+    {
+      "name": "api_s3_http_healthy",
+      "passed": true
+    },
+    {
+      "name": "web_http_healthy",
+      "passed": true
+    },
+    {
+      "baseline_entries": 1,
+      "current_entries": 1,
+      "name": "user_stash_exactly_preserved",
+      "passed": true,
+      "state_digest": "65221325a6fbfd94c5303b3d6a29783ee003d7a19c22c9417336bc1420a18f25"
+    },
+    {
+      "baseline_processes": 1,
+      "current_processes": 1,
+      "name": "unrelated_port_18120_pid_unchanged",
+      "passed": true,
+      "pid_set_digest": "79d4c4dec42c8bdc33d3eb0261f8d6418368facffb9151906dbf9195008c904c"
+    }
+  ],
+  "host_difference": {
+    "bounded_private_evidence_sha256": "b136defe61ef2217b8b34bc3899f2247874d20a465f394d9ce796b434d1d3386",
+    "deletion_caller_known": false,
+    "deletion_time_known": false,
+    "related_native_custody_intents_reference_managed_story_profile_only": true,
+    "unrelated_original_container_absent": 1
+  },
+  "observed_at": "2026-12-18T06:33:12.608369+00:00",
+  "passed": false,
+  "readonly": true,
+  "runtime_environment_changed": true,
+  "runtime_environment_sha256": "06fbe4d378edd27deb661d6cb34b67c2dae2ca7eaaa396f9010b69f23386f224",
+  "schema_version": "kubric-post-rollout-preservation-audit-v1",
+  "script_sha256": "fcf1c5aa0f3696bc2f63259bbede0f584f99bf9cab300652769b933099d19072"
+}

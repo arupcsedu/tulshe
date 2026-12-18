@@ -1,0 +1,21 @@
+{
+  "schema_version": "kubric-live-revision-rollout-v1",
+  "source_commit": "cb8b77a",
+  "passed": true,
+  "campaign_id": "campaign_119372ad45f44720aa22ad1babe7e535",
+  "revision": 1,
+  "head_epoch": 1,
+  "legacy_policy_config_and_receipts_unchanged": true,
+  "immutable_receipt_count": 9,
+  "pinned_packet_sha256": "338bf9d4076fa2f766509d53867f6bf59ea386678c748fd98fbe9264ffe5a83a",
+  "pinned_packet_digest": "68ae76aeab9fb102db7863e6993dd599f1775a00740caa2840eff83ab6f75243",
+  "new_canonical_revisions_created": 0,
+  "counts": {
+    "model_lab_campaign_packets": 1,
+    "model_lab_final_cohorts": 0,
+    "model_lab_heldout_exposures": 0,
+    "model_lab_source_reviews": 0
+  },
+  "runtime_attestations_renewed": true,
+  "gpu_calls": 0
+}

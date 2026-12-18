@@ -106,9 +106,103 @@ step1. It passed checksum/configuration checks, restored the prior service and
 matched scalar loss history, but failed its preregistered bitwise adapter and
 gradient-history criteria. The
 [failed comparison remains recorded](../../artifacts/verification/ltx-kubric-curriculum-20261218/native-continuation-verification.json).
-It is not a successful resume qualification. A separately registered deterministic
-attention control/continuation campaign is being investigated; main-application
-automatic/full-state resume remains unavailable.
+It is not a successful resume qualification. A separately preregistered strict
+deterministic-attention experiment subsequently passed for the narrow S00 recipe,
+as detailed below. Main-application automatic/full-state resume remains unavailable.
+
+A later strict control initially failed before container admission, after the
+prior story service stopped. The original process and matching probe-container
+absence were independently checked; the physical GPU was drained and the exact
+unchanged story service was restored under controller/admission custody. The
+failed attempt remains recorded with zero optimizer updates. The helper now
+commits and fsyncs the prior service identity before stopping it, waits up to
+30 seconds for read-only CUDA cleanup and records sanitized host failures.
+Stop/drain/fault-injection tests exercise this path. The replacement controls
+have new identities and a new preregistered image; they do not erase the failure.
+
+The replacement experiment ran two fresh four-update controls and resumed the
+first control's step-2 checkpoint for two new updates, on physical A100 4.
+Training included a changed source record. Both fresh controls and the resumed
+result matched bit-for-bit in adapter weights, loss/gradient history, cache
+hashes, final optimizer state, CPU/CUDA RNG and every final-state tensor and
+primitive. The resumed checkpoint's serialized file hash differs, while its
+decoded state is byte-equivalent; serialization bytes were not the criterion.
+An independent root CPU comparison reproduced all twelve passing checks.
+
+This uses opt-in strict Torch determinism, MATH attention in both actual masked
+and unmasked upstream paths, disabled reduced-precision/TF32/fused attention
+and non-fused AdamW. All three operations drained CUDA and restored the prior
+story service. The combined new work was ten optimizer updates. This establishes
+four-step rank-4 text/dropout-zero continuation on this pinned stack, not broad
+resume, full-matrix completion or video-quality improvement. See the
+[strict design](../../artifacts/verification/ltx-kubric-curriculum-20261218/deterministic-continuation-design.json),
+[result](../../artifacts/verification/ltx-kubric-curriculum-20261218/deterministic-continuation-verification-v2.json)
+and [exact comparator](../../artifacts/verification/ltx-kubric-curriculum-20261218/compare-strict-continuation.py).
+
+## Deployment and browser verification
+
+The implementation is deployed in the main application. A real browser created
+one workspace-scoped Kubric campaign, and trusted local helpers registered the
+actual import, seven native profiles and failed camera diagnostic. No canonical
+training job or human review was submitted. The browser verified all later
+datasets locked, all T0-T9 techniques pending, operator self-review disabled,
+and an actual 18,624,403-byte packet download with the expected checksum. See
+the [browser receipt](../../artifacts/verification/ltx-kubric-curriculum-20261218/web-campaign-verification.json).
+
+The existing optional model-lab cell was upgraded to the reviewed source image
+while stopped. Its previous container/image remains preserved as an installer
+revision. The offline CPU import/JIT checks passed; private original-synthetic
+pilot attestations and the preparation inventory were renewed. Browser checks
+confirmed the original pilot modes available after restart. This staging did
+not start a model or admit external-data training. See the
+[runtime record](../../artifacts/verification/ltx-kubric-curriculum-20261218/runtime-rollout.json).
+
+Migration 053 adds immutable campaign revisions with a canonical head/epoch,
+monotonic database transitions, scoped request recovery and stale-write/native
+admission fences. New versions reset qualification instead of overwriting an
+old import. Per-campaign packet archives preserve old source-review bytes.
+Metadata-only final-cohort/exposure helpers prevent known train/validation or
+spent source groups from becoming fresh final data across versions; they are
+not an executed final evaluation. See the [revision runbook](../dev/ltx-campaign-revisions.md).
+
+The live migration preserved the original campaign's policy, configuration and
+all nine receipt identities/hashes. Its canonical version/epoch remain 1. The
+explicitly pinned v3 packet was archived and served with its original checksum.
+The real browser verified current-head fields, version-form bounds and exact
+by-request recovery without creating a new campaign version, final cohort,
+exposure or human review. See the
+[rollout receipt](../../artifacts/verification/ltx-kubric-curriculum-20261218/revision-rollout.json)
+and [browser checks](../../artifacts/verification/ltx-kubric-curriculum-20261218/web-revisions-verification.json).
+
+The actual S00 adapter was copied into the private workspace/campaign-scoped
+content-addressed evaluation store. Approval and subsequent live-byte resolution
+passed. It remains explicitly unqualified for native serving, perceptual
+quality and public release; no adapter bytes are published. See the
+[custody/private approval record](../../artifacts/verification/ltx-kubric-curriculum-20261218/custody-and-private-approval.json).
+
+The post-native audit confirmed all 19 managed processes healthy, unchanged
+credits/accounting, no unresolved jobs/actions or held credits, clear GPU fault
+fences and restored managed profiles. GPU0's original start epochs, the user
+stash and the unrelated port18120 process were unchanged. Of 125 original host
+containers, 124 remained with unchanged image/configuration/running state. One
+unrelated original container was absent. Retained Docker events cannot establish
+its destruction time or caller; recorded Tulshe custody intents reference only
+the managed story profile. The strict whole-host preservation check therefore
+remains **failed**, rather than silently excluding that difference. The failed
+initial audit and corrected read-only observer reports remain private; the
+[sanitized post-native audit](../../artifacts/verification/ltx-kubric-curriculum-20261218/post-native-preservation-audit.json)
+retains the exception.
+
+## Software verification
+
+The final combined CPU regression passed 295 API/domain/production tests across
+ten modules, including 30 revision and 19 cohort cases. It used one disposable
+PostgreSQL campaign, removed its resources and touched neither main data nor
+GPUs. Web checks passed 1,220 unit tests, all 32 browser regression cases and the
+production build. The exact native image passed 71 campaign/probe CPU controls;
+actual CUDA evidence is recorded separately above. Synthetic test records and
+fault injections do not qualify native video serving or perceptual quality.
+See the [test summary](../../artifacts/verification/ltx-kubric-curriculum-20261218/tests.json).
 
 ## Human review input
 

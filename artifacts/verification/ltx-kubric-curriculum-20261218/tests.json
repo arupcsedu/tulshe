@@ -1,0 +1,61 @@
+{
+  "api_domain_production_owned_postgres": {
+    "failures": 0,
+    "gpu_calls": 0,
+    "main_database_touched": false,
+    "nonce_resources_removed": true,
+    "passed": 295,
+    "proof_sha256": "a215d260a8d649b4e3d87710df98c4a9e5cb6db7b61eec9b081f62b2bcca0cbe",
+    "source_commit": "cb8b77a"
+  },
+  "host_model_lab_campaign_probe": {
+    "passed": 169,
+    "reason_for_skips": "Host lacks optional tensor dependencies; the corresponding campaign/probe tensor controls ran in the exact native image on CPU.",
+    "scope": "Pre-revision host checks; final API/domain regression is recorded separately.",
+    "skipped": 10,
+    "source_commit": "9e2cb3f"
+  },
+  "native_cpu": {
+    "gpu_calls": 0,
+    "image_digest": "sha256:d0240fbf9883fce43126f4716df9cba02c6b386ccc98a3e8bdbb9249228accb3",
+    "log_sha256": "6a1b4e55ae881e58d3e266c3ed1155a0c352cbdf83358526fea689c73fa69c7a",
+    "passed": 71,
+    "source_commit": "9e2cb3f"
+  },
+  "pre_revision_api_owned_postgres": {
+    "disposable_resources_removed": true,
+    "gpu_exposed": false,
+    "main_database_touched": false,
+    "passed": 134,
+    "proof_sha256": "6ad59d8d484b54e7fbabd97bd99a2b4285711bfd43d151f4f2b950ef3312a41b",
+    "skipped": 0,
+    "source_commit": "2b8fa7b",
+    "tests": 134
+  },
+  "production_web_build": {
+    "passed": true,
+    "source_commit": "cb8b77a",
+    "warnings": [
+      "Vite bundle size advisory"
+    ]
+  },
+  "schema_version": "kubric-curriculum-tests-v1",
+  "source_commit": "cb8b77a",
+  "web_browser_mocked_http": {
+    "failed": 0,
+    "gpu_exposed": false,
+    "native_evidence": false,
+    "passed": 32,
+    "results_sha256": "569fe826cb3b71b94e7ae60918ec5aa65a98276e2e2bf4c27163dd79bf50538a",
+    "skipped": 0,
+    "source_commit": "cb8b77a",
+    "tests": 32
+  },
+  "web_unit": {
+    "files": 51,
+    "passed": 1220,
+    "source_commit": "cb8b77a",
+    "stdout_sha256": "e80b569f620d6b565f3352c70e9d9f8698eadc614f650f768deb704a53f7d6a5",
+    "tests": 1220
+  }
+}

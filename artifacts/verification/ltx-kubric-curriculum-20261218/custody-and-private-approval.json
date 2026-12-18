@@ -1,0 +1,31 @@
+{
+  "model_released": false,
+  "pre_admission_recovery": {
+    "cuda_drained_before_restore": true,
+    "fault_evidence_preserved": true,
+    "fingerprint_unchanged": true,
+    "image": "sha256:10d9a027c8fccebd16b482d96c5507b87fe768fb0721368b87191ef683dc2e05",
+    "no_training_retry": true,
+    "optimizer_updates": 0,
+    "original_execution": "failed-before-container-admission",
+    "original_story_profile_restored": true,
+    "profile_id": "story-ltx"
+  },
+  "private_adapter": {
+    "adapter_sha256": "8f98fc8cbb8f2a72953e12c2e9785878c482d71f9a6fa2e7a46590bc80eb5057",
+    "approval_digest": "47396ceeeae79f4c5a17ea8287a2cac5e6c4c045e5250e954bc8131bd5226051",
+    "binding_source_digest": "fdd5998a9481e49d59b08193d36c308c7f63f3e3c56206132b36742bba21f659",
+    "campaign_id": "campaign_119372ad45f44720aa22ad1babe7e535",
+    "live_bytes_resolved": true,
+    "native_serving_qualified": false,
+    "passed": true,
+    "private_evaluation_only": true,
+    "public_release_approved": false,
+    "quality_qualified": false,
+    "schema_version": "kubric-private-adapter-approval-verification-v1",
+    "size_bytes": 2101304
+  },
+  "quality_improvement_claimed": false,
+  "schema_version": "kubric-custody-and-private-approval-v1",
+  "source_reviews_submitted": 0
+}
