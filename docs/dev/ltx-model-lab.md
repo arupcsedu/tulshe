@@ -111,7 +111,10 @@ cd /raid/arup/tulshe
 The installer performs an offline CPU import check, hashes the complete base
 snapshot and records immutable image/source/container custody before installation.
 It does not start a model. The configuration command creates private purpose,
-dataset-rights and runtime records. Set `TULSHE_MODEL_LAB_ENABLED=1` and
+dataset-rights and runtime records; it does not grant workspace access or credits.
+Provision the operator's editing membership and test balance through the existing
+access/billing controls, or restore them from the private database backup.
+Set `TULSHE_MODEL_LAB_ENABLED=1` and
 `TULSHE_MODEL_LAB_CONFIG` to the printed configuration path in the existing
 private runtime environment. Refresh the model-preparation inventory after the
 controller/source change, following its existing inventory builder. Restart the
