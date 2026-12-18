@@ -21,6 +21,13 @@ human review status and release restrictions. In this synthetic pilot, human
 quality and commercial-release qualification remain pending. A candidate can be
 an engineering success while its quality gain is inconclusive or negative.
 
+For dataset campaigns, verify every frozen technique/comparison and final seed
+repetition, including completed negative results. Recompute grouped uncertainty,
+check sealed-test access and include failed generations/evaluator failures in
+denominators. Reject a camera estimator that has not passed its independent
+calibration. Human judgments need genuine independent review records; resource
+probes, model opinions and denoising loss cannot substitute for them.
+
 Send failed cases and actionable feedback to the evaluation developer, then
 recommend the next bounded test to the master. Use concise findings and
 evidence IDs; never expose private reasoning or approve a release by opinion.

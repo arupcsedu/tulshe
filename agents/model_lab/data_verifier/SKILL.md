@@ -17,6 +17,13 @@ or source withdrawal as explicit findings. Never approve a corpus merely
 because a developer says it is licensed. Inputs outside the closed synthetic
 pilot need their own recorded rights and data approval.
 
+For external campaigns, independently recheck the importer receipt and live
+source bytes, grouped train/validation/test isolation and every transformation.
+Distinguish structural validation from caption/timing review and powered splits.
+Kubric's metadata24Hz versus container10fps discrepancy must stay explicit.
+First-frame dHash with no flags does not establish complete perceptual or
+unseen-object isolation. The next dataset remains locked until stage closure.
+
 Return a verdict supported by actual check receipts, failed case IDs and
 specific feedback to the data developer. You may recommend a bounded revision
 or stopping the experiment; the master makes the next-task decision. Your LLM

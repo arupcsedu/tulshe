@@ -1,5 +1,10 @@
 # LTX-2.5 model lab
 
+The next campaign is specified in the
+[sequential dataset and release plan](ltx25-dataset-curriculum-plan.md). It keeps
+one dataset open until its technique matrix and release/no-release report are
+complete. The external-data recipes in that plan are not yet implemented here.
+
 Open **Model lab** in the web navigation (`/#/model-lab`). The lab is separate
 from the chat composer. A workspace member can inspect experiments; starting
 training requires a current staff operator, workspace editing permission and

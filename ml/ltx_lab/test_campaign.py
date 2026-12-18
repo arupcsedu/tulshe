@@ -1,6 +1,7 @@
 """Grouped-data, bounded-recipe, non-leaking and actual optimizer fixtures."""
 from collections import Counter
 from copy import deepcopy
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -243,3 +244,122 @@ def test_upstream_timestep_methods_are_deterministic_finite_and_distinct():
     assert uniform != shifted
     assert uniform == [campaign_engine.sample_sigma(campaign.recipe(), step, 600, device='cpu') for step in range(32)]
     assert all(0 <= value <= 1 for value in uniform + shifted)
+
+
+def test_deterministic_opt_in_preserves_legacy_config_and_matrix(records):
+    ordinary = freeze(records)
+    explicit_default = freeze(records, deterministic=False)
+    strict = freeze(records, deterministic=True)
+    assert ordinary == explicit_default and 'deterministic_policy' not in ordinary
+    assert ordinary['matrix_digest'] == '20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7'
+    assert strict['deterministic_policy'] == campaign.DETERMINISTIC_POLICY
+    assert strict['config_digest'] != ordinary['config_digest']
+    assert strict['recipe_digest'] == ordinary['recipe_digest']
+    assert campaign.validate_run(strict, records) == strict
+    assert campaign.validate_run(ordinary, records) == ordinary
+
+
+@pytest.mark.parametrize('flag', [1, 0, 'true', None, {}, []])
+def test_deterministic_flag_requires_explicit_boolean(records, flag):
+    with pytest.raises(ValueError, match='CAMPAIGN_DETERMINISTIC_FLAG'):
+        freeze(records, deterministic=flag)
+
+
+@pytest.mark.parametrize('key,value', [('warn_only', True), ('masked_attention', 'automatic'),
+    ('deterministic_algorithms', 1), ('cublas_workspace_config', ':16:8'), ('optimizer_foreach', True)])
+def test_deterministic_policy_cannot_be_relaxed_even_with_rehashed_config(records, key, value):
+    changed = freeze(records, deterministic=True)
+    changed['deterministic_policy'][key] = value
+    changed['config_digest'] = spec.digest({k: v for k, v in changed.items() if k != 'config_digest'})
+    with pytest.raises(ValueError):
+        campaign.validate_run(changed, records)
+
+
+@contextmanager
+def _preserve_torch_policies(torch):
+    """Tests must not leak strict global flags into unrelated tensor suites."""
+    algorithms = torch.are_deterministic_algorithms_enabled()
+    warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+    cudnn = {key: getattr(torch.backends.cudnn, key) for key in ['deterministic', 'benchmark', 'allow_tf32']}
+    matmul = {key: getattr(torch.backends.cuda.matmul, key) for key in [
+        'allow_tf32', 'allow_fp16_reduced_precision_reduction', 'allow_bf16_reduced_precision_reduction']}
+    precision = torch.get_float32_matmul_precision()
+    sdp = {key: getattr(torch.backends.cuda, key + '_sdp_enabled')() for key in ['flash', 'mem_efficient', 'cudnn', 'math']}
+    try:
+        yield
+    finally:
+        torch.use_deterministic_algorithms(algorithms, warn_only=warn_only)
+        for key, value in cudnn.items(): setattr(torch.backends.cudnn, key, value)
+        torch.set_float32_matmul_precision(precision)
+        for key, value in matmul.items(): setattr(torch.backends.cuda.matmul, key, value)
+        for key, value in sdp.items(): getattr(torch.backends.cuda, 'enable_' + key + '_sdp')(value)
+
+
+def test_strict_torch_policy_is_observed_and_requires_preconfigured_cublas(monkeypatch):
+    torch = pytest.importorskip('torch')
+    monkeypatch.delenv('CUBLAS_WORKSPACE_CONFIG', raising=False)
+    with pytest.raises(ValueError, match='CAMPAIGN_CUBLAS_ENVIRONMENT'):
+        campaign_engine.configure_determinism(deepcopy(campaign.DETERMINISTIC_POLICY))
+    monkeypatch.setenv('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+    with _preserve_torch_policies(torch):
+        observed = campaign_engine.configure_determinism(deepcopy(campaign.DETERMINISTIC_POLICY))
+        assert observed['deterministic_algorithms'] is True and observed['warn_only'] is False
+        assert observed['math_sdp'] is True and observed['flash_sdp'] is False
+        assert observed['cudnn_sdp'] is False and observed['memory_efficient_sdp'] is False
+        assert torch.get_float32_matmul_precision() == 'highest'
+
+
+def test_actual_upstream_module_op_pins_both_attention_paths_on_cpu(monkeypatch):
+    torch = pytest.importorskip('torch')
+    pytest.importorskip('ltx_core')
+    from ltx_core.model.transformer.attention import Attention
+    monkeypatch.setenv('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+    with _preserve_torch_policies(torch):
+        campaign_engine.configure_determinism(deepcopy(campaign.DETERMINISTIC_POLICY))
+        model = torch.nn.ModuleList([Attention(query_dim=8, heads=2, dim_head=4) for _ in range(2)])
+        receipt = campaign_engine.pin_deterministic_attention(model)
+        assert receipt == {'module_count': 2, 'unmasked_labels': ['SDPA[MATH]'],
+            'masked_labels': ['SDPA[MATH]'], 'upstream_operation': 'set_attention_backend'}
+        for module in model:
+            for mask in [None, torch.ones(1, 3, 3, dtype=torch.bool)]:
+                inputs = torch.randn(1, 3, 8, requires_grad=True)
+                output = module(inputs, mask=mask)
+                assert output.shape == inputs.shape
+                output.square().mean().backward()
+                assert bool(torch.isfinite(inputs.grad).all())
+        assert not torch.cuda.is_initialized()
+
+
+def test_deterministic_backend_pinning_fails_for_unknown_architecture():
+    torch = pytest.importorskip('torch')
+    pytest.importorskip('ltx_core')
+    with pytest.raises(ValueError, match='CAMPAIGN_ATTENTION_LAYOUT'):
+        campaign_engine.pin_deterministic_attention(torch.nn.Linear(4, 4))
+
+
+def test_final_full_checkpoint_is_hashed_but_cannot_resume_at_completed_target(tmp_path, records):
+    torch = pytest.importorskip('torch'); pytest.importorskip('safetensors')
+    from .engine import adapter_tensors
+    config = freeze(records, deterministic=True)
+    torch.manual_seed(19); model = _tiny_backbone(torch)
+    modules = campaign_engine.attach_lora(model, config['recipe'])
+    optimizer = torch.optim.AdamW(list(adapter_tensors(modules).values()), lr=.001, foreach=False, fused=False)
+    losses = []; norms = []
+    for _ in range(config['steps']):
+        optimizer.zero_grad(); loss = model(torch.ones(2, 4)).square().mean(); loss.backward()
+        norms.append(float(torch.nn.utils.clip_grad_norm_(list(adapter_tensors(modules).values()), 1.)))
+        optimizer.step(); losses.append(float(loss.detach()))
+    identity = campaign_engine.save_checkpoint(tmp_path / 'checkpoints', config, modules, optimizer,
+        step=config['steps'], losses=losses, grad_norms=norms, sample_order_digest='f' * 64)
+    directory = tmp_path / 'checkpoints' / identity['path']
+    assert identity['step'] == config['steps']
+    assert spec.file_sha(directory / 'manifest.json') == identity['manifest_sha256']
+    for name, row in identity['files'].items():
+        assert spec.file_sha(directory / name) == row['sha256']
+        assert (directory / name).stat().st_size == row['size_bytes']
+    state = torch.load(directory / 'state.pt', map_location='cpu', weights_only=True)
+    assert state['step'] == config['steps'] and state['losses'] == losses and state['grad_norms'] == norms
+    assert state['optimizer']['state'] and torch.equal(state['cpu_rng'], torch.get_rng_state())
+    # A completed state is evidence, never a request to repeat or restart training.
+    with pytest.raises(ValueError, match='CAMPAIGN_CHECKPOINT_BINDING'):
+        campaign_engine.restore_checkpoint(directory, config, modules, optimizer, sample_order_digest='f' * 64)

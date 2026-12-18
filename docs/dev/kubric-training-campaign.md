@@ -127,6 +127,60 @@ remain open until all those independently executed requirements are satisfied.
 
 ## Verification
 
+### Native prerequisite probe
+
+Restore the existing application/database, two-A100 controller, licensed base
+weights and pinned offline LTX runtime first, as described in
+[the model-lab runbook](ltx-model-lab.md). The probe builds from the immutable
+installed lab runtime; Git does not contain its licensed base image or weights.
+Prepare/verify the current Kubric import using
+[the importer runbook](kubric5d-import.md).
+
+```bash
+python -m infra.gpu.ltx_campaign_probe build \
+  --output /ABSOLUTE/PRIVATE/native-build
+python -m infra.gpu.ltx_campaign_probe run \
+  --deployment-root /ABSOLUTE/tulshe \
+  --dataset-root /ABSOLUTE/PRIVATE/kubric5d \
+  --import-id VERIFIED_IMPORT_ID \
+  --image-record /ABSOLUTE/PRIVATE/native-build/image-RECIPE_PREFIX.json \
+  --weights /ABSOLUTE/LICENSED/LTX-2.5 \
+  --ffmpeg /ABSOLUTE/TRUSTED/ffmpeg \
+  --gpu-uuid PHYSICAL_GPU_4_UUID \
+  --trial S00 --steps 2 --max-wall-seconds 1200 \
+  --output /ABSOLUTE/PRIVATE/probe-s00
+```
+
+Use a new empty private output directory per deliberately admitted probe. The
+runner pins FFmpeg bytes, verifies the exact weights/data/code, blocks ordinary
+GPU4 admissions for the whole attempt, inherits its device mutex into the CUDA
+child, and restores the exact previous managed profile after verified drain.
+Only physical GPU4 is assigned; the existing GPU0 service stays in place.
+Full controller start/restoration time is separate from executor measurements.
+The probe does not admit campaign training or complete any T0-T9 comparison.
+
+After an uncertain acknowledgement, inspect the original attempt only:
+
+```bash
+python -m infra.gpu.ltx_campaign_probe status \
+  --output /ABSOLUTE/PRIVATE/probe-s00
+```
+
+Retain original intent/container/receipt files. Do not rerun the same attempted
+operation under a fresh name to work around uncertainty, or clear CUDA fences
+without independently verifying its original completion/drain.
+
+For isolated numerical-continuation qualification, the runner also accepts
+`--resume-from /ABSOLUTE/PRIVATE/checkpoints/step-NNNNN`. It checks the original
+configuration, sample order and all checkpoint hashes before admission, freezes
+that identity in the new intent, mounts the checkpoint read-only and verifies it
+again before CUDA initialization/restoration. The output records total historical
+updates separately from newly executed updates. Compare against an uninterrupted
+control using the same full configuration; this does not enable automatic
+main-application resume or qualify perceptual quality.
+
+### CPU controls
+
 ```bash
 cd /raid/arup/tulshe
 .venv/bin/python -m pytest -q ml/ltx_lab/test_campaign.py

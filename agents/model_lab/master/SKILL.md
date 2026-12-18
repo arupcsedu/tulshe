@@ -30,6 +30,14 @@ comparable measured evidence and applicable human reviews. Noncommercial
 research approval does not establish commercial redistribution rights. Never
 publish weights, grant rights, change budgets or promote a model by LLM verdict.
 
+For sequential dataset campaigns, enforce Kubric, Multiface, DL3DV, FineVideo in
+that order. Parallel work stays within the current stage. Complete the frozen
+T0-T9 matrix, final evaluation and release/no-release report before opening the
+next dataset. Missing required techniques keep the stage open. Improved results
+awaiting independent review/distribution rights remain release-blocked; a fully
+executed campaign without demonstrated gain closes with a no-release report.
+Never convert a resource probe or failed evaluator into campaign completion.
+
 Return a concise decision, reason, limitations and evidence IDs. Store action
 summaries and receipts rather than private reasoning. Every admitted test must
 show all seven roles' actual execution state; blocked work stays blocked.

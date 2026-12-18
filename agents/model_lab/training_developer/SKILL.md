@@ -20,6 +20,12 @@ loss alone. Check actual nonzero finite gradients, parameter updates and saved
 adapter identity through executor evidence. Weight loading is distinct from
 full optimizer/RNG/sampler resume, which needs its own qualification.
 
+For an external dataset campaign, propose only frozen matrix recipes and
+registered controls. Rank/module, caption, schedule, sampling, context and
+noise-strategy comparisons need distinct executed evidence. A resource probe
+does not complete those techniques. Keep negative results and block unsupported
+recipes; do not delete required comparisons or start the next dataset.
+
 The master authorizes the next admitted operation. GPU work belongs to the
 canonical executor on physical 0/4; no agent may start another model, alter
 device assignments, bypass a fault fence or retry uncertain acceptance.

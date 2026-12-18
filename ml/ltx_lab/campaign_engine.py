@@ -29,6 +29,66 @@ def _private_write(path, raw):
         stream.write(raw); stream.flush(); os.fsync(stream.fileno())
 
 
+def configure_determinism(policy):
+    """Apply a new explicit research profile before any model computation.
+
+    The controller must set CUBLAS_WORKSPACE_CONFIG before child Torch import.
+    This intentionally does not change the legacy automatic profile.
+    """
+    import torch
+    _require(type(policy) is dict and spec.packed(policy) == spec.packed(campaign.DETERMINISTIC_POLICY),
+             'CAMPAIGN_DETERMINISTIC_POLICY')
+    _require(os.environ.get('CUBLAS_WORKSPACE_CONFIG') == policy['cublas_workspace_config'],
+             'CAMPAIGN_CUBLAS_ENVIRONMENT')
+    torch.use_deterministic_algorithms(True, warn_only=False)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.set_float32_matmul_precision('highest')
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction = False
+    torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction = False
+    # These cover encoder/HF SDPA. The transformer additionally needs its own
+    # callables pinned: its nested sdpa_kernel can override global flags.
+    torch.backends.cuda.enable_flash_sdp(False)
+    torch.backends.cuda.enable_mem_efficient_sdp(False)
+    torch.backends.cuda.enable_cudnn_sdp(False)
+    torch.backends.cuda.enable_math_sdp(True)
+    observed = {
+        'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
+        'warn_only': torch.is_deterministic_algorithms_warn_only_enabled(),
+        'cudnn_deterministic': torch.backends.cudnn.deterministic,
+        'cudnn_benchmark': torch.backends.cudnn.benchmark,
+        'cudnn_allow_tf32': torch.backends.cudnn.allow_tf32,
+        'matmul_allow_tf32': torch.backends.cuda.matmul.allow_tf32,
+        'float32_matmul_precision': torch.get_float32_matmul_precision(),
+        'allow_fp16_reduced_precision_reduction': torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction,
+        'allow_bf16_reduced_precision_reduction': torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction,
+        'flash_sdp': torch.backends.cuda.flash_sdp_enabled(),
+        'memory_efficient_sdp': torch.backends.cuda.mem_efficient_sdp_enabled(),
+        'cudnn_sdp': torch.backends.cuda.cudnn_sdp_enabled(),
+        'math_sdp': torch.backends.cuda.math_sdp_enabled(),
+    }
+    _require(all(type(value) is type(policy[key]) and value == policy[key]
+                 for key, value in observed.items()), 'CAMPAIGN_DETERMINISTIC_STATE')
+    return observed
+
+
+def pin_deterministic_attention(model):
+    """Use the exact upstream ModuleOps, covering both Attention callables."""
+    from ltx_core.loader.attention_ops import set_attention_module_op
+    from ltx_core.model.transformer.attention import Attention, AttentionFunction, MaskedAttentionFunction
+    operation = set_attention_module_op(AttentionFunction.SDPA_MATH, MaskedAttentionFunction.SDPA_MATH)
+    _require(operation.matcher(model), 'CAMPAIGN_ATTENTION_LAYOUT')
+    _require(operation.mutator(model) is model, 'CAMPAIGN_ATTENTION_MUTATION')
+    modules = [module for module in model.modules() if isinstance(module, Attention)]
+    unmasked = sorted({module.attention_function.label for module in modules})
+    masked = sorted({module.masked_attention_function.label for module in modules})
+    _require(modules and unmasked == masked == ['SDPA[MATH]'], 'CAMPAIGN_ATTENTION_POLICY')
+    return {'module_count': len(modules), 'unmasked_labels': unmasked, 'masked_labels': masked,
+            'upstream_operation': operation.name}
+
+
 def source_video(root, row):
     root = Path(root)
     value = row.get('video')
@@ -283,6 +343,8 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
     import torch
     from safetensors.torch import load_file, save_file
     from ltx_trainer.model_loader import load_transformer, read_video_scale_factors
+    deterministic = config.get('deterministic_policy')
+    deterministic_runtime = configure_determinism(deterministic) if deterministic is not None else None
     _require(torch.cuda.is_available() and torch.cuda.device_count() == 1
         and torch.cuda.get_device_capability(0) == (8, 0) and 'A100' in torch.cuda.get_device_name(0),
         'CAMPAIGN_GPU_NAMESPACE')
@@ -318,9 +380,12 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
         return {**load_file(str(video)), **load_file(str(context))}
     scale = read_video_scale_factors(base / spec.base.COMPONENT_FILES['video_vae'])
     model = load_transformer(base / spec.base.COMPONENT_FILES['transformer'], device='cuda', dtype=torch.bfloat16)
+    attention_runtime = pin_deterministic_attention(model) if deterministic is not None else None
     modules = attach_lora(model, value); parameters = engine.adapter_tensors(modules)
     initial = _cpu(parameters); model.set_gradient_checkpointing(True)
-    optimizer = torch.optim.AdamW(list(parameters.values()), lr=value['learning_rate'], weight_decay=value['weight_decay'])
+    optimizer_options = {'foreach': False, 'fused': False} if deterministic is not None else {}
+    optimizer = torch.optim.AdamW(list(parameters.values()), lr=value['learning_rate'],
+                                 weight_decay=value['weight_decay'], **optimizer_options)
     reference = value['conditioning'] == 'first_frame'; measurements = []
     def loss_for(row, seed, sigma, *, empty=False):
         batch = cached(row, empty=empty)
@@ -348,6 +413,9 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
         state = restore_checkpoint(Path(resume_checkpoint), config, modules, optimizer, sample_order_digest=order_digest)
         losses = list(state['losses']); grad_norms = list(state['grad_norms']); start_step = state['step']
         resumed = {'step': start_step, 'manifest_sha256': spec.file_sha(Path(resume_checkpoint) / 'manifest.json')}
+    if deterministic is not None:
+        _require(all(group.get('foreach') is False and group.get('fused') is False
+                     for group in optimizer.param_groups), 'CAMPAIGN_OPTIMIZER_POLICY')
     torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats()
     model.train(); checkpoints = []; sigmas = []; selected_captions = []; train_started = time.monotonic()
     # Local deterministic caption decisions are reconstructable from frozen step/seed.
@@ -370,6 +438,10 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
                 step=step + 1, losses=losses, grad_norms=grad_norms, sample_order_digest=order_digest))
     train_seconds = time.monotonic() - train_started
     training_peak = torch.cuda.max_memory_allocated()
+    final_checkpoint = None
+    if deterministic is not None:
+        final_checkpoint = save_checkpoint(output / 'checkpoints', config, modules, optimizer,
+            step=config['steps'], losses=losses, grad_norms=grad_norms, sample_order_digest=order_digest)
     saved = _cpu(parameters)
     delta = math.sqrt(sum(float((saved[name] - initial[name]).double().square().sum()) for name in saved))
     _require(math.isfinite(delta) and delta > 0, 'CAMPAIGN_ADAPTER_UNCHANGED')
@@ -405,6 +477,12 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
         'scope': 'Real external-data optimizer/validation engineering evidence; no camera or production-quality qualification.',
         'artifacts': [{'role': role, 'path': file.name, 'sha256': spec.file_sha(file), 'size_bytes': file.stat().st_size}
             for role, file in [('adapter', adapter), ('adapter-manifest', output / 'adapter.json')]]}
+    if deterministic is not None:
+        result['deterministic_policy'] = deterministic
+        result['final_checkpoint'] = final_checkpoint
+        result['deterministic_runtime'] = {**deterministic_runtime, 'attention': attention_runtime,
+            'optimizer_foreach': False, 'optimizer_fused': False,
+            'qualification_scope': 'Requested policy and executed flags; continuation qualification requires independent control comparison.'}
     _private_write(output / 'result.json', spec.packed(result)); guard()
     del parameters, modules, model; engine._empty(torch)
     return result

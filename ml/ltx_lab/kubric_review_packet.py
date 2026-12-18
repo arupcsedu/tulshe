@@ -6,6 +6,7 @@ import hashlib
 import html
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import zipfile
@@ -16,6 +17,86 @@ from ml.ltx_lab.kubric import verify_import, file_sha, packed, digest
 def _private(path, raw):
     with path.open('xb') as stream: stream.write(raw)
     path.chmod(0o600)
+
+
+def _notices(root, manifest, output):
+    """Copy the already verified license and preserve publisher attribution."""
+    source = manifest['source']; documents = source['documents']
+    snapshots = {}
+    for name in ('README.md', 'CC-BY-4.0.txt'):
+        claim = documents[name]; path = root / claim['path']
+        if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError('REVIEW_SOURCE_DOCUMENT_SCOPE')
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != claim['sha256']:
+            raise ValueError('REVIEW_SOURCE_DOCUMENT_CHANGED')
+        snapshots[name] = raw
+    readme = snapshots['README.md'].decode()
+    citations = re.findall(r'```(?:bibtex)?\s*\n(@inproceedings\{.*?\n\})\s*\n```', readme, flags=re.DOTALL)
+    if (len(citations) != 2 or 'vanhoorick2026anyview' not in citations[0]
+            or 'greff2022kubric' not in citations[1]
+            or 'CC BY 4.0' not in readme
+            or source['license'] != 'CC-BY-4.0'):
+        raise ValueError('REVIEW_UPSTREAM_ATTRIBUTION_UNAVAILABLE')
+    authors = re.search(r'author=\{([^}]+)\}', citations[0])
+    if not authors: raise ValueError('REVIEW_UPSTREAM_ATTRIBUTION_UNAVAILABLE')
+    notice = '''# Attribution, license and changes
+
+The source clips and camera arrays in this packet come from **Kubric-5D**,
+published by the AnyView authors through Toyota Research Institute (TRI-ML).
+The publisher identifies the published dataset archives as **Creative Commons
+Attribution 4.0 International (CC BY 4.0)**.
+
+- Dataset source: https://github.com/TRI-ML/Kubric-5D
+- AnyView project: https://tri-ml.github.io/AnyView/
+- License: https://creativecommons.org/licenses/by/4.0/
+- Full unchanged license text: [Licenses/CC-BY-4.0.txt](Licenses/CC-BY-4.0.txt)
+
+The exact dataset citation and author attribution below are preserved from the
+verified publisher README. Dataset authors, in the publisher's BibTeX form:
+
+''' + authors.group(1) + '''
+
+## Changes made by Tulshe
+
+Tulshe selected twelve validation examples, prepared geometry-only captions and
+camera labels, and organized this review packet. Files named source-container.mp4
+and source-camera.npz are unchanged byte copies, checked against the imported
+source hashes. The 17/49-frame derivatives select the first ordered source
+frames, reinterpret their presentation timestamps on the explicitly declared
+24Hz metadata timeline and encode lossy H264 CRF18 review copies. They do not use
+an fps duplication filter. The source containers actually play at 10fps; the
+publisher metadata declares 24Hz. These timing interpretations and new captions
+are Tulshe changes, not statements supplied or endorsed by the dataset authors.
+
+Captions and camera labels remain subject to independent review. Human review
+forms are blank. No author endorsement, model improvement, camera metric
+qualification or adapter release approval is implied by this packet.
+
+Keep the source attribution, license link/text and change notices with copies or
+adaptations. The original dataset license remains applicable to the supplied
+data. The publisher's generation code has separate CC BY-NC 4.0/component terms;
+that generation code is not included or executed by this packet.
+
+## Publisher-requested citations
+
+''' + '\n\n'.join('```bibtex\n' + citation + '\n```' for citation in citations) + '\n'
+    licenses = output / 'Licenses'; licenses.mkdir(mode=0o700)
+    _private(licenses / 'CC-BY-4.0.txt', snapshots['CC-BY-4.0.txt'])
+    _private(output / 'NOTICE.md', notice.encode())
+    provenance = {'schema_version': 'kubric-review-source-notices-v1',
+        'dataset_url': 'https://github.com/TRI-ML/Kubric-5D',
+        'repository_revision': source['repository_revision'],
+        'archive_url': source['url'], 'archive_sha256': source['sha256'],
+        'data_license': source['license'],
+        'source_documents': {name: {key: documents[name][key] for key in ('url', 'sha256')}
+                             for name in ('README.md', 'CC-BY-4.0.txt')}}
+    _private(output / 'source-provenance.json', packed(provenance))
+    return {'attribution_path': 'NOTICE.md', 'attribution_sha256': file_sha(output / 'NOTICE.md'),
+        'license_path': 'Licenses/CC-BY-4.0.txt',
+        'license_sha256': file_sha(licenses / 'CC-BY-4.0.txt'),
+        'provenance_path': 'source-provenance.json',
+        'provenance_sha256': file_sha(output / 'source-provenance.json')}
 
 
 def _select(records):
@@ -61,6 +142,7 @@ def build(root, import_id, output, ffmpeg, ffprobe):
     selected = _select(rows)
     if output.exists(): raise ValueError('REVIEW_PACKET_EXISTS')
     output.mkdir(mode=0o700, parents=True)
+    notices = _notices(root, manifest, output)
     entries = []; cards = []; review_rows = []
     for row in selected:
         ident = row['sample_id']; folder = output / ident; folder.mkdir(mode=0o700)
@@ -113,6 +195,9 @@ def build(root, import_id, output, ffmpeg, ffprobe):
     rubric = '''# Kubric source camera/caption review
 
 This is a source-data review packet, not proof that a fine-tuned model is better.
+Read NOTICE.md for publisher attribution, original/derivative changes and the
+CC BY 4.0 terms. The unchanged license is in Licenses/CC-BY-4.0.txt and source
+document URLs/hashes are in source-provenance.json. Keep these notices with copies.
 All twelve examples come from validation, across independent scene groups; no
 sealed test clips were used. No reviewer decisions have been supplied.
 
@@ -151,7 +236,7 @@ review, powered held-out evaluation, complete technique runs or release rights.
     _private(output / 'README.md', rubric.encode())
     document = '<!doctype html><html><head><meta charset="utf-8"><title>Kubric source review</title>'
     document += '<style>body{font:16px system-ui;margin:24px;max-width:1100px}article{border-top:1px solid #aaa;margin-top:32px}video{width:320px;max-width:100%}</style></head><body>'
-    document += '<h1>Kubric source camera/caption review</h1><p>Read README.md; human verdicts are blank. This packet does not evaluate a trained adapter.</p>'
+    document += '<h1>Kubric source camera/caption review</h1><p>Read README.md; human verdicts are blank. This packet does not evaluate a trained adapter.</p><p><a href="NOTICE.md">Source attribution and derivative changes</a> · <a href="Licenses/CC-BY-4.0.txt">CC BY 4.0 license</a></p>'
     document += ''.join(cards) + '</body></html>'
     _private(output / 'index.html', document.encode())
     inventory = {str(p.relative_to(output)): {'sha256': file_sha(p), 'size_bytes': p.stat().st_size}
@@ -160,6 +245,7 @@ review, powered held-out evaluation, complete technique runs or release rights.
         'dataset_manifest_digest': manifest['manifest_digest'], 'source_split': 'validation_only',
         'test_examples': 0, 'examples': len(entries), 'scene_groups': len({r['group_id'] for r in selected}),
         'review_windows': len(review_rows), 'human_verdicts_supplied': 0,
+        'notices': notices,
         'selected_sample_ids': [r['sample_id'] for r in selected],
         'selection_policy': 'deterministic-class-balanced-roundrobin;max2-per-scene;seed1729',
         'source_script_sha256': file_sha(Path(__file__)), 'ffmpeg_sha256': file_sha(Path(ffmpeg)),

@@ -21,6 +21,12 @@ and multiprocess RNG restoration is limited; do not inherit another model's
 resume qualification. Wall-clock reservation time, CUDA event time and device
 occupancy are different measurements. A declared rate is not an actual invoice.
 
+For dataset campaigns, match each receipt to the frozen comparison, recipe,
+dataset, records and source/runtime hashes. Recheck executable preprocessing
+inputs such as FFmpeg. A two-update hardware probe does not qualify every rank,
+module, window or training technique. Interrupted/uninterrupted native evidence
+is required before claiming native full-state resume.
+
 Return actual failed case IDs, evidence-backed verdicts and bounded corrections
 to the training developer and master. No private reasoning, raw keys, arbitrary
 paths, shell commands or self-certified native success.

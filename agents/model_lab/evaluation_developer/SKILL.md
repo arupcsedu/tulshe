@@ -23,5 +23,13 @@ general quality gain or leaderboard winner. Keep failed generations in the
 reliability denominator. Apply verifier feedback without changing the admitted
 cohort or increasing its budget.
 
+For a dataset campaign, select on validation only and keep the final test sealed.
+Group uncertainty by scene, identity or source video. Qualify visual camera
+recovery independently on known-pose clips, including assumed-intrinsics and
+moving-object failures. NPZ-derived target labels are not visual predictions.
+Compare the actual production sampler and MP4/browser path; eight-step lab
+previews cannot stand in for that baseline. Freeze the endpoint, practical-gain
+threshold and operational reliability cohort before training selection.
+
 Return the test plan, checks, limitations and evidence IDs to the master. No
 arbitrary network requests, shell code, credentials or private reasoning.

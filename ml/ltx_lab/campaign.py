@@ -34,6 +34,20 @@ RECIPE_OPTIONS = {
     'timestep_sampling': ('uniform', 'shifted_logit_normal'),
     'training_seed': (42, 43, 44),
 }
+DETERMINISTIC_POLICY = {
+    'schema_version': 'ltx-kubric-deterministic-v1',
+    'deterministic_algorithms': True, 'warn_only': False,
+    'cublas_workspace_config': ':4096:8',
+    'cudnn_deterministic': True, 'cudnn_benchmark': False,
+    'cudnn_allow_tf32': False, 'matmul_allow_tf32': False,
+    'float32_matmul_precision': 'highest',
+    'allow_fp16_reduced_precision_reduction': False,
+    'allow_bf16_reduced_precision_reduction': False,
+    'flash_sdp': False, 'memory_efficient_sdp': False,
+    'cudnn_sdp': False, 'math_sdp': True,
+    'unmasked_attention': 'SDPA[MATH]', 'masked_attention': 'SDPA[MATH]',
+    'optimizer_foreach': False, 'optimizer_fused': False,
+}
 
 
 def _require(value, code):
@@ -137,9 +151,10 @@ def matrix():
 
 
 def freeze_run(trial_id, records, dataset_digest, *, steps, validation_ids,
-               max_wall_seconds, max_output_bytes, training_seed=None):
+               max_wall_seconds, max_output_bytes, training_seed=None, deterministic=False):
     """Freeze a bounded run with explicit train/validation records, no test data."""
     rows = {row['id']: row for row in matrix()['trials']}
+    _require(type(deterministic) is bool, 'CAMPAIGN_DETERMINISTIC_FLAG')
     _require(trial_id in rows, 'CAMPAIGN_TRIAL')
     value = deepcopy(rows[trial_id]['recipe'])
     if training_seed is not None:
@@ -184,6 +199,8 @@ def freeze_run(trial_id, records, dataset_digest, *, steps, validation_ids,
               'max_wall_seconds': max_wall_seconds, 'max_output_bytes': max_output_bytes,
               'base_checkpoint_digest': spec.base.CHECKPOINT_DIGEST,
               'physical_device': 4, 'quality_qualified': False, 'native_qualified': False}
+    if deterministic:
+        config['deterministic_policy'] = deepcopy(DETERMINISTIC_POLICY)
     return {**config, 'config_digest': spec.digest(config)}
 
 
@@ -194,7 +211,7 @@ def validate_run(config, records):
     expected = freeze_run(config['trial_id'], records, config['dataset_digest'],
         steps=config['steps'], validation_ids=config['validation_ids'],
         max_wall_seconds=config['max_wall_seconds'], max_output_bytes=config['max_output_bytes'],
-        training_seed=config['recipe']['training_seed'])
+        training_seed=config['recipe']['training_seed'], deterministic='deterministic_policy' in config)
     _require(config == expected, 'CAMPAIGN_RECIPE_CHANGED')
     return config
 

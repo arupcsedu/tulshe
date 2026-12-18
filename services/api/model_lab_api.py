@@ -2,9 +2,37 @@
 from typing import Any
 from fastapi import APIRouter,Request,Query,Body,Response
 from .db import transaction
-from . import model_lab
+from . import model_lab,model_lab_curriculum
 
 router=APIRouter(prefix='/v1/model-lab',tags=['Model lab'])
+
+@router.get('/curriculum/campaigns/{campaign_id}/source-reviews')
+def source_reviews(campaign_id:str,request:Request):
+ from . import model_lab_source_reviews
+ with transaction()as conn:return model_lab_source_reviews.summary(conn,request,campaign_id)
+
+@router.post('/curriculum/campaigns/{campaign_id}/source-reviews',status_code=201)
+def submit_source_review(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_source_reviews
+ with transaction()as conn:return model_lab_source_reviews.submit(conn,request,campaign_id,body)
+
+@router.get('/curriculum/campaigns/{campaign_id}/review-packet')
+def curriculum_review_packet(campaign_id:str,request:Request):
+ from . import model_lab_curriculum
+ with transaction()as conn:entry,raw=model_lab_curriculum.review_packet(conn,request,campaign_id)
+ return Response(raw,media_type=entry['mime_type'],headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Disposition':'attachment; filename="'+entry['filename']+'"','ETag':'"'+entry['sha256']+'"'})
+
+@router.get('/curriculum')
+def curriculum(request:Request):
+ with transaction()as conn:return model_lab_curriculum.listing(conn,request)
+
+@router.post('/curriculum/campaigns',status_code=201)
+def create_campaign(request:Request,body:dict[str,Any]=Body(...)):
+ with transaction()as conn:return model_lab_curriculum.create(conn,request,body)
+
+@router.post('/curriculum/campaigns/{campaign_id}/imports')
+def register_campaign_import(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ with transaction()as conn:return model_lab_curriculum.register_import(conn,request,campaign_id,body)
 
 @router.get('/schema')
 def schema(request:Request):

@@ -81,8 +81,19 @@ The private packet contains twelve diverse validation examples across six scene
 groups, with at most two views of a scene. It includes unmodified 10fps source
 videos, ordered 17/49-frame derivatives explicitly encoded on the metadata 24Hz
 timeline, geometry captions/labels, pose arrays, provenance, a local HTML viewer
-and a rubric. All 24 derivative frame counts/rates and 64 packet file hashes
+and a rubric. All 24 derivative frame counts/rates and 67 packet file hashes
 were checked.
+
+The current packet is **review-packet-camera-v3.zip**, 18,624,403 bytes, with ZIP
+SHA256 `338bf9d4076fa2f766509d53867f6bf59ea386678c748fd98fbe9264ffe5a83a`
+and packet digest
+`68ae76aeab9fb102db7863e6993dd599f1775a00740caa2840eff83ab6f75243`.
+Its 68 ZIP members include `NOTICE.md` with exact publisher author attribution,
+the two publisher-requested citations, upstream URLs and Tulshe's transformation
+notices; the unchanged verified `Licenses/CC-BY-4.0.txt`; and source-document
+URLs/revision/checksums in `source-provenance.json`. The HTML viewer and README
+link these notices. Keep the notices with copies. The previous v2 evidence is
+preserved unchanged.
 
 `review-blank.csv` and `review-blank.json` contain 24 **blank human assessments**.
 Reviewer identity, attestation and final decisions are unset. This source-data
@@ -105,3 +116,27 @@ timing-policy interpretation, uncertainty and required corrections. Agents do
 not supply human verdicts. Timing derivatives use `settb=1/24,setpts=N`; no `fps`
 filter duplicates source frames. Originals remain unchanged and H264 review
 copies are explicitly lossy.
+
+### Submit your own source assessment
+
+1. Sign in with your own Tulshe account in the campaign workspace. Reviewers
+   need owner, admin or editor membership and recent identity verification;
+   staff status is unnecessary. The campaign operator cannot self-review.
+2. Open **Model lab → Dataset campaigns → Kubric-5D Tiny**, download the
+   checksum-verified packet, unzip it and open `index.html` locally. Read the
+   timing policy, attribution and rubric before assessing the clips.
+3. Complete all 24 rows in `review-blank.json`. Keep the sample IDs, frame counts
+   and dataset digest unchanged. Record your observations, uncertainty and
+   corrections; leave unavailable answers blank only with an explanation.
+4. Under **Independent source review**, load that completed JSON, choose your
+   own overall decision and provide your own attestation. Blank forms cannot
+   be submitted. Overall approval requires every window to be approved.
+5. Select **Submit my source review** once. If the acknowledgement is lost,
+   use **Refresh source reviews** to recover the original record. Uploaded
+   notes are not placed in browser storage. The server encrypts the assessment,
+   binds it to your account and the exact packet, and keeps it immutable.
+
+The displayed review totals count actual submitted records. A source review
+does not automatically qualify the camera metric, complete a technique or
+approve a trained model/release. Independent blinded model comparisons occur
+later, using their own evaluation protocol.

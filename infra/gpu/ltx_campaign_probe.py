@@ -41,6 +41,9 @@ def write(path,value):
  path=Path(path);raw=packed(value)
  fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
  with os.fdopen(fd,'wb')as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+ directory=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+ try:os.fsync(directory)
+ finally:os.close(directory)
 def load(path,limit=16*1024**2):
  path=Path(path);fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
  with os.fdopen(fd,'rb')as stream:
@@ -54,6 +57,17 @@ def source_files():
  names=set(spec.source_files())|{'infra/gpu/ltx_campaign_probe.py'}
  return {name:file_sha(ROOT/name)for name in sorted(names)}
 
+def resume_identity(path,config,records):
+ from ml.ltx_lab import campaign,campaign_engine,spec
+ path=Path(path)
+ require(path.is_absolute()and path.is_dir()and not any(p.is_symlink()for p in [path,*path.parents])and path.stat().st_uid==os.getuid()and not path.stat().st_mode&0o077,'PROBE_RESUME_PRIVATE_DIRECTORY')
+ manifest=campaign_engine.checkpoint_manifest(path,config,spec.digest(campaign.training_order(records,config['recipe'],config['steps'])))
+ for name in ['weights.safetensors','state.pt','manifest.json']:
+  require((path/name).is_file()and not(path/name).is_symlink(),'PROBE_RESUME_PRIVATE_FILE')
+  info=(path/name).stat()
+  require(info.st_uid==os.getuid()and not info.st_mode&0o077 and info.st_nlink==1,'PROBE_RESUME_PRIVATE_FILE')
+ return {'step':manifest['step'],'manifest_sha256':file_sha(path/'manifest.json'),'files':manifest['files'],'sample_order_digest':manifest['sample_order_digest']}
+
 def build(output):
  """Build from the installed, pinned offline runtime; no GPU is requested."""
  import shutil
@@ -63,7 +77,15 @@ def build(output):
              'ENV PYTHONPATH=/opt/tulshe:/opt/ltx-src/packages/ltx-core/src:/opt/ltx-src/packages/ltx-trainer/src\n'
              'WORKDIR /opt/tulshe\n')
  recipe={'schema_version':SCHEMA+'-image-v1','base_image':BASE_IMAGE,'sources':sources,'dockerfile_sha256':hashlib.sha256(dockerfile.encode()).hexdigest()}
- recipe_digest=checksum(recipe);context=output/('build-'+recipe_digest[:20]);context.mkdir(mode=0o700,exist_ok=False)
+ recipe_digest=checksum(recipe);record_path=output/('image-'+recipe_digest[:20]+'.json')
+ if record_path.exists():
+  ready=load(record_path);docker=Docker()
+  try:
+   image=docker.call('GET','/images/'+ready['image_digest']+'/json')
+   require(ready.get('sources')==sources and ready.get('recipe_digest')==recipe_digest and ready.get('cpu_import_ready')is True and image['Id']==ready['image_digest']and image['Config']['Labels'].get(LABEL)==recipe_digest,'PROBE_IMAGE_CHANGED')
+   return {'image_record':str(record_path),'image_digest':image['Id'],'recipe_digest':recipe_digest,'gpu_calls':0,'already_built':True}
+  finally:docker.client.close()
+ context=output/('build-'+recipe_digest[:20]);context.mkdir(mode=0o700,exist_ok=False)
  for name in sources:
   target=context/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
   require(file_sha(target)==sources[name],'PROBE_SOURCE_CHANGED')
@@ -98,13 +120,15 @@ def child():
   require(intent['config_digest']==config['config_digest']and intent['dataset_digest']==config['dataset_digest'],'PROBE_INPUT_CHANGED')
   require(intent['executor_digest']==checksum(source_files())and intent['engine_digest']==file_sha(ROOT/'ml/ltx_lab/campaign_engine.py'),'PROBE_EXECUTOR_CHANGED')
   require(file_sha('/usr/local/bin/ffmpeg')==intent['ffmpeg_sha256']and Path('/usr/local/bin/ffmpeg').stat().st_size==intent['ffmpeg_size_bytes'],'PROBE_FFMPEG_CHANGED')
+  resume=intent.get('resume_checkpoint')
+  if resume is not None:require(resume_identity('/resume',config,records)==resume,'PROBE_RESUME_CHANGED')
   config_gpu={'device':4,'path':'/shared/gpu4.lock','uuid':intent['gpu_uuid']}
   custody.inherited_descriptor(config_gpu,body['descriptor'],bytes.fromhex(body['marker_hex']))
   custody.verify_cuda(config_gpu)
   def progress(phase,done,total):
    with open('/output/progress.jsonl','a')as stream:stream.write(json.dumps({'phase':phase,'completed':done,'total':total})+'\n')
   result=campaign_engine.run('/models','/output/training',config,dataset_root='/dataset',records=records,physical_uuid=intent['gpu_uuid'],
-   cancelled=lambda:Path('/output/cancel').exists(),progress=progress)
+   cancelled=lambda:Path('/output/cancel').exists(),progress=progress,resume_checkpoint=Path('/resume')if resume is not None else None)
   receipt.update(state='completed',result_sha256=file_sha('/output/training/result.json'),config_digest=result['config_digest'])
  except BaseException as error:
   receipt.update(error_class=type(error).__name__,error_code=str(error)if re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}',str(error))else'PROBE_ENGINE_FAILED')
@@ -167,6 +191,52 @@ def maintained(gpu,state):
     gpu.fence_controller(4,{'reason':'kubric_probe_cuda_or_restore_unconfirmed','native_action_id':state['native_action_id'],'container_id':state.get('container_id')})
    raise
 
+def wait_drained(device,timeout_seconds=30):
+ """Retry only the bounded read-only physical PID query; never start or signal."""
+ require(type(device)is int and device==4 and type(timeout_seconds)in{int,float}and 0<timeout_seconds<=30,'PROBE_DRAIN_SCOPE')
+ deadline=time.monotonic()+timeout_seconds
+ while True:
+  remaining=deadline-time.monotonic()
+  if remaining<=0:raise ValueError('PROBE_PREPARATION_DRAIN_UNCONFIRMED')
+  try:
+   output=subprocess.check_output(['nvidia-smi','-i','4','--query-compute-apps=pid','--format=csv,noheader,nounits'],
+    text=True,stderr=subprocess.PIPE,timeout=min(10,remaining))
+   if not output.strip():return
+  except(OSError,subprocess.SubprocessError):pass
+  remaining=deadline-time.monotonic()
+  if remaining<=0:raise ValueError('PROBE_PREPARATION_DRAIN_UNCONFIRMED')
+  time.sleep(min(.1,remaining))
+
+def prepare_peer(gpu,docker,probe,deployed,intent,state):
+ """Caller holds maintenance/exclusive; commit prior identity before eviction."""
+ active=[key for key,record in deployed['cells'].items()if gpu.CELLS[key].device==4 and docker.inspect(record['id'])['State']['Running']]
+ require(len(active)<=1,'PROBE_CONTROLLER_DRIFT');prior=active[0]if active else None
+ original=docker.inspect(deployed['cells'][prior]['id'])if prior else None
+ if prior:gpu.attest_clone(prior,original,deployed['cells'][prior])
+ identity={'native_action_id':intent['native_action_id'],'container_name':'tulshe-kubric-probe-'+intent['native_action_id'][-16:],
+  'image_digest':intent['image_digest'],'prior_profile':prior,'prior_record':deployed['cells'].get(prior),
+  'prior_started_at':original['State'].get('StartedAt')if original else None,
+  'intent_sha256':file_sha(probe/'inputs/intent.json'),'phase':'before_peer_stop'}
+ write(probe/'custody-intent.json',identity);state['stage']='custody_intent_committed'
+ if prior:
+  state['peer_evicted']=True;state['stage']='peer_stop_sent';docker.stop(original['Id'])
+ state['stage']='preparation_drain_wait';wait_drained(4)
+ state['prior_drained']=True;gpu.assert_activation_faults_clear(4);state['stage']='preparation_memory_check'
+ require(gpu.hardware(4)>=73728,'PROBE_INSUFFICIENT_MEMORY')
+ state['stage']='preparation_complete'
+ return identity
+
+def host_failure(probe,intent,state,error):
+ """Preserve one sanitized outcome; this never clears a fence or retries work."""
+ value={'schema_version':SCHEMA+'-host-failure-v1','native_action_id':intent['native_action_id'],
+  'intent_sha256':file_sha(probe/'inputs/intent.json'),'stage':state.get('stage','preparation'),
+  'error_class':type(error).__name__,'error_code':str(error)if re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}',str(error))else'PROBE_HOST_FAILURE',
+  'start_sent':bool(state.get('start_sent')),'peer_eviction_sent':bool(state.get('peer_evicted')),
+  'prior_drain_confirmed':bool(state.get('prior_drained')),'cuda_drain_confirmed':bool(state.get('drained')),
+  'prior_profile_restored':bool(state.get('restored')),'container_id':state.get('container_id'),
+  'status_only':True,'qualification_only':True}
+ write(probe/'host-failure.json',value)
+
 def run(args):
  from ml.ltx_lab import campaign,kubric,spec
  image=load(args.image_record);require(image.get('sources')==source_files()and image.get('executor_digest')==checksum(source_files())and image.get('cpu_import_ready')is True,'PROBE_IMAGE_SOURCE_CHANGED')
@@ -186,33 +256,30 @@ def run(args):
    if row['group_id']in seen:continue
    records.append(row);seen.add(row['group_id'])
    if len(seen)==2:break
- config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3)
+ config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3,deterministic=args.deterministic)
+ resume=resume_identity(args.resume_from,config,records)if args.resume_from is not None else None
  gpu=_deployment(args.deployment_root);probe=private_dir(args.output)
  require(not any(probe.iterdir()),'PROBE_ORIGINAL_INTENT_EXISTS_STATUS_ONLY')
  inputs=private_dir(probe/'inputs');output=private_dir(probe/'output')
  action='kprobe_'+secrets.token_hex(16)
  intent={'schema_version':SCHEMA+'-intent-v1','native_action_id':action,'dataset_digest':dataset['manifest_digest'],'config_digest':config['config_digest'],'image_digest':image['image_digest'],'executor_digest':image['executor_digest'],'engine_digest':image['engine_digest'],'base_revision':spec.base.UPSTREAM_REVISION,'device':4,'gpu_uuid':gpu_uuid,'max_wall_seconds':args.max_wall_seconds,'qualification_only':True,'timeline_policy':'raw-frame-index-at-metadata-24Hz; MP4-playback10Hz recorded separately','source_manifest_digest':checksum(image['sources']),'ffmpeg_sha256':file_sha(ffmpeg),'ffmpeg_size_bytes':ffmpeg.stat().st_size,'recipe_digest':config['recipe_digest'],'matrix_digest':config['matrix_digest'],'trial_id':args.trial,'steps':args.steps}
+ intent['resume_checkpoint']=resume
+ intent['deterministic_policy']=config.get('deterministic_policy')
  write(inputs/'config.json',config);write(inputs/'records.json',records);write(inputs/'intent.json',intent)
  docker=gpu.Docker();prior=None;original=None;deployed=None;container_id=None
- state={'native_action_id':action,'start_sent':False,'peer_evicted':False,'drained':False,'restored':False}
+ state={'native_action_id':action,'start_sent':False,'peer_evicted':False,'drained':False,'restored':False,'stage':'preflight'}
  try:
   with gpu.exclusive():
    deployed=gpu.applied(docker);require(not gpu.foreign_allocations(docker,4,{r['id']for r in deployed['cells'].values()}),'PROBE_FOREIGN_GPU_ALLOCATION')
    gpu.assert_activation_faults_clear(4)
    with maintained(gpu,state):
-    active=[key for key,record in deployed['cells'].items()if gpu.CELLS[key].device==4 and docker.inspect(record['id'])['State']['Running']]
-    require(len(active)<=1,'PROBE_CONTROLLER_DRIFT');prior=active[0]if active else None
-    if prior:
-     original=docker.inspect(deployed['cells'][prior]['id']);gpu.attest_clone(prior,original,deployed['cells'][prior]);state['peer_evicted']=True;docker.stop(original['Id'])
-    gpu.drained(4);require(gpu.hardware(4)>=73728,'PROBE_INSUFFICIENT_MEMORY')
-    name='tulshe-kubric-probe-'+action[-16:]
-    identity={'native_action_id':action,'container_name':name,'image_digest':image['image_digest'],'prior_profile':prior,'prior_record':deployed['cells'].get(prior),'intent_sha256':file_sha(inputs/'intent.json')}
-    write(probe/'custody-intent.json',identity)
+    identity=prepare_peer(gpu,docker,probe,deployed,intent,state);prior=identity['prior_profile'];name=identity['container_name']
     env={'CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':'4','TULSHE_NATIVE_GPU_UUID':gpu_uuid,'TULSHE_NATIVE_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','HF_HUB_DISABLE_TELEMETRY':'1','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':'/jit','TRITON_CACHE_DIR':'/jit/triton','TORCHINDUCTOR_CACHE_DIR':'/jit/inductor','HF_HOME':'/scratch/hf','XDG_CACHE_HOME':'/scratch/cache','OMP_NUM_THREADS':'4','MKL_NUM_THREADS':'4','OPENBLAS_NUM_THREADS':'4','CUBLAS_WORKSPACE_CONFIG':':4096:8'}
     mounts=[(Path(args.weights),'/models',True),(Path(args.dataset_root),'/dataset',True),(inputs,'/probe',True),(output,'/output',False),(gpu.STATE/'devices/4','/shared',False),(Path(args.ffmpeg),'/usr/local/bin/ffmpeg',True)]
+    if resume is not None:mounts.append((Path(args.resume_from),'/resume',True))
     body={'Image':image['image_digest'],'User':f'{os.getuid()}:{os.getgid()}','Entrypoint':['/opt/ltx/bin/python'],'Cmd':['-B','-m','infra.gpu.ltx_campaign_probe','container-parent'],'WorkingDir':'/opt/tulshe','Env':[k+'='+v for k,v in env.items()],'Labels':{LABEL:action},'HostConfig':{'NetworkMode':'none','ReadonlyRootfs':True,'CapDrop':['ALL'],'SecurityOpt':['no-new-privileges'],'Memory':96*1024**3,'MemorySwap':96*1024**3,'DeviceRequests':[{'Driver':'nvidia','DeviceIDs':['4'],'Capabilities':[['gpu']]}],'Tmpfs':{'/scratch':f'rw,noexec,nosuid,nodev,size=8g,mode=0700,uid={os.getuid()},gid={os.getgid()}','/jit':f'rw,exec,nosuid,nodev,size=1g,mode=0700,uid={os.getuid()},gid={os.getgid()}'},'Mounts':[{'Type':'bind','Source':str(source.resolve()),'Target':target,'ReadOnly':ro,'BindOptions':{'Propagation':'rprivate'}}for source,target,ro in mounts]}}
     inspected=docker.call('GET','/images/'+image['image_digest']+'/json');require(inspected['Config']['Labels'].get(LABEL)==image['recipe_digest'],'PROBE_IMAGE_CHANGED')
-    container_id=docker.create(name,body);state['container_id']=container_id;write(probe/'container.json',{'id':container_id,'body_digest':checksum(body),'native_action_id':action});state['start_sent']=True;docker.start(container_id)
+    state['stage']='container_create_sent';container_id=docker.create(name,body);state['container_id']=container_id;write(probe/'container.json',{'id':container_id,'body_digest':checksum(body),'native_action_id':action});state['start_sent']=True;state['stage']='container_start_sent';docker.start(container_id)
     started=time.monotonic();last=None
     while True:
      row=docker.inspect(container_id)
@@ -226,7 +293,7 @@ def run(args):
       docker.stop(container_id);raise ValueError('PROBE_TIMEOUT_CUDA_DRAIN_UNCONFIRMED')
      time.sleep(1)
     native=load(output/'container-receipt.json');require(native.get('intent_sha256')==file_sha(inputs/'intent.json')and native.get('child_reaped')is True and native.get('forced_termination')is False and native.get('cuda_synchronized_before_exit')is True and native.get('mutex_held_through_cuda_drain')is True,'PROBE_CUDA_DRAIN_UNCONFIRMED')
-    gpu.drained(4);state['drained']=True
+    gpu.drained(4);state['drained']=True;state['stage']='prior_profile_restoration'
     if prior:
      require(deployed['cells'][prior]==identity['prior_record'],'PROBE_PRIOR_PROFILE_CHANGED');gpu.activate_owned(docker,prior,deployed)
     state['restored']=True
@@ -234,11 +301,21 @@ def run(args):
      write(probe/'failed.json',{'native_action_id':action,'drain_confirmed':True,'prior_profile_restored':True,'child':load(output/'child-receipt.json')});raise ValueError('PROBE_ENGINE_FAILED')
     result=load(output/'training/result.json');training=result['training']
     require(result['config_digest']==config['config_digest']and result['dataset_digest']==dataset['manifest_digest']and result['physical_uuid']==gpu_uuid,'PROBE_RESULT_CHANGED')
+    require(result.get('deterministic_policy')==config.get('deterministic_policy'),'PROBE_DETERMINISM_CHANGED')
     import math
     require(training['updates']==training['optimizer_steps']==args.steps and len(training['grad_norms'])==args.steps and all(type(x)in{int,float}and math.isfinite(x)and x>0 for x in training['grad_norms'])and math.isfinite(training['adapter_delta_l2'])and training['adapter_delta_l2']>0,'PROBE_UPDATES_INVALID')
+    require(type(training.get('new_updates'))is int and training['new_updates']==args.steps-(resume['step']if resume else 0),'PROBE_NEW_UPDATES_INVALID')
     receipt={'schema_version':SCHEMA+'-receipt-v1','status':'completed','intent_sha256':file_sha(inputs/'intent.json'),**{k:intent[k]for k in ['native_action_id','dataset_digest','config_digest','image_digest','executor_digest','engine_digest','base_revision','device','gpu_uuid','recipe_digest','matrix_digest','trial_id','steps']},'qualification':{k:training[k]for k in ['updates','trainable_parameters','adapter_delta_l2','grad_norms']}|{'adapter_sha256':result['adapter_sha256'],'all_finite':True},'measurements':{'elapsed_seconds':result['timing']['executor_wall_seconds'],'peak_vram_bytes':training['peak_vram_bytes']},'custody':{'mutex_held_through_cuda_drain':True,'drain_confirmed':True,'prior_profile_restored':True},'result_sha256':file_sha(output/'training/result.json'),'quality_qualified':False,'techniques_completed':False}
-    write(probe/'receipt.json',receipt)
-    return {'state':'completed','native_action_id':action,'updates':training['updates'],'receipt':str(probe/'receipt.json'),'intent':str(inputs/'intent.json'),'quality_qualified':False,'techniques_completed':False}
+    receipt['qualification']['new_updates']=training['new_updates']
+    receipt['resumed_from']=result.get('resumed_from')
+    receipt['deterministic_policy']=result.get('deterministic_policy')
+    require((resume is None and receipt['resumed_from']is None)or(resume is not None and receipt['resumed_from']=={'step':resume['step'],'manifest_sha256':resume['manifest_sha256']}),'PROBE_RESUME_RECEIPT_CHANGED')
+    write(probe/'receipt.json',receipt);state['stage']='completed'
+    return {'state':'completed','native_action_id':action,'updates':training['updates'],'new_updates':training['new_updates'],'receipt':str(probe/'receipt.json'),'intent':str(inputs/'intent.json'),'quality_qualified':False,'techniques_completed':False}
+ except BaseException as error:
+  try:host_failure(probe,intent,state,error)
+  except(OSError,ValueError):pass
+  raise
  finally:docker.client.close()
 
 def main():
@@ -247,6 +324,8 @@ def main():
  parser.add_argument('--weights',type=Path,default=Path('/raid/arup/.cache/tulshe-models/LTX-2.5-49b093a3'));parser.add_argument('--ffmpeg',type=Path,default=Path('/raid/arup/tulshe/.tools/ffmpeg-7.0.2-amd64-static/ffmpeg'))
  parser.add_argument('--trial',default='S00');parser.add_argument('--steps',type=int,default=2);parser.add_argument('--max-wall-seconds',type=int,default=1200)
  parser.add_argument('--gpu-uuid',default=GPU_UUID)
+ parser.add_argument('--resume-from',type=Path)
+ parser.add_argument('--deterministic',action='store_true')
  args=parser.parse_args();os.umask(0o077)
  if args.action=='cuda-child':child();return 0
  if args.action=='container-parent':return container_parent()
