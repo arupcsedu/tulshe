@@ -1,0 +1,646 @@
+{
+  "assessment": {
+    "assessment": {
+      "assumed_intrinsics": {
+        "coarse_type_confusion": [
+          {
+            "count": 2,
+            "prediction": "elevate",
+            "truth": "elevate"
+          },
+          {
+            "count": 11,
+            "prediction": "unrecoverable",
+            "truth": "elevate"
+          },
+          {
+            "count": 2,
+            "prediction": "elevate",
+            "truth": "mixed"
+          },
+          {
+            "count": 4,
+            "prediction": "mixed",
+            "truth": "mixed"
+          },
+          {
+            "count": 4,
+            "prediction": "orbit",
+            "truth": "mixed"
+          },
+          {
+            "count": 5,
+            "prediction": "radial",
+            "truth": "mixed"
+          },
+          {
+            "count": 19,
+            "prediction": "unrecoverable",
+            "truth": "mixed"
+          },
+          {
+            "count": 1,
+            "prediction": "elevate",
+            "truth": "orbit"
+          },
+          {
+            "count": 3,
+            "prediction": "mixed",
+            "truth": "orbit"
+          },
+          {
+            "count": 35,
+            "prediction": "orbit",
+            "truth": "orbit"
+          },
+          {
+            "count": 15,
+            "prediction": "radial",
+            "truth": "orbit"
+          },
+          {
+            "count": 32,
+            "prediction": "unrecoverable",
+            "truth": "orbit"
+          },
+          {
+            "count": 2,
+            "prediction": "elevate",
+            "truth": "radial"
+          },
+          {
+            "count": 5,
+            "prediction": "mixed",
+            "truth": "radial"
+          },
+          {
+            "count": 3,
+            "prediction": "orbit",
+            "truth": "radial"
+          },
+          {
+            "count": 49,
+            "prediction": "radial",
+            "truth": "radial"
+          },
+          {
+            "count": 36,
+            "prediction": "unrecoverable",
+            "truth": "radial"
+          },
+          {
+            "count": 24,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 4,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "confusion": [
+          {
+            "count": 130,
+            "prediction": "moving",
+            "truth": "moving"
+          },
+          {
+            "count": 98,
+            "prediction": "unrecoverable",
+            "truth": "moving"
+          },
+          {
+            "count": 24,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 4,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "coverage": 0.6015625,
+        "failure_reasons": {
+          "features_not_spatially_distributed": 4,
+          "insufficient_mutual_matches": 64,
+          "insufficient_positive_depth_support": 12,
+          "rigid_support_not_spatially_distributed": 22
+        },
+        "focal_change_evaluations": 0,
+        "motion_accuracy": 0.6015625,
+        "n_evaluations": 256,
+        "n_scene_groups": 8,
+        "pose_success": 0.38671875,
+        "scene_clustered_95_intervals": {
+          "motion_correct": [
+            0.5,
+            0.6875
+          ],
+          "pose_correct": [
+            0.30859375,
+            0.4609375
+          ],
+          "type_direction_correct": [
+            0.265625,
+            0.4296875
+          ]
+        },
+        "type_direction_accuracy": 0.34765625
+      },
+      "known_intrinsics": {
+        "coarse_type_confusion": [
+          {
+            "count": 3,
+            "prediction": "elevate",
+            "truth": "elevate"
+          },
+          {
+            "count": 10,
+            "prediction": "unrecoverable",
+            "truth": "elevate"
+          },
+          {
+            "count": 2,
+            "prediction": "elevate",
+            "truth": "mixed"
+          },
+          {
+            "count": 2,
+            "prediction": "mixed",
+            "truth": "mixed"
+          },
+          {
+            "count": 4,
+            "prediction": "orbit",
+            "truth": "mixed"
+          },
+          {
+            "count": 7,
+            "prediction": "radial",
+            "truth": "mixed"
+          },
+          {
+            "count": 19,
+            "prediction": "unrecoverable",
+            "truth": "mixed"
+          },
+          {
+            "count": 3,
+            "prediction": "elevate",
+            "truth": "orbit"
+          },
+          {
+            "count": 5,
+            "prediction": "mixed",
+            "truth": "orbit"
+          },
+          {
+            "count": 32,
+            "prediction": "orbit",
+            "truth": "orbit"
+          },
+          {
+            "count": 9,
+            "prediction": "radial",
+            "truth": "orbit"
+          },
+          {
+            "count": 37,
+            "prediction": "unrecoverable",
+            "truth": "orbit"
+          },
+          {
+            "count": 3,
+            "prediction": "elevate",
+            "truth": "radial"
+          },
+          {
+            "count": 3,
+            "prediction": "mixed",
+            "truth": "radial"
+          },
+          {
+            "count": 4,
+            "prediction": "orbit",
+            "truth": "radial"
+          },
+          {
+            "count": 48,
+            "prediction": "radial",
+            "truth": "radial"
+          },
+          {
+            "count": 37,
+            "prediction": "unrecoverable",
+            "truth": "radial"
+          },
+          {
+            "count": 24,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 4,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "confusion": [
+          {
+            "count": 125,
+            "prediction": "moving",
+            "truth": "moving"
+          },
+          {
+            "count": 103,
+            "prediction": "unrecoverable",
+            "truth": "moving"
+          },
+          {
+            "count": 24,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 4,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "coverage": 0.58203125,
+        "failure_reasons": {
+          "features_not_spatially_distributed": 4,
+          "insufficient_mutual_matches": 64,
+          "insufficient_positive_depth_support": 15,
+          "rigid_support_not_spatially_distributed": 24
+        },
+        "focal_change_evaluations": 0,
+        "motion_accuracy": 0.58203125,
+        "n_evaluations": 256,
+        "n_scene_groups": 8,
+        "pose_success": 0.40625,
+        "scene_clustered_95_intervals": {
+          "motion_correct": [
+            0.48046875,
+            0.671875
+          ],
+          "pose_correct": [
+            0.31640625,
+            0.4765625
+          ],
+          "type_direction_correct": [
+            0.265625,
+            0.44140625
+          ]
+        },
+        "type_direction_accuracy": 0.3515625
+      }
+    },
+    "calibration": {
+      "assumed_intrinsics": {
+        "coarse_type_confusion": [
+          {
+            "count": 3,
+            "prediction": "elevate",
+            "truth": "elevate"
+          },
+          {
+            "count": 3,
+            "prediction": "unrecoverable",
+            "truth": "elevate"
+          },
+          {
+            "count": 1,
+            "prediction": "elevate",
+            "truth": "mixed"
+          },
+          {
+            "count": 4,
+            "prediction": "mixed",
+            "truth": "mixed"
+          },
+          {
+            "count": 1,
+            "prediction": "orbit",
+            "truth": "mixed"
+          },
+          {
+            "count": 8,
+            "prediction": "radial",
+            "truth": "mixed"
+          },
+          {
+            "count": 13,
+            "prediction": "unrecoverable",
+            "truth": "mixed"
+          },
+          {
+            "count": 1,
+            "prediction": "elevate",
+            "truth": "orbit"
+          },
+          {
+            "count": 3,
+            "prediction": "mixed",
+            "truth": "orbit"
+          },
+          {
+            "count": 15,
+            "prediction": "orbit",
+            "truth": "orbit"
+          },
+          {
+            "count": 6,
+            "prediction": "radial",
+            "truth": "orbit"
+          },
+          {
+            "count": 48,
+            "prediction": "unrecoverable",
+            "truth": "orbit"
+          },
+          {
+            "count": 1,
+            "prediction": "mixed",
+            "truth": "radial"
+          },
+          {
+            "count": 6,
+            "prediction": "orbit",
+            "truth": "radial"
+          },
+          {
+            "count": 48,
+            "prediction": "radial",
+            "truth": "radial"
+          },
+          {
+            "count": 41,
+            "prediction": "unrecoverable",
+            "truth": "radial"
+          },
+          {
+            "count": 21,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 1,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "confusion": [
+          {
+            "count": 97,
+            "prediction": "moving",
+            "truth": "moving"
+          },
+          {
+            "count": 105,
+            "prediction": "unrecoverable",
+            "truth": "moving"
+          },
+          {
+            "count": 21,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 1,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "coverage": 0.5267857142857143,
+        "failure_reasons": {
+          "features_not_spatially_distributed": 3,
+          "insufficient_mutual_matches": 67,
+          "insufficient_positive_depth_support": 5,
+          "insufficient_rigid_inlier_support": 1,
+          "rigid_support_not_spatially_distributed": 30
+        },
+        "focal_change_evaluations": 0,
+        "motion_accuracy": 0.5267857142857143,
+        "n_evaluations": 224,
+        "n_scene_groups": 7,
+        "pose_success": 0.35267857142857145,
+        "scene_clustered_95_intervals": {
+          "motion_correct": [
+            0.375,
+            0.6429687499999984
+          ],
+          "pose_correct": [
+            0.24553571428571427,
+            0.4642857142857143
+          ],
+          "type_direction_correct": [
+            0.21875,
+            0.45535714285714285
+          ]
+        },
+        "type_direction_accuracy": 0.3392857142857143
+      },
+      "known_intrinsics": {
+        "coarse_type_confusion": [
+          {
+            "count": 3,
+            "prediction": "elevate",
+            "truth": "elevate"
+          },
+          {
+            "count": 3,
+            "prediction": "unrecoverable",
+            "truth": "elevate"
+          },
+          {
+            "count": 2,
+            "prediction": "elevate",
+            "truth": "mixed"
+          },
+          {
+            "count": 3,
+            "prediction": "mixed",
+            "truth": "mixed"
+          },
+          {
+            "count": 1,
+            "prediction": "orbit",
+            "truth": "mixed"
+          },
+          {
+            "count": 9,
+            "prediction": "radial",
+            "truth": "mixed"
+          },
+          {
+            "count": 12,
+            "prediction": "unrecoverable",
+            "truth": "mixed"
+          },
+          {
+            "count": 3,
+            "prediction": "mixed",
+            "truth": "orbit"
+          },
+          {
+            "count": 15,
+            "prediction": "orbit",
+            "truth": "orbit"
+          },
+          {
+            "count": 8,
+            "prediction": "radial",
+            "truth": "orbit"
+          },
+          {
+            "count": 47,
+            "prediction": "unrecoverable",
+            "truth": "orbit"
+          },
+          {
+            "count": 3,
+            "prediction": "mixed",
+            "truth": "radial"
+          },
+          {
+            "count": 5,
+            "prediction": "orbit",
+            "truth": "radial"
+          },
+          {
+            "count": 51,
+            "prediction": "radial",
+            "truth": "radial"
+          },
+          {
+            "count": 37,
+            "prediction": "unrecoverable",
+            "truth": "radial"
+          },
+          {
+            "count": 21,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 1,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "confusion": [
+          {
+            "count": 103,
+            "prediction": "moving",
+            "truth": "moving"
+          },
+          {
+            "count": 99,
+            "prediction": "unrecoverable",
+            "truth": "moving"
+          },
+          {
+            "count": 21,
+            "prediction": "static",
+            "truth": "static"
+          },
+          {
+            "count": 1,
+            "prediction": "unrecoverable",
+            "truth": "static"
+          }
+        ],
+        "coverage": 0.5535714285714286,
+        "failure_reasons": {
+          "features_not_spatially_distributed": 3,
+          "insufficient_mutual_matches": 67,
+          "insufficient_positive_depth_support": 6,
+          "insufficient_rigid_inlier_support": 1,
+          "rigid_support_not_spatially_distributed": 23
+        },
+        "focal_change_evaluations": 0,
+        "motion_accuracy": 0.5535714285714286,
+        "n_evaluations": 224,
+        "n_scene_groups": 7,
+        "pose_success": 0.3705357142857143,
+        "scene_clustered_95_intervals": {
+          "motion_correct": [
+            0.39732142857142855,
+            0.6696428571428571
+          ],
+          "pose_correct": [
+            0.24553571428571427,
+            0.48660714285714285
+          ],
+          "type_direction_correct": [
+            0.20982142857142858,
+            0.5
+          ]
+        },
+        "type_direction_accuracy": 0.35714285714285715
+      }
+    }
+  },
+  "assessment_scene_groups": 8,
+  "calibration_scene_groups": 7,
+  "cpu_seconds_wall": 64.69056944362819,
+  "dataset_manifest_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+  "evaluator_source_sha256": "31cd155deae7a93347cca1132287793a4153846f31a8375ebf16fa49208c41e6",
+  "evidence_kind": "camera_scorer_validation_on_original_dataset_clips_not_model_generation",
+  "import_id": "70f3dacfcc887d292803dd4ebd7d50beb11131055ed2165df4456e7b9c2d30e3",
+  "method_id": "kubric-orb-essential-camera-diagnostic-v1",
+  "packages": {
+    "numpy": "2.2.6",
+    "opencv": "4.12.0"
+  },
+  "partial_run": false,
+  "physical_gpu_use": [],
+  "policy": {
+    "all_failures_count": true,
+    "assumed_focal_width_ratio": 0.8,
+    "assumed_intrinsics": "fx=fy=.8*width;principal-point=image-center;fixed",
+    "direction_acceptance_degrees": 30.0,
+    "essential_ransac_pixel_threshold": 1.5,
+    "grid_columns": 3,
+    "grid_rows": 3,
+    "known_intrinsics": "use-each-frame-published-pinhole",
+    "minimum_grid_cells": 4,
+    "minimum_inlier_fraction": 0.45,
+    "minimum_inliers": 24,
+    "minimum_matches": 32,
+    "orb_features": 3500,
+    "qualification_split": "7-calibration-8-assessment-scenes",
+    "ransac_probability": 0.999,
+    "ratio_test": 0.78,
+    "rotation_acceptance_degrees": 5.0,
+    "seed": 1729,
+    "static_fraction": 0.75,
+    "static_pixel_threshold": 0.35,
+    "windows": [
+      17,
+      49
+    ]
+  },
+  "policy_digest": "cab29b8c7e18c8fbb4691b87b13e739199ed6b10060b3f3ed19005f612764e70",
+  "private_report_digest": "9dff9c6a98d0541f700d81cfb9302df89e4ba6d0677221bad093298383104ea0",
+  "private_report_sha256": "614bd38508c23d4b070770585199144456408cae7c178d026ce8cc41dd39bd44",
+  "qualification": {
+    "qualified": false,
+    "reasons": [
+      "Generated-video unknown intrinsics and initial world alignment are not qualified.",
+      "Rigid background support cannot guarantee separation of moving objects.",
+      "Small validation cohort cannot establish broad camera-command evaluator validity.",
+      "Type/direction outputs require ground-truth initial alignment for calibration only.",
+      "Focal-change behavior is unqualified without source examples.",
+      "Two-frame endpoints do not establish full trajectory coherence."
+    ],
+    "scope": "diagnostic-rigid-recovery-calibration-only"
+  },
+  "raw_evaluation_count": 960,
+  "schema_version": "kubric-orb-essential-camera-diagnostic-v1",
+  "source_split": "validation_only",
+  "test_records_used": 0
+}

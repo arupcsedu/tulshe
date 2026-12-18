@@ -1,0 +1,245 @@
+"""Grouped-data, bounded-recipe, non-leaking and actual optimizer fixtures."""
+from collections import Counter
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from . import campaign, campaign_engine, spec
+
+
+def record(scene=0, camera=0, *, split='train', motion='static'):
+    return {'dataset_id': campaign.DATASET_ID, 'sample_id': f'scn{scene:05d}-cam{camera:02d}',
+        'group_id': f'scn{scene:05d}', 'split': split, 'video': 'raw/video.mp4',
+        'caption_minimal': 'A synthetic scene.', 'caption_structured': 'A synthetic scene. Full motion.',
+        'camera': {'motion_class': motion},
+        'camera_windows': {str(frames): {'motion_class': motion, 'caption': f'Camera motion over {frames} frames.'}
+                           for frames in [17, 49, 60]},
+        'provenance': {'video_sha256': 'a' * 64}}
+
+
+@pytest.fixture
+def records():
+    return [record(), record(1, split='validation')]
+
+
+def freeze(records, **changes):
+    values = {'steps': 4, 'validation_ids': [records[-1]['sample_id']],
+              'max_wall_seconds': 300, 'max_output_bytes': 1024**3, **changes}
+    return campaign.freeze_run('S00', records, 'd' * 64, **values)
+
+
+def test_matrix_has_finite_unique_recipes_and_controls_cover_every_technique():
+    value = campaign.matrix()
+    assert len(value['trials']) == len({row['recipe_digest'] for row in value['trials']}) == 24
+    assert len(value['baseline_controls']) == 4 and len(value['repetitions']) == 2
+    assert {technique for row in value['trials'] + value['baseline_controls'] for technique in row['techniques']} == set(campaign.TECHNIQUES)
+    assert value['digest'] == spec.digest({key: item for key, item in value.items() if key != 'digest'})
+    assert all(row['recipe'] == campaign.recipe(row['recipe']) for row in value['trials'])
+    assert not value['native_qualified'] and not value['full_state_resume_qualified']
+
+
+def test_module_depth_and_combination_have_executed_comparison_designs():
+    rows = {row['id']: row for row in campaign.matrix()['trials']}
+    assert rows['S05']['control_ids'] == ['S04']
+    assert rows['S12']['control_ids'] == ['S11']
+    for ident in ['S19', 'S20', 'S21', 'S22', 'S23']:
+        different = [key for key in rows[ident]['recipe'] if rows[ident]['recipe'][key] != rows['S18']['recipe'][key]]
+        assert len(different) == 1
+
+
+@pytest.mark.parametrize('patch', [{'rank': True}, {'rank': 32}, {'learning_rate': float('nan')},
+    {'learning_rate': 0}, {'width': 1080}, {'frames': 60}, {'training_seed': True},
+    {'conditioning': 'arbitrary-image'}, {'full_finetuning': True}, {'lora_dropout': -.1}])
+def test_recipe_does_not_widen_or_accept_boolean_numbers(patch):
+    with pytest.raises(ValueError):
+        campaign.recipe(patch)
+
+
+def test_freeze_and_revalidation_bind_every_record_and_config(records):
+    value = freeze(records)
+    assert campaign.validate_run(value, records) == value
+    assert not value['native_qualified'] and not value['quality_qualified']
+    changed = deepcopy(records); changed[0]['caption_minimal'] += 'changed'
+    with pytest.raises(ValueError):
+        campaign.validate_run(value, changed)
+    changed = deepcopy(value); changed['recipe']['rank'] = 8
+    changed['recipe_digest'] = spec.digest(changed['recipe'])
+    changed['config_digest'] = spec.digest({k: v for k, v in changed.items() if k != 'config_digest'})
+    with pytest.raises(ValueError):
+        campaign.validate_run(changed, records)
+
+
+@pytest.mark.parametrize('kind', ['test', 'same-scene', 'duplicate-id', 'wrong-dataset', 'missing-window'])
+def test_no_test_ingestion_or_sibling_view_leakage(records, kind):
+    if kind == 'test': records.append(record(2, split='test'))
+    if kind == 'same-scene': records[-1] = record(0, 1, split='validation')
+    if kind == 'duplicate-id': records.append(deepcopy(records[0]))
+    if kind == 'wrong-dataset': records[0]['dataset_id'] = 'multiface'
+    if kind == 'missing-window': del records[0]['camera_windows']['17']
+    with pytest.raises(ValueError):
+        freeze(records)
+
+
+@pytest.mark.parametrize('patch', [{'steps': True}, {'steps': 0}, {'steps': 2001},
+    {'max_wall_seconds': 7201}, {'max_output_bytes': 257 * 1024**3}, {'validation_ids': []}])
+def test_budgets_and_required_validation_are_not_optional(records, patch):
+    with pytest.raises(ValueError):
+        freeze(records, **patch)
+
+
+def test_captions_use_exact_window_not_whole_clip(records):
+    row = records[0]
+    assert campaign.caption_text(row, campaign.recipe()) == 'A synthetic scene. Camera motion over 17 frames.'
+    assert '49 frames' in campaign.caption_text(row, campaign.recipe({'frames': 49}))
+    assert campaign.caption_text(row, campaign.recipe({'caption_style': 'minimal'})) == 'A synthetic scene.'
+
+
+def test_balancing_and_curriculum_are_deterministic_and_do_not_sample_validation():
+    rows = [record(0, camera) for camera in range(16)] + [record(1, motion='orbit'), record(2, split='validation')]
+    balanced = campaign.training_order(rows, campaign.recipe({'sampling': 'balanced'}), 1000)
+    assert balanced == campaign.training_order(rows, campaign.recipe({'sampling': 'balanced'}), 1000)
+    frequencies = Counter('orbit' if ident.startswith('scn00001') else 'static' for ident in balanced)
+    assert 400 < frequencies['orbit'] < 600
+    natural = campaign.training_order(rows, campaign.recipe(), 1000)
+    assert sum(ident.startswith('scn00001') for ident in natural) < 120
+    easy = campaign.training_order(rows, campaign.recipe({'sampling': 'balanced', 'curriculum': True}), 100)
+    assert all(ident.startswith('scn00000') for ident in easy[:50])
+    assert not any(ident.startswith('scn00002') for ident in balanced + natural + easy)
+
+
+def test_learning_rate_schedule_has_warmup_decay_and_fixed_controls():
+    value = campaign.recipe({'scheduler': 'warmup_cosine'})
+    rates = [campaign.learning_rate(value, step, 100) for step in range(100)]
+    assert rates[0] < rates[9] == rates[10] and rates[-1] == 0
+    assert all(rate == .0001 for rate in [campaign.learning_rate(campaign.recipe(), step, 100) for step in range(100)])
+
+
+def test_target_scope_never_includes_audio_or_unbounded_module_names():
+    assert len(campaign.target_names(48, 'outer_qv')) == 16
+    assert len(campaign.target_names(48, 'outer_qkvo')) == 32
+    assert len(campaign.target_names(48, 'all_qkvo')) == 384
+    assert all('audio' not in name for name in campaign.target_names(48, 'all_qkvo'))
+    with pytest.raises(ValueError): campaign.target_names(1, 'outer_qv')
+
+
+def test_video_source_rejects_symlinks_escape_and_changed_bytes(tmp_path):
+    path = tmp_path / 'raw'; path.mkdir(); video = path / 'video.mp4'; video.write_bytes(b'video')
+    row = record(); row['provenance']['video_sha256'] = hashlib.sha256(b'video').hexdigest()
+    assert campaign_engine.source_video(tmp_path, row) == video
+    video.write_bytes(b'changed')
+    with pytest.raises(ValueError): campaign_engine.source_video(tmp_path, row)
+    link = tmp_path / 'link'; link.symlink_to(path, target_is_directory=True); row['video'] = 'link/video.mp4'
+    with pytest.raises(ValueError): campaign_engine.source_video(tmp_path, row)
+    row['video'] = '../video.mp4'
+    with pytest.raises(ValueError): campaign_engine.source_video(tmp_path, row)
+
+
+def test_raw_frame_decoder_does_not_duplicate_container_timing(tmp_path):
+    np = pytest.importorskip('numpy')
+    path = tmp_path / 'ten-hz.mp4'
+    result = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi',
+        '-i', 'testsrc2=size=576x384:rate=10', '-frames:v', '60', '-c:v', 'libx264', '-threads', '2', str(path)],
+        capture_output=True, check=False, timeout=30)
+    assert result.returncode == 0
+    value = campaign.recipe()
+    frames = campaign_engine.decode_clip(path, value)
+    assert frames.shape == (17, 320, 320, 3)
+    assert all(not np.array_equal(frames[i], frames[i + 1]) for i in range(16))
+
+
+def test_production_parity_rejects_engineering_previews_and_reference_mismatch():
+    profile = campaign.production_profile()
+    row = {field: 'same' for field in profile['match_fields']}
+    row.update(pipeline=profile['pipeline'], output='MP4-h264-aac', num_inference_steps=30,
+               precision='bfloat16', browser_verified=True, width=768, height=512,
+               num_frames=49, frame_rate=24, generation_seed=42,
+               components_digest=profile['components_digest'], base_checkpoint_digest=spec.base.CHECKPOINT_DIGEST,
+               base_revision=spec.base.UPSTREAM_REVISION, native_source_revision=spec.base.NATIVE_SOURCE_REVISION)
+    assert campaign.evaluation_parity(row, deepcopy(row))['matched']
+    preview = {**row, 'pipeline': '8-step-Euler'}
+    assert not campaign.evaluation_parity(row, preview)['matched']
+    changed = {**row, 'reference_digest': 'other'}
+    assert campaign.evaluation_parity(row, changed)['mismatched_fields'] == ['reference_digest']
+
+
+def _tiny_backbone(torch):
+    class Attention(torch.nn.Module):
+        def __init__(self):
+            super().__init__(); self.to_q = torch.nn.Linear(4, 4); self.to_k = torch.nn.Linear(4, 4)
+            self.to_v = torch.nn.Linear(4, 4); self.to_out = torch.nn.Sequential(torch.nn.Linear(4, 4))
+        def forward(self, value):
+            return self.to_out(self.to_q(value) + self.to_k(value) + self.to_v(value))
+    class Block(torch.nn.Module):
+        def __init__(self):
+            super().__init__(); self.attn1 = Attention(); self.attn2 = Attention()
+        def forward(self, value): return self.attn2(self.attn1(value))
+    class Backbone(torch.nn.Module):
+        def __init__(self): super().__init__(); self.transformer_blocks = torch.nn.ModuleList([Block() for _ in range(4)])
+        def forward(self, value):
+            for block in self.transformer_blocks: value = block(value)
+            return value
+    return Backbone()
+
+
+@pytest.mark.parametrize('scope', ['outer_qv', 'outer_qkvo', 'all_qkvo'])
+def test_real_lora_updates_with_frozen_base_and_inert_zero_initialization(scope):
+    torch = pytest.importorskip('torch')
+    torch.manual_seed(7); model = _tiny_backbone(torch)
+    base = {name: tensor.detach().clone() for name, tensor in model.named_parameters()}
+    inputs = torch.randn(3, 4); original = model(inputs).detach().clone()
+    modules = campaign_engine.attach_lora(model, campaign.recipe({'modules': scope}))
+    assert torch.equal(original, model(inputs))
+    from .engine import adapter_tensors
+    params = adapter_tensors(modules)
+    optimizer = torch.optim.AdamW(list(params.values()), lr=.01)
+    optimizer.zero_grad(); loss = model(inputs).square().mean(); loss.backward(); optimizer.step()
+    assert not torch.equal(original, model(inputs))
+    for name, tensor in base.items():
+        parent, leaf = name.rsplit('.', 1); module = model.get_submodule(parent)
+        assert torch.equal(getattr(module, 'base', module).get_parameter(leaf), tensor)
+    assert sum(tensor.numel() for tensor in params.values()) > 0
+
+
+def test_full_checkpoint_resume_matches_uninterrupted_cpu_optimizer(tmp_path, records):
+    torch = pytest.importorskip('torch'); pytest.importorskip('safetensors')
+    from .engine import adapter_tensors
+    config = campaign.freeze_run('S09', records, 'd' * 64, steps=4,
+        validation_ids=[records[-1]['sample_id']], max_wall_seconds=300, max_output_bytes=1024**3)
+    def build():
+        torch.manual_seed(19); model = _tiny_backbone(torch)
+        modules = campaign_engine.attach_lora(model, config['recipe'])
+        optimizer = torch.optim.AdamW(list(adapter_tensors(modules).values()), lr=.001)
+        return model, modules, optimizer
+    model, modules, optimizer = build(); losses = []; norms = []
+    inputs = torch.ones(2, 4)
+    def step(model, optimizer):
+        optimizer.zero_grad(); loss = model(inputs).square().mean(); loss.backward()
+        norm = float(torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.))
+        optimizer.step(); return float(loss.detach()), norm
+    first = step(model, optimizer); losses.append(first[0]); norms.append(first[1])
+    saved = campaign_engine.save_checkpoint(tmp_path / 'checkpoints', config, modules, optimizer,
+        step=1, losses=losses, grad_norms=norms, sample_order_digest='f' * 64)
+    second = step(model, optimizer); expected = {name: tensor.detach().clone() for name, tensor in adapter_tensors(modules).items()}
+    restored, other_modules, other_optimizer = build()
+    state = campaign_engine.restore_checkpoint(tmp_path / 'checkpoints' / saved['path'], config,
+        other_modules, other_optimizer, sample_order_digest='f' * 64)
+    assert state['step'] == 1
+    repeated = step(restored, other_optimizer)
+    assert second == repeated
+    assert all(torch.equal(expected[name], tensor) for name, tensor in adapter_tensors(other_modules).items())
+    # Corruption and changed recipes must fail, never silently become weights-only restarts.
+    checkpoint = tmp_path / 'checkpoints' / saved['path']; (checkpoint / 'state.pt').write_bytes(b'corrupt')
+    with pytest.raises(ValueError): campaign_engine.checkpoint_manifest(checkpoint, config, 'f' * 64)
+
+
+def test_upstream_timestep_methods_are_deterministic_finite_and_distinct():
+    pytest.importorskip('torch')
+    uniform = [campaign_engine.sample_sigma(campaign.recipe(), step, 600, device='cpu') for step in range(32)]
+    shifted = [campaign_engine.sample_sigma(campaign.recipe({'timestep_sampling': 'shifted_logit_normal'}), step, 600, device='cpu') for step in range(32)]
+    assert uniform != shifted
+    assert uniform == [campaign_engine.sample_sigma(campaign.recipe(), step, 600, device='cpu') for step in range(32)]
+    assert all(0 <= value <= 1 for value in uniform + shifted)
