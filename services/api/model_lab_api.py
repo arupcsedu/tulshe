@@ -6,6 +6,21 @@ from . import model_lab,model_lab_curriculum
 
 router=APIRouter(prefix='/v1/model-lab',tags=['Model lab'])
 
+@router.post('/curriculum/campaigns/{campaign_id}/revisions',status_code=201)
+def create_campaign_revision(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_revisions
+ with transaction()as conn:return model_lab_revisions.create(conn,request,campaign_id,body)
+
+@router.get('/curriculum/campaigns/by-request/{request_id}')
+def campaign_by_request(request_id:str,request:Request):
+ from .errors import fail
+ with transaction()as conn:
+  _,workspace=model_lab.scope(conn,request)
+  found=conn.execute('SELECT id FROM model_lab_campaigns WHERE workspace_id=%s AND request_id=%s',(workspace['id'],request_id)).fetchone()
+  if not found:fail(404,'model_lab_campaign_not_found','No campaign is recorded for this request in the current workspace.')
+  row=model_lab_curriculum._find(conn,found['id'],workspace['id'])
+  return model_lab_curriculum._public(row,model_lab_curriculum._receipts(conn,row['id']))
+
 @router.get('/curriculum/campaigns/{campaign_id}/source-reviews')
 def source_reviews(campaign_id:str,request:Request):
  from . import model_lab_source_reviews

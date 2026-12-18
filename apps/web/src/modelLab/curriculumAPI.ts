@@ -6,12 +6,14 @@ import type {Curriculum,CurriculumCampaign,CurriculumPending,CurriculumReviewPac
 export function definiteCampaignRejection(error:unknown):boolean{
  return error instanceof APIError&&([400,404,422].includes(error.status)
   ||error.status===403&&['step_up_required','operator_required','permission_denied','invalid_origin','csrf_failed'].includes(error.code)
-  ||error.status===409&&['model_lab_dataset_locked','model_lab_campaign_exists'].includes(error.code));
+  ||error.status===409&&['model_lab_dataset_locked','model_lab_campaign_exists','campaign_head_changed','campaign_superseded','campaign_revision_busy'].includes(error.code));
 }
 
 export const curriculumAPI={
  get:()=>request<Curriculum>('/v1/model-lab/curriculum').then(validateCurriculum),
+ byRequest:(id:string)=>request<CurriculumCampaign>(`/v1/model-lab/curriculum/campaigns/by-request/${encodeURIComponent(id)}`),
  create:(pending:CurriculumPending)=>request<CurriculumCampaign>('/v1/model-lab/curriculum/campaigns',{method:'POST',headers:{'Idempotency-Key':pending.requestID},body:JSON.stringify({request_id:pending.requestID,dataset_id:pending.datasetID})}),
+ revise:(id:string,epoch:number,reason:string,pending:CurriculumPending)=>request<CurriculumCampaign>(`/v1/model-lab/curriculum/campaigns/${encodeURIComponent(id)}/revisions`,{method:'POST',headers:{'Idempotency-Key':pending.requestID},body:JSON.stringify({request_id:pending.requestID,expected_head_epoch:epoch,reason})}),
 };
 export async function downloadReviewPacket(campaignID:string,packet:CurriculumReviewPacket,scope:{userID:string;workspaceID:string},signal:AbortSignal):Promise<Blob>{
  const path=reviewPacketPath(campaignID,packet),epoch=requestEpoch(),transfer=scopedTransfer(signal);

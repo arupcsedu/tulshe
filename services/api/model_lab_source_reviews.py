@@ -27,7 +27,7 @@ def _packet(conn,campaign):
         and r['source']=='importer'and r['content'].get('status')=='verified'),None)
     if not imported:fail(404,'model_lab_source_packet_unavailable','A verified source-review packet is required.')
     try:
-        entry,raw=review_packets.read(curriculum._dataset_root(),imported['manifest_digest'])
+        entry,raw=curriculum.read_campaign_packet(conn,campaign)
         with ZipFile(io.BytesIO(raw))as zipped:
             packet=json.loads(zipped.read('packet.json'));form=json.loads(zipped.read('review-blank.json'))
         selected=packet.get('selected_sample_ids')
@@ -55,7 +55,9 @@ def _packet(conn,campaign):
 
 def _authorization(conn,user,workspace,campaign,own):
     reason=None;code=None
-    if workspace['role']not in {'owner','admin','editor'}:
+    if not campaign.get('is_current'):
+        reason='This source review belongs to an archived campaign. Use the current revision.';code='campaign_superseded'
+    elif workspace['role']not in {'owner','admin','editor'}:
         reason='Workspace editing permission is required to submit a source review.';code='permission_denied'
     elif user['user_id']==campaign['operator_id']:
         reason='An independent human account must review this packet; the campaign operator cannot review their own work.';code='independent_source_reviewer_required'
@@ -84,7 +86,13 @@ def _summary(conn,user,workspace,campaign,packet):
 
 def summary(conn,request,campaign_id):
     user,workspace=identity.scoped(conn,request)
-    campaign=curriculum._find(conn,campaign_id,workspace['id']);packet=_packet(conn,campaign)
+    campaign=curriculum._find(conn,campaign_id,workspace['id'])
+    try:packet=_packet(conn,campaign)
+    except HTTPException:
+        bound=campaign.get('bound_packet_entry')
+        if campaign.get('is_current')or not bound:raise
+        imported=next(r['content']for r in curriculum._receipts(conn,campaign['id'])if r['kind']=='dataset_import')
+        packet={'packet_digest':bound['packet_digest'],'dataset_manifest_digest':imported['manifest_digest']}
     return _summary(conn,user,workspace,campaign,packet)
 
 
@@ -130,6 +138,7 @@ def submit(conn,request,campaign_id,body):
     user,workspace=identity.scoped(conn,request,write=True)
     require_stepup(conn,user)
     campaign=curriculum._find(conn,campaign_id,workspace['id'])
+    curriculum.require_current(conn,campaign)
     if user['user_id']==campaign['operator_id']:
         fail(403,'independent_source_reviewer_required','The campaign operator cannot submit their own independent source review.')
     value,membership=_body(body,user['user_id'])
@@ -149,6 +158,7 @@ def submit(conn,request,campaign_id,body):
     previous=conn.execute('SELECT id FROM model_lab_source_reviews WHERE campaign_id=%s AND reviewer_id=%s AND packet_digest=%s',
         (campaign['id'],user['user_id'],packet['packet_digest'])).fetchone()
     if previous:fail(409,'model_lab_source_review_exists','Your immutable review of this packet is already recorded.')
+    curriculum.pin_review_packet(conn,campaign)
     ident=uid('source_review');assessment={**value,'reviewer_id':user['user_id'],'dataset_manifest_digest':packet['dataset_manifest_digest']}
     encrypted=crypto.seal_json(assessment,context='model-lab-source-review:'+ident)
     conn.execute('INSERT INTO model_lab_source_reviews(id,campaign_id,workspace_id,reviewer_id,request_id,idempotency_key,request_hash,dataset_manifest_digest,packet_digest,packet_zip_sha256,decision,item_count,assessment_ciphertext) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,24,%s)',

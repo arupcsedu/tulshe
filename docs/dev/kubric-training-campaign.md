@@ -179,6 +179,19 @@ updates separately from newly executed updates. Compare against an uninterrupted
 control using the same full configuration; this does not enable automatic
 main-application resume or qualify perceptual quality.
 
+`--deterministic` selects the opt-in strict policy before configuration hashing:
+Torch deterministic algorithms, actual masked/unmasked upstream MATH attention,
+disabled TF32/reduced-precision reductions/fused attention and non-fused AdamW.
+It also saves the completed full-state checkpoint before clearing optimizer
+state. A completed final checkpoint cannot be resumed at the same target step.
+The default recipe/configuration bytes remain unchanged.
+
+The [four-step continuation qualification](../verification/ltx-kubric-curriculum-20261218.md)
+passed only for rank-4 S00 text/dropout-zero on the recorded stack, after two
+matching fresh controls and a step-2 continuation. The earlier default-kernel
+comparison remains failed. Do not enable broader or automatic application
+resume based on this narrow result.
+
 ### CPU controls
 
 ```bash

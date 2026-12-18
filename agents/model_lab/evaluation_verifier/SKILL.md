@@ -27,6 +27,9 @@ check sealed-test access and include failed generations/evaluator failures in
 denominators. Reject a camera estimator that has not passed its independent
 calibration. Human judgments need genuine independent review records; resource
 probes, model opinions and denoising loss cannot substitute for them.
+Check the current campaign head and stage-wide source-group history before
+sealed evaluation. A new version starts new qualification; historical reviews,
+activation grants and previously exposed cohorts do not transfer automatically.
 
 Send failed cases and actionable feedback to the evaluation developer, then
 recommend the next bounded test to the master. Use concise findings and

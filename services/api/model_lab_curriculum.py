@@ -28,8 +28,8 @@ def _public(row, receipts):
     state = definitions.derive(receipts)
     imported = next((r['content'] for r in receipts if r['kind'] == 'dataset_import'), None)
     from services.model_lab import review_packets
-    packet = review_packets.summary(_dataset_root(), state['dataset_manifest_digest'], row['id']) if state['dataset_manifest_digest'] else None
-    return {key: row[key] for key in ('id', 'request_id', 'dataset_id', 'config_sha256', 'created_at')} | state | {
+    packet = campaign_packet_summary(row,state['dataset_manifest_digest']) if state['dataset_manifest_digest'] else None
+    return {key: row[key] for key in ('id', 'request_id', 'dataset_id', 'config_sha256', 'created_at','revision','head_epoch','supersedes_campaign_id','revision_reason','is_current')} | state | {
         'dataset_counts': imported.get('splits') if imported else None,
         'review_packet': packet,
         'resource_profiles': [{key:r['content'][key] for key in ('config_digest','image_digest','executor_digest','engine_digest','trial_id','recipe_digest','matrix_digest','updates','measurements') if key in r['content']}
@@ -45,9 +45,7 @@ def review_packet(conn, request, campaign_id):
     from services.model_lab import review_packets
     _, workspace = model_lab.scope(conn, request)
     row = _find(conn, campaign_id, workspace['id'])
-    imported = next((r['content'] for r in _receipts(conn, row['id']) if r['kind'] == 'dataset_import'), None)
-    if not imported: fail(404, 'model_lab_review_packet_unavailable', 'No verified source-review packet is recorded for this campaign.')
-    try: return review_packets.read(_dataset_root(), imported['manifest_digest'])
+    try: return read_campaign_packet(conn,row)
     except (OSError, ValueError, KeyError, TypeError, BadZipFile):
         fail(404, 'model_lab_review_packet_unavailable', 'The source-review packet cannot be verified.')
 
@@ -57,9 +55,93 @@ def _receipts(conn, ident):
 
 
 def _find(conn, ident, workspace):
-    row = conn.execute('SELECT * FROM model_lab_campaigns WHERE id=%s AND workspace_id=%s FOR UPDATE', (ident, workspace)).fetchone()
+    row = conn.execute('SELECT c.*,h.campaign_id AS current_campaign_id,h.epoch AS current_head_epoch,p.entry AS bound_packet_entry,p.zip_sha256 AS bound_packet_sha,(SELECT max(newer.revision)FROM model_lab_campaigns newer WHERE newer.workspace_id=c.workspace_id AND newer.dataset_id=c.dataset_id)AS latest_revision FROM model_lab_campaigns c LEFT JOIN model_lab_curriculum_heads h ON h.workspace_id=c.workspace_id AND h.dataset_id=c.dataset_id LEFT JOIN model_lab_campaign_packets p ON p.campaign_id=c.id WHERE c.id=%s AND c.workspace_id=%s FOR UPDATE OF c', (ident, workspace)).fetchone()
     if not row: fail(404, 'model_lab_campaign_not_found', 'This campaign is unavailable in the current workspace.')
+    row['is_current']=row['current_campaign_id']==row['id']and row['current_head_epoch']==row['head_epoch']and row['revision']==row['latest_revision']
     return row
+
+
+def require_current(conn,row):
+    from .model_lab_revisions import require_current as check
+    return check(conn,row)
+
+
+def _packet_cache(row,checksum):
+    if not ID.fullmatch(row['id'])or not definitions.SHA.fullmatch(str(checksum)):raise ValueError('CAMPAIGN_PACKET_SCOPE')
+    return config.DATA_ROOT/'model-lab'/'campaign-review-packets'/row['id']/(checksum+'.zip')
+
+
+def _read_bound_packet(row):
+    from services.model_lab import review_packets
+    entry=row.get('bound_packet_entry');checksum=row.get('bound_packet_sha')
+    if not entry or entry.get('sha256')!=checksum:raise ValueError('CAMPAIGN_PACKET_BINDING')
+    raw=review_packets._read(_packet_cache(row,checksum),review_packets.LIMIT)
+    if len(raw)!=entry['size_bytes']or hashlib.sha256(raw).hexdigest()!=checksum:raise ValueError('CAMPAIGN_PACKET_CHANGED')
+    return entry,raw
+
+
+def campaign_packet_summary(row,dataset_digest):
+    from services.model_lab import review_packets
+    try:
+        if row.get('bound_packet_entry'):entry,_=_read_bound_packet(row)
+        else:return None
+        return {**entry,'url':'/v1/model-lab/curriculum/campaigns/'+row['id']+'/review-packet'}
+    except (OSError,ValueError,KeyError,TypeError,BadZipFile):return None
+
+
+def read_campaign_packet(conn,row):
+    from services.model_lab import review_packets
+    if row.get('bound_packet_entry'):return _read_bound_packet(row)
+    raise ValueError('CAMPAIGN_PACKET_UNAVAILABLE')
+
+
+def pin_review_packet(conn,row,*,optional=False,_verified_packet=None):
+    """Preserve the exact verified ZIP before a revision or source review."""
+    from services.model_lab import review_packets
+    require_current(conn,row)
+    try:
+        if row.get('bound_packet_entry'):entry,raw=read_campaign_packet(conn,row)
+        elif _verified_packet is not None:entry,raw=_verified_packet
+        else:
+            imported=next(r['content']for r in _receipts(conn,row['id'])if r['kind']=='dataset_import'and r['source']=='importer'and r['content'].get('status')=='verified')
+            entry,raw=review_packets.read(_dataset_root(),imported['manifest_digest'])
+    except (OSError,ValueError,KeyError,TypeError,BadZipFile,StopIteration):
+        if optional:return None
+        fail(404,'model_lab_review_packet_unavailable','The current source-review packet cannot be preserved.')
+    if row.get('bound_packet_entry'):return entry
+    path=_packet_cache(row,entry['sha256']);path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    if path.parent.resolve()!=path.parent or path.parent.stat().st_uid!=os.getuid()or path.parent.stat().st_mode&0o077:
+        fail(409,'model_lab_packet_scope','The private packet archive is unavailable.')
+    try:
+        fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)
+        with os.fdopen(fd,'wb')as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+    except FileExistsError:
+        if hashlib.sha256(review_packets._read(path,review_packets.LIMIT)).hexdigest()!=entry['sha256']:raise ValueError('CAMPAIGN_PACKET_CHANGED')
+    imported=next(r['content']for r in _receipts(conn,row['id'])if r['kind']=='dataset_import')
+    conn.execute('INSERT INTO model_lab_campaign_packets(campaign_id,workspace_id,dataset_manifest_digest,packet_digest,zip_sha256,entry)VALUES(%s,%s,%s,%s,%s,%s)',
+        (row['id'],row['workspace_id'],imported['manifest_digest'],entry['packet_digest'],entry['sha256'],jsonb(entry)))
+    row.update(bound_packet_entry=entry,bound_packet_sha=entry['sha256'])
+    return entry
+
+
+def pin_review_packet_for_campaign(conn,campaign_id,*,workspace_id,operator_id,expected_packet_digest,expected_zip_sha256):
+    """Explicit idempotent legacy/current packet pin; no old receipt changes."""
+    row=_operator_campaign(conn,campaign_id,workspace_id,operator_id)
+    from services.model_lab import review_packets
+    try:
+        if row.get('bound_packet_entry'):entry,raw=read_campaign_packet(conn,row)
+        else:
+            imported=next(r['content']for r in _receipts(conn,row['id'])if r['kind']=='dataset_import'and r['source']=='importer')
+            entry,raw=review_packets.read(_dataset_root(),imported['manifest_digest'])
+        if entry['packet_digest']!=expected_packet_digest or entry['sha256']!=expected_zip_sha256:
+            raise ValueError('CAMPAIGN_PACKET_EXPECTED_PINS')
+    except (OSError,ValueError,KeyError,TypeError,BadZipFile,StopIteration):
+        fail(409,'model_lab_packet_pin_mismatch','The source packet does not match the explicit operator-approved pins.')
+    existed=bool(row.get('bound_packet_entry'));entry=pin_review_packet(conn,row,_verified_packet=(entry,raw))
+    if entry['packet_digest']!=expected_packet_digest or entry['sha256']!=expected_zip_sha256:
+        fail(409,'model_lab_packet_pin_mismatch','The copied packet changed before its immutable binding was recorded.')
+    if not existed:audit(conn,workspace_id,operator_id,'model_lab.source_packet_pinned',row['id'],{'packet_digest':entry['packet_digest'],'zip_sha256':entry['sha256']})
+    return entry
 
 
 def _authorization(conn, user, workspace):
@@ -75,14 +157,24 @@ def _authorization(conn, user, workspace):
 
 def listing(conn, request):
     user, workspace = model_lab.scope(conn, request)
-    rows = conn.execute('SELECT * FROM model_lab_campaigns WHERE workspace_id=%s ORDER BY created_at,id', (workspace['id'],)).fetchall()
-    by_dataset = {r['dataset_id']: _public(r, _receipts(conn, r['id'])) for r in rows}
+    rows = conn.execute('WITH ranked AS(SELECT c.*,row_number()OVER(PARTITION BY dataset_id ORDER BY revision DESC)AS history_rank FROM model_lab_campaigns c WHERE workspace_id=%s) SELECT c.*,h.campaign_id AS current_campaign_id,h.epoch AS current_head_epoch,p.entry AS bound_packet_entry,p.zip_sha256 AS bound_packet_sha FROM ranked c LEFT JOIN model_lab_curriculum_heads h ON h.workspace_id=c.workspace_id AND h.dataset_id=c.dataset_id LEFT JOIN model_lab_campaign_packets p ON p.campaign_id=c.id WHERE c.history_rank<=20 OR c.id=h.campaign_id ORDER BY c.dataset_id,c.revision DESC', (workspace['id'],)).fetchall()
+    history={dataset['id']:[]for dataset in definitions.DATASETS};by_dataset={}
+    for row in rows:
+        row['is_current']=row['current_campaign_id']==row['id']and row['current_head_epoch']==row['head_epoch']and row['history_rank']==1
+        public=_public(row,_receipts(conn,row['id']))
+        history[row['dataset_id']].append(public)
+        if row['is_current']:by_dataset[row['dataset_id']]=public
     stages = []; predecessor_closed = True
     for index, dataset in enumerate(definitions.DATASETS):
+        versions=sorted(history[dataset['id']],key=lambda r:r['revision'],reverse=True)
         campaign = by_dataset.get(dataset['id']); derived = campaign or definitions.derive([])
-        locked = not predecessor_closed
+        invalid=bool(versions and(not campaign or campaign['revision']!=versions[0]['revision']))
+        if invalid:campaign=None
+        if invalid:derived={**derived,'state':'blocked'}
+        locked = not predecessor_closed or invalid
         stages.append({**dataset, 'order': index + 1, 'status': 'locked' if locked else derived['state'],
-            'locked': locked, 'lock_reason': 'The preceding dataset must finish its complete technique matrix and release decision.' if locked else None,
+            'locked': locked, 'lock_reason': 'The canonical campaign head is unavailable; archived results cannot unlock this stage.'if invalid else 'The preceding dataset must finish its complete technique matrix and release decision.' if locked else None,
+            'history':versions[:20],
             'campaign': campaign, 'techniques': derived['techniques'], 'prerequisites': derived['prerequisites']})
         predecessor_closed = predecessor_closed and bool(campaign and campaign['closed'])
     return {'schema_version': definitions.SCHEMA, 'authorization': _authorization(conn, user, workspace),
@@ -106,7 +198,8 @@ def create(conn, request, body):
         if (len(prior) != 1 or prior[0]['workspace_id'] != workspace['id'] or prior[0]['request_hash'] != expected
             or prior[0]['operator_id'] != user['user_id'] or prior[0]['idempotency_key'] != key):
             fail(409, 'idempotency_conflict', 'This request identity belongs to another immutable campaign.')
-        return _public(prior[0], _receipts(conn, prior[0]['id']))
+        recovered=_find(conn,prior[0]['id'],workspace['id'])
+        return _public(recovered, _receipts(conn, recovered['id']))
     current = next(stage for stage in listing(conn, request)['stages'] if stage['id'] == body['dataset_id'])
     if current['locked']: fail(409, 'model_lab_dataset_locked', current['lock_reason'])
     if current['campaign']: fail(409, 'model_lab_campaign_exists', 'Recover the existing immutable campaign from the curriculum listing.')
@@ -114,11 +207,13 @@ def create(conn, request, body):
     row = conn.execute('INSERT INTO model_lab_campaigns(id,workspace_id,operator_id,dataset_id,request_id,idempotency_key,request_hash,policy,config_sha256) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *',
         (uid('campaign'), workspace['id'], user['user_id'], body['dataset_id'], body['request_id'], key, expected, jsonb(policy), digest(policy))).fetchone()
     audit(conn, workspace['id'], user['user_id'], 'model_lab.campaign_created', row['id'], {'dataset_id': body['dataset_id'], 'config_sha256': row['config_sha256']})
-    return _public(row, [])
+    conn.execute('INSERT INTO model_lab_curriculum_heads(workspace_id,dataset_id,campaign_id,epoch)VALUES(%s,%s,%s,1)',(workspace['id'],row['dataset_id'],row['id']))
+    return _public(_find(conn,row['id'],workspace['id']), [])
 
 
 def _append_import(conn, row, manifest):
     """Only invoked after the trusted importer rechecks its private files."""
+    require_current(conn,row)
     if (type(manifest) is not dict or manifest.get('schema_version') != 'tulshe-kubric5d-import-v1'
         or manifest.get('dataset_id') != row['dataset_id'] or manifest.get('status') != 'validated'
         or not definitions.SHA.fullmatch(str(manifest.get('manifest_digest', '')))):
@@ -161,12 +256,14 @@ def register_import_from_root(conn, campaign_id, root, import_id, *, workspace_i
     row = _find(conn, campaign_id, workspace_id)
     if not conn.execute("SELECT 1 FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.id=%s AND u.is_staff=true AND u.deleted_at IS NULL AND m.workspace_id=%s AND m.role IN ('owner','admin','editor')", (operator_id, workspace_id)).fetchone():
         fail(403, 'operator_required', 'A current staff operator with workspace editing permission must register the import.')
+    require_current(conn,row)
     if row['dataset_id'] != definitions.DATASETS[0]['id'] or not definitions.SHA.fullmatch(str(import_id)):
         fail(422, 'model_lab_import_invalid', 'Only a checksum-identified Kubric import is currently supported.')
     from ml.ltx_lab import kubric
     manifest = kubric.verify_import(Path(root), import_id)
     if manifest.get('import_id') != import_id: fail(409, 'model_lab_import_changed', 'The imported manifest identity changed.')
     _append_import(conn, row, manifest)
+    pin_review_packet(conn,row,optional=True)
     audit(conn, workspace_id, operator_id, 'model_lab.dataset_import_registered', row['id'], {'dataset_id': row['dataset_id'], 'import_id': import_id, 'manifest_digest': manifest['manifest_digest']})
     return _public(row, _receipts(conn, row['id']))
 
@@ -182,6 +279,7 @@ def register_import(conn, request, campaign_id, body):
     conn.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', ('model-lab-curriculum:' + workspace['id'],))
     conn.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', ('model-lab-curriculum-request:' + user['user_id'] + ':' + key,))
     row = _find(conn, campaign_id, workspace['id'])
+    require_current(conn,row)
     expected = digest({'workspace_id': workspace['id'], 'campaign_id': row['id'], **body})
     prior = conn.execute('SELECT * FROM model_lab_curriculum_operations WHERE (operator_id=%s AND idempotency_key=%s) OR (campaign_id=%s AND request_id=%s) FOR UPDATE', (user['user_id'], key, campaign_id, body['request_id'])).fetchall()
     if prior:
@@ -227,6 +325,7 @@ def _operator_campaign(conn, campaign_id, workspace_id, operator_id):
     row = _find(conn, campaign_id, workspace_id)
     if not conn.execute("SELECT 1 FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.id=%s AND u.is_staff=true AND u.deleted_at IS NULL AND m.workspace_id=%s AND m.role IN ('owner','admin','editor')", (operator_id, workspace_id)).fetchone():
         fail(403, 'operator_required', 'A current staff operator with workspace editing permission is required.')
+    require_current(conn,row)
     return row
 
 
@@ -303,15 +402,19 @@ def require_training_ready(conn, campaign_id, *, workspace_id, comparison_id, da
     The prerequisite qualification runner intentionally has a separate bounded
     authority. It does not invoke this function or complete training comparisons.
     """
+    conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace_id,))
+    from . import capacity
+    capacity.lock(conn)
     row = _find(conn, campaign_id, workspace_id); receipts = _receipts(conn, row['id'])
+    require_current(conn,row)
     state = definitions.derive(receipts)
     if state['closed']: fail(409, 'model_lab_campaign_closed', 'This immutable campaign has already closed.')
     # Recheck predecessors even for an already admitted campaign; public setup
     # is not a substitute for execution authority.
     index = next(i for i, dataset in enumerate(definitions.DATASETS) if dataset['id']==row['dataset_id'])
     for dataset in definitions.DATASETS[:index]:
-        previous = conn.execute('SELECT id FROM model_lab_campaigns WHERE workspace_id=%s AND dataset_id=%s', (workspace_id, dataset['id'])).fetchone()
-        if not previous or not definitions.derive(_receipts(conn, previous['id']))['closed']:
+        previous = conn.execute('SELECT h.campaign_id AS id,h.epoch,c.head_epoch,c.revision,(SELECT max(newer.revision)FROM model_lab_campaigns newer WHERE newer.workspace_id=h.workspace_id AND newer.dataset_id=h.dataset_id)AS latest_revision FROM model_lab_curriculum_heads h JOIN model_lab_campaigns c ON c.id=h.campaign_id WHERE h.workspace_id=%s AND h.dataset_id=%s', (workspace_id, dataset['id'])).fetchone()
+        if not previous or previous['epoch']!=previous['head_epoch']or previous['revision']!=previous['latest_revision']or not definitions.derive(_receipts(conn, previous['id']))['closed']:
             fail(409, 'model_lab_dataset_locked', 'The preceding dataset is not closed.')
     missing = [p['id'] for p in state['prerequisites'] if p['status'] != 'completed']
     if missing: fail(409, 'model_lab_campaign_unqualified', 'Required executed prerequisites are missing: '+', '.join(missing)+'.')
@@ -328,7 +431,8 @@ def require_training_ready(conn, campaign_id, *, workspace_id, comparison_id, da
 def native_activation_source_digest():
     """Bind admission and the reviewed execution source without starting CUDA."""
     root=Path(__file__).resolve().parents[2]
-    names=['services/api/model_lab_curriculum.py','services/model_lab/curriculum.py',
+    names=['services/api/model_lab_curriculum.py','services/api/model_lab_revisions.py',
+           'services/api/model_lab_cohorts.py','services/model_lab/curriculum.py',
            'ml/ltx_lab/campaign.py','ml/ltx_lab/campaign_engine.py','infra/gpu/ltx_campaign_probe.py']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names})
 
@@ -440,7 +544,7 @@ def _native_activation_decision(row, authorization, authority):
     recipes=claims.get('recipe_digests')
     if (claims.get('schema_version')!='ltx-campaign-native-activation-v1'
         or claims.get('campaign_id')!=row['id']or claims.get('workspace_id')!=row['workspace_id']
-        or claims.get('campaign_config_sha256')!=row['config_sha256']
+        or claims.get('campaign_config_sha256')!=row['config_sha256']or claims.get('head_epoch')!=row['head_epoch']
         or any(not definitions.SHA.fullmatch(str(claims.get(key,'')))for key in ['dataset_digest','matrix_digest'])
         or type(claims.get('allowed'))is not bool or type(claims.get('epoch'))is not int or not 1<=claims['epoch']<=2**31-1
         or type(recipes)is not list or not 1<=len(recipes)<=26
@@ -453,7 +557,7 @@ def _native_activation_decision(row, authorization, authority):
 def _verify_native_activation(row, receipts, authorization, authority):
     claims=_native_activation_decision(row,authorization,authority)
     snapshot=definitions.activation_snapshot(receipts,campaign_id=row['id'],workspace_id=row['workspace_id'],
-        campaign_config_sha256=row['config_sha256'],runtime=authority['runtime'],recipe_digests=claims.get('recipe_digests'))
+        campaign_config_sha256=row['config_sha256'],runtime=authority['runtime'],recipe_digests=claims.get('recipe_digests'),head_epoch=row['head_epoch'])
     expected={**snapshot,'allowed':claims['allowed'],'epoch':claims['epoch'],
               'qualified_execution_profile_sha256':claims.get('qualified_execution_profile_sha256'),
               'recipe_coverage_digest':claims.get('recipe_coverage_digest')}

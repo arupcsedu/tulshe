@@ -8,6 +8,7 @@ import pytest
 from .test_operations import environment
 from .test_model_lab_curriculum_owned import owned_boundary, owned, create, imported_fixture, import_request, listing
 from . import crypto, db
+from . import model_lab_curriculum as curriculum_api
 from services.model_lab import review_packets
 
 
@@ -38,6 +39,10 @@ def source(owned):
         zipped.writestr('packet.json',metadata)
         for name,raw in files.items():zipped.writestr(name,raw)
     archive.chmod(0o600)
+    with db.transaction()as conn:
+        curriculum_api.pin_review_packet_for_campaign(conn,campaign,workspace_id='workspaceA',operator_id='operator',
+            expected_packet_digest=packet['packet_digest'],expected_zip_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+        row=curriculum_api._find(conn,campaign,'workspaceA');bound_archive=curriculum_api._packet_cache(row,row['bound_packet_sha'])
     completed=deepcopy(items)
     for item in completed:
         for key in ['source_accessible','caption_supported','camera_label_supported','timing_policy_understood']:item[key]='yes'
@@ -45,7 +50,7 @@ def source(owned):
     body={'request_id':'source-review-one','packet_digest':packet['packet_digest'],
           'reviewer_attestation':'I personally reviewed these source windows. This is a synthetic test attestation.',
           'overall_decision':'approve','items':completed}
-    return {'env':env,'campaign':campaign,'body':body,'root':root,'archive':archive,
+    return {'env':env,'campaign':campaign,'body':body,'root':root,'archive':archive,'bound_archive':bound_archive,
             'url':'/v1/model-lab/curriculum/campaigns/'+campaign+'/source-reviews'}
 
 
@@ -160,7 +165,7 @@ def test_packet_membership_authorship_and_bounded_assessments_are_enforced(sourc
 def test_duplicate_window_and_corrupt_packet_are_rejected(source):
     body=deepcopy(source['body']);body['items'][1]=deepcopy(body['items'][0])
     assert submit(source,body=body).status_code==422
-    source['archive'].write_bytes(b'Corrupt source-review ZIP')
+    source['bound_archive'].write_bytes(b'Corrupt source-review ZIP')
     assert submit(source).status_code==404 and summary(source).status_code==404
 
 

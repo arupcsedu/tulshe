@@ -60,7 +60,7 @@ def _accepted(rows, kind):
             and row['content'].get('status') == 'verified']
 
 
-def activation_snapshot(rows, *, campaign_id, workspace_id, campaign_config_sha256, runtime, recipe_digests):
+def activation_snapshot(rows, *, campaign_id, workspace_id, campaign_config_sha256, runtime, recipe_digests, head_epoch=1):
     """Bind exact existing evidence; this function alone grants no authority.
 
     Signature/source/profile verification is performed by the local registrar
@@ -91,7 +91,7 @@ def activation_snapshot(rows, *, campaign_id, workspace_id, campaign_config_sha2
             raise ValueError('ACTIVATION_RECEIPT_CHANGED')
         prerequisite_receipts[kind] = sorted(row['content_sha256'] for row in matched)
     return {'schema_version':'ltx-campaign-native-activation-v1','campaign_id':campaign_id,
-        'workspace_id':workspace_id,'campaign_config_sha256':campaign_config_sha256,
+        'workspace_id':workspace_id,'campaign_config_sha256':campaign_config_sha256,'head_epoch':head_epoch,
         'dataset_digest':state['dataset_manifest_digest'],'matrix_digest':matrix['matrix_digest'],
         'runtime':deepcopy(runtime),'recipe_digests':sorted(recipe_digests),
         'prerequisite_receipts':prerequisite_receipts,

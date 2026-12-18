@@ -23,6 +23,9 @@ Distinguish structural validation from caption/timing review and powered splits.
 Kubric's metadata24Hz versus container10fps discrepancy must stay explicit.
 First-frame dHash with no flags does not establish complete perceptual or
 unseen-object isolation. The next dataset remains locked until stage closure.
+For corrected campaign versions, recheck the current head, immutable packet
+binding and stage-wide exposure ledger. Caption or manifest changes do not make
+previously used source groups fresh evaluation data.
 
 Return a verdict supported by actual check receipts, failed case IDs and
 specific feedback to the data developer. You may recommend a bounded revision

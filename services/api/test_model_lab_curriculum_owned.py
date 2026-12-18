@@ -228,7 +228,7 @@ def test_native_profile_private_file_rules(owned):
     with pytest.raises(ValueError): curriculum_api._private_record(path)
 
 
-def review_packet_fixture(env, *, dataset_digest='b'*64):
+def review_packet_fixture(env, *, dataset_digest='b'*64, pin=True):
     """Synthetic source-review ZIP; it contains no human approval or test media."""
     from services.model_lab import review_packets
     root = env['tmp']/'dataset-review'; root.mkdir(mode=0o700)
@@ -253,6 +253,11 @@ def review_packet_fixture(env, *, dataset_digest='b'*64):
         zipped.writestr('packet.json',metadata)
         for name,content in payloads.items(): zipped.writestr(name,content)
     archive.chmod(0o600)
+    if pin and dataset_digest=='b'*64:
+        with db.transaction()as conn:
+            current=conn.execute("SELECT campaign_id FROM model_lab_curriculum_heads WHERE workspace_id='workspaceA'AND dataset_id='kubric5d-tiny-v1'").fetchone()
+            curriculum_api.pin_review_packet_for_campaign(conn,current['campaign_id'],workspace_id='workspaceA',operator_id='operator',
+                expected_packet_digest=packet['packet_digest'],expected_zip_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
     return root,archive
 
 
@@ -285,8 +290,11 @@ def test_verified_source_packet_is_private_scoped_download_without_approval(owne
 def test_corrupt_unmatched_or_symlinked_source_packet_is_unavailable(owned,mutation):
     imported_fixture(owned); ident = create(owned).json()['id']; import_request(owned,ident)
     root,archive = review_packet_fixture(owned,dataset_digest='f'*64 if mutation=='wrong_dataset' else 'b'*64)
+    if mutation!='wrong_dataset':
+        with db.transaction()as conn:
+            row=curriculum_api._find(conn,ident,'workspaceA');archive=curriculum_api._packet_cache(row,row['bound_packet_sha'])
     if mutation=='corrupt_zip': archive.write_bytes(b'Invalid synthetic ZIP')
-    if mutation=='changed_metadata': (root/'review-packet-camera-v3'/'packet.json').write_text('{}')
+    if mutation=='changed_metadata': archive.write_bytes(b'Corrupt pinned packet metadata')
     if mutation=='symlink_zip':
         target=owned['tmp']/'outside.zip'; target.write_bytes(archive.read_bytes()); target.chmod(0o600)
         archive.unlink(); archive.symlink_to(target)

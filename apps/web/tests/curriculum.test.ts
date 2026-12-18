@@ -17,8 +17,13 @@ it('limits source-review downloads to the exact campaign path, checksum, type an
  expect(reviewPacketPath('../other',packet)).toBeNull();
 });
 it('releases a pending request after proved pre-admission refusals while preserving uncertain acknowledgement',()=>{
- for(const error of [new APIError(403,'step_up_required','Reverify'),new APIError(403,'csrf_failed','Refresh'),new APIError(409,'model_lab_dataset_locked','Locked'),new APIError(422,'model_lab_campaign_invalid','Invalid')])expect(definiteCampaignRejection(error)).toBe(true);
+ for(const error of [new APIError(403,'step_up_required','Reverify'),new APIError(403,'csrf_failed','Refresh'),new APIError(409,'model_lab_dataset_locked','Locked'),new APIError(422,'model_lab_campaign_invalid','Invalid'),...['campaign_head_changed','campaign_superseded','campaign_revision_busy'].map(code=>new APIError(409,code,'Not admitted'))])expect(definiteCampaignRejection(error)).toBe(true);
  for(const error of [new Error('connection lost'),new APIError(500,'unknown','Uncertain'),new APIError(403,'unknown','Unknown point of refusal'),new APIError(409,'idempotency_conflict','Conflicting identity')])expect(definiteCampaignRejection(error)).toBe(false);
+});
+it('requires an exact current head and bounded revision history before enabling a version change',()=>{
+ const value=curriculumFixture();value.stages[0].campaign={id:'campaign_one',request_id:'one',dataset_id:'kubric5d-tiny-v1',state:'planned',config_sha256:'a'.repeat(64),revision:1,head_epoch:1,is_current:true};value.stages[0].history=[{...value.stages[0].campaign}];expect(validateCurriculum(value)).toBe(value);
+ for(const change of [{head_epoch:null},{head_epoch:0},{head_epoch:1.5},{revision:undefined},{is_current:false}]){const broken=structuredClone(value);Object.assign(broken.stages[0].campaign!,change);expect(()=>validateCurriculum(broken)).toThrow();}
+ for(const history of [null,Array(21).fill(value.stages[0].history[0]),[{...value.stages[0].history[0],id:'../secret'}]]){const broken=structuredClone(value);broken.stages[0].history=history as typeof broken.stages[0]['history'];expect(()=>validateCurriculum(broken)).toThrow();}
 });
 it('rejects incomplete or reordered campaign gates instead of inventing available techniques',()=>{
  const value=curriculumFixture();expect(validateCurriculum(value)).toBe(value);

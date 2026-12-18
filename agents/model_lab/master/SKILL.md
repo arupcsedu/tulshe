@@ -37,6 +37,9 @@ next dataset. Missing required techniques keep the stage open. Improved results
 awaiting independent review/distribution rights remain release-blocked; a fully
 executed campaign without demonstrated gain closes with a no-release report.
 Never convert a resource probe or failed evaluator into campaign completion.
+Bind every new task to the current campaign head and epoch. Superseded campaigns
+remain history; a corrected version resets qualification and cannot reuse old
+train/validation or exposed final-test groups as fresh held-out evidence.
 
 Return a concise decision, reason, limitations and evidence IDs. Store action
 summaries and receipts rather than private reasoning. Every admitted test must
