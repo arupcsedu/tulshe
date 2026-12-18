@@ -6,7 +6,7 @@ from .db import transaction,now,jsonb
 from .test_publication_safety import actor,queued_fixture
 
 def allow(monkeypatch):
-    monkeypatch.setattr(safety,'scan',lambda *args,**kwargs:safety.Decision('allow','allowed','synthetic-retention-v1','synthetic-scanner-v1',True))
+    monkeypatch.setattr(safety,'scan',lambda *args,**kwargs:safety.Decision('allow','allowed','synthetic-policy-v1','synthetic-scanner-v1',True))
 
 def test_deleted_project_erases_content_preserving_settlement(actor,monkeypatch):
     allow(monkeypatch);client,login,workspace=actor
