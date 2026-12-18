@@ -377,7 +377,7 @@ def _retention_days(workspace,capability):
     plan_days=config.PLANS[workspace['plan']]['retention_days']
     return min(plan_days,workspace.get('retention_days') or plan_days,capability.get('retention_days') or plan_days)
 
-def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None):
+def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None,lab_context=None):
     # Guidance is a NEW-quote boundary only. validate_quote() is also used by
     # admission of immutable accepted quotes and must not acquire this policy.
     from .video_prompt_guidance import explicit_video_request,assert_video_prompt
@@ -444,6 +444,19 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None)
     if planning_stage is not None:
         if planning_stage not in {'context','planner','critic','repair','finalcritic','approval_critic'}:raise ValueError('Invalid internal planning stage')
         payload.update(internal_purpose='video_prompt_plan',planning_stage=planning_stage)
+    if lab_context is not None:
+        # Trusted coordinator argument, never copied from a public request body.
+        import re
+        from services.model_lab.roles import ROLE_IDS
+        if (planning_stage is not None or type(lab_context)is not dict
+            or set(lab_context)!={'experiment_id','slot','role','round','config_sha256'}
+            or any(not isinstance(lab_context[k],str)or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}',lab_context[k])for k in ('experiment_id','slot'))
+            or lab_context['role']not in ROLE_IDS or type(lab_context['round'])is not int or not 0<=lab_context['round']<=2
+            or not isinstance(lab_context['config_sha256'],str)or not re.fullmatch('[0-9a-f]{64}',lab_context['config_sha256'])
+            or cap['id']!='text-qwen38-27b-64k-bf16' or cap['mode']!='text'
+            or not 1<=body.get('parameters',{}).get('max_output_tokens',0)<=512
+            or chat_meta is not None):raise ValueError('Invalid internal model-lab request')
+        payload.update(internal_purpose='model_lab',model_lab_context=deepcopy(lab_context))
     if cap.get('native_private_pins')is not None:payload['native_private_pins']=deepcopy(cap['native_private_pins'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
@@ -689,7 +702,7 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(job['payload'].get('chat')or 'private_chat_ids'in job['payload']or fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(job['payload'].get('internal_purpose')=='model_lab'or job['payload'].get('chat')or 'private_chat_ids'in job['payload']or fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
@@ -697,6 +710,11 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
             raise LeaseLost('A stale worker cannot commit settlement after a blocked credit lot')
     if worker_refund_fenced:check_worker_lease()
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
+    if job['payload'].get('internal_purpose')=='model_lab'and state in {'completed','partial'}:
+        from .model_lab import child_live
+        if not child_live(conn,ident,job['payload']):
+            state,charged,result='cancelled',0,None
+            conn.execute("UPDATE jobs SET output_text='' WHERE id=%s",(ident,))
     if job['payload'].get('route')=='native-private-adapter':
         if state=='partial':state='cancelled'
         if state in {'failed','cancelled'}:
@@ -776,6 +794,6 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     current=public_job(internal_job(conn,workspace,ident),conn=conn)
     cursor=emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
     from .notifications import service as notification_service
-    if job['payload'].get('internal_purpose')!='video_prompt_plan':
+    if job['payload'].get('internal_purpose')not in {'video_prompt_plan','model_lab'}:
         notification_service().enqueue_job_state(conn,ident,int(cursor.rsplit(':',1)[1]),state)
     return public_job(internal_job(conn,workspace,ident),conn=conn)

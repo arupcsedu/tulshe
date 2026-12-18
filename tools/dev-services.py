@@ -26,6 +26,7 @@ SERVICES={
     "worker-encoding":([str(PY),"-m","services.api.worker","--queue","encoding"],ROOT,{}),
     "model-preparation":([str(PY),"-m","services.api.model_preparation_worker","--watch"],ROOT,{}),
     "video-planning":([str(PY),"-m","services.api.video_planning_worker"],ROOT,{}),
+    "model-lab":([str(PY),"-m","services.model_lab.worker"],ROOT,{}),
     "cleanup":([str(PY),"-m","services.api.cleanup","--watch"],ROOT,{}),
     "admin-worker":([str(PY),"-m","services.api.admin"],ROOT,{}),
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
@@ -44,7 +45,8 @@ def enabled_services(settings):
     """Optional consumer follows the explicit current operator flag; it validates
     main DB/inventory authority itself before accepting any lifecycle work."""
     if not isinstance(settings,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in settings.items()):raise ValueError('Runtime environment must contain string settings')
-    return [name for name in SERVICES if name!='model-preparation' or settings.get('TULSHE_MODEL_PREPARATION_ENABLED')=='1']
+    flags={'model-preparation':'TULSHE_MODEL_PREPARATION_ENABLED','model-lab':'TULSHE_MODEL_LAB_ENABLED'}
+    return [name for name in SERVICES if name not in flags or settings.get(flags[name])=='1']
 
 def record(name):
     try:return json.loads((RUN/f"{name}.json").read_text())

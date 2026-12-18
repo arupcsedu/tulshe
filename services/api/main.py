@@ -420,7 +420,7 @@ def list_jobs(request:Request,project_id:str|None=None,cursor:str|None=None,limi
     with transaction() as conn:
         user,workspace=identity.scoped(conn,request)
         from .chat_access import visible_job_sql
-        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND "+visible_job_sql('j')+" AND NOT EXISTS (SELECT 1 FROM video_prompt_plan_stages vps WHERE vps.job_id=j.id) AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],user['user_id'],project_id,project_id,cursor,cursor,limit+1)).fetchall()
+        rows=conn.execute("SELECT j.* FROM jobs j JOIN projects p ON p.id=j.project_id AND p.workspace_id=j.workspace_id WHERE j.workspace_id=%s AND p.archived=false AND "+visible_job_sql('j')+" AND COALESCE(j.payload->>'internal_purpose','')<>'model_lab' AND NOT EXISTS (SELECT 1 FROM video_prompt_plan_stages vps WHERE vps.job_id=j.id) AND (%s::text IS NULL OR j.project_id=%s) AND (%s::text IS NULL OR j.id>%s) ORDER BY j.id LIMIT %s",(workspace["id"],user['user_id'],project_id,project_id,cursor,cursor,limit+1)).fetchall()
         return {"items":[jobs.public_job(j,conn=conn) for j in rows[:limit]],"next_cursor":rows[limit-1]["id"] if len(rows)>limit else None}
 
 @app.get("/v1/jobs/{ident}")
@@ -799,3 +799,5 @@ from .video_planning_api import router as video_planning_router
 app.include_router(video_planning_router)
 from .chats_api import router as chats_router
 app.include_router(chats_router)
+from .model_lab_api import router as model_lab_router
+app.include_router(model_lab_router)

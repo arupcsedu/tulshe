@@ -75,6 +75,7 @@ OPTIONAL_CELLS={
  'native-qwen-adapter':Cell('tulshe-native-qwen-adapter-gpu0',0,18130,18130,65536,120),
  'native-ace-adapter':Cell('tulshe-native-ace-adapter-gpu4',4,18131,18131,32768,120),
  'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
+ 'native-ltx-lab':Cell('tulshe-native-ltx-lab-gpu4',4,18127,18127,73728,120),
  'ltx25':Cell('tulshe-conditioned-ltx25-gpu4',4,18119,18119,73728,1200),
  'story-ltx':Cell('tulshe-story-ltx-gpu4',4,18122,18122,73728,1200),
  'story-wan':Cell('tulshe-story-wan-gpu4',4,18121,18121,49152,1200),
@@ -369,6 +370,11 @@ def idle(device,training_action_id=None,active_job_id=None):
             active=conn.execute("SELECT action_id,execution_state FROM native_training_actions WHERE device=%s AND execution_state IN ('preparing','running','uncertain')",(device,)).fetchall()
             require(all(row['action_id']==training_action_id and row['execution_state']in{'preparing','running'} for row in active),
                     'Drain or reconcile native training custody before switching profiles.')
+        lab=conn.execute("SELECT to_regclass('model_lab_native_actions') AS name").fetchone()
+        if lab and lab['name']:
+            active=conn.execute("SELECT action_id,execution_state FROM model_lab_native_actions WHERE device=%s AND execution_state IN ('preparing','running','restoring','uncertain')",(device,)).fetchall()
+            require(all(row['action_id']==training_action_id and row['execution_state']in{'preparing','running','restoring'} for row in active),
+                    'Drain or reconcile model-lab custody before switching profiles.')
 
 
 @contextmanager

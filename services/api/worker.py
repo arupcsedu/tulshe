@@ -16,6 +16,9 @@ def cancelled(ident):
     with transaction() as conn:
         row=conn.execute("SELECT state,cancel_requested,payload FROM jobs WHERE id=%s",(ident,)).fetchone()
         if not row or row["cancel_requested"] or row["state"] in config.TERMINAL:return True
+        if row['payload'].get('internal_purpose')=='model_lab':
+            from .model_lab import child_live
+            return not child_live(conn,ident,row['payload'])
         if row['payload'].get('chat')or 'private_chat_ids'in row['payload']:
             from .chat_jobs import runtime_live
             return not runtime_live(conn,row['payload'])
@@ -59,7 +62,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route','').startswith('live-provider-text-') or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('internal_purpose')=='model_lab'or payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route','').startswith('live-provider-text-') or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):

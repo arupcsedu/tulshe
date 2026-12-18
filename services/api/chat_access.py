@@ -163,7 +163,7 @@ def visible_job_sql(job_alias='j'):
     # Bind the viewer once, even though both private-chat and private-planning
     # rules use it. List callers therefore always supply exactly one parameter.
     return f"""EXISTS (SELECT 1 FROM (SELECT %s::text AS user_id) ca_viewer WHERE
-      (COALESCE({job_alias}.payload->>'internal_purpose','')<>'video_prompt_plan' OR {stage_owner})
+      (COALESCE({job_alias}.payload->>'internal_purpose','') NOT IN ('video_prompt_plan','model_lab') OR {stage_owner})
       AND (NOT ({job_alias}.payload ? 'chat') OR {_visible_chat_condition(job_alias, 'ca_viewer.user_id')})
       AND ({_visible_lineage_condition(job_alias)}))"""
 
@@ -185,7 +185,7 @@ def assert_job(conn, workspace_id, user_id, job_or_id):
     if not isinstance(payload, Mapping):
         _unavailable()
     if ('chat' not in payload and 'private_chat_ids' not in payload
-            and payload.get('internal_purpose') != 'video_prompt_plan'):
+            and payload.get('internal_purpose') not in {'video_prompt_plan','model_lab'}):
         return row
     if 'chat' in payload:
         binding = payload['chat']
@@ -229,6 +229,6 @@ def assert_asset(conn, workspace_id, user_id, asset_or_id):
     if not isinstance(origin, Mapping) or not isinstance(origin.get('payload'), Mapping):
         _unavailable()
     if ('chat' in origin['payload'] or 'private_chat_ids' in origin['payload']
-            or origin['payload'].get('internal_purpose') == 'video_prompt_plan'):
+            or origin['payload'].get('internal_purpose') in {'video_prompt_plan','model_lab'}):
         assert_job(conn, origin.get('workspace_id'), user_id, origin)
     return row

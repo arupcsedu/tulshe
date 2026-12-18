@@ -127,7 +127,10 @@ def device_unavailable(device):
     except OSError:return True
 
 def training_busy(conn,device):
-    return device is not None and bool(conn.execute("SELECT 1 FROM native_training_actions WHERE device=%s AND execution_state IN ('preparing','running','uncertain') LIMIT 1",(device,)).fetchone())
+    if device is None:return False
+    if conn.execute("SELECT 1 FROM native_training_actions WHERE device=%s AND execution_state IN ('preparing','running','uncertain') LIMIT 1",(device,)).fetchone():return True
+    lab=conn.execute("SELECT to_regclass('model_lab_native_actions') AS name").fetchone()
+    return bool(lab and lab['name']and conn.execute("SELECT 1 FROM model_lab_native_actions WHERE device=%s AND execution_state IN ('preparing','running','restoring','uncertain') LIMIT 1",(device,)).fetchone())
 
 def check(conn,q):
     lock(conn)
