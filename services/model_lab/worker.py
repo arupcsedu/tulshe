@@ -54,7 +54,7 @@ def execute(row):
   # never clears CUDA custody or creates another POST on the next claim.
   print('Model lab retains an uncertain native operation for status recovery.',flush=True)
  except Exception as error:
-  code=error.detail.get('code')if isinstance(error,HTTPException)and isinstance(error.detail,dict)else str(error)
+  code=error.detail.get('code')if isinstance(error,HTTPException)and isinstance(error.detail,dict)else getattr(error,'code',str(error))
   code=code if isinstance(code,str)and lab.ID.fullmatch(code)else'MODEL_LAB_COORDINATOR_FAILED'
   try:lab.finish(row,'cancelled'if code=='model_lab_cancelled'else'failed',code)
   except Exception:pass  # Revoked authority cannot publish even an error.

@@ -18,7 +18,10 @@ def private_json(path):
  return value
 
 def evaluation_digest():
- files=['services/api/model_lab_metrics.py','ml/ltx_lab/dataset.py','ml/ltx_lab/engine.py']
+ files=['services/api/model_lab.py','services/api/model_lab_metrics.py','services/api/jobs.py',
+        'services/api/worker.py','services/api/capacity.py','services/api/chat_access.py',
+        'ml/ltx_lab/dataset.py','ml/ltx_lab/engine.py','infra/gpu/ltx_lab.py','infra/gpu/two_a100.py']
+ files.extend(str(path.relative_to(ROOT))for path in sorted((ROOT/'services/model_lab').glob('*.py'))if not path.name.startswith('test_'))
  return spec.digest({name:spec.file_sha(ROOT/name)for name in files})
 
 def readiness():

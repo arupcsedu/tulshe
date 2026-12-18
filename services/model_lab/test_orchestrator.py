@@ -35,6 +35,7 @@ def api(monkeypatch,tmp_path):
   monkeypatch.setattr(lab,method,lambda *a,_method=method,**k:log.append((_method,a,k)))
  monkeypatch.setattr(lab,'reserve_native',lambda *a,**k:{'execution_state':'planned'})
  monkeypatch.setattr(lab,'calls',lambda *a:list(range(9)))
+ monkeypatch.setattr(flow.verifier_checks,'run',lambda role,packet:{'method':'explicit-cpu-test-receipt','checks':{'fixture':True},'passed':True,'digest':'d'*64})
  @contextmanager
  def tx():yield None
  monkeypatch.setattr(flow,'transaction',tx)
@@ -65,6 +66,13 @@ def test_master_block_prevents_gpu_action(api):
  flow.Orchestrator(row(),lambda:None,client=Calls(block=True),native=lambda *_a,**_k:pytest.fail('Blocked GPU operation')).run()
  assert not any(x[0]=='native_state'for x in api)
  assert api[-1][1][1]=='blocked'
+
+def test_failed_executed_verifier_check_cannot_be_overridden_by_model(api,monkeypatch):
+ monkeypatch.setattr(flow.verifier_checks,'run',lambda role,packet:{'method':'explicit-cpu-test-receipt','checks':{'fixture':role!='training_verifier'},'passed':role!='training_verifier','digest':'d'*64})
+ client=Calls();flow.Orchestrator(row(),lambda:None,client=client,native=native).run()
+ assert api[-1][0]=='finish'and api[-1][1][1]=='blocked'
+ packets=[x[3]for x in client.log if x[0]=='training_verifier']
+ assert packets and packets[0]['role_tests']['passed']is False
 
 def test_unknown_native_ack_retains_fence_and_cannot_complete(api):
  def unknown(*a,**k):raise TimeoutError()

@@ -15,6 +15,7 @@ from ml.ltx_lab import bridge,dataset,spec
 from services.api import config,model_lab as lab
 from services.api.db import transaction,digest
 from .agent_jobs import Client,AgentFailure
+from . import verifier_checks
 
 DEVELOPERS=('data_developer','training_developer','evaluation_developer')
 VERIFIERS=('data_verifier','training_verifier','evaluation_verifier')
@@ -74,7 +75,12 @@ def persist_artifacts(row,packet):
 class Orchestrator:
  def __init__(self,row,guard,*,client=None,native=None):
   self.row=row;self.guard=guard;self.client=client or Client(row,guard);self.native=native or bridge.execute
- def call(self,role,slot,round,packet):return self.client.call(role,slot,round,packet)
+ def call(self,role,slot,round,packet):
+  if role in VERIFIERS:
+   tests=verifier_checks.run(role,packet)
+   decision=self.client.call(role,slot,round,{**packet,'role_tests':tests})
+   return {**decision,'tests_passed':tests['passed'],'executed_tests':tests}
+  return self.client.call(role,slot,round,packet)
  def wave(self,roles,prefix,round,packet):
   # Submit the whole wave before observing it. Canonical GPU admission decides
   # execution concurrency; no role claims it has a separate physical GPU.
@@ -85,12 +91,12 @@ class Orchestrator:
   lab.decide(self.row,decision,reason,evidence=call['evidence'],round=round)
  def run(self):
   row=self.row;self.guard();preflight=checks(row['config'])
-  packet={'config':row['config'],'config_sha256':row['config_sha256'],'preflight':preflight,
+  packet={'experiment_id':row['id'],'config':row['config'],'config_sha256':row['config_sha256'],'preflight':preflight,
    'goal':'Complete a bounded noncommercial engineering pilot. Perceptual identity, human quality and commercial rights are explicitly unqualified; these limitations alone do not block this private engineering test.'}
   master=self.call('master','master-plan',0,packet)
   if master['verdict']=='block'or master['next_task']=='block':self.decision('block',master['summary'],master);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   developers=self.wave(DEVELOPERS,'develop',0,{**packet,'master':master})
-  ready=self.call('master','master-execute',0,{**packet,'developers':developers,'operation':'Approve exactly the fixed train_evaluate operation or block it. The frozen configuration cannot change.'})
+  ready=self.call('master','master-execute',0,{**packet,'developers':developers,'operation':'Approve exactly the fixed train_evaluate operation or block it. The frozen configuration cannot change. Verifier roles have NOT run yet; do not claim verifier approval. Their independent tests run after native receipts exist.'})
   if ready['verdict']=='block'or ready['next_task']=='block':self.decision('block',ready['summary'],ready);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   if ready['verdict']=='revise'or ready['next_task']=='revise':
    self.decision('revise',ready['summary'],ready)
@@ -139,10 +145,11 @@ class Orchestrator:
   native_evidence.update(artifact_receipt)
   lab.register_candidate(row,{'adapter_sha256':measured['adapter_sha256'],'runtime_image_digest':row['config']['runtime']['runtime_image_digest'],'executor_digest':row['config']['runtime']['executor_digest'],'native_action_id':action_id})
   lab.record_measurements(row,result['canonical_measurements'])
-  evidence={**packet,'developers':developers,'native':{key:measured[key]for key in ('training','timing','quality_qualified','full_state_resume_supported')},'native_receipt':native_evidence,'measurements':result['canonical_measurements'],'operation':'Review actual receipts and measurements. Distinguish engineering success from unqualified perceptual quality. Return actionable feedback for the matching developer.'}
+  native_fields=('training','timing','quality_qualified','full_state_resume_supported','adapter_sha256','base_checkpoint_digest','dataset_digest','settings_digest','runtime_image_digest','executor_digest')
+  evidence={**packet,'developers':developers,'native':{key:measured[key]for key in native_fields if key in measured},'native_receipt':native_evidence,'measurements':result['canonical_measurements'],'operation':'Review actual receipts and measurements. Distinguish engineering success from unqualified perceptual quality. Return actionable feedback for the matching developer.'}
   verifiers=self.wave(VERIFIERS,'verify',1,evidence)
   final=self.call('master','master-final',1,{**evidence,'verifiers':verifiers,'operation':'Decide complete if the engineering operation and evidence passed. Record proposed future experiments in feedback. Block any actual integrity/custody/training failure. Never qualify perceptual quality or release rights.'})
-  if any(x['verdict']=='block'for x in verifiers.values())or final['verdict']=='block':self.decision('block',final['summary'],final,1);return lab.finish(row,'blocked','MODEL_LAB_VERIFICATION_BLOCKED')
+  if any(x['verdict']=='block'or x.get('tests_passed')is False for x in verifiers.values())or final['verdict']=='block':self.decision('block',final['summary'],final,1);return lab.finish(row,'blocked','MODEL_LAB_VERIFICATION_BLOCKED')
   if (any(x['verdict']=='revise'for x in verifiers.values())or final['verdict']=='revise')and len(developers)==3:
    # Route feedback to all developers without silently modifying this version.
    # Three developers + three verifiers + final master fit the 16-call ceiling
@@ -152,7 +159,7 @@ class Orchestrator:
     revisions=self.wave(DEVELOPERS,'feedback',2,{**evidence,'verifier_feedback':verifiers,'operation':'Respond to verifier feedback with a bounded next-version plan. Current adapter/configuration stay immutable; do not claim a new training execution.'})
     reviewed=self.wave(VERIFIERS,'feedback-check',2,{**evidence,'developer_updates':revisions,'operation':'Check the proposed follow-up against the original receipts. No new generation was executed.'})
     final=self.call('master','master-feedback-final',2,{**packet,'developer_updates':revisions,'verifiers':reviewed,'native_receipt':native_evidence,'operation':'Record engineering completion and select the next bounded experiment, or block on an actual integrity failure.'})
-    if final['verdict']=='block'or any(x['verdict']=='block'for x in reviewed.values()):self.decision('block',final['summary'],final,2);return lab.finish(row,'blocked','MODEL_LAB_VERIFICATION_BLOCKED')
+    if final['verdict']=='block'or any(x['verdict']=='block'or x.get('tests_passed')is False for x in reviewed.values()):self.decision('block',final['summary'],final,2);return lab.finish(row,'blocked','MODEL_LAB_VERIFICATION_BLOCKED')
   if final['verdict']!='accept'or final['next_task']!='complete':
    self.decision('revise',final['summary'],final,2)
    return lab.finish(row,'blocked','MODEL_LAB_NEXT_VERSION_REQUIRED')

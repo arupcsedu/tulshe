@@ -38,6 +38,13 @@ a new immutable experiment/version. Agent jobs use the ordinary safety, rights,
 quote, admission, cancellation and credit-settlement pipeline. Summaries and
 evidence are visible; private reasoning is not requested or exposed.
 
+Each verifier also runs a different fixed test suite in the application: data
+provenance/splits and deterministic rendering; actual optimizer gradients,
+updates, adapter identity and drain evidence; or strict paired measurements,
+timing/memory coverage and quality limits. These executed receipts are stored
+beside the corresponding model-job receipt. A model's accepting opinion cannot
+override a failed executed check.
+
 ## Pilot bounds and evidence
 
 The native executor uses physical **A100 4** and the text agents use **A100 0**.
@@ -115,12 +122,27 @@ API processes, then start the opt-in coordinator:
 .venv/bin/python tools/dev-services.py start model-lab
 ```
 
+The fixed native runtime needs an executable private `/jit` tmpfs for trusted
+Triton/compiler modules. Tensor scratch remains on a separate non-executable
+`/scratch` tmpfs. The image build tests compilation and loading of a small shared
+library in this exact mount scope without GPU access. To update an already
+installed lab runtime, build the reviewed new image and use
+`infra.gpu.ltx_lab upgrade --expected-current-image sha256:OLD_IMAGE_ID` with the
+same weights and physical-GPU4 UUID arguments. Upgrade requires the old lab cell
+stopped and all native custody resolved. It preserves the old stopped revision,
+credentials, original model containers and an explicit rollback journal; it
+never starts a model. Create a new operator configuration directory for the new
+runtime rather than modifying an admitted experiment.
+
 The coordinator is excluded from ordinary default startup and from `all` unless
 the explicit runtime flag is enabled. Each run freezes the six runtime/data/rights
 digests, base components, seven skill hashes, configuration and admitted
 authorization deadline. Session revocation, role changes and explicit step-up
 record changes still stop new work. Natural expiry of the five-minute admission
 step-up does not interrupt an already admitted bounded experiment.
+The evaluation digest also binds the reviewed application orchestration and
+control source, so changing that code invalidates admission readiness until the
+operator configuration is reviewed and reissued.
 
 After a restart the same request, canonical agent jobs, native action and adapter
 identity are recovered. Verified terminal packets are encrypted and saved before

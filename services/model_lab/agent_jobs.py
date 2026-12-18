@@ -15,6 +15,7 @@ def prompt(role,packet):
   'Never claim to have executed a test absent a receipt. Return ONLY one JSON object with exactly '
   'these keys: role (your role ID), summary (brief public decision), verdict (accept, revise or block), '
   'feedback (array of at most four concise actionable strings), next_task (execute, revise, complete or block). '
+  'Use accept with execute or complete, revise with revise, and block with block. '
   'Do not provide private reasoning. Never request arbitrary code execution. Role ID: '+role+
   '\nImmutable experiment and evidence packet:\n'+json.dumps(packet,sort_keys=True,separators=(',',':')))
 
@@ -87,5 +88,6 @@ class Client:
    lab.record_task(self.row,role,'failed','The model completed, but its structured decision was invalid. The original job is retained.',evidence={'canonical_job_id':job_id},round=round)
    raise
   receipt={'canonical_job_id':job_id,'decision_sha256':digest(decision)}
+  if packet.get('role_tests')is not None:receipt['executed_tests']=packet['role_tests']
   lab.record_task(self.row,role,'completed',decision['summary'],feedback={'verdict':decision['verdict'],'items':decision['feedback']},evidence=receipt,round=round,artifact={'next_task':decision['next_task']})
   return {**decision,'evidence':receipt}
