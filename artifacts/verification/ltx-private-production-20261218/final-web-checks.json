@@ -1,0 +1,62 @@
+{
+  "browser_after_training_package_refresh": {
+    "all_seven_role_cards_completed": true,
+    "api_responses_intercepted": false,
+    "both_authenticated_mp4_hashes_verified": true,
+    "both_canonical_video_jobs_completed": true,
+    "production_posts": 0,
+    "real_application": true,
+    "recorded_video_measurements": [
+      {
+        "codec": "h264+aac",
+        "duration_ms": 5000,
+        "frame_count": 120,
+        "height": 480,
+        "physical_gpu_time_measured": false,
+        "pipeline_wall_seconds": 447.26799470186234,
+        "variant": "baseline",
+        "width": 854
+      },
+      {
+        "codec": "h264+aac",
+        "duration_ms": 5000,
+        "frame_count": 120,
+        "height": 480,
+        "physical_gpu_time_measured": false,
+        "pipeline_wall_seconds": 435.17653272952884,
+        "variant": "candidate",
+        "width": 854
+      }
+    ],
+    "source_report_sha256": "9a082feebbb641bcca1263d616c113eb5ec55457b185df154af2c8ee3aa0849f",
+    "source_reviews_submitted": 0,
+    "training_submissions": 0,
+    "video_playback_metadata": [
+      {
+        "duration_seconds": 5,
+        "error": null,
+        "height": 480,
+        "playback_metadata_verified": true,
+        "ready_state": 4,
+        "variant": "baseline",
+        "width": 854
+      },
+      {
+        "duration_seconds": 5,
+        "error": null,
+        "height": 480,
+        "playback_metadata_verified": true,
+        "ready_state": 4,
+        "variant": "candidate",
+        "width": 854
+      }
+    ]
+  },
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "tulshe-private-ltx-final-web-checks-v1",
+  "status": "passed",
+  "web_unit_files_passed": 53,
+  "web_unit_log_sha256": "7ca5ea68905e02bb6f0538b353bb341619963694e21ddc1c80e38ecb66dc5a88",
+  "web_unit_tests_passed": 1258
+}

@@ -1,0 +1,54 @@
+{
+  "actual_upstream_fuser_cpu": {
+    "cuda_uninitialized": true,
+    "gpu_calls": 0,
+    "model_starts": 0,
+    "note": "The two host-Torch skips were executed inside the exact native image; CPU tests do not establish GPU serving.",
+    "operator_proof_sha256": "ed7b2ba8649053da9c4b425db4a002e699cb3639a2d4b8f7def063bac4ebe029",
+    "passed": 9,
+    "zero_nvidia_device_requests": true
+  },
+  "baseline_reproduction": {
+    "proof_sha256": "774503663525e86abf13236129fed99bf78282ab1e41e2e8d2c24ad5c233d2d3",
+    "same_three_retention_failures": true,
+    "source_commit": "ab60ad7f49d426d873f44f960e93db1114fd2ccb"
+  },
+  "corrected_verification": {
+    "actual_cpu_mp4_decode_cases_passed": 1,
+    "decoder_profile_explicit_and_pinned": true,
+    "only_authorized_fixture_changed": true,
+    "owned_resources_removed": true,
+    "production_sources_unchanged": true,
+    "proof_sha256": "6feb3554f653452516f15450566d51af36d9cf8c57f6f2b645d4a9b6c468893c",
+    "retention_cases_passed": 3
+  },
+  "cpu_tests_establish_native_serving": false,
+  "executor_digest": "d9179ae3f19e120ee1612479020134fd1532a93ba1998764fdeb7a11247231bb",
+  "image_record_sha256": "20485569844366a6557d1cabe42a092207f521cf45fc8b26528ceaeedbb3d406",
+  "implementation_commit": "3ba5e65d7c2aa4fb110f3e4fe5889547b1b9d084",
+  "native_source_file_count": 82,
+  "operator_approval_cli_cpu_tests_passed": 17,
+  "original_combined_run": {
+    "failed": 3,
+    "gpu_exposed": false,
+    "main_database_touched": false,
+    "owned_resources_removed": true,
+    "passed": 659,
+    "production_sources_unchanged": true,
+    "proof_sha256": "1f7324966915466727f37ea58baee2f10868a08f761ccfa6134cd6154109d213",
+    "skipped": 3
+  },
+  "quality_qualified": false,
+  "release_qualified": false,
+  "runtime_image_digest": "sha256:18c0fbb7f9b1d374a22acd82177725ae139553551d0275a1eb54ff0bf82aee80",
+  "schema_version": "tulshe-private-production-cpu-controls-v1",
+  "web": {
+    "browser_tests_establish_native_execution": false,
+    "build_log_sha256": "93d798c57d241f382b5fc857e3cb09ad6ea512828fd6e5d3d47490a4f3eac16e",
+    "mock_http_browser_tests_passed": 40,
+    "production_build_passed": true,
+    "unit_log_sha256": "0666f38ba2384db07345116405f57c173b0789a5678aeaa8ad37a77825e312c2",
+    "unit_test_files": 52,
+    "unit_tests_passed": 1237
+  }
+}

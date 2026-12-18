@@ -1,0 +1,46 @@
+{
+  "adapter_profile": {
+    "factor_tensors": 32,
+    "module_policy": "outer_qv",
+    "rank": 4,
+    "targets": 16,
+    "training_updates": 2
+  },
+  "adapter_sha256": "8f98fc8cbb8f2a72953e12c2e9785878c482d71f9a6fa2e7a46590bc80eb5057",
+  "agent_calls": 9,
+  "agent_roles": 7,
+  "approved_pair_id": "kubric-s00-serving-20261218-v1",
+  "base_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+  "budgets": {
+    "max_credits": 630,
+    "max_execution_seconds": 7200,
+    "max_storage_bytes": 268435456
+  },
+  "devices": [
+    0,
+    4
+  ],
+  "executor_digest": "d9179ae3f19e120ee1612479020134fd1532a93ba1998764fdeb7a11247231bb",
+  "later_datasets_locked": true,
+  "native_source_revision": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+  "native_video_request_ceiling": 2,
+  "pair_digest": "01d974e1034e2e6210b878bd4efebcb9c55b13e78351f459837fe5656ce121ea",
+  "parameters": {
+    "aspect_ratio": "16:9",
+    "duration_seconds": 5,
+    "num_inference_steps": 30,
+    "resolution": "480p",
+    "seed": 42
+  },
+  "parent_request_ceiling": 1,
+  "private_plan_sha256": "4a6d50aa2dfc926ce59928492788dcb9ebea50290d259428cc543b1875be5a55",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "runtime_image_digest": "sha256:18c0fbb7f9b1d374a22acd82177725ae139553551d0275a1eb54ff0bf82aee80",
+  "schema_version": "tulshe-private-production-serving-protocol-v1",
+  "scope": "Historical v1 preregistration; failed before media admission. The separately preregistered v2 retains the same media controls and is the completed pair.",
+  "sealed_test_media_access_permitted": false,
+  "source_reviews": 0,
+  "superseding_completed_pair_id": "kubric-s00-serving-20261218-v2",
+  "superseding_v2_plan_sha256": "1e33638c1895346f8b58b863474a31c9345c37f500b69623539297d22f9b91a5"
+}

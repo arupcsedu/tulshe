@@ -1,5 +1,10 @@
 # Kubric curriculum implementation and qualification
 
+This is the historical first-batch report. Subsequent private production serving
+and validation-input isolation passed in the
+[second execution report](ltx-private-production-20261218.md). Historical failed
+checks below remain part of the record.
+
 This records the first execution batch of the
 [sequential dataset plan](../dev/ltx25-dataset-curriculum-plan.md). Kubric remains
 the current dataset. No technique matrix, quality improvement or model release

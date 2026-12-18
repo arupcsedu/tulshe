@@ -1,0 +1,151 @@
+{
+  "actual_browser_capture_sha256": "52308e3df2e8eb76967b665ccbd28a381e53b7e0b5a13bf60b688d85a2d3cc99",
+  "actual_browser_report_sha256": "e38fd590969b3a766e4212d998cf49a96530e26b3660cd007215343e0571c688",
+  "agent_execution": {
+    "all_usage_authoritative": true,
+    "authoritative_input_tokens": 69111,
+    "authoritative_output_tokens": 2000,
+    "canonical_jobs": [
+      "job_8163c534c791441d83106f4651a3d641",
+      "job_7896779cbf11432497517e6f2d276e6a",
+      "job_1b45d04554d54bfd8d8d390404b87ece",
+      "job_6e5e7e3075554601858f771da6d304d4",
+      "job_ab0bc1fb41984467a6be31f27912e413",
+      "job_52a15f6fe414444b86c6c382adaee1d9",
+      "job_c6cd2cb9706344bb89bf2e8296edc0de",
+      "job_e93920b7a9fd4993adeaaae16b7a1622",
+      "job_53f452b4189f4149a9276fce66a31b5a"
+    ],
+    "completed_calls": 9,
+    "physical_device": 0,
+    "roles": [
+      "data_developer",
+      "data_verifier",
+      "evaluation_developer",
+      "evaluation_verifier",
+      "master",
+      "training_developer",
+      "training_verifier"
+    ]
+  },
+  "api_responses_intercepted": false,
+  "approved_pair_id": "kubric-s00-serving-20261218-v2",
+  "attempt_accounting": {
+    "actual_credits_total": 730,
+    "completed_native_videos": 2,
+    "first_attempt_failed_before_media_admission": true,
+    "first_attempt_model_calls": 5,
+    "native_video_attempts": 2,
+    "prior_failed_attempt_credits": 100,
+    "successful_run_credits": 630,
+    "workflow_attempts": 2,
+    "workflow_completions": 1
+  },
+  "base_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+  "candidate_adapter_application": {
+    "actual_fuser_observed": true,
+    "actual_loaded_factor_bytes_match": true,
+    "adapter_sha256": "8f98fc8cbb8f2a72953e12c2e9785878c482d71f9a6fa2e7a46590bc80eb5057",
+    "additional_lora_count": 1,
+    "both_stages": {
+      "stage_1": {
+        "factor_tensor_count": 32,
+        "patch_calls": 4,
+        "target_count": 16
+      },
+      "stage_2": {
+        "factor_tensor_count": 32,
+        "patch_calls": 4,
+        "target_count": 16
+      }
+    },
+    "rank": 4
+  },
+  "canonical_experiment_id": "lab_92825ccedf774fb99d8ed51d92531b69",
+  "completed_pair_proof_sha256": "e421957507bb200a60eac07d01ae0d9e3d9c4fee1039615eec6c371da7a8df69",
+  "completion": {
+    "actual_operating_cost_usd": null,
+    "created_at": "2026-12-18T07:56:12.091740+00:00",
+    "finished_at": "2026-12-18T08:15:52.236877+00:00",
+    "native_actions_done": 2,
+    "new_training_updates": 0,
+    "pipeline_wall_is_physical_gpu_time": false,
+    "prior_profiles_restored": true,
+    "unresolved_native_actions": 0,
+    "whole_experiment_wall_seconds": 1180.145137
+  },
+  "curriculum_techniques_completed": 0,
+  "datasets_completed": 0,
+  "executor_digest": "d9179ae3f19e120ee1612479020134fd1532a93ba1998764fdeb7a11247231bb",
+  "later_datasets_locked": true,
+  "limitations": [
+    "One original synthetic serving prompt and a two-update S00 adapter do not establish better camera motion, identity or perceptual quality.",
+    "The camera estimator remains unqualified, source/timing review and powered cohorts are not complete.",
+    "Wall measurements include component verification, model loading, rendering and encoding; they are not physical GPU time or operating costs.",
+    "Local fixture identity and the configured development environment do not qualify external production integrations.",
+    "Raw videos, adapters, private credentials and full private receipts remain outside public Git."
+  ],
+  "native_execution_verified": true,
+  "pair_digest": "0d5e4c334857e53d87cf31d3717769da553c91d2fab38adab898c29636e862c9",
+  "protocol": {
+    "additional_adapter_strength": 1.0,
+    "devices": [
+      0,
+      4
+    ],
+    "first_stage_steps": 30,
+    "parameters": {
+      "aspect_ratio": "16:9",
+      "duration_seconds": 5,
+      "num_inference_steps": 30,
+      "resolution": "480p",
+      "seed": 42
+    },
+    "prompt": "A continuous five-second shot of an original teal geometric robot standing still on a matte white circular platform in a simple studio. The robot has a rounded rectangular body and two short cylindrical arms. The camera makes a slow, smooth clockwise orbit at constant distance and height. Soft even lighting, stable composition and background, no cuts, no text, no logos.",
+    "second_stage_policy": "Pinned distilled video refinement with stage-one audio preserved"
+  },
+  "qualification_scope": "One private S00 serving engineering pair through the canonical web app; no training or model-quality qualification.",
+  "quality_qualified": false,
+  "real_browser_verified": true,
+  "receipt_public_key_sha256": "82d78a17655a704b00ae52dd40598c5e84a6a0f0665a81cfd1850091ce194a2b",
+  "release_qualified": false,
+  "runtime_image_digest": "sha256:18c0fbb7f9b1d374a22acd82177725ae139553551d0275a1eb54ff0bf82aee80",
+  "schema_version": "tulshe-ltx-private-native-serving-verification-v1",
+  "source_api_commit": "58decb1db4da3ab5f41cc415870ebd22ce19d1a3",
+  "status": "passed",
+  "ui_commit": "9e85309",
+  "videos": [
+    {
+      "browser_playback_metadata_verified": true,
+      "codec": "h264+aac",
+      "dashboard_measurements_verified": true,
+      "duration_ms": 5000,
+      "frame_count": 120,
+      "full_sandbox_decode_verified": true,
+      "height": 480,
+      "native_signature_and_custody_verified": true,
+      "physical_device": 4,
+      "pipeline_wall_seconds": 447.26799470186234,
+      "sha256": "c93d8542bdc5d9f3c1c386b071972717b7083058d10e2b39240944fd6320f826",
+      "size_bytes": 210208,
+      "variant": "baseline",
+      "width": 854
+    },
+    {
+      "browser_playback_metadata_verified": true,
+      "codec": "h264+aac",
+      "dashboard_measurements_verified": true,
+      "duration_ms": 5000,
+      "frame_count": 120,
+      "full_sandbox_decode_verified": true,
+      "height": 480,
+      "native_signature_and_custody_verified": true,
+      "physical_device": 4,
+      "pipeline_wall_seconds": 435.17653272952884,
+      "sha256": "d65c4ddc03379b35bf74a50353c3a0ac237d808ff6e639efef89cce090d1c7a9",
+      "size_bytes": 207132,
+      "variant": "candidate",
+      "width": 854
+    }
+  ]
+}

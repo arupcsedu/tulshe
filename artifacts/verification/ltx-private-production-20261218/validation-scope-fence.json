@@ -1,0 +1,78 @@
+{
+  "actual_validation_input_check": {
+    "archive_opened": false,
+    "camera_estimation_executed": false,
+    "dataset_files_opened": 7,
+    "gpu_calls": 0,
+    "passed": true,
+    "reference_images_opened": 0,
+    "sealed_test_media_accessed": false,
+    "selected_validation_records": 1,
+    "snapshot_bytes": 932925,
+    "snapshot_cleanup_completed": true,
+    "source_report_sha256": "b9b14156ea5081090f3ed58b93adf8af1a88d04c00f52985cc648868d338d54c",
+    "test_records_opened": false,
+    "train_media_opened": false,
+    "train_records_opened": false,
+    "trusted_manifest_from_registered_import": true
+  },
+  "camera_estimator_qualified": false,
+  "compatibility": {
+    "camera_method": "kubric-orb-essential-camera-diagnostic-v1",
+    "camera_policy_and_scoring_modified": false,
+    "camera_policy_digest": "cab29b8c7e18c8fbb4691b87b13e739199ed6b10060b3f3ed19005f612764e70",
+    "import_id": "70f3dacfcc887d292803dd4ebd7d50beb11131055ed2165df4456e7b9c2d30e3",
+    "importer_files_modified": false,
+    "locked_failed_report_preserved": true,
+    "locked_failed_report_sha256": "614bd38508c23d4b070770585199144456408cae7c178d026ce8cc41dd39bd44",
+    "new_required_calibrate_keyword": "expected_manifest_digest",
+    "new_required_cli_flag": "--expected-manifest-digest",
+    "private_native_executor_digest": "d9179ae3f19e120ee1612479020134fd1532a93ba1998764fdeb7a11247231bb"
+  },
+  "controls": {
+    "cleanup_precedes_report_publication": true,
+    "cleanup_success_failure_and_bytecap_verified": true,
+    "copy_budget_bytes": 4294967296,
+    "external_trusted_manifest_pin_required": true,
+    "hash_fstat_direntry_seal_before_scoring": true,
+    "independent_production_decoder_and_pose_load_symlink_probe_closed": true,
+    "original_rename_symlink_byteswap_cannot_redirect_scoring": true,
+    "resigned_train_test_group_relabelling_rejected_before_records": true,
+    "root_anchored_component_nofollow": true,
+    "selected_video_pose_private_snapshots_only": true
+  },
+  "cpu_checks_source_sha256": "fee0865bf2db3aefbf68bb3c6383a1673a871a30963df137d13af506c70216df",
+  "implementation_commit": "8d446a0",
+  "matrix_activation_allowed": false,
+  "release_qualified": false,
+  "schema_version": "tulshe-kubric-validation-scope-fence-v1",
+  "status": "passed",
+  "tests": {
+    "failed": 0,
+    "independently_repeated": true,
+    "inputs": "synthetic fixtures and arrays only",
+    "passed": 44,
+    "skipped": 0
+  },
+  "training_package_refresh": {
+    "attestations_copied_byte_equivalent": true,
+    "engine_source_sha256": "64ea7cd2037494b3e2add4d147da80dc7f5a981ef24840b342c799b059e91b92",
+    "environment_keys_changed": [
+      "TULSHE_MODEL_LAB_CONFIG"
+    ],
+    "executor_digest": "686cfba9de55f03d8f63c7513b0785f81640ffdad8f6f15a7861421435c7e7de",
+    "gpu_model_starts": 0,
+    "new_camera_qualification": false,
+    "new_training_cell_stopped": true,
+    "new_training_executed": false,
+    "old_image_preserved_stopped": true,
+    "original_pilot_readiness": true,
+    "preparation_inventory_unchanged_and_valid": true,
+    "private_serving_readiness": true,
+    "private_serving_source_unchanged": true,
+    "runtime_image_digest": "sha256:0aab4687be553693ff09f7f3fb87f9a2f722d96470f4cf26456703d66c2b5ef1",
+    "schema_version": "kubric-validation-scope-runtime-refresh-v1",
+    "services_running": 19
+  },
+  "training_package_refresh_source_sha256": "1c5a4ce5f233d4ddc2ee033da5f69c1a704b2effeb96b5c3481bed3f03e3a1bc"
+}

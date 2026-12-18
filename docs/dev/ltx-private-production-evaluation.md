@@ -6,6 +6,15 @@ serving prerequisite for the [dataset curriculum](ltx25-dataset-curriculum-plan.
 It runs no optimizer, registers no trained version, and completes no technique
 or quality/release gate. A completed pair does not demonstrate an improvement.
 
+The first real web pair passed on 2026-12-18. Both native five-second MP4s were
+retained, decoded, downloaded through authenticated application routes and
+opened in browser players. See the [verification report](../verification/ltx-private-production-20261218.md)
+for measured timings, the preserved first failed attempt and qualification limits.
+
+The current private profile supports the S00 rank-4 `outer_qv` adapter: 32
+factors across 16 targets. Other ranks and target sets need separate serving
+qualification before they can use this path.
+
 The fixed profile is two 5-second 480p, 16:9, seed-42 MP4s with identical prompt,
 reference, component pins and sampler settings. The private adapter has strength
 1.0 in both production stages. The runtime verifies every selected factor's
@@ -86,11 +95,23 @@ paths, commands or runtime credentials. A lost acknowledgement leaves a
 status-only request that survives reload. Ordinary production identity and
 moderation qualification remain separate deployment requirements.
 
+Admission checks the complete frozen ceiling against eligible available
+credits and remaining workspace/member spending limits before any agent work.
+The largest individual media job must fit the per-job limit. This creates no
+parent credit hold; each canonical child rechecks its own current controls.
+Unrelated spending or changed authorization can therefore still stop later work.
+
 The existing experiment view shows all seven roles and canonical job status.
 Baseline/candidate previews are real retained MP4 assets, served through normal
 workspace authorization, encryption, moderation, expiry and source withdrawal.
 The browser verifies each download's checksum before displaying a video player.
 Historical artifact reads do not grant fresh generation authority.
+
+The experiment also shows each canonical video job's actual status and a
+circular activity indicator while work is in progress. Completed video
+measurements come from authorized job records: pipeline wall time, duration,
+frame count, dimensions and codec. Pipeline wall time includes verification,
+loading and encoding; it does not measure physical GPU occupancy or USD cost.
 
 For operator verification, `services.model_lab.production.validate_completed_pair_v2`
 binds the one actual browser POST to trusted canonical parent/child receipts,

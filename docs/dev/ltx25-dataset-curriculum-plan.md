@@ -5,6 +5,19 @@ campaign registry and external-data training building blocks are implemented;
 native prerequisite qualification is in progress. No dataset's full technique
 matrix or new model release is complete. Later datasets remain locked.
 
+Execution checkpoint, 2026-12-18: the original S00 adapter and matched base have
+now completed real production MP4 generation through the web dashboard, using
+nine model calls across seven roles on GPU 0 and two sequential videos on GPU 4.
+Actual adapter application in both LTX stages, retained video playback and
+recorded pipeline measurements passed verification. The training package also
+includes a trusted-manifest, validation-only input guard. These finish serving
+and data-isolation prerequisites, not camera-quality qualification or T0–T9.
+See the [execution report](../verification/ltx-private-production-20261218.md).
+
+The immediate blockers are independent source/caption/timing review, a qualified
+camera evaluator and a powered frozen evaluation design. Kubric remains open;
+Multiface, DL3DV and FineVideo have not been started.
+
 ## Operating rules
 
 1. Work on **one dataset at a time**: Kubric-5D Tiny, Multiface, selected DL3DV
@@ -37,9 +50,10 @@ after results are known.
 
 ## Prerequisites
 
-The [existing model lab](ltx-model-lab.md) has seven application agents, immutable
-experiments, native training and authenticated artifacts. It currently accepts
-only the six-scene original synthetic dataset, rank 2/4, one to four updates,
+At planning time, the [existing model lab](ltx-model-lab.md) had seven application
+agents, immutable experiments, native training and authenticated artifacts. Its
+original pilot accepts only the six-scene original synthetic dataset,
+rank 2/4, one to four updates,
 320x320 and 17 frames. Its engineering GIF previews and two-scene measurements
 do not qualify a release; previous pilots did not establish a conclusive gain.
 

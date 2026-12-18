@@ -1,0 +1,49 @@
+{
+  "agent_calls_completed": 5,
+  "all_holds_released": true,
+  "browser_parent_posts": 1,
+  "error_code": "member_spend_ceiling",
+  "native_gpu4_started": false,
+  "native_media_jobs": 0,
+  "native_video_requests": 0,
+  "next_action": "Precheck full-run affordability before immutable admission; configure the authorized test-member cap; create a distinct preregistered second pair. Never resubmit the first request.",
+  "original_admission_preserved": true,
+  "private_browser_capture_sha256": "39bf2d8524a92d33f0cc10355fedfb41b855df5fcf06b95a13008004178b75ae",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "roles": [
+    {
+      "role": "master",
+      "route": "native-sglang-text-64k-bf16",
+      "slot": "master-plan",
+      "state": "completed"
+    },
+    {
+      "role": "training_developer",
+      "route": "native-sglang-text-64k-bf16",
+      "slot": "develop-training_developer",
+      "state": "completed"
+    },
+    {
+      "role": "data_developer",
+      "route": "native-sglang-text-64k-bf16",
+      "slot": "develop-data_developer",
+      "state": "completed"
+    },
+    {
+      "role": "evaluation_developer",
+      "route": "native-sglang-text-64k-bf16",
+      "slot": "develop-evaluation_developer",
+      "state": "completed"
+    },
+    {
+      "role": "master",
+      "route": "native-sglang-text-64k-bf16",
+      "slot": "master-execute",
+      "state": "completed"
+    }
+  ],
+  "schema_version": "private-production-first-browser-attempt-v1",
+  "status": "failed",
+  "text_credit_charged": 100
+}

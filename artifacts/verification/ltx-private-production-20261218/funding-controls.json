@@ -1,0 +1,33 @@
+{
+  "checks": [
+    "Complete frozen ceiling fits eligible available credits",
+    "Remaining workspace day and month ceilings",
+    "Remaining member daily ceiling including charged and reserved jobs",
+    "Largest fixed child fits per-job limit",
+    "Denied creation leaves no experiment, jobs, quotes, journals or held credits",
+    "Idempotent historical lookup precedes fresh affordability check"
+  ],
+  "first_attempt_gpu4_requests": 0,
+  "first_failed_attempt_preserved": true,
+  "fix_commit": "58decb1db4da3ab5f41cc415870ebd22ce19d1a3",
+  "native_serving_qualified_by_these_tests": false,
+  "new_funding_cases": 14,
+  "new_pair_digest": "0d5e4c334857e53d87cf31d3717769da553c91d2fab38adab898c29636e862c9",
+  "new_pair_id": "kubric-s00-serving-20261218-v2",
+  "normal_child_admission_guards_preserved": true,
+  "owned_backend_tests_passed": 78,
+  "parent_credit_escrow_added": false,
+  "preregistered_plan_sha256": "1e33638c1895346f8b58b863474a31c9345c37f500b69623539297d22f9b91a5",
+  "proof_sha256": "3e94937552574fa52c28a65aacdf55e2a8ee7a505552b2a6322bf72a7db364c7",
+  "same_native_image_and_adapter": true,
+  "schema_version": "tulshe-private-serving-funding-controls-v1",
+  "test_member_daily_ceiling": 50000,
+  "web": {
+    "build_log_sha256": "eb6de3eed01664e7d40d4abdd5abbd53a666f8a8dcf438460bb3ae9c58ea5436",
+    "build_passed": true,
+    "full_web_unit_tests_passed": 1237,
+    "production_browser_cases_passed": 9,
+    "protocol_unit_cases_passed": 17,
+    "unit_log_sha256": "c54a6a1efaf3a310470f23d71cbd39701dbadbf5611f0de898be357071be8fb2"
+  }
+}
