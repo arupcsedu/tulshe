@@ -216,6 +216,36 @@ def authority_readonly(conn,row):
  except(HTTPException,OSError,ValueError,KeyError,TypeError,ImportError):return False
 
 
+def _check_affordability(conn,workspace,user,pair):
+ """Fail before agent work using the ordinary credit admission semantics.
+
+ The caller already owns the workspace mutation lock through lab.scope. This
+ creates no escrow or hold: each later canonical child still rechecks its own
+ price, balances and current controls at ordinary admission.
+ """
+ from . import billing,model_lab_production_jobs
+ required=pair['budgets']['max_credits']
+ member=conn.execute('SELECT role,daily_spend_ceiling FROM memberships WHERE workspace_id=%s AND user_id=%s',
+  (workspace['id'],user['user_id'])).fetchone()
+ if not member or member['role']not in {'owner','admin','editor'}:
+  fail(403,'permission_denied','Workspace access changed before the private evaluation could be admitted.')
+ daily=conn.execute("SELECT coalesce(sum(max_credits-released_credits),0)n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('day',now())",(workspace['id'],)).fetchone()['n']
+ if daily+required>workspace['spend_ceiling']:
+  fail(429,'spend_ceiling','The complete private evaluation exceeds the remaining workspace daily spending limit.')
+ child_maximum=max(20,model_lab_production_jobs.estimated_pair_credits(pair)//2)
+ if child_maximum>workspace['per_job_spend_ceiling']:
+  fail(429,'spend_ceiling','A fixed media child exceeds the workspace per-job spending limit.')
+ monthly=conn.execute("SELECT coalesce(sum(max_credits-released_credits),0)n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('month',now())",(workspace['id'],)).fetchone()['n']
+ if monthly+required>workspace['monthly_spend_ceiling']:
+  fail(429,'spend_ceiling','The complete private evaluation exceeds the remaining workspace monthly spending limit.')
+ if member['daily_spend_ceiling']is not None:
+  spent=conn.execute("SELECT coalesce(sum(max_credits-released_credits),0)n FROM jobs WHERE workspace_id=%s AND user_id=%s AND created_at>=date_trunc('day',now())",(workspace['id'],user['user_id'])).fetchone()['n']
+  if spent+required>member['daily_spend_ceiling']:
+   fail(429,'member_spend_ceiling','The complete private evaluation exceeds your remaining daily workspace spending limit.')
+ if billing.credits(conn,workspace['id'],workspace['plan'])['available_credits']<required:
+  fail(402,'insufficient_credits','Your eligible available balance cannot fund the complete private evaluation.',required_credits=required)
+
+
 def create(conn,request,body):
  user,workspace=lab.scope(conn,request,write=True)
  if(type(body)is not dict or set(body)!={'request_id','approved_pair_id','expected_head_epoch'}
@@ -242,6 +272,7 @@ def create(conn,request,body):
  from . import model_lab_production_jobs
  if pair['budgets']['max_credits']<model_lab_production_jobs.estimated_pair_credits(pair)+9*20:
   fail(402,'model_lab_production_budget','The server-approved ceiling must cover both ordinary media prices and all nine bounded agent admissions before execution.')
+ _check_affordability(conn,workspace,user,pair)
  owner=private_workspace_owner(conn,workspace['id']);roles=lab.role_manifest(required=True)
  settings=pair['settings'];sample={'id':'production-pair-seed-42','source_sample_id':'production-pair','seed':42,'prompt_digest':pair['prompt_digest']}
  budgets=deepcopy(pair['budgets']);admitted=now()

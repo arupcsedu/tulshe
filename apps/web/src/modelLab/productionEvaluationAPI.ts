@@ -7,7 +7,8 @@ export function definiteProductionRejection(error:unknown){
   ||error.status===403&&['step_up_required','operator_required','permission_denied','invalid_origin','csrf_failed'].includes(error.code)
   ||error.status===404&&error.code==='model_lab_production_pair_unavailable'
   ||error.status===409&&['campaign_head_changed','campaign_superseded'].includes(error.code)
-  ||error.status===402&&error.code==='model_lab_production_budget'
+  ||error.status===402&&['model_lab_production_budget','insufficient_credits'].includes(error.code)
+  ||error.status===429&&['spend_ceiling','member_spend_ceiling'].includes(error.code)
   ||error.status===503&&error.code==='model_lab_production_unavailable');
 }
 export const productionEvaluationAPI={

@@ -9,7 +9,7 @@ import pytest
 import psycopg
 from psycopg import sql
 from fastapi import HTTPException
-from . import db,model_lab as lab,model_lab_production as production
+from . import billing,db,model_lab as lab,model_lab_production as production
 from .test_operations import environment
 from .test_model_lab_curriculum_owned import owned,owned_boundary,create as campaign_create,imported_fixture,import_request
 from .test_model_lab_cohorts_owned import advance
@@ -20,8 +20,10 @@ def private(path,value):
 
 
 @pytest.fixture
-def approved(owned):
+def approved(owned,request):
  env=owned;imported_fixture(env);campaign=campaign_create(env).json();assert import_request(env,campaign['id']).status_code==200
+ options=getattr(request,'param',{})
+ if not isinstance(options,dict):options={}
  settings={'pipeline':'ltx_pipelines.ti2vid_two_stages','stage_1':'joint-av','stage_1_steps':30,
   'stage_2':'video-refine-preserve-stage1-audio','precision':'bfloat16','adapter_strength':1.0}
  prompt='Original geometric character walks through an empty synthetic studio with a slow camera push.'
@@ -32,7 +34,7 @@ def approved(owned):
   'prompt':prompt,'prompt_digest':hashlib.sha256(prompt.encode()).hexdigest(),'reference_asset_id':None,'reference_digest':None,
   'parameters':{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':42},'settings':settings,'settings_digest':db.digest(settings),
   'command_schema_version':2,'command_digests':{'baseline':'1'*64,'candidate':'2'*64},
-  'budgets':{'max_credits':2000,'max_execution_seconds':7200,'max_storage_bytes':128*1024**2}}
+  'budgets':{'max_credits':options.get('budget',2000),'max_execution_seconds':7200,'max_storage_bytes':128*1024**2}}
  from services.workers.media.native import story_video_spec
  pair['parameters']=story_video_spec.settings('video-ltx25',prompt,pair['parameters'])
  license=private(env['tmp']/'noncommercial.json',{'purpose':'noncommercial_research','user_attested':True,
@@ -50,7 +52,9 @@ def approved(owned):
  adapter_reads=[]
  def resolve(*args,**kwargs):adapter_reads.append((args,kwargs));return env['tmp']/'never-loaded.safetensors',deepcopy(approval)
  env['monkeypatch'].setattr(adapters,'resolve_private_adapter',resolve)
- with db.transaction()as conn:production.register_approved_pair(conn,pair['id'],workspace_id='workspaceA',operator_id='operator')
+ with db.transaction()as conn:
+  if options.get('credits',3000):billing.grant(conn,'workspaceA','allowance',options.get('credits',3000),'owned-approved-operation-funding')
+  production.register_approved_pair(conn,pair['id'],workspace_id='workspaceA',operator_id='operator')
  return {'env':env,'campaign':campaign,'pair':pair,'path':path,'document':document,'approval':approval,'adapter_reads':adapter_reads}
 
 

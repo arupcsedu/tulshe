@@ -51,11 +51,13 @@ it('rejects duplicate pair IDs and nonfinite or unbounded numeric ceilings',()=>
 
 it('distinguishes proven pre-admission refusals from uncertain acknowledgements',()=>{
  for(const [status,code]of [[403,'step_up_required'],[409,'campaign_head_changed'],[409,'campaign_superseded'],
-  [404,'model_lab_production_pair_unavailable'],[402,'model_lab_production_budget'],[503,'model_lab_production_unavailable']]as const){
+  [404,'model_lab_production_pair_unavailable'],[402,'model_lab_production_budget'],[402,'insufficient_credits'],
+  [429,'spend_ceiling'],[429,'member_spend_ceiling'],[503,'model_lab_production_unavailable']]as const){
   expect(definiteProductionRejection(new APIError(status,code,'Not admitted'))).toBe(true);
  }
  for(const error of [new Error('Lost ACK'),new APIError(500,'unknown','Unknown'),new APIError(403,'unknown','Unknown'),
-  new APIError(409,'idempotency_conflict','Unknown original identity')])expect(definiteProductionRejection(error)).toBe(false);
+  new APIError(409,'idempotency_conflict','Unknown original identity'),new APIError(429,'unknown','Unknown refusal'),
+  new APIError(429,'overloaded','An unqualified response'),new APIError(402,'unknown','Unknown funding response')])expect(definiteProductionRejection(error)).toBe(false);
 });
 
 it('sends one exact three-field admission with its durable request key and scoped CSRF headers',async()=>{
