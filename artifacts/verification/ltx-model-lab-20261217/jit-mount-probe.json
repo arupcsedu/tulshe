@@ -1,0 +1,19 @@
+[
+  {
+    "mount": "noexec",
+    "exit_code": 0,
+    "result": {
+      "gpu_used": false,
+      "compiled_library_loaded": false,
+      "error": "/probe/probe.so: failed to map segment from shared object"
+    }
+  },
+  {
+    "mount": "exec",
+    "exit_code": 0,
+    "result": {
+      "gpu_used": false,
+      "compiled_library_loaded": true
+    }
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "build_readiness": {
+    "base_image_digest": "sha256:9cd4f8e6b28cf34fcdfb86b0717ae2335ad057654483fac60d5fb6c9673be906",
+    "cpu_jit_exec_ready": true,
+    "cpu_package_ready": true,
+    "dockerfile_sha256": "94cf6c932da2a02770bfc18912b41664aa1d4a4957427c18a1fe6f909cf116e8",
+    "executor_digest": "6f12e93893b69b630503beb736ab4ef1f390412c3e95c8e88bf779d810ecff33",
+    "gpu_calls": 0,
+    "jit_env": {
+      "TMPDIR": "/jit",
+      "TORCHINDUCTOR_CACHE_DIR": "/jit/inductor",
+      "TRITON_CACHE_DIR": "/jit/triton"
+    },
+    "model_loads": 0,
+    "native_source_revision": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+    "recipe_sha256": "1e8dc24f6aff87659a28fd92122b364623e8f2826ed286b02fed308a47c368bf",
+    "runtime_image_digest": "sha256:033197872696feb33c743d506099305f6f739ee4ad26d40e9d2ad57941ef5e7a",
+    "runtime_recipe_version": "ltx-lab-runtime-v3-reference-performance",
+    "schema_version": "ltx-lab-image-readiness-v1",
+    "source_sha256": {
+      "ml/__init__.py": "39dd81d3cabab173df33341bc5974f5cf29cbafdee6c4174a9a825b8acaf18f4",
+      "ml/ltx_lab/__init__.py": "f1276f5341440eee6782b7613d2c25d33ab395ccca33d435fa9766c6fd62ff4f",
+      "ml/ltx_lab/bridge.py": "e627e4c830a22c442c9e18980d82da16a9c0fbd8c48543ff3670ef4512eb3c1c",
+      "ml/ltx_lab/cpu_probe.py": "6be0496080997d4fbb9ee8e2456a6bf7fceb87051505549f3804f5362a800f0f",
+      "ml/ltx_lab/dataset.py": "a5ed68152f86bc20c00cbc9c7965caa4fcc9364aa5373120bdb640efae5eb7a0",
+      "ml/ltx_lab/engine.py": "64ea7cd2037494b3e2add4d147da80dc7f5a981ef24840b342c799b059e91b92",
+      "ml/ltx_lab/protocol.py": "55cf2fd024fefcc84770add5fa68dae5899a2d519a626f0c59217eb81b1e1a29",
+      "ml/ltx_lab/spec.py": "1d75812eac1c47930dab6c61e88ce3f20a751574dafcfab22137d82c37f0ebf5",
+      "ml/ltx_lab/worker.py": "74fe4b73548219b199bf9f9eac24a97cbe258f6dc9f3da38482b096e54705cca",
+      "ml/native/__init__.py": "6c51b4928eb0be924f79fd78c9fdf608a95128a62a7c395e398067a0f6bc921b",
+      "ml/native/custody.py": "a7e03bfa197c83b6e9efc957f256a02e690367013d5d1929eade714a4a93ed06",
+      "ml/native/profiles.py": "a640b151d002d2836a5aea2d28bb9c7622ff29ee824d6b3d3818f49a3beb8c4e",
+      "ml/native/protocol.py": "dd326bd733ec1258fbbf9f1f9d101e8158a8ca24b0ec54406b92ce4f53c9cdcf",
+      "ml/native/worker.py": "86f5c29660e9ae0417a15291706c8376791cabdeec080bbc8ff81eef0a0f94cf",
+      "services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "services/workers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "services/workers/media/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "services/workers/media/native/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "services/workers/media/native/conditioned_ltx_profile.py": "7ccf93a560e3d59283c5e9ff663caae34bfc5714a934bb809e2e5b87588382a6"
+    }
+  },
+  "native_acceptance": "reference-lora-acceptance.json",
+  "schema_version": "ltx-model-lab-runtime-evidence-v1"
+}

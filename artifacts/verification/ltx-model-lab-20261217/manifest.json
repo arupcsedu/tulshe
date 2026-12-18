@@ -1,0 +1,84 @@
+{
+  "contains_adapter_or_base_weights": false,
+  "contains_credentials_or_private_sessions": false,
+  "files": [
+    {
+      "path": "agent-skills.json",
+      "sha256": "bde1e31a02a3d72910482ee25547b8e2f0ad1f1ee5db81c9c460ddd7db9f9eb6",
+      "size_bytes": 2409
+    },
+    {
+      "path": "attempts.json",
+      "sha256": "e3e33802b32946f20134c00652e2016e8206d4a1dcff29a415d0db8885e5a23e",
+      "size_bytes": 1065
+    },
+    {
+      "path": "base-components.json",
+      "sha256": "4a8e14ade8c6cfbcbdc0a63fd598ba5c8be302b2d3a387ad079582fddbbcbbb2",
+      "size_bytes": 1416
+    },
+    {
+      "path": "dataset-manifest.json",
+      "sha256": "6e42effdfa50c4f124da7c2ecba969aede0278295ac87d119830841efca19c88",
+      "size_bytes": 4837
+    },
+    {
+      "path": "gpu-observation-summary.json",
+      "sha256": "0e1780b85e671611a778671ca730db1e2e57966285475d73291f6c726451d2d3",
+      "size_bytes": 406
+    },
+    {
+      "path": "jit-mount-probe.json",
+      "sha256": "f8c4c39dfed36747ba2dff7b87b1bea471a70f5152800345e33f3f6008ed6a74",
+      "size_bytes": 352
+    },
+    {
+      "path": "native-runtime-v3.json",
+      "sha256": "0e897a638ad891af992bebe719de54f9528b5b45f6b26ff9587d8fe445dbc813",
+      "size_bytes": 3035
+    },
+    {
+      "path": "plain-lora-acceptance.json",
+      "sha256": "ab76cdd414f7511702f50e6e74d41ba422f6229998786fb781689ecff8191069",
+      "size_bytes": 13681
+    },
+    {
+      "path": "plain-lora-adapter-manifest.json",
+      "sha256": "47e3b703eb7130219a5eda90169b8864a587b09f16ef7afdbafac5178759f624",
+      "size_bytes": 1539
+    },
+    {
+      "path": "plain-lora-model-card.json",
+      "sha256": "92e721aaa345644f6e77f6900b10e02635f647a357383911d88b73ca3ac1a12a",
+      "size_bytes": 1823
+    },
+    {
+      "path": "real-web-artifact-checks.json",
+      "sha256": "e2f7c8e79996fda739805b3372ff8606434354247c19d760e6363eecf94bc014",
+      "size_bytes": 7251
+    },
+    {
+      "path": "reference-lora-acceptance.json",
+      "sha256": "515d7b3f3d47ea74b0da9ca75deafe675baa82b09c58f89a5b6ba8783e3310dc",
+      "size_bytes": 14551
+    },
+    {
+      "path": "reference-lora-adapter-manifest.json",
+      "sha256": "c0044ddcfdef17de62b0bf91d82937b71e3e0de798d32655af4c374014fc2493",
+      "size_bytes": 1549
+    },
+    {
+      "path": "reference-lora-model-card.json",
+      "sha256": "b92278ae899ed21d288b0847f1bc261fd1cfe2fc283f91ba9e4c8cbcbabbc8ea",
+      "size_bytes": 4011
+    },
+    {
+      "path": "test-suites.json",
+      "sha256": "711434abd048016d5d2dc8a14424a0145bfaf86d169ad428e07bf5d948523553",
+      "size_bytes": 1159
+    }
+  ],
+  "native_executor_digest": "6f12e93893b69b630503beb736ab4ef1f390412c3e95c8e88bf779d810ecff33",
+  "schema_version": "ltx-model-lab-public-evidence-manifest-v1",
+  "verified_code_commit": "0164efd85716a778da2c97afc27fb54ba049f048"
+}

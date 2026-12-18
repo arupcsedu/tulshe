@@ -1,0 +1,16 @@
+{
+  "sample_interval_seconds": 5,
+  "devices": {
+    "0": {
+      "samples": 499,
+      "max_observed_utilization_percent": 100,
+      "max_observed_memory_mib": 59870
+    },
+    "4": {
+      "samples": 499,
+      "max_observed_utilization_percent": 100,
+      "max_observed_memory_mib": 38225
+    }
+  },
+  "scope": "Sampled NVML observation; not exact kernel occupancy, power cost or a billing source."
+}

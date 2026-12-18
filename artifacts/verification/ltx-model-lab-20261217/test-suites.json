@@ -1,0 +1,34 @@
+{
+  "backend_owned_and_cpu": {
+    "failed": 0,
+    "owned_postgres_cleanup": true,
+    "passed": 148,
+    "scope": "Initial control-plane and privacy campaign; later pure configuration changes are covered by the final targeted suite and actual main-app native runs."
+  },
+  "final_targeted_python": {
+    "failed": 0,
+    "passed": 334,
+    "skip_reason": "Host project environment has no Torch. Both tensor paths passed separately in the exact native image CPU probes without GPU/model loading.",
+    "skipped": 2
+  },
+  "isolated_model_lab_browser": {
+    "failed": 0,
+    "passed": 18,
+    "scope": "Intercepted HTTP for permission, recovery, scope and download fault tests."
+  },
+  "real_web_native": {
+    "completed_pilots": 2,
+    "one_start_per_experiment": true,
+    "quality_review_performed": false,
+    "verified_private_files_per_pilot": 6
+  },
+  "schema_version": "ltx-model-lab-verification-suites-v1",
+  "scope": "Counts are per suite and overlap; they are not added into a grand total.",
+  "skill_files_validated": 7,
+  "web_typescript_and_production_build": true,
+  "web_units": {
+    "failed": 0,
+    "files": 49,
+    "passed": 1193
+  }
+}

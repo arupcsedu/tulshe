@@ -1,0 +1,101 @@
+{
+  "adapter_access": "Authenticated private Model lab artifact download",
+  "adapter_distributed_in_git": false,
+  "adapter_sha256": "c33981927a59a494dec60c65ec46820ed0a509e2b724022331448e00931a105a",
+  "base_model": "LTX-2.5",
+  "base_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+  "commercial_release_approved": false,
+  "dataset": "dataset-manifest.json",
+  "evaluation": "reference-lora-acceptance.json",
+  "label": "Tulshe synthetic reference-character/camera pilot \u2014 reference LoRA",
+  "limitations": [
+    "Denoising loss and eight-step silent GIF previews do not qualify human identity, perceptual quality, audio or lip-sync.",
+    "Independent human reviews and commercial release authorization remain required.",
+    "Operating cost is unavailable; canonical credits are reported separately.",
+    "No conclusive held-out denoising-loss improvement over the identically conditioned base was demonstrated.",
+    "Exact reference VAE-latent preservation is not exact pixel or human-face identity preservation.",
+    "Four optimizer updates and two held-out pairs are engineering validation, not broad model-quality qualification.",
+    "The archived pinned runtime and base weights are separate licensed operator inputs. Bit-for-bit retraining across other CUDA stacks is not qualified."
+  ],
+  "native_source_revision": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+  "performance_scope": {
+    "candidate_optimizer_state_cleared": true,
+    "peak_method": "Reset allocated-memory peak after each sample warmup; training peak captured separately before candidate evaluation.",
+    "sample_interval": "Synchronized held-out loss forward plus eight Euler preview steps and any reference integrity check; excludes warmup, model/text loading, VAE decode and artifact writes.",
+    "sample_measured_iterations": 1,
+    "sample_warmup_iterations": 1
+  },
+  "purpose": "private_noncommercial_research",
+  "quality_qualified": false,
+  "reference_conditioning": {
+    "all_samples_exact": true,
+    "checked_samples": 4,
+    "checks": [
+      {
+        "reference_latent_planes": 1,
+        "reference_prefix_elements": 12800,
+        "reference_prefix_exact": true,
+        "reference_prefix_tokens": 100,
+        "sample_id": "heldout-0",
+        "seed": 42,
+        "variant": "baseline"
+      },
+      {
+        "reference_latent_planes": 1,
+        "reference_prefix_elements": 12800,
+        "reference_prefix_exact": true,
+        "reference_prefix_tokens": 100,
+        "sample_id": "heldout-1",
+        "seed": 43,
+        "variant": "baseline"
+      },
+      {
+        "reference_latent_planes": 1,
+        "reference_prefix_elements": 12800,
+        "reference_prefix_exact": true,
+        "reference_prefix_tokens": 100,
+        "sample_id": "heldout-0",
+        "seed": 42,
+        "variant": "candidate"
+      },
+      {
+        "reference_latent_planes": 1,
+        "reference_prefix_elements": 12800,
+        "reference_prefix_exact": true,
+        "reference_prefix_tokens": 100,
+        "sample_id": "heldout-1",
+        "seed": 43,
+        "variant": "candidate"
+      }
+    ],
+    "enabled": true,
+    "exact_samples": 4,
+    "qualification_scope": "Exact first VAE latent frame only; no pixel, face identity or perceptual qualification."
+  },
+  "schema_version": "tulshe-ltx25-engineering-model-card-v1",
+  "timing": {
+    "actual_operating_cost": null,
+    "cost_status": "No independently validated allocation rate.",
+    "gpu_allocated_seconds": 48.6977414758876,
+    "peak_vram_bytes": 38334210560,
+    "wall_seconds": 48.69774055387825
+  },
+  "training": {
+    "adapter_delta_l2": 0.07908986415689016,
+    "grad_norms": [
+      0.0007138611399568617,
+      0.0017337828176096082,
+      0.0009401565184816718,
+      0.0009477617568336427
+    ],
+    "losses": [
+      0.02611245959997177,
+      0.02495165355503559,
+      0.02726617455482483,
+      0.024838222190737724
+    ],
+    "peak_vram_bytes": 38334210560,
+    "trainable_parameters": 262144,
+    "updates": 4
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "adapter_access": "Authenticated private Model lab artifact download",
+  "adapter_distributed_in_git": false,
+  "adapter_sha256": "b484936c356b050a59f6de33dfbebe4fbfc17037d2a0e9927d041da9335acbf4",
+  "base_model": "LTX-2.5",
+  "base_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+  "commercial_release_approved": false,
+  "dataset": "dataset-manifest.json",
+  "evaluation": "plain-lora-acceptance.json",
+  "label": "Tulshe synthetic character/camera pilot \u2014 plain LoRA",
+  "limitations": [
+    "Denoising loss and eight-step silent GIF previews do not qualify human identity, perceptual quality, audio or lip-sync.",
+    "Independent human reviews and commercial release authorization remain required.",
+    "Operating cost is unavailable; canonical credits are reported separately.",
+    "Two held-out examples cannot establish generalization. The plain-LoRA held-out loss did not improve conclusively.",
+    "Reference conditioning is a separate recipe and must be evaluated against its own identically conditioned baseline.",
+    "Full fine-tuning and optimizer/RNG/sampler resume are not qualified."
+  ],
+  "native_source_revision": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+  "purpose": "private_noncommercial_research",
+  "quality_qualified": false,
+  "schema_version": "tulshe-ltx25-engineering-model-card-v1",
+  "training": {
+    "adapter_delta_l2": 0.048538522971803964,
+    "full_state_resume_supported": false,
+    "mode": "lora",
+    "quality_qualified": false,
+    "rank": 2,
+    "timing": {
+      "actual_operating_cost": null,
+      "cost_status": "No independently validated allocation rate.",
+      "gpu_allocated_seconds": 43.33317941054702,
+      "peak_vram_bytes": 38334210560,
+      "wall_seconds": 43.33317815884948
+    },
+    "trainable_parameters": 262144,
+    "updates": 2
+  }
+}

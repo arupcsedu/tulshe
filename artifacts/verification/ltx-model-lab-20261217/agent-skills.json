@@ -1,0 +1,58 @@
+[
+  {
+    "id": "data_developer",
+    "kind": "developer",
+    "label": "Data developer",
+    "responsibility": "Prepare synthetic characters, references, captions and isolated evaluation splits.",
+    "skill_file": "agents/model_lab/data_developer/SKILL.md",
+    "skill_sha256": "7eda42576f76ee1f9ea882ac9fee06e4232081cd1e43a83dd08e0a7a8877d398"
+  },
+  {
+    "id": "training_developer",
+    "kind": "developer",
+    "label": "Training developer",
+    "responsibility": "Propose bounded LTX LoRA recipes and checkpoint settings.",
+    "skill_file": "agents/model_lab/training_developer/SKILL.md",
+    "skill_sha256": "f5bc0530b8a85ff09d7cc2207b3c8bcd6f2e3956683e4f4ff91cb99bc70f63c5"
+  },
+  {
+    "id": "evaluation_developer",
+    "kind": "developer",
+    "label": "Evaluation developer",
+    "responsibility": "Build reproducible paired baseline/candidate test plans.",
+    "skill_file": "agents/model_lab/evaluation_developer/SKILL.md",
+    "skill_sha256": "926471d9476336e8121a275fc45588f4cb805da8458442830b161de13c9370f1"
+  },
+  {
+    "id": "data_verifier",
+    "kind": "verifier",
+    "label": "Data verifier",
+    "responsibility": "Check source rights, immutable datasets, split isolation and caption coverage.",
+    "skill_file": "agents/model_lab/data_verifier/SKILL.md",
+    "skill_sha256": "178b54a2ea5dc23e872ff2428f05ad6eeda31ed6fd390d785addfce89caf8cc5"
+  },
+  {
+    "id": "training_verifier",
+    "kind": "verifier",
+    "label": "Training verifier",
+    "responsibility": "Check gradients, adapter identity, checkpoint evidence and GPU custody.",
+    "skill_file": "agents/model_lab/training_verifier/SKILL.md",
+    "skill_sha256": "82b12b88137bbaa4cd8f300cb22922b3dd37e2458d403dd1ad2b0f921a403826"
+  },
+  {
+    "id": "evaluation_verifier",
+    "kind": "verifier",
+    "label": "Evaluation verifier",
+    "responsibility": "Check paired measurements, statistical limits, failures and human-review gates.",
+    "skill_file": "agents/model_lab/evaluation_verifier/SKILL.md",
+    "skill_sha256": "3732b61cf1d53e4b0c396b0ff8e1146c6a7e4742037f410a30b55bfd88cc3a64"
+  },
+  {
+    "id": "master",
+    "kind": "master",
+    "label": "Master coordinator",
+    "responsibility": "Coordinate parallel work, route feedback and decide the next bounded task.",
+    "skill_file": "agents/model_lab/master/SKILL.md",
+    "skill_sha256": "03e4ac3e2dc29479b942981618a3f0aba6a1daaa673fd8ecfe2df693cee876c5"
+  }
+]

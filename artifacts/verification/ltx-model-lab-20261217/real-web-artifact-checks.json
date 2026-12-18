@@ -1,0 +1,244 @@
+[
+  {
+    "artifact_gets": [
+      {
+        "filename": "baseline-heldout-0-42.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "sha256": "381dbf77c2cbb18fabfc80f166e71204227e8099e15e21b2f4cb15b05135826f",
+        "size_bytes": 781908,
+        "variant": "baseline"
+      },
+      {
+        "filename": "candidate-heldout-0-42.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "sha256": "361f094f38ac3459a50ad8385d53d1a86a8fc2c5bc916d301b70674086a037b4",
+        "size_bytes": 781570,
+        "variant": "candidate"
+      },
+      {
+        "filename": "baseline-heldout-1-43.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "sha256": "8bc3faf332537ede41fcf88fd28612e4503f0e5edc1ee302d0e6b1f7e904a4af",
+        "size_bytes": 908625,
+        "variant": "baseline"
+      },
+      {
+        "filename": "candidate-heldout-1-43.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "sha256": "9085eab49408a4f0302cfe685be523491220154544509cd5622a460de601dda6",
+        "size_bytes": 900358,
+        "variant": "candidate"
+      },
+      {
+        "filename": "adapter_model.safetensors",
+        "http_status": 200,
+        "role": "adapter",
+        "sha256": "b484936c356b050a59f6de33dfbebe4fbfc17037d2a0e9927d041da9335acbf4",
+        "size_bytes": 1052696
+      },
+      {
+        "filename": "adapter.json",
+        "http_status": 200,
+        "role": "adapter-manifest",
+        "sha256": "47e3b703eb7130219a5eda90169b8864a587b09f16ef7afdbafac5178759f624",
+        "size_bytes": 1539
+      }
+    ],
+    "cancel_posts": 0,
+    "displayed_previews": [
+      {
+        "complete": true,
+        "filename": "baseline-heldout-0-42.gif",
+        "height": 320,
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "variant": "baseline",
+        "width": 320
+      },
+      {
+        "complete": true,
+        "filename": "candidate-heldout-0-42.gif",
+        "height": 320,
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "variant": "candidate",
+        "width": 320
+      },
+      {
+        "complete": true,
+        "filename": "baseline-heldout-1-43.gif",
+        "height": 320,
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "variant": "baseline",
+        "width": 320
+      },
+      {
+        "complete": true,
+        "filename": "candidate-heldout-1-43.gif",
+        "height": 320,
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "variant": "candidate",
+        "width": 320
+      }
+    ],
+    "downloads": [
+      {
+        "filename": "adapter_model.safetensors",
+        "role": "adapter",
+        "sha256": "b484936c356b050a59f6de33dfbebe4fbfc17037d2a0e9927d041da9335acbf4",
+        "size_bytes": 1052696
+      },
+      {
+        "filename": "adapter.json",
+        "role": "adapter-manifest",
+        "sha256": "47e3b703eb7130219a5eda90169b8864a587b09f16ef7afdbafac5178759f624",
+        "size_bytes": 1539
+      }
+    ],
+    "experiment_posts": 0,
+    "login_posts": 1,
+    "mode": "plain",
+    "native_generation_calls": 0,
+    "passed": true,
+    "release_qualified": false,
+    "review_posts": 0,
+    "source_report_sha256": "2f0055495648ef6fb078d0d715b8236c65ba457367e47ab2a75f3ff799cb4b94",
+    "unexpected_mutations": [],
+    "unexpected_origins": []
+  },
+  {
+    "artifact_gets": [
+      {
+        "filename": "baseline-heldout-0-42.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "sha256": "0259adbbe6eff38b71e049de2f76da20350d462be37d0835c62143cb3fbcf4c9",
+        "size_bytes": 712908,
+        "variant": "baseline"
+      },
+      {
+        "filename": "candidate-heldout-0-42.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "sha256": "86203296cbd4cf7d619aee63dc2f5d0451d8373c12101189d4bc71aa9b6fe224",
+        "size_bytes": 712326,
+        "variant": "candidate"
+      },
+      {
+        "filename": "baseline-heldout-1-43.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "sha256": "45e5ac58d824e74eece15217ade84981c984d19671ebb350b38cf4430c87110d",
+        "size_bytes": 795400,
+        "variant": "baseline"
+      },
+      {
+        "filename": "candidate-heldout-1-43.gif",
+        "http_status": 200,
+        "role": "engineering-preview",
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "sha256": "fe5192619af92b11acf4f477b9acfbc94c70f2a8c7c21f005db04592da05e8ac",
+        "size_bytes": 783967,
+        "variant": "candidate"
+      },
+      {
+        "filename": "adapter_model.safetensors",
+        "http_status": 200,
+        "role": "adapter",
+        "sha256": "c33981927a59a494dec60c65ec46820ed0a509e2b724022331448e00931a105a",
+        "size_bytes": 1052696
+      },
+      {
+        "filename": "adapter.json",
+        "http_status": 200,
+        "role": "adapter-manifest",
+        "sha256": "c0044ddcfdef17de62b0bf91d82937b71e3e0de798d32655af4c374014fc2493",
+        "size_bytes": 1549
+      }
+    ],
+    "cancel_posts": 0,
+    "displayed_previews": [
+      {
+        "complete": true,
+        "filename": "baseline-heldout-0-42.gif",
+        "height": 320,
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "variant": "baseline",
+        "width": 320
+      },
+      {
+        "complete": true,
+        "filename": "candidate-heldout-0-42.gif",
+        "height": 320,
+        "sample_id": "heldout-0-seed-42",
+        "seed": 42,
+        "variant": "candidate",
+        "width": 320
+      },
+      {
+        "complete": true,
+        "filename": "baseline-heldout-1-43.gif",
+        "height": 320,
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "variant": "baseline",
+        "width": 320
+      },
+      {
+        "complete": true,
+        "filename": "candidate-heldout-1-43.gif",
+        "height": 320,
+        "sample_id": "heldout-1-seed-43",
+        "seed": 43,
+        "variant": "candidate",
+        "width": 320
+      }
+    ],
+    "downloads": [
+      {
+        "filename": "adapter_model.safetensors",
+        "role": "adapter",
+        "sha256": "c33981927a59a494dec60c65ec46820ed0a509e2b724022331448e00931a105a",
+        "size_bytes": 1052696
+      },
+      {
+        "filename": "adapter.json",
+        "role": "adapter-manifest",
+        "sha256": "c0044ddcfdef17de62b0bf91d82937b71e3e0de798d32655af4c374014fc2493",
+        "size_bytes": 1549
+      }
+    ],
+    "experiment_posts": 0,
+    "login_posts": 1,
+    "mode": "reference",
+    "native_generation_calls": 0,
+    "passed": true,
+    "release_qualified": false,
+    "review_posts": 0,
+    "source_report_sha256": "41136beaedbeb258470b9ec189df6a9c8c6323f45ffbe597bd192d9872ef4c1e",
+    "unexpected_mutations": [],
+    "unexpected_origins": []
+  }
+]

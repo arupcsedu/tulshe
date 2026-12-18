@@ -1,0 +1,33 @@
+{
+  "attempts": [
+    {
+      "agent_credits_charged": 100,
+      "holds_remaining": 0,
+      "native_cuda_drain_confirmed": true,
+      "previous_gpu4_profile_restored": true,
+      "reason": "Compiled Triton module could not load from the non-executable temporary mount.",
+      "recipe": "initial plain LoRA",
+      "status": "failed_before_optimizer_updates"
+    },
+    {
+      "acceptance": "plain-lora-acceptance.json",
+      "agent_credits_charged": 180,
+      "optimizer_updates": 2,
+      "recipe": "plain LoRA with corrected private JIT mount",
+      "status": "completed"
+    },
+    {
+      "acceptance": "reference-lora-acceptance.json",
+      "agent_credits_charged": 180,
+      "optimizer_updates": 4,
+      "recipe": "reference LoRA with exact latent preservation and warmup",
+      "reference_checks_passed": 4,
+      "status": "completed"
+    }
+  ],
+  "campaign_charged_credits": 460,
+  "campaign_credit_ceiling": 600,
+  "credits_granted_by_this_task": 0,
+  "operating_cost_usd": null,
+  "schema_version": "ltx-model-lab-engineering-attempts-v1"
+}

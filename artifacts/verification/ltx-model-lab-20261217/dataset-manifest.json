@@ -1,0 +1,114 @@
+{
+  "characters": {
+    "amber-cube": {
+      "mark": "cross",
+      "rgb": [
+        224,
+        176,
+        40
+      ]
+    },
+    "copper-cube": {
+      "mark": "circle",
+      "rgb": [
+        208,
+        112,
+        48
+      ]
+    },
+    "indigo-cube": {
+      "mark": "triangle",
+      "rgb": [
+        104,
+        88,
+        204
+      ]
+    },
+    "jade-cube": {
+      "mark": "diamond",
+      "rgb": [
+        48,
+        172,
+        132
+      ]
+    }
+  },
+  "digest": "69b8dbe53f8f1e4b3a100b5652645b88af4239037a60680fb5bdfe53cdcd671d",
+  "frame_count": 17,
+  "frame_rate": 24,
+  "height": 320,
+  "id": "ltx-original-shapes-v1",
+  "rights": {
+    "contains_people": false,
+    "external_assets": false,
+    "license": "CC0-1.0",
+    "origin": "original-procedural-geometry",
+    "purpose": "noncommercial-engineering",
+    "user_purpose_attested": true
+  },
+  "scenes": [
+    {
+      "camera": "dolly-left",
+      "character_id": "copper-cube",
+      "prompt": "An original flat geometric animation of a copper cube robot with two black square eyes, a white circle chest emblem and short rectangular legs. The robot stands on a dark tiled floor against a plain blue background. The camera dollies slowly left. The same robot remains clearly visible throughout one continuous shot. No text or people.",
+      "prompt_digest": "43cbbdb3f1c3f9bd8025601491ede51272b334533be95eab96bfc089d2388a7d",
+      "reference_frame": 0,
+      "sample_id": "train-0",
+      "scene_seed": 1101,
+      "split": "train"
+    },
+    {
+      "camera": "dolly-right",
+      "character_id": "indigo-cube",
+      "prompt": "An original flat geometric animation of a indigo cube robot with two black square eyes, a white triangle chest emblem and short rectangular legs. The robot stands on a dark tiled floor against a plain blue background. The camera dollies slowly right. The same robot remains clearly visible throughout one continuous shot. No text or people.",
+      "prompt_digest": "62ec6767380efd7002cf5da23e189baa463cb81ace3619ef191fa1a241b052d6",
+      "reference_frame": 0,
+      "sample_id": "train-1",
+      "scene_seed": 1102,
+      "split": "train"
+    },
+    {
+      "camera": "dolly-right",
+      "character_id": "copper-cube",
+      "prompt": "An original flat geometric animation of a copper cube robot with two black square eyes, a white circle chest emblem and short rectangular legs. The robot stands on a dark tiled floor against a plain blue background. The camera dollies slowly right. The same robot remains clearly visible throughout one continuous shot. No text or people.",
+      "prompt_digest": "1c96f449fa7222cf8a33ce89816094c7e5001332fbdf7f3281c55ef447d67bfd",
+      "reference_frame": 0,
+      "sample_id": "train-2",
+      "scene_seed": 1103,
+      "split": "train"
+    },
+    {
+      "camera": "dolly-left",
+      "character_id": "indigo-cube",
+      "prompt": "An original flat geometric animation of a indigo cube robot with two black square eyes, a white triangle chest emblem and short rectangular legs. The robot stands on a dark tiled floor against a plain blue background. The camera dollies slowly left. The same robot remains clearly visible throughout one continuous shot. No text or people.",
+      "prompt_digest": "c45876dd42e4f4cdb38eeae6f1fc0d7c0e1e889fe19f96566839c768f2ebe422",
+      "reference_frame": 0,
+      "sample_id": "train-3",
+      "scene_seed": 1104,
+      "split": "train"
+    },
+    {
+      "camera": "locked",
+      "character_id": "jade-cube",
+      "prompt": "An original flat geometric animation of a jade cube robot with two black square eyes, a white diamond chest emblem and short rectangular legs. The robot stands on a dark tiled floor against a plain blue background. The camera remains locked. The same robot remains clearly visible throughout one continuous shot. No text or people.",
+      "prompt_digest": "6820f670d374046e0633e02e93f396dac54c25c1b609d237c5bfc908b80b7353",
+      "reference_frame": 0,
+      "sample_id": "heldout-0",
+      "scene_seed": 9101,
+      "split": "evaluation"
+    },
+    {
+      "camera": "dolly-left",
+      "character_id": "amber-cube",
+      "prompt": "An original flat geometric animation of a amber cube robot with two black square eyes, a white cross chest emblem and short rectangular legs. The robot stands on a dark tiled floor against a plain blue background. The camera dollies slowly left. The same robot remains clearly visible throughout one continuous shot. No text or people.",
+      "prompt_digest": "0d741a6cff25b99b90a79de2bbb21998ad0877593e247160f80dc6594f4fc684",
+      "reference_frame": 0,
+      "sample_id": "heldout-1",
+      "scene_seed": 9102,
+      "split": "evaluation"
+    }
+  ],
+  "schema_version": "ltx-original-shapes-v1",
+  "split_policy": "disjoint-scene-seeds-and-character-identities",
+  "width": 320
+}
