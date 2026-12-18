@@ -1,0 +1,254 @@
+"""Operator-only Kubric resource qualification with durable two-A100 custody.
+
+This is a prerequisite probe, not a campaign trial or a public training API.
+It never marks a technique, perceptual metric, release or resume qualified.
+An uncertain original operation is status-only; it is not resubmitted.
+"""
+from __future__ import annotations
+import argparse
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import subprocess
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[2]
+BASE_IMAGE='sha256:033197872696feb33c743d506099305f6f739ee4ad26d40e9d2ad57941ef5e7a'
+SCHEMA='tulshe-ltx-campaign-probe'
+LABEL='com.tulshe.ltx-campaign-probe'
+GPU_UUID='GPU-65be4c86-ba09-d1e9-808c-982249492645'
+SHA=re.compile(r'^[0-9a-f]{64}$')
+
+def packed(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+def checksum(value):return hashlib.sha256(packed(value)).hexdigest()
+def require(value,code):
+ if not value:raise ValueError(code)
+def file_sha(path):
+ with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+def private_dir(path):
+ path=Path(path)
+ require(path.is_absolute()and not any(p.is_symlink()for p in [path,*path.parents]),'PROBE_PATH_SCOPE')
+ path.mkdir(parents=True,exist_ok=True,mode=0o700)
+ require(path.stat().st_uid==os.getuid()and not path.stat().st_mode&0o077,'PROBE_PRIVATE_DIRECTORY')
+ return path
+def write(path,value):
+ path=Path(path);raw=packed(value)
+ fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+ with os.fdopen(fd,'wb')as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+def load(path,limit=16*1024**2):
+ path=Path(path);fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+ with os.fdopen(fd,'rb')as stream:
+  before=os.fstat(stream.fileno());require(before.st_uid==os.getuid()and not before.st_mode&0o077 and before.st_nlink==1 and 0<before.st_size<=limit,'PROBE_PRIVATE_FILE')
+  raw=stream.read(limit+1);after=os.fstat(stream.fileno())
+ require(len(raw)==before.st_size and(before.st_ino,before.st_size,before.st_mtime_ns)==(after.st_ino,after.st_size,after.st_mtime_ns),'PROBE_FILE_CHANGED')
+ return json.loads(raw)
+
+def source_files():
+ from ml.ltx_lab import spec
+ names=set(spec.source_files())|{'infra/gpu/ltx_campaign_probe.py'}
+ return {name:file_sha(ROOT/name)for name in sorted(names)}
+
+def build(output):
+ """Build from the installed, pinned offline runtime; no GPU is requested."""
+ import shutil
+ from infra.gpu.two_a100 import Docker
+ output=private_dir(output);sources=source_files()
+ dockerfile=('FROM '+BASE_IMAGE+f'\nUSER root\nCOPY --chown={os.getuid()}:{os.getgid()} . /opt/tulshe/\n'
+             'ENV PYTHONPATH=/opt/tulshe:/opt/ltx-src/packages/ltx-core/src:/opt/ltx-src/packages/ltx-trainer/src\n'
+             'WORKDIR /opt/tulshe\n')
+ recipe={'schema_version':SCHEMA+'-image-v1','base_image':BASE_IMAGE,'sources':sources,'dockerfile_sha256':hashlib.sha256(dockerfile.encode()).hexdigest()}
+ recipe_digest=checksum(recipe);context=output/('build-'+recipe_digest[:20]);context.mkdir(mode=0o700,exist_ok=False)
+ for name in sources:
+  target=context/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
+  require(file_sha(target)==sources[name],'PROBE_SOURCE_CHANGED')
+ (context/'Dockerfile').write_text(dockerfile)
+ tag='tulshe/ltx-kubric-probe:'+recipe_digest[:20]
+ result=subprocess.run(['docker','build','--network','none','--pull=false','--label',LABEL+'='+recipe_digest,'-t',tag,str(context)],capture_output=True,text=True,timeout=300)
+ (context/'build.log').write_text(result.stdout+result.stderr);(context/'build.log').chmod(0o600)
+ require(result.returncode==0,'PROBE_IMAGE_BUILD_FAILED')
+ docker=Docker()
+ try:
+  image=docker.call('GET','/images/'+tag+'/json');require(image['Config']['Labels'].get(LABEL)==recipe_digest,'PROBE_IMAGE_CHANGED')
+  probe=subprocess.run(['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+   '--user',f'{os.getuid()}:{os.getgid()}','--env','NVIDIA_VISIBLE_DEVICES=void','--env','CUDA_VISIBLE_DEVICES=',
+   '--env','PYTHONDONTWRITEBYTECODE=1','--tmpfs',f'/jit:rw,exec,nosuid,nodev,size=1g,mode=0700,uid={os.getuid()},gid={os.getgid()}',
+   '--entrypoint','/opt/ltx/bin/python',image['Id'],'-B','-c',
+   'import torch; from ml.ltx_lab import campaign,campaign_engine,kubric; import infra.gpu.ltx_campaign_probe; assert not torch.cuda.is_initialized(); print("CPU_IMPORT_READY_NO_GPU")'],capture_output=True,text=True,timeout=60)
+  (context/'cpu-import.log').write_text(probe.stdout+probe.stderr);(context/'cpu-import.log').chmod(0o600)
+  require(probe.returncode==0,'PROBE_CPU_IMPORT_FAILED')
+  require(source_files()==sources,'PROBE_SOURCE_CHANGED')
+  receipt={**recipe,'recipe_digest':recipe_digest,'image_digest':image['Id'],'executor_digest':checksum(sources),'engine_digest':sources['ml/ltx_lab/campaign_engine.py'],'cpu_import_ready':True,'gpu_calls':0}
+  path=output/('image-'+recipe_digest[:20]+'.json');write(path,receipt)
+  return {'image_record':str(path),'image_digest':image['Id'],'recipe_digest':recipe_digest,'gpu_calls':0}
+ finally:docker.client.close()
+
+def child():
+ """CUDA child inherits the device lock from its CPU parent."""
+ from ml.native import custody
+ from ml.ltx_lab import campaign_engine,spec
+ body=json.loads(sys.stdin.buffer.read(1024**2));intent=load('/probe/intent.json');config=load('/probe/config.json');records=load('/probe/records.json')
+ receipt={'schema_version':SCHEMA+'-child-v1','intent_sha256':file_sha('/probe/intent.json'),'state':'failed','cuda_synchronized_before_exit':False}
+ try:
+  require(intent['config_digest']==config['config_digest']and intent['dataset_digest']==config['dataset_digest'],'PROBE_INPUT_CHANGED')
+  require(intent['executor_digest']==checksum(source_files())and intent['engine_digest']==file_sha(ROOT/'ml/ltx_lab/campaign_engine.py'),'PROBE_EXECUTOR_CHANGED')
+  require(file_sha('/usr/local/bin/ffmpeg')==intent['ffmpeg_sha256']and Path('/usr/local/bin/ffmpeg').stat().st_size==intent['ffmpeg_size_bytes'],'PROBE_FFMPEG_CHANGED')
+  config_gpu={'device':4,'path':'/shared/gpu4.lock','uuid':intent['gpu_uuid']}
+  custody.inherited_descriptor(config_gpu,body['descriptor'],bytes.fromhex(body['marker_hex']))
+  custody.verify_cuda(config_gpu)
+  def progress(phase,done,total):
+   with open('/output/progress.jsonl','a')as stream:stream.write(json.dumps({'phase':phase,'completed':done,'total':total})+'\n')
+  result=campaign_engine.run('/models','/output/training',config,dataset_root='/dataset',records=records,physical_uuid=intent['gpu_uuid'],
+   cancelled=lambda:Path('/output/cancel').exists(),progress=progress)
+  receipt.update(state='completed',result_sha256=file_sha('/output/training/result.json'),config_digest=result['config_digest'])
+ except BaseException as error:
+  receipt.update(error_class=type(error).__name__,error_code=str(error)if re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}',str(error))else'PROBE_ENGINE_FAILED')
+  import traceback
+  diagnostic={'error_class':type(error).__name__,'frames':[{'file':Path(x.filename).name,'line':x.lineno,'function':x.name}for x in traceback.extract_tb(error.__traceback__)[-12:]]}
+  write('/output/private-diagnostic.json',diagnostic)
+ finally:
+  try:
+   torch=sys.modules.get('torch')
+   if torch is not None and torch.cuda.is_initialized():torch.cuda.synchronize()
+   receipt['cuda_synchronized_before_exit']=True
+  except BaseException:receipt['error_code']='GPU_SYNCHRONIZATION_FAILED'
+  write('/output/child-receipt.json',receipt)
+
+def container_parent():
+ """No Torch import in this process; keep the mutex through child reaping."""
+ from ml.native import custody
+ intent=load('/probe/intent.json');receipt={};reaped=False;forced=False;process=None;owner=None
+ def drained():return reaped and receipt.get('cuda_synchronized_before_exit')is True and receipt.get('intent_sha256')==file_sha('/probe/intent.json')and not forced
+ try:
+  with custody.owned_lock('/shared/gpu4.lock',drained,metadata={'native_action_id':intent['native_action_id'],'gpu_uuid':intent['gpu_uuid'],'purpose':'kubric-resource-probe'})as(fd,marker):
+   try:
+    process=subprocess.Popen([sys.executable,'-B','-m','infra.gpu.ltx_campaign_probe','cuda-child'],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,pass_fds=(fd,),start_new_session=True)
+    owner=custody.identity(process);process.stdin.write(packed({'descriptor':fd,'marker_hex':marker.hex()}));process.stdin.close();started=time.monotonic();cancelled_at=None
+    while process.poll()is None:
+     if Path('/output/cancel').exists()or time.monotonic()-started>intent['max_wall_seconds']+30:
+      if cancelled_at is None:Path('/output/cancel').touch(mode=0o600);cancelled_at=time.monotonic()
+      if time.monotonic()-cancelled_at>10:custody.signal_owned(process,owner,signal.SIGINT)
+      if time.monotonic()-cancelled_at>30:forced=True;custody.signal_owned(process,owner,signal.SIGKILL)
+     time.sleep(.1)
+    process.wait(timeout=10);reaped=True;receipt=load('/output/child-receipt.json')
+   finally:
+    if process is not None and process.poll()is None:
+     forced=True;custody.signal_owned(process,owner,signal.SIGKILL);process.wait(timeout=10);reaped=True
+  value={'schema_version':SCHEMA+'-container-v1','state':receipt.get('state'),'child_reaped':reaped,'forced_termination':forced,'cuda_synchronized_before_exit':receipt.get('cuda_synchronized_before_exit'),'intent_sha256':file_sha('/probe/intent.json'),'mutex_held_through_cuda_drain':drained()}
+  write('/output/container-receipt.json',value)
+  return 0 if value['state']=='completed'else 2
+ except BaseException:
+  return 3
+
+def _deployment(root):
+ """Use the authorized deployment's private state from an isolated checkout."""
+ root=Path(root).resolve();require(root.is_dir()and(root/'.data/two-a100/applied.json').is_file(),'PROBE_DEPLOYMENT_ROOT')
+ settings=load(root/'.data/runtime-env.json')
+ os.environ.update({key:str(value)for key,value in settings.items()})
+ os.environ['TULSHE_DATA_ROOT']=str(root/'.data')
+ from infra.gpu import two_a100 as gpu
+ gpu.ROOT=root;gpu.STATE=root/'.data/two-a100';gpu.LAYOUT=root/'infra/gpu/two-a100.json'
+ return gpu
+
+@contextmanager
+def maintained(gpu,state):
+ """Persist uncertainty before releasing the admission maintenance marker."""
+ with gpu.admission_maintenance(4):
+  try:yield
+  except BaseException:
+   uncertain=state.get('start_sent')and not state.get('drained')
+   restore_pending=state.get('peer_evicted')and not state.get('restored')
+   if uncertain or restore_pending:
+    gpu.fence_controller(4,{'reason':'kubric_probe_cuda_or_restore_unconfirmed','native_action_id':state['native_action_id'],'container_id':state.get('container_id')})
+   raise
+
+def run(args):
+ from ml.ltx_lab import campaign,kubric,spec
+ image=load(args.image_record);require(image.get('sources')==source_files()and image.get('executor_digest')==checksum(source_files())and image.get('cpu_import_ready')is True,'PROBE_IMAGE_SOURCE_CHANGED')
+ spec.verify_base(args.weights)
+ ffmpeg=Path(args.ffmpeg)
+ require(ffmpeg.is_absolute()and ffmpeg.is_file()and not any(p.is_symlink()for p in [ffmpeg,*ffmpeg.parents])and not ffmpeg.stat().st_mode&0o022,'PROBE_FFMPEG_SCOPE')
+ dataset=kubric.verify_import(args.dataset_root,args.import_id)
+ # Select one view from each distinct group; never read sealed test records.
+ records=[]
+ for split in ['train','validation']:
+  entry=dataset['splits'][split];rows=[json.loads(line)for line in(Path(args.dataset_root)/entry['records_file']).read_bytes().splitlines()];seen=set()
+  for row in sorted(rows,key=lambda r:r['sample_id']):
+   if row['group_id']in seen:continue
+   records.append(row);seen.add(row['group_id'])
+   if len(seen)==2:break
+ config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3)
+ gpu=_deployment(args.deployment_root);probe=private_dir(args.output)
+ require(not any(probe.iterdir()),'PROBE_ORIGINAL_INTENT_EXISTS_STATUS_ONLY')
+ inputs=private_dir(probe/'inputs');output=private_dir(probe/'output')
+ action='kprobe_'+secrets.token_hex(16)
+ intent={'schema_version':SCHEMA+'-intent-v1','native_action_id':action,'dataset_digest':dataset['manifest_digest'],'config_digest':config['config_digest'],'image_digest':image['image_digest'],'executor_digest':image['executor_digest'],'engine_digest':image['engine_digest'],'base_revision':spec.base.UPSTREAM_REVISION,'device':4,'gpu_uuid':GPU_UUID,'max_wall_seconds':args.max_wall_seconds,'qualification_only':True,'timeline_policy':'raw-frame-index-at-metadata-24Hz; MP4-playback10Hz recorded separately','source_manifest_digest':checksum(image['sources']),'ffmpeg_sha256':file_sha(ffmpeg),'ffmpeg_size_bytes':ffmpeg.stat().st_size}
+ write(inputs/'config.json',config);write(inputs/'records.json',records);write(inputs/'intent.json',intent)
+ docker=gpu.Docker();prior=None;original=None;deployed=None;container_id=None
+ state={'native_action_id':action,'start_sent':False,'peer_evicted':False,'drained':False,'restored':False}
+ try:
+  with gpu.exclusive():
+   deployed=gpu.applied(docker);require(not gpu.foreign_allocations(docker,4,{r['id']for r in deployed['cells'].values()}),'PROBE_FOREIGN_GPU_ALLOCATION')
+   gpu.assert_activation_faults_clear(4)
+   with maintained(gpu,state):
+    active=[key for key,record in deployed['cells'].items()if gpu.CELLS[key].device==4 and docker.inspect(record['id'])['State']['Running']]
+    require(len(active)<=1,'PROBE_CONTROLLER_DRIFT');prior=active[0]if active else None
+    if prior:
+     original=docker.inspect(deployed['cells'][prior]['id']);gpu.attest_clone(prior,original,deployed['cells'][prior]);state['peer_evicted']=True;docker.stop(original['Id'])
+    gpu.drained(4);require(gpu.hardware(4)>=73728,'PROBE_INSUFFICIENT_MEMORY')
+    name='tulshe-kubric-probe-'+action[-16:]
+    identity={'native_action_id':action,'container_name':name,'image_digest':image['image_digest'],'prior_profile':prior,'prior_record':deployed['cells'].get(prior),'intent_sha256':file_sha(inputs/'intent.json')}
+    write(probe/'custody-intent.json',identity)
+    env={'CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':'4','TULSHE_NATIVE_GPU_UUID':GPU_UUID,'TULSHE_NATIVE_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','HF_HUB_DISABLE_TELEMETRY':'1','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':'/jit','TRITON_CACHE_DIR':'/jit/triton','TORCHINDUCTOR_CACHE_DIR':'/jit/inductor','HF_HOME':'/scratch/hf','XDG_CACHE_HOME':'/scratch/cache','OMP_NUM_THREADS':'4','MKL_NUM_THREADS':'4','OPENBLAS_NUM_THREADS':'4','CUBLAS_WORKSPACE_CONFIG':':4096:8'}
+    mounts=[(Path(args.weights),'/models',True),(Path(args.dataset_root),'/dataset',True),(inputs,'/probe',True),(output,'/output',False),(gpu.STATE/'devices/4','/shared',False),(Path(args.ffmpeg),'/usr/local/bin/ffmpeg',True)]
+    body={'Image':image['image_digest'],'User':f'{os.getuid()}:{os.getgid()}','Entrypoint':['/opt/ltx/bin/python'],'Cmd':['-B','-m','infra.gpu.ltx_campaign_probe','container-parent'],'WorkingDir':'/opt/tulshe','Env':[k+'='+v for k,v in env.items()],'Labels':{LABEL:action},'HostConfig':{'NetworkMode':'none','ReadonlyRootfs':True,'CapDrop':['ALL'],'SecurityOpt':['no-new-privileges'],'Memory':96*1024**3,'MemorySwap':96*1024**3,'DeviceRequests':[{'Driver':'nvidia','DeviceIDs':['4'],'Capabilities':[['gpu']]}],'Tmpfs':{'/scratch':f'rw,noexec,nosuid,nodev,size=8g,mode=0700,uid={os.getuid()},gid={os.getgid()}','/jit':f'rw,exec,nosuid,nodev,size=1g,mode=0700,uid={os.getuid()},gid={os.getgid()}'},'Mounts':[{'Type':'bind','Source':str(source.resolve()),'Target':target,'ReadOnly':ro,'BindOptions':{'Propagation':'rprivate'}}for source,target,ro in mounts]}}
+    inspected=docker.call('GET','/images/'+image['image_digest']+'/json');require(inspected['Config']['Labels'].get(LABEL)==image['recipe_digest'],'PROBE_IMAGE_CHANGED')
+    container_id=docker.create(name,body);state['container_id']=container_id;write(probe/'container.json',{'id':container_id,'body_digest':checksum(body),'native_action_id':action});state['start_sent']=True;docker.start(container_id)
+    started=time.monotonic();last=None
+    while True:
+     row=docker.inspect(container_id)
+     if not row['State']['Running']:break
+     if time.monotonic()-started>args.max_wall_seconds+90:(output/'cancel').touch(mode=0o600,exist_ok=True)
+     progress_file=output/'progress.jsonl'
+     if progress_file.is_file():
+      lines=progress_file.read_bytes().splitlines();progress=json.loads(lines[-1])if lines else None
+      if progress and progress!=last:print(json.dumps(progress),flush=True);last=progress
+     if time.monotonic()-started>args.max_wall_seconds+180:
+      docker.stop(container_id);raise ValueError('PROBE_TIMEOUT_CUDA_DRAIN_UNCONFIRMED')
+     time.sleep(1)
+    native=load(output/'container-receipt.json');require(native.get('intent_sha256')==file_sha(inputs/'intent.json')and native.get('child_reaped')is True and native.get('forced_termination')is False and native.get('cuda_synchronized_before_exit')is True and native.get('mutex_held_through_cuda_drain')is True,'PROBE_CUDA_DRAIN_UNCONFIRMED')
+    gpu.drained(4);state['drained']=True
+    if prior:
+     require(deployed['cells'][prior]==identity['prior_record'],'PROBE_PRIOR_PROFILE_CHANGED');gpu.activate_owned(docker,prior,deployed)
+    state['restored']=True
+    if native.get('state')!='completed':
+     write(probe/'failed.json',{'native_action_id':action,'drain_confirmed':True,'prior_profile_restored':True,'child':load(output/'child-receipt.json')});raise ValueError('PROBE_ENGINE_FAILED')
+    result=load(output/'training/result.json');training=result['training']
+    require(result['config_digest']==config['config_digest']and result['dataset_digest']==dataset['manifest_digest']and result['physical_uuid']==GPU_UUID,'PROBE_RESULT_CHANGED')
+    import math
+    require(training['updates']==training['optimizer_steps']==args.steps and len(training['grad_norms'])==args.steps and all(type(x)in{int,float}and math.isfinite(x)and x>0 for x in training['grad_norms'])and math.isfinite(training['adapter_delta_l2'])and training['adapter_delta_l2']>0,'PROBE_UPDATES_INVALID')
+    receipt={'schema_version':SCHEMA+'-receipt-v1','status':'completed','intent_sha256':file_sha(inputs/'intent.json'),**{k:intent[k]for k in ['native_action_id','dataset_digest','config_digest','image_digest','executor_digest','engine_digest','base_revision','device','gpu_uuid']},'qualification':{k:training[k]for k in ['updates','trainable_parameters','adapter_delta_l2','grad_norms']}|{'adapter_sha256':result['adapter_sha256'],'all_finite':True},'measurements':{'elapsed_seconds':result['timing']['executor_wall_seconds'],'peak_vram_bytes':training['peak_vram_bytes']},'custody':{'mutex_held_through_cuda_drain':True,'drain_confirmed':True,'prior_profile_restored':True},'result_sha256':file_sha(output/'training/result.json'),'quality_qualified':False,'techniques_completed':False}
+    write(probe/'receipt.json',receipt)
+    return {'state':'completed','native_action_id':action,'updates':training['updates'],'receipt':str(probe/'receipt.json'),'intent':str(inputs/'intent.json'),'quality_qualified':False,'techniques_completed':False}
+ finally:docker.client.close()
+
+def main():
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['build','run','status','container-parent','cuda-child'])
+ parser.add_argument('--output',type=Path);parser.add_argument('--image-record',type=Path);parser.add_argument('--dataset-root',type=Path);parser.add_argument('--import-id');parser.add_argument('--deployment-root',type=Path,default=ROOT)
+ parser.add_argument('--weights',type=Path,default=Path('/raid/arup/.cache/tulshe-models/LTX-2.5-49b093a3'));parser.add_argument('--ffmpeg',type=Path,default=Path('/raid/arup/tulshe/.tools/ffmpeg-7.0.2-amd64-static/ffmpeg'))
+ parser.add_argument('--trial',default='S00');parser.add_argument('--steps',type=int,default=2);parser.add_argument('--max-wall-seconds',type=int,default=1200)
+ args=parser.parse_args();os.umask(0o077)
+ if args.action=='cuda-child':child();return 0
+ if args.action=='container-parent':return container_parent()
+ if args.action=='build':value=build(args.output)
+ elif args.action=='run':value=run(args)
+ else:
+  require(args.output is not None,'PROBE_OUTPUT_REQUIRED');value={'receipt':load(args.output/'receipt.json')if(args.output/'receipt.json').is_file()else None,'original_intent_exists':(args.output/'inputs/intent.json').is_file(),'status_only':True}
+ print(json.dumps(value,sort_keys=True));return 0
+
+if __name__=='__main__':sys.exit(main())
