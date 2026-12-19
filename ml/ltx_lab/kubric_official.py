@@ -38,6 +38,15 @@ CAPS = {'archive_bytes': 5*1024**3, 'expanded_bytes': 12*1024**3,
     'download_seconds': 1800, 'metadata_bytes': 1024**2, 'reference_bytes': 1024**2,
     'import_seconds': 3600, 'inflight_validation_seconds': 180}
 SHA = re.compile(r'^[a-f0-9]{64}$')
+KNOWN_IMPORTER_SHA256 = {'b710a56badbf8dd76c2d5ceb5e8faa0dcc86298cac00a32d28bf40a026278731'}
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs): return None
+
+
+def _open(request, **kwargs):
+    return urllib.request.build_opener(NoRedirect()).open(request, **kwargs)
 
 
 def require(value, code):
@@ -89,7 +98,7 @@ def _fetch(url, maximum, *, expected_sha=None, destination=None, expected_size=N
             stream = os.fdopen(fd, 'wb')
         request = urllib.request.Request(url, headers={'User-Agent':
             'TulsheDatasetImporter/1.0 (+https://github.com/arupcsedu/tulshe)'})
-        with urllib.request.urlopen(request, timeout=20) as response:
+        with _open(request, timeout=20) as response:
             require(response.status == 200 and response.geturl() == url, 'OFFICIAL_HTTP_OR_REDIRECT')
             length = response.headers.get('Content-Length')
             require(length is None or length.isdigit() and int(length) <= maximum, 'OFFICIAL_DOWNLOAD_SIZE')
@@ -170,7 +179,7 @@ def training_inventory(root, import_id, expected_manifest_digest):
     require(tiny.digest(unsigned) == manifest.get('manifest_digest') == expected_manifest_digest
         and manifest.get('dataset_id') == tiny.DATASET_ID and manifest.get('import_id') == import_id
         and manifest.get('source', {}).get('sha256') == tiny.ARCHIVE_SHA256, 'OFFICIAL_TINY_MANIFEST')
-    all_groups = {}; fingerprints = set()
+    all_groups = {}; fingerprints = set(); video_hashes = set(); perceptual = []
     for split in ['train', 'validation', 'test']:
         entry = manifest['splits'][split]
         require(entry['records_file'] == f'imports/{import_id}/{split}.jsonl', 'OFFICIAL_TINY_RECORD_PATH')
@@ -183,6 +192,12 @@ def training_inventory(root, import_id, expected_manifest_digest):
             fingerprint = row['provenance']['metadata_sha256']; require(SHA.fullmatch(fingerprint), 'OFFICIAL_TINY_FINGERPRINT')
             require(group not in groups or groups[group] == fingerprint, 'OFFICIAL_TINY_GROUP_ALIAS')
             groups[group] = fingerprint
+            provenance = row['provenance']
+            require(SHA.fullmatch(str(provenance.get('video_sha256')))
+                and re.fullmatch(r'[a-f0-9]{16}', str(provenance.get('reference_dhash64'))), 'OFFICIAL_TINY_MEDIA_FINGERPRINT')
+            video_hashes.add(provenance['video_sha256'])
+            perceptual.append({'sample_id': row['sample_id'], 'group_id': group,
+                'split': split, 'dhash64': provenance['reference_dhash64']})
         require(len(groups) == entry['groups'] and len(records) == entry['records']
             and not set(groups)&set(all_groups) and not set(groups.values())&fingerprints,
             'OFFICIAL_TINY_GROUP_ISOLATION')
@@ -190,6 +205,7 @@ def training_inventory(root, import_id, expected_manifest_digest):
     require(len(all_groups) == 100, 'OFFICIAL_TINY_100_GROUPS')
     return {'manifest_digest': expected_manifest_digest, 'import_id': import_id,
         'all_previously_designated_groups': sorted(all_groups), 'source_fingerprints': sorted(fingerprints),
+        'video_sha256': sorted(video_hashes), 'perceptual_fingerprints': perceptual,
         'metadata_only': True, 'training_media_opened': False}
 
 
@@ -217,6 +233,7 @@ def _download_split(root, split, *, authorize_test=None):
     downloads = root/'downloads'; downloads.mkdir(mode=0o700, exist_ok=True)
     require(not downloads.is_symlink(), 'OFFICIAL_DOWNLOAD_PATH')
     target = downloads/pin['archive']
+    require(not target.is_symlink(), 'OFFICIAL_DOWNLOAD_PATH')
     if target.exists():
         require(target.stat().st_size == pin['size'] and tiny.file_sha(tiny._path(root, 'downloads/'+pin['archive'])) == pin['sha256'], 'OFFICIAL_ARCHIVE_PIN')
     else:
@@ -392,6 +409,7 @@ def verify_manifest(root, import_id, *, expected_manifest_digest=None):
     require(value['dataset_id'] == tiny.DATASET_ID and value['campaign_version'] == CAMPAIGN_VERSION
         and all(value['source'][k] == v for k, v in pin.items()) and value['release_qualified'] is False
         and value['test_media_opened'] is (split == 'test'), 'OFFICIAL_MANIFEST_SCOPE')
+    require(value['importer_sha256'] in KNOWN_IMPORTER_SHA256|{tiny.file_sha(__file__)}, 'OFFICIAL_IMPORTER_VERSION')
     require(tiny.digest({'schema': SCHEMA, 'archive': pin['sha256'], 'importer_sha256': value['importer_sha256'],
         'training_manifest_digest': value['training']['manifest_digest']}) == import_id, 'OFFICIAL_IMPORT_ID_BINDING')
     revocations = root/'revocations'
@@ -434,6 +452,43 @@ def verify_manifest(root, import_id, *, expected_manifest_digest=None):
     return value
 
 
+def audit_cross_import_overlap(training_root, training_import_id, training_manifest_digest,
+                              evaluation_root, evaluation_import_id, evaluation_manifest_digest):
+    """Compare already-recorded RGB/metadata/dHash values, never source pixels."""
+    training = training_inventory(training_root, training_import_id, training_manifest_digest)
+    evaluation = verify_manifest(evaluation_root, evaluation_import_id,
+        expected_manifest_digest=evaluation_manifest_digest)
+    entry = evaluation['evaluation']
+    raw = read_private(Path(evaluation_root)/entry['records_file'])
+    rows = [document(line) for line in raw.splitlines()]
+    exact = []; candidates = []; count = 0; candidate_digest = hashlib.sha256()
+    prior = [(row, int(row['dhash64'], 16)) for row in training['perceptual_fingerprints']]
+    for row in rows:
+        if row['provenance']['video_sha256'] in training['video_sha256']: exact.append(row['sample_id'])
+        current = int(row['provenance']['reference_dhash64'], 16)
+        for previous, fingerprint in prior:
+            distance = (current ^ fingerprint).bit_count()
+            if distance <= 4:
+                pair = {'tiny_sample_id': previous['sample_id'], 'tiny_split': previous['split'],
+                    'official_sample_id': row['sample_id'], 'hamming_distance': distance}
+                candidate_digest.update(tiny.packed(pair)+b'\n'); count += 1
+                if len(candidates) < 1000: candidates.append(pair)
+    body = {'schema_version': SCHEMA+'-cross-import-overlap-v1',
+        'training_manifest_digest': training_manifest_digest, 'evaluation_manifest_digest': evaluation_manifest_digest,
+        'official_records_sha256': entry['sha256'], 'tiny_media_reopened': False,
+        'scene_id_overlap': sorted(set(entry['group_ids'])&set(training['all_previously_designated_groups'])),
+        'metadata_fingerprint_overlap': sorted(set(entry['source_fingerprints'])&set(training['source_fingerprints'])),
+        'exact_rgb_file_overlap_count': len(exact), 'exact_rgb_overlap_sample_ids': exact,
+        'first_frame_dhash_hamming_threshold': 4, 'perceptual_candidate_pairs': count,
+        'perceptual_candidate_pairs_digest': candidate_digest.hexdigest(), 'candidate_examples': candidates,
+        'examples_truncated': count > len(candidates), 'perceptual_review_complete': count == 0,
+        'source_object_asset_independence': 'not_verified_from_published_metadata',
+        'independence_from_tiny_verified': False,
+        'limits': 'Exact hash separation and first-frame similarity flags do not prove perceptual or object independence. Near matches require independent review; no training pixel, pose or reference file was opened.'}
+    body['audit_digest'] = tiny.digest(body)
+    return body
+
+
 def revoke(root, import_id, reason_code, *, notice_url):
     require(SHA.fullmatch(str(import_id)) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,63}', reason_code)
         and notice_url.startswith('https://'), 'OFFICIAL_REVOCATION_INPUT')
@@ -459,6 +514,8 @@ def main(argv=None):
         training_import_id=args.training_import_id, training_manifest_digest=args.training_manifest_digest,
         ffmpeg=args.ffmpeg, ffprobe=args.ffprobe,
         progress=lambda i, n: print(json.dumps({'validated': i, 'total': n}), flush=True) if i%100 == 0 else None)
+    if args.action in {'import-validation', 'verify'}:
+        result = {k: result[k] for k in ['schema_version', 'import_id', 'manifest_digest', 'official_split', 'status', 'release_qualified']}
     print(json.dumps(result, sort_keys=True))
 
 

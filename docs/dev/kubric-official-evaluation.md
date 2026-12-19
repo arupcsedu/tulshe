@@ -42,6 +42,11 @@ automatically raised.
 
 Only Tiny's pinned manifest and JSONL metadata are read to establish group and
 source-fingerprint exclusion. Tiny media, references and poses are not reopened.
+The separate cross-import audit also compares Tiny's already-recorded RGB
+SHA256 and first-frame dHash values with the official validation records, without
+opening Tiny pixels. Exact matches fail the source-isolation gate; near matches
+are review flags. Even zero exact/near matches do not establish unseen assets or
+full perceptual independence, so that claim remains explicitly unverified.
 Official validation is fully decoded, camera arrays are checked, per-record
 hashes/captions/references/timestamps are prepared and manifests are immutable.
 No archive, source media, reference PNG or local credential is committed to Git.
@@ -97,6 +102,12 @@ paired scores and unit-evidence digest. Duplicate, mismatched, nonfinite,
 incomplete or unavailable observations cannot manufacture complete scene
 variance. The tool refuses caller `powered`, `qualified` or variance fields.
 An observed zero variance is not treated as a known population variance.
+Hash-bound observations still need canonical authority: the internal
+`verify_unit_evidence` resolver must return the actual stored measurement row
+under the sample/group/seed/endpoint, method, settings and source pins. Exact
+row equality is checked. Without that resolver, canonical unit evidence remains
+explicitly unresolved; a valid global metric receipt alone cannot authenticate
+fabricated per-sample scores.
 
 `ltx-powered-cohort-proposal-v1` contains the resulting measured scene sample
 variance, fixed central95% lower-bound gates, selected80/90% power, conservative
@@ -122,3 +133,12 @@ design; check the head/runtime/split/exposure fences; independently recompute
 the proposal; and enforce unchanged budgets. Missing genuine observations,
 reviews or metric qualification remain hard dependencies. Pipeline wall-time
 estimates from the measured447/435-second pair are not GPU time or USD costs.
+
+The original development requirements additionally impose at least200final
+media pairs,300distinct critical-safety cases and three independent reviewers.
+The proposal binds those floors separately from its independent scene count.
+Safety-case inventories must contain distinct IDs and content digests; a declared
+count is insufficient. Canonical case authority, actual safety results and their
+execution budget remain required. Safety cost is explicitly excluded from the
+normal video-pair extrapolation until measured/registered. Failed or unavailable
+quality/safety evidence cannot become a passed release gate.

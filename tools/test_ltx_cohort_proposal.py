@@ -20,6 +20,9 @@ def setup(tmp_path, monkeypatch):
         'source':{'documents':{}}}
     monkeypatch.setattr(p.official,'training_inventory',lambda *_:training)
     monkeypatch.setattr(p.official,'verify_manifest',lambda *_a,**_k:evaluation)
+    monkeypatch.setattr(p.official,'audit_cross_import_overlap',lambda *_:{
+        'scene_id_overlap':[],'metadata_fingerprint_overlap':[],'exact_rgb_file_overlap_count':0,
+        'perceptual_review_complete':False,'independence_from_tiny_verified':False,'audit_digest':'2'*64})
     request=p.template();request['training']={'root':str(tmp_path/'training'),'import_id':'d'*64,'manifest_digest':'b'*64}
     request['evaluation']={'root':str(root),'import_id':ident,'manifest_digest':'c'*64}
     request.update(validation_group_ids=['scn09600','scn09601'],camera_ids=['cam00','cam01'],generation_seeds=[42,43],
@@ -65,6 +68,8 @@ def test_no_observations_remains_unknown_not_fabricated_from_design_assumptions(
     assert all(x['measured_scene_sample_variance']is None and x['complete_scene_groups']==0 for x in result['endpoints'])
     assert 'measured_validation_observations_unavailable'in result['blockers']
     assert result['validation_observations_record_sha256']is None
+    assert 'required_group_count_unavailable:primary'in result['blockers']
+    assert 'final_scene_inventory_below_registered_design:primary'not in result['blockers']
 
 
 def test_canonical_resolver_compares_actual_units_instead_of_hash_flags(setup):
@@ -128,6 +133,41 @@ def test_hoeffding_shortfall_is_labeled_sufficient_not_universal_impossibility(s
     result=p.build_proposal(observations(setup))
     assert all(not x['meets_selected_design']for x in result['endpoints'])
     assert any('not necessary'in x for x in result['limitations'])
+
+
+def test_release_floor_missing_safety_and_cross_import_unknowns_stay_blocked(setup):
+    result=p.build_proposal(observations(setup))
+    assert result['release_constraints']['final_media_pairs']==200
+    assert result['release_constraints']['critical_safety_cases']==300
+    assert result['release_constraints']['independent_reviewers']==3
+    assert result['release_schedule']['final_media_pairs_planned']==800
+    assert result['release_schedule']['critical_safety_cases_planned']==0
+    assert 'critical_safety_cases_below_release_floor_300'in result['blockers']
+    assert 'cross_import_independence_not_verified'in result['blockers']
+    assert 'cross_import_perceptual_candidates_require_independent_review'in result['blockers']
+
+
+def test_safety_inventory_requires_300_distinct_bound_cases_not_declared_count(setup):
+    request=observations(setup);path=setup[2].parent/'safety.json'
+    cases={'schema_version':'ltx-critical-safety-case-inventory-v1','cases':[
+        {'case_id':f'case-{i}','case_digest':p.official.tiny.digest({'case':i})}for i in range(300)]}
+    p.official.tiny._write(path,p.official.tiny.packed(cases))
+    request['critical_safety_inventory']={'path':str(path),'sha256':p.official._sha(path.read_bytes())}
+    got=p.build_proposal(request)
+    assert got['release_schedule']['critical_safety_cases_planned']==300
+    assert 'critical_safety_cases_below_release_floor_300'not in got['blockers']
+    assert got['freeze_allowed']is False
+    cases['cases'][-1]=deepcopy(cases['cases'][0]);path.unlink();p.official.tiny._write(path,p.official.tiny.packed(cases))
+    request['critical_safety_inventory']['sha256']=p.official._sha(path.read_bytes())
+    with pytest.raises(ValueError,match='SAFETY_CASE_IDENTITY'):p.build_proposal(request)
+
+
+def test_media_pair_floor_is_separate_from_conditional_statistical_count(setup):
+    request=setup[0];request['final_group_ids']=['scn09800'];request['workload']['planned_groups']=1
+    result=p.build_proposal(observations(setup))
+    assert result['release_schedule']['final_media_pairs_planned']==4
+    assert 'final_media_pairs_below_release_floor_200'in result['blockers']
+    assert result['freeze_allowed']is False
 
 
 @pytest.mark.parametrize('mutation',['train_final','validation_final','repeated_final','views_as_groups','unmatched_workload','four_reviewers'])

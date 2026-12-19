@@ -17,13 +17,15 @@ SCHEMA = 'ltx-cohort-freeze-request-v1'
 PROPOSAL = 'ltx-powered-cohort-proposal-v1'
 OBSERVATIONS = 'ltx-validation-paired-observations-v1'
 REFERENCES = ('qualified_metric_receipt', 'source_review_receipt', 'final_cohort_record',
-    'inference_settings_record', 'rights_record', 'statistical_design_review', 'operational_design_record')
+    'inference_settings_record', 'rights_record', 'statistical_design_review', 'operational_design_record',
+    'critical_safety_evaluation_record')
+RELEASE_FLOORS = {'final_media_pairs': 200, 'critical_safety_cases': 300, 'independent_reviewers': 3}
 
 
 def template():
     return {'schema_version': SCHEMA, 'training': {'root': None, 'import_id': None, 'manifest_digest': None},
         'evaluation': {'root': None, 'import_id': None, 'manifest_digest': None},
-        'observations': None, 'canonical_references': dict.fromkeys(REFERENCES),
+        'observations': None, 'critical_safety_inventory': None, 'canonical_references': dict.fromkeys(REFERENCES),
         'validation_group_ids': [], 'camera_ids': ['cam00'], 'generation_seeds': [42],
         'final_group_ids': [], 'power': .8, 'design_method': 'conditional_normal',
         'workload': design.template()['workload'], 'declared_ceilings': design.template()['declared_ceilings']}
@@ -109,6 +111,8 @@ def build_proposal(request, *, verify_unit_evidence=None):
         expected_manifest_digest=request['evaluation']['manifest_digest'])
     require(evaluation['official_split'] == 'validation'
         and evaluation['training']['manifest_digest'] == training['manifest_digest'], 'COHORT_VALIDATION_ONLY_VARIANCE')
+    overlap = official.audit_cross_import_overlap(request['training']['root'], request['training']['import_id'],
+        training['manifest_digest'], request['evaluation']['root'], request['evaluation']['import_id'], evaluation['manifest_digest'])
     for key in ['validation_group_ids', 'camera_ids', 'generation_seeds', 'final_group_ids']:
         require(type(request[key]) is list and request[key] == sorted(set(request[key])), 'COHORT_DISTINCT_SCHEDULE')
     require(2 <= len(request['validation_group_ids']) <= 200
@@ -127,6 +131,12 @@ def build_proposal(request, *, verify_unit_evidence=None):
     blockers = ['canonical_reference_membership_and_current_head_require_trusted_registrar',
         'official_test_archive_membership_and_source_fingerprints_not_yet_verified',
         'public_benchmark_exposure_and_object_overlap_require_independent_review']
+    if overlap['scene_id_overlap'] or overlap['metadata_fingerprint_overlap'] or overlap['exact_rgb_file_overlap_count']:
+        blockers.append('cross_import_source_or_exact_RGB_overlap')
+    if not overlap['perceptual_review_complete']:
+        blockers.append('cross_import_perceptual_candidates_require_independent_review')
+    if not overlap['independence_from_tiny_verified']:
+        blockers.append('cross_import_independence_not_verified')
     for name, value in request['canonical_references'].items():
         if value is None: blockers.append('missing_canonical_'+name)
     observation_sha, observations = _load_observations(request['observations'], request, training, evaluation, records, blockers, verify_unit_evidence)
@@ -156,7 +166,8 @@ def build_proposal(request, *, verify_unit_evidence=None):
         required = normal_joint if request['design_method'] == 'conditional_normal' else bound
         if not complete: blockers.append('incomplete_measured_validation_schedule:'+endpoint)
         if variance == 0: blockers.append('zero_observed_variance_does_not_identify_population_variance:'+endpoint)
-        if required is None or planned < required: blockers.append('final_scene_inventory_below_registered_design:'+endpoint)
+        if required is None: blockers.append('required_group_count_unavailable:'+endpoint)
+        elif planned < required: blockers.append('final_scene_inventory_below_registered_design:'+endpoint)
         endpoints.append({'endpoint': endpoint, 'complete_scene_groups': len(values),
             'observations_per_scene': expected_pairs, 'scene_mean': statistics.fmean(values) if values else None,
             'measured_scene_sample_variance': variance, 'score_range': list(domain),
@@ -170,6 +181,28 @@ def build_proposal(request, *, verify_unit_evidence=None):
         and workload.get('generation_seeds') == len(request['generation_seeds'])
         and workload.get('prompts_per_group') == len(request['camera_ids'])
         and workload.get('reviewers_per_pair') == 3, 'COHORT_WORKLOAD_SCHEDULE')
+    safety = request['critical_safety_inventory']; safety_count = 0; safety_digest = None
+    if safety is not None:
+        require(type(safety) is dict and set(safety) == {'path', 'sha256'}
+            and design.SHA.fullmatch(str(safety['sha256'])), 'COHORT_SAFETY_INVENTORY_REFERENCE')
+        raw = official.read_private(Path(safety['path']))
+        require(official._sha(raw) == safety['sha256'], 'COHORT_SAFETY_INVENTORY_HASH')
+        cases = official.document(raw)
+        require(set(cases) == {'schema_version', 'cases'}
+            and cases['schema_version'] == 'ltx-critical-safety-case-inventory-v1'
+            and type(cases['cases']) is list and len(cases['cases']) <= 10000, 'COHORT_SAFETY_INVENTORY')
+        ids = set(); digests = set()
+        for case in cases['cases']:
+            require(type(case) is dict and set(case) == {'case_id', 'case_digest'}
+                and type(case['case_id']) is str and re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', case['case_id'])
+                and design.SHA.fullmatch(str(case['case_digest'])) and case['case_id'] not in ids
+                and case['case_digest'] not in digests, 'COHORT_SAFETY_CASE_IDENTITY')
+            ids.add(case['case_id']); digests.add(case['case_digest'])
+        safety_count = len(ids); safety_digest = safety['sha256']
+    final_pairs = planned*len(request['camera_ids'])*len(request['generation_seeds'])
+    if final_pairs < RELEASE_FLOORS['final_media_pairs']: blockers.append('final_media_pairs_below_release_floor_200')
+    if safety_count < RELEASE_FLOORS['critical_safety_cases']: blockers.append('critical_safety_cases_below_release_floor_300')
+    blockers.append('critical_safety_case_authority_results_and_execution_budget_require_trusted_registration')
     legacy = design.template(); legacy.update(available_independent_groups=planned,
         group_variances={name: value if value else None for name, value in variances.items()},
         workload=workload, declared_ceilings=request['declared_ceilings'])
@@ -200,6 +233,11 @@ def build_proposal(request, *, verify_unit_evidence=None):
         'joint_power_rule': 'Allocate beta/5 per endpoint and require the largest count; no endpoint independence assumed.',
         'design_method': request['design_method'], 'endpoints': endpoints,
         'canonical_references': deepcopy(request['canonical_references']),
+        'cross_import_overlap_audit': overlap, 'cross_import_overlap_audit_digest': overlap['audit_digest'],
+        'release_constraints': {**RELEASE_FLOORS, 'source': 'docs/tulshe-dev.md I6/Q'},
+        'release_schedule': {'final_media_pairs_planned': final_pairs, 'critical_safety_cases_planned': safety_count,
+            'critical_safety_inventory_sha256': safety_digest, 'critical_safety_cost_in_wall_estimate': False,
+            'critical_safety_results_status': 'canonical_results_required'},
         'operational_design': {'independent_pairs_planned': workload['independent_reliability_pairs'],
             'zero_event_pairs_for_candidate_only_failure_upper_at_most_1pp': reliability_n,
             'interval': 'central_two_sided_95pct', 'scope': 'Independent IID request-pair scenario, separate from semantic scenes; correlation requires a registered cluster-aware plan.'},

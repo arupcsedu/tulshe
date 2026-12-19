@@ -90,7 +90,7 @@ def test_fetch_enforces_size_sha_and_origin_before_acceptance(tmp_path,monkeypat
     url='https://publisher.example/file';raw=b'1234'
     response=Response(raw,'https://other.example/file'if fault=='redirect'else url,
         length='3'if fault=='wrong_length'else'4')
-    monkeypatch.setattr(k.urllib.request,'urlopen',lambda *_a,**_kw:response)
+    monkeypatch.setattr(k,'_open',lambda *_a,**_kw:response)
     with pytest.raises(ValueError):k._fetch(url,3 if fault=='overflow'else 4,
         expected_sha='a'*64 if fault=='wrong_hash'else k._sha(raw),expected_size=4)
 
@@ -128,7 +128,8 @@ def test_training_inventory_never_opens_any_training_media(tmp_path,monkeypatch)
     splits={}
     for split,start,count in [('train',0,70),('validation',70,15),('test',85,15)]:
         rows=[{'group_id':f'scn{i:05d}','split':split,'dataset_id':k.tiny.DATASET_ID,
-            'provenance':{'metadata_sha256':k.tiny.digest({'scene':i})},'video':'NEVER_OPEN'}for i in range(start,start+count)]
+            'sample_id':f'scn{i:05d}-cam00','provenance':{'metadata_sha256':k.tiny.digest({'scene':i}),
+                'video_sha256':k.tiny.digest({'video':i}),'reference_dhash64':f'{i:016x}'},'video':'NEVER_OPEN'}for i in range(start,start+count)]
         raw=b''.join(k.tiny.packed(x)+b'\n'for x in rows);k.tiny._write(folder/(split+'.jsonl'),raw)
         splits[split]={'records_file':f'imports/{ident}/{split}.jsonl','sha256':k._sha(raw),'groups':count,'records':count}
     manifest={'dataset_id':k.tiny.DATASET_ID,'import_id':ident,'source':{'sha256':k.tiny.ARCHIVE_SHA256},'splits':splits}
@@ -145,3 +146,24 @@ def test_revocation_is_append_only_and_separate_from_imported_bytes(tmp_path):
     assert k.document(k.read_private(records[0]))==first
     assert first['future_use_blocked']is True
     with pytest.raises(ValueError):k.revoke(tmp_path,'a'*64,'private text',notice_url='file:///bad')
+
+
+def test_redirect_handler_does_not_follow_an_unapproved_origin():
+    assert k.NoRedirect().redirect_request(None,None,302,'found',{},'https://other.example')is None
+
+
+def test_cross_import_overlap_uses_recorded_hashes_without_opening_pixels(tmp_path,monkeypatch):
+    tmp_path.chmod(0o700);path=tmp_path/'validation.jsonl'
+    rows=[{'sample_id':'scn09600-cam00','provenance':{'video_sha256':'a'*64,'reference_dhash64':'0000000000000001'}}]
+    k.tiny._write(path,b''.join(k.tiny.packed(x)+b'\n'for x in rows))
+    training={'all_previously_designated_groups':['scn00000'],'source_fingerprints':['b'*64],
+        'video_sha256':['a'*64],'perceptual_fingerprints':[{'sample_id':'scn00000-cam00',
+            'group_id':'scn00000','split':'train','dhash64':'0000000000000000'}]}
+    evaluation={'evaluation':{'records_file':'validation.jsonl','sha256':k._sha(path.read_bytes()),
+        'group_ids':['scn09600'],'source_fingerprints':['c'*64]}}
+    monkeypatch.setattr(k,'training_inventory',lambda *_:training)
+    monkeypatch.setattr(k,'verify_manifest',lambda *_a,**_k:evaluation)
+    got=k.audit_cross_import_overlap(tmp_path,'d'*64,'e'*64,tmp_path,'f'*64,'1'*64)
+    assert got['exact_rgb_file_overlap_count']==1 and got['perceptual_candidate_pairs']==1
+    assert got['candidate_examples'][0]['hamming_distance']==1
+    assert got['tiny_media_reopened']is got['independence_from_tiny_verified']is got['perceptual_review_complete']is False
