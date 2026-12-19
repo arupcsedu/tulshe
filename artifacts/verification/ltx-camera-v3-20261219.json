@@ -1,0 +1,249 @@
+{
+  "assessment_scope": {
+    "axis_hypotheses_preregistered": [
+      "published_c2w",
+      "blender_to_optical_hypothesis"
+    ],
+    "conditional_precision_is_general_quality_evidence": false,
+    "coverage_contracts_equal": false,
+    "selected_axis_hypothesis": null,
+    "timing": "Tiny historical metadata24Hz/container10Hz; frame-index-only comparison; no speed claim",
+    "v1": "direct ORB endpoint",
+    "v2": "all short-baseline segments required for endpoint rotation",
+    "v3": "direct mutual-SIFT full/peripheral endpoint agreement plus midpoint diagnostic",
+    "v3_primary_metric_qualified": false
+  },
+  "conclusion": "Controls pass; conservative candidate sharply reduces observed coverage and fails primary camera-command qualification. Retain failed result; no threshold tuning or replacement of primary metric.",
+  "controls": {
+    "failed": 0,
+    "legacy_cases_passed": 77,
+    "new_cases_passed": 35,
+    "skipped": 0
+  },
+  "controls_sha256": "3e03b20211c67955ebcc4757f8f8f6bac56a6eb581c705c9706fc9d405955795",
+  "dataset_manifest_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+  "gpu_calls": 0,
+  "input_scope": {
+    "archive_opened": false,
+    "reference_images_opened": 0,
+    "sealed_test_media_accessed": false,
+    "selected_pose_files_hashed": 240,
+    "selected_source_metadata_files_hashed": 240,
+    "selected_validation_records": 240,
+    "selected_video_files_hashed": 240,
+    "snapshot_bytes": 307173316,
+    "snapshot_cleanup_completed": true,
+    "test_records_opened": false,
+    "train_media_opened": false,
+    "train_records_opened": false
+  },
+  "method_id": "kubric-mutual-sift-peripheral-command-diagnostic-v3",
+  "method_source_sha256": "e38a46fec00afef4a75390be04b505aa34c700d3cfc4ccb240a75689004246ae",
+  "model_starts": 0,
+  "plan_sha256": "313a4ee71484a7b84e29ac7987b91b9962ce5cd228eb68b07c1b820d7a9ec207",
+  "policy_digest": "5c46158a1602bc1644ce9c1412eb6ac12963f2622e85b198dba57c362b8590a2",
+  "qualification": {
+    "blockers": [
+      "declared_coverage",
+      "declared_command_accuracy",
+      "independently_identified_background",
+      "verified_archive_optical_axis_contract",
+      "world_orbit_subject_anchor_support",
+      "fresh_generated_unknown_intrinsics_assessment"
+    ],
+    "conditional_optical_diagnostic_is_primary_metric": false,
+    "derived_metrics": {
+      "assumed_intrinsics": {
+        "all_window_accuracy": 0.0,
+        "correct": 0,
+        "coverage": 0.0,
+        "covered": 0,
+        "total": 480
+      },
+      "known_intrinsics": {
+        "all_window_accuracy": 0.0,
+        "correct": 0,
+        "coverage": 0.0,
+        "covered": 0,
+        "total": 480
+      }
+    },
+    "qualified": false,
+    "requirements": {
+      "complete_scene_clustered_denominator": true,
+      "declared_command_accuracy": false,
+      "declared_coverage": false,
+      "fresh_generated_unknown_intrinsics_assessment": false,
+      "independently_identified_background": false,
+      "verified_archive_optical_axis_contract": false,
+      "world_orbit_subject_anchor_support": false
+    },
+    "scope": "primary-camera-command"
+  },
+  "quality_qualified": false,
+  "release_qualified": false,
+  "report_sha256": "68355d6bf65e9c0ddc0d29d155b742c60259817c8b2f1138e6f3284639150420",
+  "schema_version": "tulshe-kubric-camera-v3-development-result-v1",
+  "source_commit": "4a186b97fb7f3b067cce58bce85ec0b90dc02679",
+  "validation": {
+    "clips": 240,
+    "cpu_wall_seconds": 617.9122264655307,
+    "exposed_development_only": true,
+    "known_intrinsics_candidate_outcomes": {
+      "accepted_conditional_geometry": 55,
+      "foreground_or_multibody_conflict": 5,
+      "insufficient_balanced_matches": 162,
+      "insufficient_two_region_geometry": 258
+    },
+    "metrics": {
+      "assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v1": {
+            "accepted": 272,
+            "accepted_median_rotation_error_degrees": 2.157032902699103,
+            "all_window_rotation_success": 0.33958333333333335,
+            "direction_estimates": 227,
+            "direction_within_30_degrees": 34,
+            "observations": 480,
+            "rotation_within_5_degrees": 163,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          },
+          "v2": {
+            "accepted": 0,
+            "accepted_median_rotation_error_degrees": null,
+            "all_window_rotation_success": 0.0,
+            "direction_estimates": 0,
+            "direction_within_30_degrees": 0,
+            "observations": 480,
+            "rotation_within_5_degrees": 0,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": true
+          },
+          "v3": {
+            "accepted": 0,
+            "accepted_median_rotation_error_degrees": null,
+            "all_window_rotation_success": 0.0,
+            "direction_estimates": 0,
+            "direction_within_30_degrees": 0,
+            "observations": 480,
+            "rotation_within_5_degrees": 0,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          }
+        },
+        "published_c2w": {
+          "v1": {
+            "accepted": 272,
+            "accepted_median_rotation_error_degrees": 1.194455746696495,
+            "all_window_rotation_success": 0.46041666666666664,
+            "direction_estimates": 227,
+            "direction_within_30_degrees": 145,
+            "observations": 480,
+            "rotation_within_5_degrees": 221,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          },
+          "v2": {
+            "accepted": 0,
+            "accepted_median_rotation_error_degrees": null,
+            "all_window_rotation_success": 0.0,
+            "direction_estimates": 0,
+            "direction_within_30_degrees": 0,
+            "observations": 480,
+            "rotation_within_5_degrees": 0,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": true
+          },
+          "v3": {
+            "accepted": 0,
+            "accepted_median_rotation_error_degrees": null,
+            "all_window_rotation_success": 0.0,
+            "direction_estimates": 0,
+            "direction_within_30_degrees": 0,
+            "observations": 480,
+            "rotation_within_5_degrees": 0,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          }
+        }
+      },
+      "known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v1": {
+            "accepted": 273,
+            "accepted_median_rotation_error_degrees": 2.1948203597908087,
+            "all_window_rotation_success": 0.34375,
+            "direction_estimates": 228,
+            "direction_within_30_degrees": 30,
+            "observations": 480,
+            "rotation_within_5_degrees": 165,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          },
+          "v2": {
+            "accepted": 234,
+            "accepted_median_rotation_error_degrees": 15.968313048123509,
+            "all_window_rotation_success": 0.19583333333333333,
+            "direction_estimates": 0,
+            "direction_within_30_degrees": 0,
+            "observations": 480,
+            "rotation_within_5_degrees": 94,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": true
+          },
+          "v3": {
+            "accepted": 55,
+            "accepted_median_rotation_error_degrees": 0.06295562459496591,
+            "all_window_rotation_success": 0.1,
+            "direction_estimates": 34,
+            "direction_within_30_degrees": 1,
+            "observations": 480,
+            "rotation_within_5_degrees": 48,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          }
+        },
+        "published_c2w": {
+          "v1": {
+            "accepted": 273,
+            "accepted_median_rotation_error_degrees": 1.206289480165813,
+            "all_window_rotation_success": 0.45208333333333334,
+            "direction_estimates": 228,
+            "direction_within_30_degrees": 156,
+            "observations": 480,
+            "rotation_within_5_degrees": 217,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          },
+          "v2": {
+            "accepted": 234,
+            "accepted_median_rotation_error_degrees": 1.0411807512288576,
+            "all_window_rotation_success": 0.43125,
+            "direction_estimates": 0,
+            "direction_within_30_degrees": 0,
+            "observations": 480,
+            "rotation_within_5_degrees": 207,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": true
+          },
+          "v3": {
+            "accepted": 55,
+            "accepted_median_rotation_error_degrees": 0.058569877646883664,
+            "all_window_rotation_success": 0.11458333333333333,
+            "direction_estimates": 34,
+            "direction_within_30_degrees": 34,
+            "observations": 480,
+            "rotation_within_5_degrees": 55,
+            "translation_material_windows": 430,
+            "v2_endpoint_direction_not_aggregated": false
+          }
+        }
+      }
+    },
+    "scene_groups": 15,
+    "status": "completed",
+    "views_per_scene": 16,
+    "window_observations": 960
+  }
+}

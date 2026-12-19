@@ -92,6 +92,51 @@ residuals. Poses enter assessment only, never recovery. Image compatibility
 does not establish the publisher's missing archive-axis conversion, so the
 audit never marks the source contract verified.
 
+### Measured result: candidate remains unqualified
+
+The frozen run completed all 960 observations in 617.91 CPU seconds and removed
+the private snapshots. The full private report SHA256 is
+`68355d6bf65e9c0ddc0d29d155b742c60259817c8b2f1138e6f3284639150420`.
+Its source commit is `4a186b97fb7f3b067cce58bce85ec0b90dc02679`.
+The committed aggregate receipt is
+[`artifacts/verification/ltx-camera-v3-20261219.json`](../../artifacts/verification/ltx-camera-v3-20261219.json).
+It contains no video, pose arrays, private paths or credentials.
+
+For the 480 known-intrinsics windows, all failures remain in the denominator:
+
+| Diagnostic | Recovered rotation | Within 5°, published-c2w hypothesis | Within 5°, Blender-to-optical hypothesis |
+| --- | ---: | ---: | ---: |
+| v1 ORB endpoint | 273/480 | 217/480 | 165/480 |
+| v2 complete short-segment sequence | 234/480 | 207/480 | 94/480 |
+| v3 mutual-SIFT two-region endpoint | 55/480 | 55/480 | 48/480 |
+
+The stricter candidate **reduces coverage**. Its 55 accepted windows span all
+fifteen exposed scene groups, but their high conditional rotation precision
+does not compensate for the omitted windows. Median accepted rotation error is
+0.059°/0.063° under the two fixed hypotheses; the accepted subset was selected
+by different geometry gates from v1/v2. Of 430 windows with material translation,
+v3 emits 34 directions; 34/430 and 1/430 respectively meet the 30° tolerance.
+This is conditional optical geometry, not a verified world-camera command.
+
+Known-K outcomes include 162 insufficient-match abstentions, 258 insufficient
+two-region geometry abstentions and five foreground/multibody conflicts.
+Unknown-K runs always abstain from camera-command output. Under both fixed
+axis hypotheses many source/image epipolar checks fit: the median audit
+residual is 0.111/0.165 pixels over 237 available known-K observations. This does
+not independently identify the archive conversion or background support.
+
+The primary qualifier fails coverage and command accuracy, independently
+identified background, verified archive axes, world-orbit/subject anchors and
+fresh generated unknown-K assessment. No thresholds were changed after this
+run, and no successful camera qualification, model improvement or release
+approval is claimed. The tested backward-direction refinement remains an
+engineering improvement; this broader candidate is retained as a failed
+qualification attempt rather than replacing the existing metric.
+The registration adapter reports zero primary coverage because these outputs
+are explicitly conditional diagnostics; verified primary command truth is
+unavailable. Its zero primary accuracy is an admission-gate value, not an
+estimate that every model-generated camera movement is incorrect.
+
 ## Typed registration
 
 `qualification_for_registration(report)` requires the exact method/policy,
