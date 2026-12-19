@@ -251,7 +251,7 @@ def comparison_result(plan, profile):
     return {'schema_version': 'ltx-broader-interrupted-resume-comparison-v1',
         'passed': True, 'plan_sha256': plan['_external_sha256'],
         'profile_id': profile['id'], 'source_commit': plan['source_commit'],
-        'physical_device': 4, 'training_seed': profile['config']['recipe']['training_seed'],
+        'physical_device': a.device_of(plan), 'training_seed': profile['config']['recipe']['training_seed'],
         'checks': checks,
         'receipt_sha256': {role: str(i+1)*64 for i, role in enumerate(a.ROLES)},
         'intent_sha256': {role: str(i+4)*64 for i, role in enumerate(a.ROLES)},
@@ -702,3 +702,434 @@ def test_cpu_comparison_timeout_preserves_dispatch_without_signal_or_duplicate(r
     with pytest.raises((a.AutoBlocked, FileExistsError)):
         runtime.compare(profile, run/'second-cpu.log')
     assert len(calls) == 1 and not (run/(profile['id']+'-comparison.json')).exists()
+
+
+def gpu0_case(case):
+    plan, run, clock, runtime = case
+    plan['device'] = plan['_resume']['device'] = 0
+    plan['_resume']['gpu_uuid'] = a.GPU0_UUID
+    plan.pop('_recovery')
+    plan['_idle_hold'] = {'synthetic_runner_only': True}
+    for profile in plan['_resume']['profiles']:
+        profile['config']['physical_device'] = 0
+        for command in profile['commands'].values():
+            command['argv'] += ['--device', '0']
+            command['argv'][command['argv'].index('--gpu-uuid') + 1] = a.GPU0_UUID
+    def forbidden(*args):
+        pytest.fail('GPU0 must never inspect or restore the GPU4 original operation.')
+    runtime.recovery_status = forbidden
+    runtime.restore = forbidden
+    return case
+
+
+def test_gpu0_twenty_eight_new_operations_ignore_gpu4_recovery_and_preserve_all_gates(runner_case):
+    gpu0_case(runner_case)
+    resource = add_resource_stage(runner_case)
+    for case in resource['cases']:
+        case['command']['argv'] += ['--device', '0']
+    run_case(runner_case)
+    final = status(runner_case)
+    assert len(executions(runner_case)) == final['native_operations_finished'] == 28
+    assert final['physical_device'] == 0 and final['new_updates_verified'] == 66
+    assert final['gpu4_recovery_modified'] is False and final['research_automatically_resumed'] is False
+    assert final['human_reviews_supplied'] == final['T0_T9_completed_by_runner'] == 0
+    assert final['release_qualified'] is final['main_app_resume_qualified'] is False
+    assert final['expected_failed_interruptions_verified'] == 5
+    assert not any(event[0] in {'restore', 'recovery_status'} for event in runner_case[3].events)
+    before = list(executions(runner_case))
+    with pytest.raises(a.AutoBlocked): run_case(runner_case)
+    assert executions(runner_case) == before
+
+
+def test_gpu0_waits_for_its_device_only_and_keeps_original_stop_and_budget_rules(runner_case):
+    gpu0_case(runner_case)
+    runner_case[0]['max_watch_seconds'] = 30
+    runner_case[3].ready = False
+    with pytest.raises(a.AutoBlocked): run_case(runner_case)
+    assert not executions(runner_case)
+    assert status(runner_case)['error_code'] == 'AUTO_WATCH_WINDOW_EXPIRED'
+    assert status(runner_case)['physical_device'] == 0
+
+
+@pytest.mark.parametrize('flag', ['missing', 'wrong', 'duplicate'])
+def test_gpu0_command_must_bind_one_explicit_zero_device(runner_case, flag):
+    plan, _, _, _ = gpu0_case(runner_case)
+    profile = plan['_resume']['profiles'][0]
+    argv = profile['commands']['fresh']['argv']
+    if flag == 'missing': del argv[-2:]
+    elif flag == 'wrong': argv[-1] = '4'
+    else: argv += ['--device', '0']
+    with pytest.raises(a.AutoBlocked): a.command_for(plan['_resume'], profile, 'fresh')
+
+
+def test_device0_comparison_cannot_relabel_device4_evidence(runner_case):
+    plan, _, _, _ = gpu0_case(runner_case)
+    resume = plan['_resume']; profile = resume['profiles'][0]
+    result = comparison_result(resume, profile)
+    a.verify_comparison(result, resume, profile)
+    result['physical_device'] = 4
+    with pytest.raises(a.AutoBlocked): a.verify_comparison(result, resume, profile)
+
+
+def put_private(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    path.parent.chmod(0o700)
+    path.write_bytes(a.probe.packed(value))
+    path.chmod(0o600)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def idle_hold(tmp_path):
+    deployment = tmp_path/'actual-deployment'
+    folder = tmp_path/'pause-evidence'
+    folder.mkdir(mode=0o700)
+    record = {'id': 'a'*64, 'fingerprint': 'b'*64, 'assigned_device': 0,
+              'image': 'sha256:'+'c'*64, 'original_id': 'd'*64}
+    control = {'scope': 'capability', 'resource_id': a.GPU0_CAPABILITY, 'paused': True,
+               'unsafe': False, 'reason_code': 'maintenance', 'expires_at': None,
+               'updated_at': '2026-12-19 19:18:35.440250+00:00'}
+    intent = {'profile': a.GPU0_PROFILE, 'device': 0, 'gpu_uuid': a.GPU0_UUID,
+              'prior_record': record, 'prior_running': True, 'configuration_preserved': True,
+              'capability_id': a.GPU0_CAPABILITY}
+    receipt = {'profile': a.GPU0_PROFILE, 'device': 0, 'gpu_uuid': a.GPU0_UUID,
+               'container_id': record['id'], 'container_stopped': True,
+               'configuration_fingerprint_unchanged': True, 'cuda_drained': True,
+               'physical_compute_processes': 0, 'route_paused': True, 'route_pause_expires_at': None}
+    hold = {'schema_version': a.IDLE_HOLD_SCHEMA, 'deployment_root': str(deployment),
+            'device': 0, 'gpu_uuid': a.GPU0_UUID, 'research_profile': a.GPU0_PROFILE,
+            'research_record': record, 'keep_paused_until_explicit_resume': True,
+            'native_prior_profile': None, 'native_prior_record': None,
+            'old_gpu4_recovery_required': False}
+    for name, value in [('intent', intent), ('receipt', receipt), ('control', control)]:
+        path = folder/(name+'.json')
+        hold['pause_'+name+'_path'] = str(path)
+        hold['pause_'+name+'_sha256'] = put_private(path, value)
+    path = folder/'hold.json'
+    meta = {'device': 0, 'deployment_root': str(deployment), 'idle_hold_plan_path': str(path),
+            'idle_hold_plan_sha256': put_private(path, hold)}
+    return SimpleNamespace(meta=meta, hold=hold, control=control, record=record,
+                           path=path, folder=folder, deployment=deployment)
+
+
+def test_idle_hold_validates_only_metadata_without_any_runtime_or_gpu4_dependency(idle_hold, monkeypatch):
+    monkeypatch.setattr(a.probe, '_deployment', lambda *_: pytest.fail('metadata only'))
+    monkeypatch.setattr(a.subprocess, 'check_output', lambda *_args, **_kwargs: pytest.fail('metadata only'))
+    hold = a.validate_idle_hold(idle_hold.meta)
+    assert hold['_control'] == idle_hold.control
+    assert hold['old_gpu4_recovery_required'] is False and hold['native_prior_record'] is None
+
+
+@pytest.mark.parametrize('field,value', [('device', 4), ('device', False), ('research_profile', 'research'),
+    ('gpu_uuid', 'GPU-00000000-0000-0000-0000-000000000004'),
+    ('native_prior_profile', 'research64k-bf16'), ('old_gpu4_recovery_required', True),
+    ('keep_paused_until_explicit_resume', False)])
+def test_even_rehashed_hold_cannot_expand_gpu0_pause_authority(idle_hold, field, value):
+    hold = deepcopy(idle_hold.hold); hold[field] = value
+    idle_hold.meta['idle_hold_plan_sha256'] = put_private(idle_hold.path, hold)
+    with pytest.raises(a.AutoBlocked): a.validate_idle_hold(idle_hold.meta)
+
+
+@pytest.mark.parametrize('field,value', [('paused', False), ('paused', 1), ('resource_id', 'other'),
+    ('expires_at', '2026-12-20'), ('unsafe', True), ('reason_code', 'other')])
+def test_pause_record_must_be_exact_nonexpiring_research_control(idle_hold, field, value):
+    control = deepcopy(idle_hold.control); control[field] = value
+    hold = deepcopy(idle_hold.hold)
+    hold['pause_control_sha256'] = put_private(Path(hold['pause_control_path']), control)
+    idle_hold.meta['idle_hold_plan_sha256'] = put_private(idle_hold.path, hold)
+    with pytest.raises(a.AutoBlocked): a.validate_idle_hold(idle_hold.meta)
+
+
+@pytest.mark.parametrize('kind', ['hash', 'symlink'])
+def test_pause_evidence_cannot_change_after_pin(idle_hold, kind):
+    path = Path(idle_hold.hold['pause_receipt_path'])
+    if kind == 'hash': put_private(path, {'container_stopped': False})
+    else:
+        original = path.with_suffix('.original'); path.rename(original); path.symlink_to(original)
+    with pytest.raises(a.AutoBlocked): a.validate_idle_hold(idle_hold.meta)
+
+
+@pytest.mark.parametrize('invalid', [False, True, float('nan'), float('inf'), '123'])
+def test_absolute_deadline_requires_finite_numeric_wall_time(runner_case, invalid):
+    plan, run, clock, runtime = runner_case
+    plan['absolute_deadline_epoch'] = invalid
+    runner = a.Runner(plan, run, runtime, clock=clock.monotonic, sleep=clock.sleep, wall_clock=lambda: 100.)
+    with pytest.raises(a.AutoBlocked): runner.run()
+    assert not executions(runner_case) and not runtime.events
+
+
+def test_expired_original_absolute_window_prevents_even_first_runtime_call(runner_case):
+    plan, run, clock, runtime = gpu0_case(runner_case)
+    plan['absolute_deadline_epoch'] = 100.
+    runner = a.Runner(plan, run, runtime, clock=clock.monotonic, sleep=clock.sleep, wall_clock=lambda: 101.)
+    with pytest.raises(a.AutoBlocked): runner.run()
+    assert not runtime.events and not executions(runner_case)
+
+
+def test_backward_wall_clock_cannot_extend_monotonic_watch_ceiling(runner_case):
+    plan, run, clock, runtime = runner_case
+    plan['max_watch_seconds'] = 100
+    plan['absolute_deadline_epoch'] = 1000.
+    wall = [950.]
+    runner = a.Runner(plan, run, runtime, clock=clock.monotonic, sleep=clock.sleep, wall_clock=lambda: wall[0])
+    assert runner.remaining() == 50
+    wall[0] = 100.
+    clock.sleep(30)
+    assert runner.remaining() == 70
+    clock.sleep(70)
+    assert runner.remaining() == 0
+
+
+def test_absolute_window_also_limits_poll_waits(runner_case):
+    plan, run, clock, runtime = gpu0_case(runner_case)
+    plan['max_watch_seconds'] = 28800
+    plan['absolute_deadline_epoch'] = 120.
+    runtime.ready = False
+    runner = a.Runner(plan, run, runtime, clock=clock.monotonic, sleep=clock.sleep,
+                      wall_clock=lambda: 100. + clock.now)
+    with pytest.raises(a.AutoBlocked): runner.run()
+    assert clock.now == 20 and not executions(runner_case)
+
+
+@pytest.fixture
+def gpu0_runtime(idle_hold, monkeypatch):
+    hold = a.validate_idle_hold(idle_hold.meta)
+    runtime = object.__new__(a.Runtime)
+    runtime.meta = {**idle_hold.meta, '_idle_hold': hold, 'source_root': str(a.ROOT)}
+    record = idle_hold.folder/'image-record.json'
+    digest = put_private(record, {'recipe_digest': 'e'*64})
+    runtime.plan = {'image_digest': 'sha256:'+'f'*64, 'image_record_path': str(record),
+                    'image_record_sha256': digest}
+    events = []
+    state = SimpleNamespace(running=False, foreign=False, physical=False, free=73728,
+                            uuid=a.GPU0_UUID, changed_record=False, native_device='0')
+    class Docker:
+        client = SimpleNamespace(close=lambda: events.append(('close',)))
+        def call(self, method, path):
+            assert method == 'GET' and path == '/images/'+runtime.plan['image_digest']+'/json'
+            return {'Id': runtime.plan['image_digest'], 'Config': {'Labels': {a.probe.LABEL: 'e'*64}}}
+        def inspect(self, identity):
+            if identity == 'native-id':
+                return {'Image': runtime.plan['image_digest'], 'State': {'Running': False, 'ExitCode': 0},
+                    'Config': {'Labels': {a.probe.LABEL: 'synthetic-action'}},
+                    'HostConfig': {'DeviceRequests': [{'Driver': 'nvidia', 'DeviceIDs': [state.native_device],
+                                                      'Count': 0, 'Capabilities': [['gpu']]}]}}
+            assert identity == idle_hold.record['id']
+            return {'State': {'Running': state.running}, 'Id': identity}
+    @contextmanager
+    def exclusive():
+        events.append(('lock',))
+        yield
+        events.append(('unlock',))
+    def target(name):
+        def call(device):
+            assert type(device) is int and device == 0, 'No GPU4 query or mutation is permitted.'
+            events.append((name, device))
+            return state.free if name == 'hardware' else None
+        return call
+    def applied(docker):
+        record = {**idle_hold.record, 'image': 'changed'} if state.changed_record else idle_hold.record
+        return {'cells': {a.GPU0_PROFILE: record}}
+    def foreign(docker, device, owned):
+        assert device == 0
+        return ['foreign'] if state.foreign else []
+    def guard(docker, prior, device=4):
+        assert prior is None and device == 0
+        events.append(('physical_guard', 0))
+        if state.physical:
+            raise ValueError('PROBE_FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION')
+        return {'device': 0, 'local_proc_namespace_used': False}
+    gpu = SimpleNamespace(__file__=str(a.ROOT/'infra/gpu/two_a100.py'),
+        Docker=Docker, exclusive=exclusive, applied=applied,
+        assert_activation_faults_clear=target('faults'), foreign_allocations=foreign,
+        CELLS={a.GPU0_PROFILE: SimpleNamespace(device=0)},
+        attest_clone=lambda profile, row, record: events.append(('attest', profile)),
+        drained=target('drained'), hardware=target('hardware'), idle=target('idle'))
+    monkeypatch.setattr(a.probe, '_deployment', lambda root: gpu)
+    monkeypatch.setattr(a.probe, 'assert_pre_eviction_contexts', guard)
+    def uuid(argv, **kwargs):
+        assert argv[:3] == ['nvidia-smi', '-i', '0']
+        events.append(('uuid', 0))
+        return state.uuid+'\n'
+    monkeypatch.setattr(a.subprocess, 'check_output', uuid)
+    monkeypatch.setattr(runtime, 'current_pause_control', lambda: idle_hold.control)
+    return runtime, state, events, gpu
+
+
+def test_gpu0_live_boundary_is_readonly_selected_device_and_requires_idle_hold(gpu0_runtime):
+    runtime, state, events, _ = gpu0_runtime
+    assert runtime.native_ready() is True
+    assert ('drained', 0) in events and ('idle', 0) in events
+    assert ('attest', a.GPU0_PROFILE) in events
+    assert runtime.idle_hold_status()['gpu4_recovery_required'] is False
+    with pytest.raises(a.AutoBlocked): runtime.recovery_status()
+    with pytest.raises(a.AutoBlocked): runtime.restore('/unused')
+
+
+@pytest.mark.parametrize('blocker', ['foreign', 'physical'])
+def test_gpu0_foreign_work_waits_without_evicting_or_touching_gpu4(gpu0_runtime, blocker):
+    runtime, state, events, _ = gpu0_runtime
+    setattr(state, blocker, True)
+    assert runtime.native_ready() is False
+    assert not any(event[0] == 'idle' for event in events)
+
+
+@pytest.mark.parametrize('blocker', ['running', 'changed_record', 'uuid', 'free', 'control', 'updated_at'])
+def test_gpu0_identity_pause_or_cold_state_change_stops_admission(gpu0_runtime, blocker, monkeypatch):
+    runtime, state, events, _ = gpu0_runtime
+    if blocker in {'running', 'changed_record'}: setattr(state, blocker, True)
+    elif blocker == 'uuid': state.uuid = 'GPU-other'
+    elif blocker == 'free': state.free = 73727
+    elif blocker == 'control':
+        monkeypatch.setattr(runtime, 'current_pause_control', lambda: {**runtime.meta['_idle_hold']['_control'], 'paused': False})
+    else:
+        monkeypatch.setattr(runtime, 'current_pause_control', lambda: {**runtime.meta['_idle_hold']['_control'], 'updated_at': 'changed'})
+    with pytest.raises(a.AutoBlocked): runtime.native_ready()
+
+
+@pytest.mark.parametrize('mutation', ['valid', 'prior', 'intent', 'guard', 'container'])
+def test_gpu0_host_custody_requires_none_prior_and_actual_zero_container(gpu0_runtime, idle_hold, mutation):
+    runtime, state, events, _ = gpu0_runtime
+    directory = idle_hold.folder/'native-operation'
+    intent = {'device': 0, 'native_action_id': 'synthetic-action'}
+    if mutation == 'intent': intent['device'] = 4
+    intent_sha = put_private(directory/'inputs/intent.json', intent)
+    custody = {'device': 0, 'prior_profile': None, 'prior_record': None,
+               'native_action_id': 'synthetic-action', 'intent_sha256': intent_sha,
+               'physical_context_guard': {'device': 0, 'local_proc_namespace_used': False}}
+    if mutation == 'prior': custody['prior_profile'] = a.GPU0_PROFILE
+    elif mutation == 'guard': custody['physical_context_guard']['device'] = 4
+    elif mutation == 'container': state.native_device = '4'
+    put_private(directory/'custody-intent.json', custody)
+    put_private(directory/'container.json', {'id': 'native-id', 'device': 0, 'native_action_id': 'synthetic-action'})
+    if mutation == 'valid': runtime.assert_host_custody(directory)
+    else:
+        with pytest.raises(a.AutoBlocked): runtime.assert_host_custody(directory)
+
+
+def test_current_pause_control_uses_only_readonly_sql(monkeypatch, idle_hold):
+    import sys
+    from datetime import datetime
+    queries = []
+    row = {**idle_hold.control, 'updated_at': datetime.fromisoformat(idle_hold.control['updated_at'])}
+    class Connection:
+        def execute(self, sql, params=None):
+            queries.append((sql, params))
+            return SimpleNamespace(fetchone=lambda: row)
+    @contextmanager
+    def transaction(): yield Connection()
+    monkeypatch.setitem(sys.modules, 'services.api.db', SimpleNamespace(
+        __file__=str(a.ROOT/'services/api/db.py'), transaction=transaction))
+    monkeypatch.setitem(sys.modules, 'services.api.config', SimpleNamespace(
+        __file__=str(a.ROOT/'services/api/config.py'), DATA_ROOT=idle_hold.deployment/'.data'))
+    runtime = object.__new__(a.Runtime)
+    runtime.meta = {**idle_hold.meta, 'source_root': str(a.ROOT)}
+    assert runtime.current_pause_control() == idle_hold.control
+    assert queries[0] == ('SET TRANSACTION READ ONLY', None)
+    assert queries[1][0].startswith('SELECT ') and queries[1][1] == ('capability', a.GPU0_CAPABILITY)
+
+
+@pytest.mark.parametrize('module', ['probe', 'comparison', 'controller'])
+def test_gpu0_imports_must_come_from_the_frozen_source_not_deployment(gpu0_runtime, monkeypatch, module):
+    runtime, _, _, gpu = gpu0_runtime
+    target = {'probe': a.probe, 'comparison': a.comparison, 'controller': gpu}[module]
+    monkeypatch.setattr(target, '__file__', str(Path(runtime.meta['deployment_root'])/
+                                             ('infra/gpu/two_a100.py' if module == 'controller'
+                                              else 'infra/gpu/other.py')))
+    if module in {'probe', 'comparison'}:
+        monkeypatch.setattr(a.probe, '_deployment', lambda *_: pytest.fail('reject wrong source before deployment'))
+    with pytest.raises(a.AutoBlocked, match='AUTO_IMPORTED_SOURCE_CHANGED'):
+        runtime.native_ready()
+
+
+@pytest.fixture
+def gpu0_envelope(idle_hold, resume_plan, monkeypatch):
+    resume = deepcopy(resume_plan)
+    resume.update(device=0, gpu_uuid=a.GPU0_UUID)
+    resume['budgets'].update(per_operation_executor_wall_seconds=300,
+        per_operation_host_status_timeout_seconds=480, per_operation_max_output_bytes=8*a.GIB)
+    for profile in resume['profiles']:
+        profile['config']['physical_device'] = 0
+        for command in profile['commands'].values():
+            command['argv'][0] = str(idle_hold.deployment/'.venv/bin/python')
+            command['argv'] += ['--device', '0']
+            command['argv'][command['argv'].index('--gpu-uuid')+1] = a.GPU0_UUID
+            command['cwd'] = str(a.ROOT)
+            command['environment'] = {'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONPATH': str(a.ROOT)}
+    path = idle_hold.folder/'resume.json'
+    resume_sha = put_private(path, resume)
+    meta = {**idle_hold.meta, 'schema_version': a.SCHEMA, 'source_root': str(a.ROOT),
+        'run_directory': str(idle_hold.folder/'new-coordinator'), 'max_watch_seconds': 28800, 'poll_seconds': 15,
+        'resume_plan_path': str(path), 'resume_plan_sha256': resume_sha,
+        'runtime_environment_sha256': put_private(idle_hold.deployment/'.data/runtime-env.json', {}),
+        'applied_deployment_sha256': put_private(idle_hold.deployment/'.data/two-a100/applied.json', {}),
+        'sources': {name: 'e'*64 for name in ['tools/ltx_qualification_autorun.py',
+            'infra/gpu/ltx_campaign_probe.py', 'infra/gpu/ltx_resume_compare.py',
+            'infra/gpu/two_a100.py', 'ml/native/custody.py']}}
+    # Core device-aware plan validation is qualified separately. This fixture
+    # exercises the coordinator's immutable envelope/source/device contracts.
+    monkeypatch.setattr(a.comparison, 'validate_plan', a.checked_json)
+    outer = idle_hold.folder/'execution.json'
+    return meta, resume, outer
+
+
+def test_gpu0_envelope_accepts_separate_frozen_source_and_real_deployment_roots(gpu0_envelope):
+    meta, resume, path = gpu0_envelope
+    loaded = a.load_plan(path, put_private(path, meta))
+    assert loaded['source_root'] != loaded['deployment_root']
+    assert loaded['_resume']['device'] == loaded['_idle_hold']['device'] == 0
+    assert '_recovery' not in loaded
+    assert 'infra/gpu/ltx_probe_recovery.py' not in loaded['sources']
+
+
+@pytest.mark.parametrize('mutation', ['source-root', 'wrong-python', 'resume-device', 'gpu4-recovery',
+                                      'missing-device-flag', 'absolute-bool'])
+def test_gpu0_envelope_rejects_mixed_roots_devices_or_recovery_authority(gpu0_envelope, mutation):
+    meta, resume, path = gpu0_envelope
+    if mutation == 'source-root': meta['source_root'] = meta['deployment_root']
+    elif mutation == 'gpu4-recovery': meta['recovery_plan_path'] = '/never-open-gpu4.json'
+    elif mutation == 'absolute-bool': meta['absolute_deadline_epoch'] = True
+    else:
+        if mutation == 'wrong-python': resume['profiles'][0]['commands']['fresh']['argv'][0] = str(a.ROOT/'.venv/bin/python')
+        elif mutation == 'resume-device': resume['device'] = 4
+        else: del resume['profiles'][0]['commands']['fresh']['argv'][-2:]
+        meta['resume_plan_sha256'] = put_private(Path(meta['resume_plan_path']), resume)
+    with pytest.raises(a.AutoBlocked): a.load_plan(path, put_private(path, meta))
+
+
+@pytest.fixture
+def resource_identity():
+    config = {'physical_device': 4, 'steps': 2, 'max_wall_seconds': 300,
+              'max_output_bytes': 8*a.GIB, 'recipe': {'training_seed': 42},
+              'recipe_digest': 'a'*64, 'matrix_digest': 'b'*64}
+    config['config_digest'] = a.comparison.digest(config)
+    old_case = {key: config[key] for key in ['config_digest', 'recipe_digest', 'matrix_digest']}
+    new = {**config, 'physical_device': 0}
+    new['config_digest'] = a.comparison.digest({key: value for key, value in new.items() if key != 'config_digest'})
+    case = {'config': new, **{key: new[key] for key in old_case},
+            'original_case_config_digest': old_case['config_digest'],
+            'new_guard_engineering_operation': True, 'replaces_or_retries_original_s07_intent': False}
+    return case, old_case
+
+
+def test_gpu0_resource_identity_changes_only_device_and_its_config_digest(resource_identity):
+    case, old_case = resource_identity
+    assert case['config_digest'] != old_case['config_digest']
+    a.verify_resource_config_identity(case, old_case, 0)
+
+
+@pytest.mark.parametrize('mutation', ['output-cap', 'recipe', 'old-config-as-zero', 'retry', 'old-device', 'not-new'])
+def test_old_gpu4_config_or_extra_semantic_change_cannot_qualify_a_gpu0_resource(resource_identity, mutation):
+    case, old_case = resource_identity
+    config = case['config']
+    if mutation == 'output-cap': config['max_output_bytes'] = 4*a.GIB
+    elif mutation == 'recipe': config['recipe'] = {'training_seed': 43}
+    elif mutation == 'old-config-as-zero':
+        config['config_digest'] = case['config_digest'] = old_case['config_digest']
+    elif mutation == 'retry': case['replaces_or_retries_original_s07_intent'] = True
+    elif mutation == 'old-device': config['physical_device'] = 4
+    else: case['new_guard_engineering_operation'] = False
+    if mutation not in {'old-config-as-zero', 'retry', 'not-new'}:
+        config['config_digest'] = a.comparison.digest({key: value for key, value in config.items() if key != 'config_digest'})
+        case['config_digest'] = config['config_digest']
+    with pytest.raises(a.AutoBlocked): a.verify_resource_config_identity(case, old_case, 0)

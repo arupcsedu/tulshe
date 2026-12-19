@@ -25,6 +25,32 @@ ROOT = Path(__file__).resolve().parents[1]
 GIB = 1024 ** 3
 ROLES = ("fresh", "interrupted", "resumed")
 SCHEMA = "ltx-qualification-autorun-plan-v1"
+IDLE_HOLD_SCHEMA = "ltx-gpu0-idle-hold-plan-v1"
+GPU0_UUID = "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f"
+GPU0_PROFILE = "research64k-bf16"
+GPU0_CAPABILITY = "text-qwen38-27b-64k-bf16"
+
+
+def device_of(plan):
+    device = plan.get("device", 4)
+    require(type(device) is int and device in {0, 4}, "AUTO_DEVICE")
+    return device
+
+
+def assert_host_sources(meta, gpu=None):
+    if device_of(meta) != 0:
+        return
+    source = Path(meta["source_root"])
+    require(source == ROOT, "AUTO_DEPLOYMENT_SOURCE_ROOTS")
+    modules = [(probe, "infra/gpu/ltx_campaign_probe.py"),
+               (comparison, "infra/gpu/ltx_resume_compare.py")]
+    for name in ("ml.ltx_lab.campaign", "ml.ltx_lab.spec"):
+        if name in sys.modules:
+            modules.append((sys.modules[name], name.replace(".", "/") + ".py"))
+    if gpu is not None:
+        modules.append((gpu, "infra/gpu/two_a100.py"))
+    require(all(Path(module.__file__).resolve() == source / relative for module, relative in modules),
+            "AUTO_IMPORTED_SOURCE_CHANGED")
 
 
 class AutoBlocked(RuntimeError):
@@ -103,7 +129,7 @@ def parsed_command(command):
             and all(type(x) is str and "\x00" not in x for x in argv), "AUTO_COMMAND")
     options = {"--output", "--image-record", "--dataset-root", "--import-id", "--expected-manifest-digest",
                "--deployment-root", "--weights", "--ffmpeg", "--gpu-uuid", "--trial", "--steps",
-               "--max-wall-seconds", "--training-seed", "--resume-from"}
+               "--max-wall-seconds", "--training-seed", "--resume-from", "--device"}
     flags = {"--deterministic", "--stop-after-checkpoint"}
     values, observed = {}, set()
     index = 5
@@ -125,6 +151,9 @@ def command_for(plan, profile, role):
     command = profile["commands"][role]
     argv = command["argv"]
     values, flags = parsed_command(command)
+    device = device_of(plan)
+    require(values.get("--device") == "0" if device == 0 else values.get("--device", "4") == "4",
+            "AUTO_COMMAND_DEVICE")
     require(type(argv) is list and len(argv) < 70
             and all(type(x) is str and "\x00" not in x for x in argv), "AUTO_COMMAND")
     require(argv[1:5] == ["-B", "-m", "infra.gpu.ltx_campaign_probe", "run"], "AUTO_COMMAND")
@@ -153,7 +182,8 @@ def verify_comparison(result, plan, profile):
             and result.get("plan_sha256") == plan["_external_sha256"]
             and result.get("profile_id") == profile["id"]
             and result.get("source_commit") == plan["source_commit"]
-            and result.get("physical_device") == 4
+            and type(result.get("physical_device")) is int
+            and result.get("physical_device") == device_of(plan)
             and result.get("training_seed") == profile["config"]["recipe"]["training_seed"],
             "AUTO_COMPARISON_BINDING")
     checks = result.get("checks")
@@ -212,23 +242,38 @@ def run_native_once(command, dispatch_path, log_path, timeout_seconds=480, *,
 
 def load_plan(path, expected):
     meta = checked_json(path, expected)
-    require(meta.get("schema_version") == SCHEMA and meta.get("device") == 4
+    require(meta.get("schema_version") == SCHEMA and type(meta.get("device")) is int
+            and meta["device"] in {0, 4}
             and type(meta.get("max_watch_seconds")) is int and 1 <= meta["max_watch_seconds"] <= 8 * 3600
             and type(meta.get("poll_seconds")) is int and 15 <= meta["poll_seconds"] <= 60,
             "AUTO_ENVELOPE")
+    if "absolute_deadline_epoch" in meta:
+        require(type(meta["absolute_deadline_epoch"]) in {int, float}
+                and math.isfinite(meta["absolute_deadline_epoch"])
+                and meta["absolute_deadline_epoch"] > 0, "AUTO_ABSOLUTE_DEADLINE")
     for name in ["deployment_root", "source_root", "run_directory"]:
         value = Path(meta[name])
         require(value.is_absolute() and value.resolve() == value, "AUTO_PATH")
-    require(Path(meta["deployment_root"]) == ROOT, "AUTO_DEPLOYMENT_ROOT")
+    if meta["device"] == 4:
+        require(Path(meta["deployment_root"]) == ROOT, "AUTO_DEPLOYMENT_ROOT")
+    else:
+        require(Path(meta["source_root"]) == ROOT
+                and (Path(meta["deployment_root"]) / ".data/two-a100/applied.json").is_file(),
+                "AUTO_DEPLOYMENT_SOURCE_ROOTS")
     require(all(re.fullmatch(r"[a-f0-9]{64}", str(meta.get(key)))
                 for key in ["runtime_environment_sha256", "applied_deployment_sha256"]), "AUTO_DEPLOYMENT_PINS")
-    required_sources = {"tools/ltx_qualification_autorun.py", "infra/gpu/ltx_probe_recovery.py",
+    required_sources = {"tools/ltx_qualification_autorun.py",
                         "infra/gpu/ltx_campaign_probe.py", "infra/gpu/ltx_resume_compare.py",
                         "infra/gpu/two_a100.py", "ml/native/custody.py"}
+    if meta["device"] == 4:
+        required_sources.add("infra/gpu/ltx_probe_recovery.py")
     require(type(meta.get("sources")) is dict and required_sources <= set(meta["sources"])
             and all(re.fullmatch(r"[a-f0-9]{64}", str(v)) for v in meta["sources"].values()),
             "AUTO_SOURCE_MANIFEST")
+    assert_host_sources(meta)
     resume = comparison.validate_plan(Path(meta["resume_plan_path"]), meta["resume_plan_sha256"])
+    assert_host_sources(meta)
+    require(device_of(resume) == meta["device"], "AUTO_DEVICE_PLAN_BINDING")
     resume["_external_sha256"] = meta["resume_plan_sha256"]
     require(resume["budgets"]["stage_max_wall_seconds"] == 10800
             and resume["budgets"]["stage_max_retained_bytes"] == 24 * GIB
@@ -241,22 +286,106 @@ def load_plan(path, expected):
         for role in ROLES:
             command = command_for(resume, profile, role)
             require(command["cwd"] == meta["source_root"]
-                    and command["argv"][0] == str(ROOT / ".venv/bin/python")
+                    and command["argv"][0] == str(Path(meta["deployment_root"]) / ".venv/bin/python")
                     and command.get("environment") == {"PYTHONDONTWRITEBYTECODE": "1",
                                                        "PYTHONPATH": meta["source_root"]}, "AUTO_COMMAND_SOURCE")
-    from infra.gpu import ltx_probe_recovery as recovery
-    recovery_plan = recovery.validate_plan(Path(meta["recovery_plan_path"]), meta["recovery_plan_sha256"])
-    meta.update(_resume=resume, _recovery=recovery_plan, _plan_path=str(path), _plan_sha256=expected)
+    meta.update(_resume=resume, _plan_path=str(path), _plan_sha256=expected)
+    if meta["device"] == 0:
+        require(not any(key in meta for key in ("recovery_plan_path", "recovery_plan_sha256", "_recovery")),
+                "AUTO_GPU0_NO_GPU4_RECOVERY")
+        meta["_idle_hold"] = validate_idle_hold(meta)
+        require(resume["gpu_uuid"] == meta["_idle_hold"]["gpu_uuid"], "AUTO_IDLE_HOLD_UUID")
+    else:
+        require(not any(key in meta for key in ("idle_hold_plan_path", "idle_hold_plan_sha256")),
+                "AUTO_GPU4_NO_IDLE_HOLD")
+        from infra.gpu import ltx_probe_recovery as recovery
+        meta["_recovery"] = recovery.validate_plan(Path(meta["recovery_plan_path"]), meta["recovery_plan_sha256"])
     if "resource_plan_path" in meta:
         resource = validate_resource_plan(meta)
         meta["_resource"] = resource
     return meta
 
 
+def validate_idle_hold(meta):
+    """Only private pause metadata is read; no service/control is changed."""
+    hold = checked_json(meta["idle_hold_plan_path"], meta["idle_hold_plan_sha256"])
+    fields = {"schema_version", "deployment_root", "device", "gpu_uuid", "research_profile", "research_record",
+              "pause_intent_path", "pause_intent_sha256", "pause_receipt_path", "pause_receipt_sha256",
+              "pause_control_path", "pause_control_sha256", "keep_paused_until_explicit_resume",
+              "native_prior_profile", "native_prior_record", "old_gpu4_recovery_required"}
+    require(type(hold) is dict and set(hold) == fields
+            and hold["schema_version"] == IDLE_HOLD_SCHEMA
+            and type(hold["device"]) is int and hold["device"] == 0
+            and hold["deployment_root"] == meta["deployment_root"]
+            and hold["gpu_uuid"] == GPU0_UUID and hold["research_profile"] == GPU0_PROFILE
+            and hold["keep_paused_until_explicit_resume"] is True
+            and hold["native_prior_profile"] is None and hold["native_prior_record"] is None
+            and hold["old_gpu4_recovery_required"] is False, "AUTO_IDLE_HOLD_PLAN")
+    evidence = {}
+    for name in ("intent", "receipt", "control"):
+        path = Path(hold["pause_" + name + "_path"])
+        require(path.is_absolute() and path.resolve() == path
+                and not any(item.is_symlink() for item in (path, *path.parents)), "AUTO_IDLE_HOLD_PATH")
+        private_dir(path.parent)
+        evidence[name] = checked_json(path, hold["pause_" + name + "_sha256"])
+    intent, receipt, control = (evidence[name] for name in ("intent", "receipt", "control"))
+    require(intent["profile"] == receipt["profile"] == GPU0_PROFILE
+            and type(intent["device"]) is int and type(receipt["device"]) is int
+            and intent["device"] == receipt["device"] == 0
+            and intent["gpu_uuid"] == receipt["gpu_uuid"] == GPU0_UUID
+            and intent["prior_record"] == hold["research_record"]
+            and intent.get("prior_running") is True and intent.get("configuration_preserved") is True
+            and intent["capability_id"] == GPU0_CAPABILITY
+            and receipt["container_id"] == hold["research_record"]["id"]
+            and type(hold["research_record"]["assigned_device"]) is int
+            and hold["research_record"]["assigned_device"] == 0
+            and all(re.fullmatch(r"[a-f0-9]{64}", str(hold["research_record"].get(key)))
+                    for key in ("id", "fingerprint"))
+            and all(receipt.get(key) is True for key in ("container_stopped", "configuration_fingerprint_unchanged",
+                                                        "cuda_drained", "route_paused"))
+            and type(receipt["physical_compute_processes"]) is int
+            and receipt["physical_compute_processes"] == 0
+            and receipt["route_pause_expires_at"] is None, "AUTO_IDLE_HOLD_PAUSE_PROOF")
+    require(set(control) == {"scope", "resource_id", "paused", "unsafe", "reason_code", "expires_at", "updated_at"}
+            and control["scope"] == "capability" and control["resource_id"] == GPU0_CAPABILITY
+            and control["paused"] is True and control["unsafe"] is False
+            and control["reason_code"] == "maintenance" and control["expires_at"] is None
+            and type(control["updated_at"]) is str and bool(control["updated_at"]), "AUTO_IDLE_HOLD_CONTROL")
+    return {**hold, "_control": control}
+
+
+def verify_resource_config_identity(case, old_case, device):
+    """Require fresh device-bound config bytes and unchanged original semantics."""
+    config = case["config"]
+    require(type(device) is int and device in {0, 4}
+            and config["steps"] == 2 and config["max_wall_seconds"] == 300
+            and type(config["physical_device"]) is int and config["physical_device"] == device
+            and case["config_digest"] == config["config_digest"]
+            and config["config_digest"] == comparison.digest({key: value for key, value in config.items()
+                                                              if key != "config_digest"})
+            and all(case[key] == config[key] == old_case[key]
+                    for key in ["recipe_digest", "matrix_digest"]), "AUTO_RESOURCE_CONFIG")
+    if device == 4:
+        require(config["config_digest"] == old_case["config_digest"], "AUTO_RESOURCE_CONFIG")
+    else:
+        # Old GPU4 data is provenance only. This comparison never substitutes
+        # for the new GPU0 container, updates, output and custody evidence.
+        legacy_config = {**config, "physical_device": 4}
+        legacy_digest = comparison.digest({key: value for key, value in legacy_config.items()
+                                           if key != "config_digest"})
+        require(legacy_digest == old_case["config_digest"]
+                and case.get("original_case_config_digest") == old_case["config_digest"]
+                and case.get("new_guard_engineering_operation") is True
+                and case.get("replaces_or_retries_original_s07_intent") is False,
+                "AUTO_RESOURCE_GPU0_SEMANTICS")
+
+
 def validate_resource_plan(meta):
     resource = checked_json(meta["resource_plan_path"], meta["resource_plan_sha256"])
+    device = device_of(meta)
     require(resource.get("schema_version") == "ltx-resource-continuation-plan-v2"
-            and resource.get("physical_device") == 4 and resource.get("case_count") == 13
+            and type(resource.get("physical_device")) is int
+            and resource.get("physical_device") == device and resource.get("case_count") == 13
             and resource.get("native_request_ceiling") == 13
             and resource.get("new_optimizer_update_ceiling") == 26
             and resource.get("stage_wall_ceiling_seconds") == 10800
@@ -266,10 +395,15 @@ def validate_resource_plan(meta):
     require(all(resource[k] == resume[k] for k in ["source_commit", "image_digest", "image_record_sha256",
                 "image_record_path", "executor_digest", "engine_digest", "source_manifest_digest", "gpu_uuid"]),
             "AUTO_RESOURCE_SOURCE")
-    require(resource["original_s07"]["native_action_id"] == meta["_recovery"]["native_action_id"]
-            and resource["original_s07"]["restoration_record"] == meta["_recovery"]["prior_record"]
-            and resource["original_s07"]["reconciliation_receipt_path"] == str(
-                Path(meta["_recovery"]["recovery_root"]) / "restore-receipt.json"), "AUTO_RESOURCE_RECOVERY")
+    if device == 4:
+        require(resource["original_s07"]["native_action_id"] == meta["_recovery"]["native_action_id"]
+                and resource["original_s07"]["restoration_record"] == meta["_recovery"]["prior_record"]
+                and resource["original_s07"]["reconciliation_receipt_path"] == str(
+                    Path(meta["_recovery"]["recovery_root"]) / "restore-receipt.json"), "AUTO_RESOURCE_RECOVERY")
+    else:
+        require("original_s07" not in resource
+                and resource.get("idle_hold_plan_sha256") == meta["idle_hold_plan_sha256"],
+                "AUTO_RESOURCE_IDLE_HOLD")
     original = checked_json(resource["source_plan_path"], resource["source_plan_sha256"])
     old_cases = {row["trial_id"]: row for row in original["cases"]}
     base_values, _ = parsed_command(resume["profiles"][0]["commands"]["fresh"])
@@ -283,16 +417,14 @@ def validate_resource_plan(meta):
     for case in resource["cases"]:
         config = case["config"]
         campaign.validate_run(config, records)
-        require(config["steps"] == 2 and config["max_wall_seconds"] == 300
-                and all(case[key] == config[key] == old_cases[case["trial_id"]][key]
-                        for key in ["config_digest", "recipe_digest", "matrix_digest"]), "AUTO_RESOURCE_CONFIG")
+        verify_resource_config_identity(case, old_cases[case["trial_id"]], device)
         command = case["command"]
         argv = command["argv"]
         values, flags = parsed_command(command)
         expected_values = {**base_values, "--trial": config["trial_id"], "--steps": "2",
                            "--max-wall-seconds": "300", "--output": str(Path(resource["host_probe_root"]) / case["operation_name"])}
         require(values == expected_values and not flags, "AUTO_RESOURCE_COMMAND_CONFIG")
-        require(argv[:5] == [str(ROOT / ".venv/bin/python"), "-B", "-m", "infra.gpu.ltx_campaign_probe", "run"]
+        require(argv[:5] == [str(Path(meta["deployment_root"]) / ".venv/bin/python"), "-B", "-m", "infra.gpu.ltx_campaign_probe", "run"]
                 and command["cwd"] == meta["source_root"]
                 and command["environment"] == {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": meta["source_root"]}
                 and Path(argv[argv.index("--output") + 1]) == Path(resource["host_probe_root"]) / case["operation_name"]
@@ -329,27 +461,35 @@ def validate_resource_plan(meta):
 class Runtime:
     """Live effects are centralized here; tests supply an inert fake runtime."""
     def __init__(self, meta, run_dir):
-        from infra.gpu import ltx_probe_recovery as recovery
-        self.recovery = recovery
+        self.device = device_of(meta)
+        self.recovery = None
+        if self.device == 4:
+            from infra.gpu import ltx_probe_recovery as recovery
+            self.recovery = recovery
         self.meta = meta
         self.plan = meta["_resume"]
         self.run_dir = run_dir
 
     def verify_sources(self):
+        assert_host_sources(self.meta)
         require(checked_json(self.meta["_plan_path"], self.meta["_plan_sha256"])["schema_version"] == SCHEMA,
                 "AUTO_PLAN_CHANGED")
         checked_json(self.meta["resume_plan_path"], self.meta["resume_plan_sha256"])
+        if device_of(self.meta) == 0:
+            require(validate_idle_hold(self.meta) == self.meta["_idle_hold"], "AUTO_IDLE_HOLD_CHANGED")
         if "resource_plan_path" in self.meta:
             checked_json(self.meta["resource_plan_path"], self.meta["resource_plan_sha256"])
             for previous in self.meta["_resource"]["prior_successful_cases_required"]:
                 checked_json(previous["receipt_path"], previous["receipt_sha256"])
         for filename, expected in self.meta.get("required_proofs", {}).items():
             checked_json(filename, expected)
-        checked_json(ROOT / ".data/runtime-env.json", self.meta["runtime_environment_sha256"])
-        checked_json(ROOT / ".data/two-a100/applied.json", self.meta["applied_deployment_sha256"])
+        deployment_root = Path(self.meta["deployment_root"])
+        checked_json(deployment_root / ".data/runtime-env.json", self.meta["runtime_environment_sha256"])
+        checked_json(deployment_root / ".data/two-a100/applied.json", self.meta["applied_deployment_sha256"])
         for relative, expected in self.meta["sources"].items():
             require(not Path(relative).is_absolute() and ".." not in Path(relative).parts, "AUTO_SOURCE_PATH")
-            path = Path(self.meta["deployment_root"]) / relative
+            path = Path(self.meta["source_root"] if device_of(self.meta) == 0
+                        else self.meta["deployment_root"]) / relative
             require(not path.is_symlink() and probe.file_sha(path) == expected, "AUTO_SOURCE_CHANGED")
         record = checked_json(self.plan["image_record_path"], self.plan["image_record_sha256"])
         require(record["image_digest"] == self.plan["image_digest"], "AUTO_IMAGE_PIN")
@@ -364,13 +504,61 @@ class Runtime:
                 "AUTO_COMPARATOR_CHANGED")
 
     def recovery_status(self):
+        require(device_of(self.meta) == 4, "AUTO_GPU0_NO_GPU4_RECOVERY")
         return self.recovery.check(self.meta["_recovery"])
 
     def restore(self, attempt_dir):
+        require(device_of(self.meta) == 4, "AUTO_GPU0_NO_GPU4_RECOVERY")
         return self.recovery.reconcile(self.meta["_recovery"], attempt_dir)
 
+    def current_pause_control(self):
+        # The pause remains an operator-owned policy. The scheduler reads it and
+        # never resumes, replaces or extends the control.
+        from services.api import db, config
+        source = Path(self.meta["source_root"])
+        require(Path(db.__file__).resolve() == source / "services/api/db.py"
+                and Path(config.__file__).resolve() == source / "services/api/config.py"
+                and config.DATA_ROOT == Path(self.meta["deployment_root"]) / ".data",
+                "AUTO_API_DEPLOYMENT_BINDING")
+        with db.transaction() as conn:
+            conn.execute("SET TRANSACTION READ ONLY")
+            row = conn.execute("SELECT scope,resource_id,paused,unsafe,reason_code,expires_at,updated_at "
+                               "FROM operations_controls WHERE scope=%s AND resource_id=%s",
+                               ("capability", GPU0_CAPABILITY)).fetchone()
+        require(row is not None, "AUTO_IDLE_HOLD_CURRENT_CONTROL")
+        return {key: str(value) if key == "updated_at" else value for key, value in dict(row).items()}
+
+    def assert_idle_hold(self, gpu, docker, deployed):
+        hold = validate_idle_hold(self.meta)
+        require(hold == self.meta["_idle_hold"], "AUTO_IDLE_HOLD_CHANGED")
+        require(self.current_pause_control() == hold["_control"], "AUTO_IDLE_HOLD_CURRENT_CONTROL")
+        record = deployed["cells"].get(GPU0_PROFILE)
+        require(record == hold["research_record"], "AUTO_IDLE_HOLD_RESEARCH_CHANGED")
+        gpu.attest_clone(GPU0_PROFILE, docker.inspect(record["id"]), record)
+        require(all(gpu.CELLS[key].device != 0 or docker.inspect(value["id"])["State"]["Running"] is False
+                    for key, value in deployed["cells"].items()), "AUTO_GPU0_NOT_COLD")
+        uuid = subprocess.check_output(["nvidia-smi", "-i", "0", "--query-gpu=uuid",
+                    "--format=csv,noheader"], text=True, timeout=10).strip()
+        require(uuid == hold["gpu_uuid"], "AUTO_IDLE_HOLD_PHYSICAL_UUID")
+        guard = probe.assert_pre_eviction_contexts(docker, None, device=0)
+        require(guard["device"] == 0 and type(guard["device"]) is int
+                and guard["local_proc_namespace_used"] is False, "AUTO_IDLE_HOLD_PHYSICAL_GUARD")
+        gpu.drained(0)
+        require(gpu.hardware(0) >= 73728, "AUTO_IDLE_HOLD_FREE_MEMORY")
+        gpu.idle(0)
+
+    def idle_hold_status(self):
+        require(device_of(self.meta) == 0, "AUTO_IDLE_HOLD_DEVICE")
+        return {"status": "ready" if self.native_ready() else "blocked_foreign",
+                "device": 0, "gpu4_recovery_required": False, "dispatch": False}
+
     def native_ready(self):
+        assert_host_sources(self.meta)
+        device = device_of(self.meta)
+        if device == 0:
+            require(validate_idle_hold(self.meta) == self.meta["_idle_hold"], "AUTO_IDLE_HOLD_CHANGED")
         gpu = probe._deployment(Path(self.meta["deployment_root"]))
+        assert_host_sources(self.meta, gpu)
         docker = gpu.Docker()
         try:
             with gpu.exclusive():
@@ -380,9 +568,12 @@ class Runtime:
                         and image["Config"]["Labels"].get(probe.LABEL) == image_record["recipe_digest"],
                         "AUTO_NATIVE_IMAGE_UNAVAILABLE")
                 deployed = gpu.applied(docker)
-                gpu.assert_activation_faults_clear(4)
-                require(not gpu.foreign_allocations(docker, 4, {r["id"] for r in deployed["cells"].values()}),
+                gpu.assert_activation_faults_clear(device)
+                require(not gpu.foreign_allocations(docker, device, {r["id"] for r in deployed["cells"].values()}),
                         "AUTO_FOREIGN_ALLOCATION")
+                if device == 0:
+                    self.assert_idle_hold(gpu, docker, deployed)
+                    return True
                 active = [(key, value) for key, value in deployed["cells"].items()
                           if gpu.CELLS[key].device == 4 and docker.inspect(value["id"])["State"]["Running"]]
                 original = self.meta["_recovery"]
@@ -410,16 +601,26 @@ class Runtime:
                                             role, profile, self.plan)
 
     def assert_host_custody(self, directory, interrupted=False):
+        assert_host_sources(self.meta)
         custody = probe.load(directory / "custody-intent.json")
         intent = probe.load(directory / "inputs/intent.json")
-        expected = self.meta["_recovery"]
+        device = device_of(self.meta)
+        expected = self.meta["_recovery"] if device == 4 else {
+            "prior_profile": None, "prior_record": None}
         require(custody["prior_profile"] == expected["prior_profile"]
                 and custody["prior_record"] == expected["prior_record"]
                 and custody["native_action_id"] == intent["native_action_id"]
+                and type(intent["device"]) is int and intent["device"] == device
                 and custody["intent_sha256"] == probe.file_sha(directory / "inputs/intent.json")
+                and type(custody["physical_context_guard"]["device"]) is int
+                and custody["physical_context_guard"]["device"] == device
                 and custody["physical_context_guard"]["local_proc_namespace_used"] is False,
                 "AUTO_ORIGINAL_PROFILE_CUSTODY")
+        if device == 0:
+            require(type(custody.get("device")) is int and custody["device"] == 0,
+                    "AUTO_GPU0_CUSTODY_DEVICE")
         gpu = probe._deployment(Path(self.meta["deployment_root"]))
+        assert_host_sources(self.meta, gpu)
         docker = gpu.Docker()
         try:
             ident = probe.load(directory / "container.json")
@@ -430,9 +631,14 @@ class Runtime:
                     and row["Config"]["Labels"].get(probe.LABEL) == ident["native_action_id"]
                     and len(row["HostConfig"]["DeviceRequests"]) == 1, "AUTO_NATIVE_CONTAINER")
             request = row["HostConfig"]["DeviceRequests"][0]
-            require(request["Driver"] == "nvidia" and request["DeviceIDs"] == ["4"]
-                    and request["Count"] == 0 and request["Capabilities"] == [["gpu"]]
+            require(request["Driver"] == "nvidia" and request["DeviceIDs"] == [str(device)]
+                    and type(request["Count"]) is int and request["Count"] == 0
+                    and request["Capabilities"] == [["gpu"]]
                     and request.get("Options") in (None, {}), "AUTO_NATIVE_CONTAINER")
+            if device == 0:
+                require(type(ident.get("device")) is int and ident["device"] == 0,
+                        "AUTO_GPU0_CONTAINER_DEVICE")
+                self.assert_idle_hold(gpu, docker, gpu.applied(docker))
         finally:
             docker.client.close()
 
@@ -452,7 +658,8 @@ class Runtime:
                 and all(native[k] is True for k in ["child_reaped", "cuda_synchronized_before_exit", "mutex_held_through_cuda_drain"])
                 and native["forced_termination"] is False, "AUTO_RESOURCE_CUDA_CUSTODY")
         require(all(intent[k] == resource[k] == receipt[k] for k in ["image_digest", "executor_digest", "engine_digest", "gpu_uuid"])
-                and intent["device"] == receipt["device"] == 4
+                and type(intent["device"]) is int and type(receipt["device"]) is int
+                and intent["device"] == receipt["device"] == device_of(self.meta)
                 and intent["source_manifest_digest"] == resource["source_manifest_digest"]
                 and all(intent[k] == receipt[k] == case[k] for k in ["config_digest", "recipe_digest", "matrix_digest", "trial_id", "steps"])
                 and intent.get("resume_checkpoint") is None and intent.get("stop_after_checkpoint") is False,
@@ -474,7 +681,9 @@ class Runtime:
                 and child.get("result_sha256") == receipt["result_sha256"]
                 and result["config_digest"] == case["config_digest"]
                 and result["dataset_digest"] == resource["dataset_manifest_digest"]
-                and result["physical_device"] == 4 and result["physical_uuid"] == resource["gpu_uuid"]
+                and type(result["physical_device"]) is int
+                and result["physical_device"] == device_of(self.meta)
+                and result["physical_uuid"] == resource["gpu_uuid"]
                 and training["updates"] == training["optimizer_steps"] == training["new_updates"] == 2
                 and len(training["grad_norms"]) == 2
                 and all(type(v) is float and math.isfinite(v) and v > 0 for v in training["grad_norms"])
@@ -523,12 +732,15 @@ class Runtime:
 
 
 class Runner:
-    def __init__(self, plan, run_dir, runtime, *, clock=time.monotonic, sleep=time.sleep):
+    def __init__(self, plan, run_dir, runtime, *, clock=time.monotonic, sleep=time.sleep,
+                 wall_clock=time.time):
         self.plan = plan
+        self.device = device_of(plan)
         self.resume = plan["_resume"]
         self.run_dir = Path(run_dir)
         self.runtime = runtime
         self.clock = clock
+        self.wall_clock = wall_clock
         self.sleep = sleep
         self.started = clock()
         self.ops = 0
@@ -538,6 +750,7 @@ class Runner:
 
     def status(self, status, **extra):
         atomic_status(self.run_dir, {"schema_version": "ltx-qualification-autorun-status-v1", "status": status,
+                      "physical_device": self.device,
                       "updated_at": now(), "native_operations_finished": self.ops,
                       "expected_failed_interruptions_verified": self.interrupted,
                       "broader_profiles_verified": self.qualified_profiles,
@@ -546,7 +759,13 @@ class Runner:
                       "main_app_resume_qualified": False, "release_qualified": False, **extra})
 
     def remaining(self):
-        return self.plan["max_watch_seconds"] - (self.clock() - self.started)
+        remaining = self.plan["max_watch_seconds"] - (self.clock() - self.started)
+        if "absolute_deadline_epoch" in self.plan:
+            deadline = self.plan["absolute_deadline_epoch"]
+            require(type(deadline) in {int, float} and math.isfinite(deadline) and deadline > 0,
+                    "AUTO_ABSOLUTE_DEADLINE")
+            remaining = min(remaining, deadline - self.wall_clock())
+        return remaining
 
     def wait(self, status):
         require(self.remaining() > 0, "AUTO_WATCH_WINDOW_EXPIRED")
@@ -560,21 +779,27 @@ class Runner:
                     "started_at": now(), "max_watch_seconds": self.plan["max_watch_seconds"],
                     "restart_policy": "status-only; no automatic resubmission"})
         try:
-            while True:
-                require(self.remaining() > 0, "AUTO_WATCH_WINDOW_EXPIRED")
+            require(self.remaining() > 0, "AUTO_WATCH_WINDOW_EXPIRED")
+            if self.device == 4:
+                while True:
+                    require(self.remaining() > 0, "AUTO_WATCH_WINDOW_EXPIRED")
+                    self.runtime.verify_sources()
+                    state = self.runtime.recovery_status()
+                    if state["status"] == "already_restored":
+                        break
+                    if state["status"] == "ready":
+                        attempts = Path(self.plan["_recovery"]["recovery_root"]) / "attempts"
+                        result = self.runtime.restore(attempts / self.run_dir.name)
+                        require(result.get("original_profile_restored") is True, "AUTO_RESTORATION_UNCONFIRMED")
+                        break
+                    require(state["status"] == "blocked_foreign", "AUTO_RECOVERY_STATUS_ONLY")
+                    self.wait("waiting_for_original_story_restoration")
+            else:
+                require("_idle_hold" in self.plan and "_recovery" not in self.plan,
+                        "AUTO_GPU0_NO_GPU4_RECOVERY")
                 self.runtime.verify_sources()
-                state = self.runtime.recovery_status()
-                if state["status"] == "already_restored":
-                    break
-                if state["status"] == "ready":
-                    attempts = Path(self.plan["_recovery"]["recovery_root"]) / "attempts"
-                    result = self.runtime.restore(attempts / self.run_dir.name)
-                    require(result.get("original_profile_restored") is True, "AUTO_RESTORATION_UNCONFIRMED")
-                    break
-                require(state["status"] == "blocked_foreign", "AUTO_RECOVERY_STATUS_ONLY")
-                self.wait("waiting_for_original_story_restoration")
             while not self.runtime.native_ready():
-                self.wait("waiting_for_owned_gpu4")
+                self.wait("waiting_for_owned_gpu" + str(self.device))
             require(self.remaining() >= 480, "AUTO_TIME_CEILING")
             require(not (self.run_dir / "STOP").exists(), "AUTO_STOP_REQUESTED")
             self.runtime.verify_sources()
@@ -583,6 +808,7 @@ class Runner:
             private_dir(parent, create=True)
             probe.write(parent / "autorun-stage-intent.json", {
                 "plan_sha256": self.resume["_external_sha256"], "execution_plan_sha256": self.plan["_plan_sha256"],
+                "physical_device": self.device,
                 "started_at": now(), "maximum_native_operations": self.resume["maximum_native_operations"],
                 "expected_new_updates": self.resume["expected_new_updates"], "budgets": self.resume["budgets"]})
             stage_started = self.clock()
@@ -590,7 +816,7 @@ class Runner:
                 for role in ROLES:
                     while not self.runtime.native_ready():
                         require_capacity(used_bytes([parent, self.run_dir]), self.clock() - stage_started, self.remaining(), self.resume)
-                        self.wait("waiting_for_owned_gpu4")
+                        self.wait("waiting_for_owned_gpu" + str(self.device))
                     self.runtime.verify_sources()
                     require(not (self.run_dir / "STOP").exists(), "AUTO_STOP_REQUESTED")
                     require_capacity(used_bytes([parent, self.run_dir]), self.clock() - stage_started, self.remaining(), self.resume)
@@ -624,6 +850,8 @@ class Runner:
             if "_resource" not in self.plan:
                 remaining_gates.insert(3, "resource_continuation")
             self.status("engineering_sequence_complete_other_gates_pending",
+                        **({"gpu4_recovery_modified": False, "research_automatically_resumed": False}
+                           if self.device == 0 else {}),
                         native_completed_operations=self.ops - self.interrupted,
                         new_updates_verified=8 * len(self.qualified_profiles) + 2 * len(self.resources),
                         remaining_gates=remaining_gates)
@@ -644,6 +872,7 @@ class Runner:
         private_dir(log_directory, create=True)
         probe.write(parent / "autorun-stage-intent.json", {"plan_sha256": resource["_external_sha256"],
                     "execution_plan_sha256": self.plan["_plan_sha256"], "started_at": now(),
+                    "physical_device": self.device,
                     "maximum_native_operations": 13, "expected_new_updates": 26})
         stage_started = self.clock()
         budget = {"budgets": {"stage_max_retained_bytes": resource["stage_output_cap_bytes"],
@@ -654,7 +883,7 @@ class Runner:
         for case in resource["cases"]:
             while not self.runtime.native_ready():
                 require_capacity(used_bytes(roots), self.clock() - stage_started, self.remaining(), budget)
-                self.wait("waiting_for_owned_gpu4")
+                self.wait("waiting_for_owned_gpu" + str(self.device))
             self.runtime.verify_sources()
             require(not (self.run_dir / "STOP").exists(), "AUTO_STOP_REQUESTED")
             require_capacity(used_bytes(roots), self.clock() - stage_started, self.remaining(), budget)
@@ -685,7 +914,9 @@ def main(argv=None):
     if args.check_only:
         runtime = Runtime(plan, run_dir)
         runtime.verify_sources()
-        print(json.dumps({"plan_valid": True, "recovery": runtime.recovery_status(), "dispatch": False}))
+        readiness = {"idle_hold": runtime.idle_hold_status()} if device_of(plan) == 0 else {
+            "recovery": runtime.recovery_status()}
+        print(json.dumps({"plan_valid": True, "device": device_of(plan), **readiness, "dispatch": False}))
         return 0
     private_dir(run_dir, create=True)
     runner = Runner(plan, run_dir, Runtime(plan, run_dir))
