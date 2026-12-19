@@ -6,6 +6,7 @@ An explicit legacy profile exists for historical four-device verification only.
 """
 from collections.abc import Mapping
 import os
+import re
 
 DEFAULT_PROFILE = 'two-a100'
 LEGACY_PROFILE = 'legacy-four-a100'
@@ -63,9 +64,31 @@ def physical_device(payload, profile=None):
             raise GPUProfileError('The private native profile requires an exact admitted device pool.')
         device=4 if pool=='gpu-media' else 0
     elif route=='native-story-video':
-        if profile_name(profile)!=DEFAULT_PROFILE or payload.get('resource_pool_id')!='gpu-media':
-            raise GPUProfileError('Prompt video requires the two-A100 physical4 media pool.')
-        device=4
+        if profile_name(profile)!=DEFAULT_PROFILE:
+            raise GPUProfileError('Prompt video requires the two-A100 deployment.')
+        pool=payload.get('resource_pool_id');context=payload.get('model_lab_production_context')
+        if pool=='gpu-image' and payload.get('internal_purpose')=='model_lab_production':
+            # This server-only context is verified against the approved pair,
+            # active parent lease and native action by API admission/worker.
+            # Public request bodies cannot establish internal_purpose/context.
+            fields={'experiment_id','config_sha256','campaign_id','head_epoch','pair_digest','variant',
+                    'native_action_id','native_attempt_id','parent_lease_token','parent_worker_id','physical_device'}
+            if (not isinstance(context,Mapping)or set(context)!=fields
+                    or type(context['physical_device'])is not int or context['physical_device']!=0
+                    or type(context['head_epoch'])is not int or context['head_epoch']<1
+                    or context['variant']not in{'baseline','candidate'}
+                    or any(not isinstance(context[key],str)or not re.fullmatch(r'[0-9a-f]{64}',context[key])
+                           for key in('config_sha256','pair_digest'))
+                    or any(not isinstance(context[key],str)or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}',context[key])
+                           for key in('experiment_id','campaign_id','native_action_id','native_attempt_id','parent_lease_token','parent_worker_id'))):
+                raise GPUProfileError('Private GPU0 video requires its complete trusted parent context.')
+            device=0
+        elif pool=='gpu-media':
+            if isinstance(context,Mapping)and context.get('physical_device',4)!=4:
+                raise GPUProfileError('The private video context differs from its admitted pool.')
+            device=4
+        else:
+            raise GPUProfileError('Public prompt video requires the physical4 media pool.')
     elif route in MEDIA_ROUTES:
         device = 4
     elif route == 'native-conditioned-video':
