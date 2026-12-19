@@ -209,7 +209,8 @@ def test_scope_helper_enters_probe_source_closure():
     assert 'infra/gpu/ltx_probe_inputs.py'in probe.source_files()
 
 
-def test_real_probe_body_mounts_only_private_snapshot_readonly_without_start(corpus,monkeypatch,tmp_path):
+@pytest.mark.parametrize('device',[0,4])
+def test_real_probe_body_mounts_only_private_snapshot_readonly_without_start(corpus,monkeypatch,tmp_path,device):
     from ml.ltx_lab import spec
     c=corpus;captured={}
     ffmpeg=tmp_path/'ffmpeg';write(ffmpeg,b'CPU-ONLY SYNTHETIC EXECUTABLE IDENTITY')
@@ -240,17 +241,23 @@ def test_real_probe_body_mounts_only_private_snapshot_readonly_without_start(cor
         def fence_controller(self,*_):pytest.fail('No CUDA was admitted; do not create a false fence')
     GPU.Docker=Docker
     monkeypatch.setattr(spec,'verify_base',lambda *_:None)
-    monkeypatch.setattr(probe.subprocess,'check_output',lambda *a,**kw:probe.GPU_UUID+'\n')
+    uuid=probe.GPU_UUID if device==4 else 'GPU-00000000-0000-0000-0000-000000000000'
+    monkeypatch.setattr(probe.subprocess,'check_output',lambda *a,**kw:uuid+'\n')
     monkeypatch.setattr(probe,'_deployment',lambda *_:GPU())
     monkeypatch.setattr(probe,'prepare_peer',lambda *a,**kw:{'prior_profile':None,'container_name':'never-created'})
     args=SimpleNamespace(output=c.parent,dataset_root=c.root,import_id=c.ident,
         expected_manifest_digest=c.manifest['manifest_digest'],image_record=image_path,
-        weights=tmp_path,gpu_uuid=probe.GPU_UUID,ffmpeg=ffmpeg,trial='S15',steps=2,
+        weights=tmp_path,gpu_uuid=uuid,device=device,ffmpeg=ffmpeg,trial='S15',steps=2,
         max_wall_seconds=300,deterministic=False,resume_from=None,deployment_root=tmp_path)
     with pytest.raises(ValueError,match='SYNTHETIC_STOP_BEFORE_CREATE'):probe.run(args)
     assert captured['body']['HostConfig']['NetworkMode']=='none'
+    assert captured['body']['HostConfig']['DeviceRequests']==[{'Driver':'nvidia','DeviceIDs':[str(device)],'Capabilities':[['gpu']]}]
+    assert next(m for m in captured['body']['HostConfig']['Mounts']if m['Target']=='/shared')['Source']==str(tmp_path/'devices'/str(device))
+    env=dict(v.split('=',1)for v in captured['body']['Env'])
+    assert env['NVIDIA_VISIBLE_DEVICES']==str(device)and env['TULSHE_NATIVE_GPU_LOCK']==f'/shared/gpu{device}.lock'
     assert not captured['snapshot'].exists()
     intent=probe.load(c.parent/'inputs/intent.json');receipt=probe.load(c.parent/'inputs/dataset-input-scope.json')
+    assert intent['device']==probe.load(c.parent/'inputs/config.json')['physical_device']==device
     assert intent['dataset_input_scope_digest']==probe.checksum(receipt)
     assert probe.load(c.parent/'dataset-input-cleanup.json')['snapshot_removed']is True
 

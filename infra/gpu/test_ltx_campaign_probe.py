@@ -117,7 +117,7 @@ class PreparingDocker:
 
 def preparing_fixture(tmp_path,*,fail_stop=False):
  tmp_path.chmod(0o700);(tmp_path/'inputs').mkdir(mode=0o700)
- intent={'native_action_id':'original','image_digest':'sha256:'+'a'*64}
+ intent={'native_action_id':'original','image_digest':'sha256:'+'a'*64,'device':4}
  probe.write(tmp_path/'inputs/intent.json',intent)
  gpu=PreparingGPU();docker=PreparingDocker(tmp_path,gpu.events,fail_stop=fail_stop)
  deployed={'cells':{'story-ltx':{'id':'preserved-cell','image':'sha256:'+'b'*64,'fingerprint':'c'*64}}}

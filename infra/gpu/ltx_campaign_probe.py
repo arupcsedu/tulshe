@@ -29,6 +29,40 @@ def packed(value):return json.dumps(value,sort_keys=True,separators=(',',':'),al
 def checksum(value):return hashlib.sha256(packed(value)).hexdigest()
 def require(value,code):
  if not value:raise ValueError(code)
+def physical_device(value=4):
+ require(type(value)is int and value in{0,4},'PROBE_DEVICE_SCOPE')
+ return value
+def device_custody(intent,config=None,environ=None):
+ """Derive child custody only from a strictly bound host intent."""
+ device=physical_device(intent['device']);uuid=intent['gpu_uuid']
+ require(type(uuid)is str and re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',uuid),'PROBE_GPU_UUID_REQUIRED')
+ if config is not None:require(physical_device(config['physical_device'])==device,'PROBE_CONFIG_DEVICE_CHANGED')
+ value={'device':device,'path':f'/shared/gpu{device}.lock','uuid':uuid}
+ if environ is not None:
+  require(all(environ.get(key)==expected for key,expected in
+   {'NVIDIA_VISIBLE_DEVICES':str(device),'CUDA_VISIBLE_DEVICES':'0','TULSHE_NATIVE_GPU_UUID':uuid,'TULSHE_NATIVE_GPU_LOCK':value['path']}.items()),'PROBE_DEVICE_ENV_CHANGED')
+ return value
+def verify_physical_uuid(device,uuid):
+ device=physical_device(device);device_custody({'device':device,'gpu_uuid':uuid})
+ observed=subprocess.check_output(['nvidia-smi','-i',str(device),'--query-gpu=uuid','--format=csv,noheader'],text=True,timeout=10).strip()
+ require(observed==uuid,'PROBE_PHYSICAL_GPU_CHANGED')
+ return uuid
+def assert_container_device(row,intent,state_root):
+ """Attest the actual stopped container before allowing a native start."""
+ require(row['Image']==intent['image_digest']and row['Config'].get('Labels',{}).get(LABEL)==intent['native_action_id'],'PROBE_CONTAINER_SOURCE_CHANGED')
+ bound=device_custody(intent);host=row['HostConfig'];requests=host.get('DeviceRequests')
+ require(type(requests)is list and len(requests)==1,'PROBE_CONTAINER_DEVICE_CHANGED')
+ request=requests[0]
+ require(request.get('Driver')=='nvidia'and request.get('DeviceIDs')==[str(bound['device'])]
+  and type(request.get('Count',0))is int and request.get('Count',0)==0 and request.get('Capabilities')==[['gpu']]
+  and request.get('Options')in(None,{})and not host.get('Devices'),'PROBE_CONTAINER_DEVICE_CHANGED')
+ values=row['Config']['Env'];require(type(values)is list and all(type(v)is str and '='in v for v in values),'PROBE_DEVICE_ENV_CHANGED')
+ env=dict(v.split('=',1)for v in values);require(len(env)==len(values),'PROBE_DEVICE_ENV_CHANGED')
+ device_custody(intent,environ=env)
+ shared=[m for m in row['Mounts']if m.get('Destination')=='/shared']
+ require(len(shared)==1 and shared[0].get('Type')=='bind'and shared[0].get('RW')is True
+  and shared[0].get('Source')==str(Path(state_root)/'devices'/str(bound['device'])),'PROBE_CONTAINER_MOUNT_CHANGED')
+ require(row['State']['Running']is False,'PROBE_CONTAINER_ALREADY_RUNNING')
 def file_sha(path):
  with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def private_dir(path):
@@ -69,6 +103,7 @@ def resume_identity(path,config,records):
  return {'step':manifest['step'],'manifest_sha256':file_sha(path/'manifest.json'),'files':manifest['files'],'sample_order_digest':manifest['sample_order_digest']}
 
 def validate_probe_options(args):
+ physical_device(getattr(args,'device',4))
  seed=getattr(args,'training_seed',None);stop=getattr(args,'stop_after_checkpoint',False)
  require(seed is None or type(seed)is int and seed in {42,43,44},'PROBE_TRAINING_SEED')
  require(type(stop)is bool and type(args.steps)is int and 1<=args.steps<=2000,'PROBE_INTERRUPT_OPTIONS')
@@ -183,12 +218,13 @@ def child():
   resume=intent.get('resume_checkpoint')
   if resume is not None:require(resume_identity('/resume',config,records)==resume,'PROBE_RESUME_CHANGED')
   stop=CheckpointStop('/output',intent,config,records,'/probe/intent.json')
-  config_gpu={'device':4,'path':'/shared/gpu4.lock','uuid':intent['gpu_uuid']}
+  config_gpu=device_custody(intent,config,os.environ)
+  receipt.update(device=config_gpu['device'],gpu_uuid=config_gpu['uuid'])
   custody.inherited_descriptor(config_gpu,body['descriptor'],bytes.fromhex(body['marker_hex']))
   custody.verify_cuda(config_gpu)
   def progress(phase,done,total):
    with open('/output/progress.jsonl','a')as stream:stream.write(json.dumps({'phase':phase,'completed':done,'total':total})+'\n')
-  result=campaign_engine.run('/models','/output/training',config,dataset_root='/dataset',records=records,physical_uuid=intent['gpu_uuid'],
+  result=campaign_engine.run('/models','/output/training',config,dataset_root='/dataset',records=records,physical_uuid=intent['gpu_uuid'],physical_device=config_gpu['device'],
    cancelled=stop,progress=progress,resume_checkpoint=Path('/resume')if resume is not None else None)
   require(not intent.get('stop_after_checkpoint',False),'PROBE_EXPECTED_INTERRUPTION_NOT_OBSERVED')
   receipt.update(state='completed',result_sha256=file_sha('/output/training/result.json'),config_digest=result['config_digest'])
@@ -214,7 +250,8 @@ def container_parent():
  intent=load('/probe/intent.json');receipt={};reaped=False;forced=False;process=None;owner=None
  def drained():return reaped and receipt.get('cuda_synchronized_before_exit')is True and receipt.get('intent_sha256')==file_sha('/probe/intent.json')and not forced
  try:
-  with custody.owned_lock('/shared/gpu4.lock',drained,metadata={'native_action_id':intent['native_action_id'],'gpu_uuid':intent['gpu_uuid'],'purpose':'kubric-resource-probe'})as(fd,marker):
+  bound=device_custody(intent,environ=os.environ)
+  with custody.owned_lock(bound['path'],drained,metadata={'native_action_id':intent['native_action_id'],'device':bound['device'],'gpu_uuid':intent['gpu_uuid'],'purpose':'kubric-resource-probe'})as(fd,marker):
    try:
     process=subprocess.Popen([sys.executable,'-B','-m','infra.gpu.ltx_campaign_probe','cuda-child'],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,pass_fds=(fd,),start_new_session=True)
     owner=custody.identity(process);process.stdin.write(packed({'descriptor':fd,'marker_hex':marker.hex()}));process.stdin.close();started=time.monotonic();cancelled_at=None
@@ -228,7 +265,7 @@ def container_parent():
    finally:
     if process is not None and process.poll()is None:
      forced=True;custody.signal_owned(process,owner,signal.SIGKILL);process.wait(timeout=10);reaped=True
-  value={'schema_version':SCHEMA+'-container-v1','state':receipt.get('state'),'child_reaped':reaped,'forced_termination':forced,'cuda_synchronized_before_exit':receipt.get('cuda_synchronized_before_exit'),'intent_sha256':file_sha('/probe/intent.json'),'mutex_held_through_cuda_drain':drained()}
+  value={'schema_version':SCHEMA+'-container-v1','device':bound['device'],'gpu_uuid':bound['uuid'],'state':receipt.get('state'),'child_reaped':reaped,'forced_termination':forced,'cuda_synchronized_before_exit':receipt.get('cuda_synchronized_before_exit'),'intent_sha256':file_sha('/probe/intent.json'),'mutex_held_through_cuda_drain':drained()}
   write('/output/container-receipt.json',value)
   return 0 if value['state']=='completed'else 2
  except BaseException:
@@ -247,24 +284,26 @@ def _deployment(root):
 @contextmanager
 def maintained(gpu,state):
  """Persist uncertainty before releasing the admission maintenance marker."""
- with gpu.admission_maintenance(4):
+ device=physical_device(state.get('device',4))
+ with gpu.admission_maintenance(device):
   try:yield
   except BaseException:
    uncertain=state.get('start_sent')and not state.get('drained')
    restore_pending=state.get('peer_evicted')and not state.get('restored')
    if uncertain or restore_pending:
-    gpu.fence_controller(4,{'reason':'kubric_probe_cuda_or_restore_unconfirmed','native_action_id':state['native_action_id'],'container_id':state.get('container_id')})
+    gpu.fence_controller(device,{'reason':'kubric_probe_cuda_or_restore_unconfirmed','device':device,'native_action_id':state['native_action_id'],'container_id':state.get('container_id')})
    raise
 
 def wait_drained(device,timeout_seconds=30):
  """Retry only the bounded read-only physical PID query; never start or signal."""
- require(type(device)is int and device==4 and type(timeout_seconds)in{int,float}and 0<timeout_seconds<=30,'PROBE_DRAIN_SCOPE')
+ physical_device(device)
+ require(type(timeout_seconds)in{int,float}and 0<timeout_seconds<=30,'PROBE_DRAIN_SCOPE')
  deadline=time.monotonic()+timeout_seconds
  while True:
   remaining=deadline-time.monotonic()
   if remaining<=0:raise ValueError('PROBE_PREPARATION_DRAIN_UNCONFIRMED')
   try:
-   output=subprocess.check_output(['nvidia-smi','-i','4','--query-compute-apps=pid','--format=csv,noheader,nounits'],
+   output=subprocess.check_output(['nvidia-smi','-i',str(device),'--query-compute-apps=pid','--format=csv,noheader,nounits'],
     text=True,stderr=subprocess.PIPE,timeout=min(10,remaining))
    if not output.strip():return
   except(OSError,subprocess.SubprocessError):pass
@@ -272,10 +311,11 @@ def wait_drained(device,timeout_seconds=30):
   if remaining<=0:raise ValueError('PROBE_PREPARATION_DRAIN_UNCONFIRMED')
   time.sleep(min(.1,remaining))
 
-def _physical_compute_pids():
- """Read physical GPU4 host PIDs; an unreadable namespace is never idle."""
+def _physical_compute_pids(device=4):
+ """Read selected physical host PIDs; an unreadable namespace is never idle."""
+ device=physical_device(device)
  try:
-  raw=subprocess.check_output(['nvidia-smi','-i','4','--query-compute-apps=pid',
+  raw=subprocess.check_output(['nvidia-smi','-i',str(device),'--query-compute-apps=pid',
    '--format=csv,noheader,nounits'],text=True,stderr=subprocess.PIPE,timeout=10)
  except(OSError,subprocess.SubprocessError):raise ValueError('PROBE_PHYSICAL_CONTEXT_QUERY_UNAVAILABLE')from None
  require(type(raw)is str and len(raw)<=65536,'PROBE_PHYSICAL_CONTEXT_QUERY_MALFORMED')
@@ -284,13 +324,13 @@ def _physical_compute_pids():
   and len(rows)==len(set(rows)),'PROBE_PHYSICAL_CONTEXT_QUERY_MALFORMED')
  return {int(row)for row in rows}
 
-def assert_pre_eviction_contexts(docker,prior_id):
+def assert_pre_eviction_contexts(docker,prior_id,device=4):
  """Only exact attested prior-container host PIDs may own existing contexts.
 
  The second snapshot narrows the observation race; strict post-stop drain is
  still mandatory. Local /proc visibility is deliberately not consulted.
  """
- first=_physical_compute_pids();allowed=set()
+ device=physical_device(device);first=_physical_compute_pids(device);allowed=set()
  if prior_id is not None:
   try:top=docker.call('GET','/containers/'+prior_id+'/top',params={'ps_args':'-eo pid'})
   except(Exception):raise ValueError('PROBE_PRIOR_CONTAINER_TOP_UNAVAILABLE')from None
@@ -303,37 +343,40 @@ def assert_pre_eviction_contexts(docker,prior_id):
    allowed.add(int(row[0]))
   require(len(allowed)==len(top['Processes']),'PROBE_PRIOR_CONTAINER_TOP_MALFORMED')
  require(first<=allowed,'PROBE_FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION')
- second=_physical_compute_pids()
+ second=_physical_compute_pids(device)
  require(second<=allowed,'PROBE_FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION')
- return {'schema_version':SCHEMA+'-pre-eviction-contexts-v1','device':4,
+ return {'schema_version':SCHEMA+'-pre-eviction-contexts-v1','device':device,
   'prior_container_id':prior_id,'first_compute_host_pids':sorted(first),'confirmed_compute_host_pids':sorted(second),
   'allowed_prior_host_pids':sorted(allowed),'local_proc_namespace_used':False,
   'scope':'Read-only pre-eviction snapshots; strict physical post-stop drain remains required.'}
 
 def prepare_peer(gpu,docker,probe,deployed,intent,state):
  """Caller holds maintenance/exclusive; commit prior identity before eviction."""
- active=[key for key,record in deployed['cells'].items()if gpu.CELLS[key].device==4 and docker.inspect(record['id'])['State']['Running']]
+ device=physical_device(intent['device'])
+ require(physical_device(state.get('device',device))==device,'PROBE_STATE_DEVICE_CHANGED');state['device']=device
+ active=[key for key,record in deployed['cells'].items()if gpu.CELLS[key].device==device and docker.inspect(record['id'])['State']['Running']]
+ require(device!=0 or not active,'PROBE_GPU0_PRIOR_MUST_BE_COLD')
  require(len(active)<=1,'PROBE_CONTROLLER_DRIFT');prior=active[0]if active else None
  original=docker.inspect(deployed['cells'][prior]['id'])if prior else None
  if prior:gpu.attest_clone(prior,original,deployed['cells'][prior])
  state['stage']='pre_eviction_physical_context_check'
- contexts=assert_pre_eviction_contexts(docker,original['Id']if original else None)
+ contexts=assert_pre_eviction_contexts(docker,original['Id']if original else None,device)
  identity={'native_action_id':intent['native_action_id'],'container_name':'tulshe-kubric-probe-'+intent['native_action_id'][-16:],
-  'image_digest':intent['image_digest'],'prior_profile':prior,'prior_record':deployed['cells'].get(prior),
+  'image_digest':intent['image_digest'],'device':device,'prior_profile':prior,'prior_record':deployed['cells'].get(prior),
   'prior_started_at':original['State'].get('StartedAt')if original else None,
   'intent_sha256':file_sha(probe/'inputs/intent.json'),'phase':'before_peer_stop','physical_context_guard':contexts}
  write(probe/'custody-intent.json',identity);state['stage']='custody_intent_committed'
  if prior:
   state['peer_evicted']=True;state['stage']='peer_stop_sent';docker.stop(original['Id'])
- state['stage']='preparation_drain_wait';wait_drained(4)
- state['prior_drained']=True;gpu.assert_activation_faults_clear(4);state['stage']='preparation_memory_check'
- require(gpu.hardware(4)>=73728,'PROBE_INSUFFICIENT_MEMORY')
+ state['stage']='preparation_drain_wait';wait_drained(device)
+ state['prior_drained']=True;gpu.assert_activation_faults_clear(device);state['stage']='preparation_memory_check'
+ require(gpu.hardware(device)>=73728,'PROBE_INSUFFICIENT_MEMORY')
  state['stage']='preparation_complete'
  return identity
 
 def host_failure(probe,intent,state,error):
  """Preserve one sanitized outcome; this never clears a fence or retries work."""
- value={'schema_version':SCHEMA+'-host-failure-v1','native_action_id':intent['native_action_id'],
+ value={'schema_version':SCHEMA+'-host-failure-v1','native_action_id':intent['native_action_id'],'device':physical_device(intent['device']),
   'intent_sha256':file_sha(probe/'inputs/intent.json'),'stage':state.get('stage','preparation'),
   'error_class':type(error).__name__,'error_code':str(error)if re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}',str(error))else'PROBE_HOST_FAILURE',
   'start_sent':bool(state.get('start_sent')),'peer_eviction_sent':bool(state.get('peer_evicted')),
@@ -346,7 +389,7 @@ def run(args):
  from infra.gpu import ltx_probe_inputs
  probe=private_dir(args.output);require(not any(probe.iterdir()),'PROBE_ORIGINAL_INTENT_EXISTS_STATUS_ONLY')
  validate_probe_options(args)
- state={'start_sent':False,'drained':False}
+ state={'start_sent':False,'drained':False,'device':physical_device(getattr(args,'device',4))}
  with ltx_probe_inputs.prepare(args.dataset_root,args.import_id,
    expected_manifest_digest=getattr(args,'expected_manifest_digest',None),snapshot_parent=probe,
    operation_state=state,cleanup_receipt=probe/'dataset-input-cleanup.json')as selected:
@@ -354,21 +397,20 @@ def run(args):
 
 def _run_selected(args,probe,state,selected):
  from ml.ltx_lab import campaign,spec
+ device=physical_device(getattr(args,'device',4))
  image=load(args.image_record);require(image.get('sources')==source_files()and image.get('executor_digest')==checksum(source_files())and image.get('cpu_import_ready')is True,'PROBE_IMAGE_SOURCE_CHANGED')
  spec.verify_base(args.weights)
- gpu_uuid=args.gpu_uuid
- require(isinstance(gpu_uuid,str)and re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',gpu_uuid),'PROBE_GPU_UUID_REQUIRED')
- observed=subprocess.check_output(['nvidia-smi','-i','4','--query-gpu=uuid','--format=csv,noheader'],text=True,timeout=10).strip()
- require(observed==gpu_uuid,'PROBE_PHYSICAL_GPU_CHANGED')
+ gpu_uuid=verify_physical_uuid(device,args.gpu_uuid)
  ffmpeg=Path(args.ffmpeg)
  require(ffmpeg.is_absolute()and ffmpeg.is_file()and not any(p.is_symlink()for p in [ffmpeg,*ffmpeg.parents])and not ffmpeg.stat().st_mode&0o022,'PROBE_FFMPEG_SCOPE')
  dataset=selected['manifest'];records=selected['selected_records']
- config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3,deterministic=args.deterministic,training_seed=getattr(args,'training_seed',None))
+ config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3,deterministic=args.deterministic,training_seed=getattr(args,'training_seed',None),physical_device=device)
+ require(physical_device(config['physical_device'])==device,'PROBE_CONFIG_DEVICE_CHANGED')
  resume=resume_identity(args.resume_from,config,records)if args.resume_from is not None else None
  gpu=_deployment(args.deployment_root)
  inputs=private_dir(probe/'inputs');output=private_dir(probe/'output')
  action='kprobe_'+secrets.token_hex(16)
- intent={'schema_version':SCHEMA+'-intent-v1','native_action_id':action,'dataset_digest':dataset['manifest_digest'],'config_digest':config['config_digest'],'image_digest':image['image_digest'],'executor_digest':image['executor_digest'],'engine_digest':image['engine_digest'],'base_revision':spec.base.UPSTREAM_REVISION,'device':4,'gpu_uuid':gpu_uuid,'max_wall_seconds':args.max_wall_seconds,'qualification_only':True,'timeline_policy':'raw-frame-index-at-metadata-24Hz; MP4-playback10Hz recorded separately','source_manifest_digest':checksum(image['sources']),'ffmpeg_sha256':file_sha(ffmpeg),'ffmpeg_size_bytes':ffmpeg.stat().st_size,'recipe_digest':config['recipe_digest'],'matrix_digest':config['matrix_digest'],'trial_id':args.trial,'steps':args.steps}
+ intent={'schema_version':SCHEMA+'-intent-v1','native_action_id':action,'dataset_digest':dataset['manifest_digest'],'config_digest':config['config_digest'],'image_digest':image['image_digest'],'executor_digest':image['executor_digest'],'engine_digest':image['engine_digest'],'base_revision':spec.base.UPSTREAM_REVISION,'device':device,'gpu_uuid':gpu_uuid,'max_wall_seconds':args.max_wall_seconds,'qualification_only':True,'timeline_policy':'raw-frame-index-at-metadata-24Hz; MP4-playback10Hz recorded separately','source_manifest_digest':checksum(image['sources']),'ffmpeg_sha256':file_sha(ffmpeg),'ffmpeg_size_bytes':ffmpeg.stat().st_size,'recipe_digest':config['recipe_digest'],'matrix_digest':config['matrix_digest'],'trial_id':args.trial,'steps':args.steps}
  intent['resume_checkpoint']=resume
  intent['resume_source_path']=str(Path(args.resume_from).resolve())if resume is not None else None
  intent['deterministic_policy']=config.get('deterministic_policy')
@@ -379,19 +421,21 @@ def _run_selected(args,probe,state,selected):
  write(inputs/'dataset-input-scope.json',selected['input_scope'])
  write(inputs/'config.json',config);write(inputs/'records.json',records);write(inputs/'intent.json',intent)
  docker=gpu.Docker();prior=None;original=None;deployed=None;container_id=None
- state.update(native_action_id=action,start_sent=False,peer_evicted=False,drained=False,restored=False,stage='preflight')
+ state.update(native_action_id=action,device=device,start_sent=False,peer_evicted=False,drained=False,restored=False,stage='preflight')
  try:
   with gpu.exclusive():
-   deployed=gpu.applied(docker);require(not gpu.foreign_allocations(docker,4,{r['id']for r in deployed['cells'].values()}),'PROBE_FOREIGN_GPU_ALLOCATION')
-   gpu.assert_activation_faults_clear(4)
+   deployed=gpu.applied(docker);require(not gpu.foreign_allocations(docker,device,{r['id']for r in deployed['cells'].values()}),'PROBE_FOREIGN_GPU_ALLOCATION')
+   gpu.assert_activation_faults_clear(device)
    with maintained(gpu,state):
     identity=prepare_peer(gpu,docker,probe,deployed,intent,state);prior=identity['prior_profile'];name=identity['container_name']
-    env={'CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':'4','TULSHE_NATIVE_GPU_UUID':gpu_uuid,'TULSHE_NATIVE_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','HF_HUB_DISABLE_TELEMETRY':'1','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':'/jit','TRITON_CACHE_DIR':'/jit/triton','TORCHINDUCTOR_CACHE_DIR':'/jit/inductor','HF_HOME':'/scratch/hf','XDG_CACHE_HOME':'/scratch/cache','OMP_NUM_THREADS':'4','MKL_NUM_THREADS':'4','OPENBLAS_NUM_THREADS':'4','CUBLAS_WORKSPACE_CONFIG':':4096:8'}
-    mounts=[(Path(args.weights),'/models',True),(selected['snapshot_root'],'/dataset',True),(inputs,'/probe',True),(output,'/output',False),(gpu.STATE/'devices/4','/shared',False),(Path(args.ffmpeg),'/usr/local/bin/ffmpeg',True)]
+    env={'CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':str(device),'TULSHE_NATIVE_GPU_UUID':gpu_uuid,'TULSHE_NATIVE_GPU_LOCK':f'/shared/gpu{device}.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','HF_HUB_DISABLE_TELEMETRY':'1','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':'/jit','TRITON_CACHE_DIR':'/jit/triton','TORCHINDUCTOR_CACHE_DIR':'/jit/inductor','HF_HOME':'/scratch/hf','XDG_CACHE_HOME':'/scratch/cache','OMP_NUM_THREADS':'4','MKL_NUM_THREADS':'4','OPENBLAS_NUM_THREADS':'4','CUBLAS_WORKSPACE_CONFIG':':4096:8'}
+    mounts=[(Path(args.weights),'/models',True),(selected['snapshot_root'],'/dataset',True),(inputs,'/probe',True),(output,'/output',False),(gpu.STATE/'devices'/str(device),'/shared',False),(Path(args.ffmpeg),'/usr/local/bin/ffmpeg',True)]
     if resume is not None:mounts.append((Path(intent['resume_source_path']),'/resume',True))
-    body={'Image':image['image_digest'],'User':f'{os.getuid()}:{os.getgid()}','Entrypoint':['/opt/ltx/bin/python'],'Cmd':['-B','-m','infra.gpu.ltx_campaign_probe','container-parent'],'WorkingDir':'/opt/tulshe','Env':[k+'='+v for k,v in env.items()],'Labels':{LABEL:action},'HostConfig':{'NetworkMode':'none','ReadonlyRootfs':True,'CapDrop':['ALL'],'SecurityOpt':['no-new-privileges'],'Memory':96*1024**3,'MemorySwap':96*1024**3,'DeviceRequests':[{'Driver':'nvidia','DeviceIDs':['4'],'Capabilities':[['gpu']]}],'Tmpfs':{'/scratch':f'rw,noexec,nosuid,nodev,size=8g,mode=0700,uid={os.getuid()},gid={os.getgid()}','/jit':f'rw,exec,nosuid,nodev,size=1g,mode=0700,uid={os.getuid()},gid={os.getgid()}'},'Mounts':[{'Type':'bind','Source':str(source.resolve()),'Target':target,'ReadOnly':ro,'BindOptions':{'Propagation':'rprivate'}}for source,target,ro in mounts]}}
+    body={'Image':image['image_digest'],'User':f'{os.getuid()}:{os.getgid()}','Entrypoint':['/opt/ltx/bin/python'],'Cmd':['-B','-m','infra.gpu.ltx_campaign_probe','container-parent'],'WorkingDir':'/opt/tulshe','Env':[k+'='+v for k,v in env.items()],'Labels':{LABEL:action},'HostConfig':{'NetworkMode':'none','ReadonlyRootfs':True,'CapDrop':['ALL'],'SecurityOpt':['no-new-privileges'],'Memory':96*1024**3,'MemorySwap':96*1024**3,'DeviceRequests':[{'Driver':'nvidia','DeviceIDs':[str(device)],'Capabilities':[['gpu']]}],'Tmpfs':{'/scratch':f'rw,noexec,nosuid,nodev,size=8g,mode=0700,uid={os.getuid()},gid={os.getgid()}','/jit':f'rw,exec,nosuid,nodev,size=1g,mode=0700,uid={os.getuid()},gid={os.getgid()}'},'Mounts':[{'Type':'bind','Source':str(source.resolve()),'Target':target,'ReadOnly':ro,'BindOptions':{'Propagation':'rprivate'}}for source,target,ro in mounts]}}
     inspected=docker.call('GET','/images/'+image['image_digest']+'/json');require(inspected['Config']['Labels'].get(LABEL)==image['recipe_digest'],'PROBE_IMAGE_CHANGED')
-    state['stage']='container_create_sent';container_id=docker.create(name,body);state['container_id']=container_id;write(probe/'container.json',{'id':container_id,'body_digest':checksum(body),'native_action_id':action});state['start_sent']=True;state['stage']='container_start_sent';docker.start(container_id)
+    state['stage']='container_create_sent';container_id=docker.create(name,body);state['container_id']=container_id;write(probe/'container.json',{'id':container_id,'body_digest':checksum(body),'native_action_id':action,'device':device})
+    assert_container_device(docker.inspect(container_id),intent,gpu.STATE)
+    state['start_sent']=True;state['stage']='container_start_sent';docker.start(container_id)
     started=time.monotonic();last=None
     while True:
      row=docker.inspect(container_id)
@@ -404,8 +448,8 @@ def _run_selected(args,probe,state,selected):
      if time.monotonic()-started>args.max_wall_seconds+180:
       docker.stop(container_id);raise ValueError('PROBE_TIMEOUT_CUDA_DRAIN_UNCONFIRMED')
      time.sleep(1)
-    native=load(output/'container-receipt.json');require(native.get('intent_sha256')==file_sha(inputs/'intent.json')and native.get('child_reaped')is True and native.get('forced_termination')is False and native.get('cuda_synchronized_before_exit')is True and native.get('mutex_held_through_cuda_drain')is True,'PROBE_CUDA_DRAIN_UNCONFIRMED')
-    gpu.drained(4);state['drained']=True;state['stage']='prior_profile_restoration'
+    native=load(output/'container-receipt.json');require(native.get('device')==device and type(native.get('device'))is int and native.get('gpu_uuid')==gpu_uuid and native.get('intent_sha256')==file_sha(inputs/'intent.json')and native.get('child_reaped')is True and native.get('forced_termination')is False and native.get('cuda_synchronized_before_exit')is True and native.get('mutex_held_through_cuda_drain')is True,'PROBE_CUDA_DRAIN_UNCONFIRMED')
+    gpu.drained(device);state['drained']=True;state['stage']='prior_profile_restoration'
     if prior:
      require(deployed['cells'][prior]==identity['prior_record'],'PROBE_PRIOR_PROFILE_CHANGED');gpu.activate_owned(docker,prior,deployed)
     state['restored']=True
@@ -417,7 +461,7 @@ def _run_selected(args,probe,state,selected):
       'child':child_receipt,'expected_checkpoint_interruption':interruption is not None})
      raise ValueError('PROBE_EXPECTED_CHECKPOINT_INTERRUPTION'if interruption is not None else'PROBE_ENGINE_FAILED')
     result=load(output/'training/result.json');training=result['training']
-    require(result['config_digest']==config['config_digest']and result['dataset_digest']==dataset['manifest_digest']and result['physical_uuid']==gpu_uuid,'PROBE_RESULT_CHANGED')
+    require(result['config_digest']==config['config_digest']and result['dataset_digest']==dataset['manifest_digest']and type(result['physical_device'])is int and result['physical_device']==device and result['physical_uuid']==gpu_uuid,'PROBE_RESULT_CHANGED')
     require(result.get('deterministic_policy')==config.get('deterministic_policy'),'PROBE_DETERMINISM_CHANGED')
     import math
     require(training['updates']==training['optimizer_steps']==args.steps and len(training['grad_norms'])==args.steps and all(type(x)in{int,float}and math.isfinite(x)and x>0 for x in training['grad_norms'])and math.isfinite(training['adapter_delta_l2'])and training['adapter_delta_l2']>0,'PROBE_UPDATES_INVALID')
@@ -441,6 +485,7 @@ def main():
  parser.add_argument('--weights',type=Path,default=Path('/raid/arup/.cache/tulshe-models/LTX-2.5-49b093a3'));parser.add_argument('--ffmpeg',type=Path,default=Path('/raid/arup/tulshe/.tools/ffmpeg-7.0.2-amd64-static/ffmpeg'))
  parser.add_argument('--trial',default='S00');parser.add_argument('--steps',type=int,default=2);parser.add_argument('--max-wall-seconds',type=int,default=1200)
  parser.add_argument('--gpu-uuid',default=GPU_UUID)
+ parser.add_argument('--device',type=int,choices=[0,4],default=4,help='Physical A100 index; GPU0 requires every owned profile cold and an explicitly matching UUID.')
  parser.add_argument('--resume-from',type=Path)
  parser.add_argument('--expected-manifest-digest',help='SHA256 from a trusted registered import receipt or independent operator pin; required for run.')
  parser.add_argument('--deterministic',action='store_true')
