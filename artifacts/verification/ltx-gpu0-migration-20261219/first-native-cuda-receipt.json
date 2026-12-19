@@ -1,0 +1,11 @@
+{
+  "child_reaped": true,
+  "cuda_synchronized_before_exit": true,
+  "device": 0,
+  "forced_termination": false,
+  "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+  "intent_sha256": "f2c58c0dfa600e7560769c989857fd785784a4a2d3843609e449da9a7d8829a3",
+  "mutex_held_through_cuda_drain": true,
+  "schema_version": "tulshe-ltx-campaign-probe-container-v1",
+  "state": "completed"
+}

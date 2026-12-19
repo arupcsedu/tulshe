@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "adapter_matches_final_weights": true,
+    "cache_maps": true,
+    "caption_suffix": true,
+    "checkpoint_histories_bound": true,
+    "cuda_not_initialized": true,
+    "final_all_state": true,
+    "final_cpu_rng": true,
+    "final_cuda_rng": true,
+    "final_optimizer": true,
+    "final_weights": true,
+    "gradient_history": true,
+    "loss_history": true,
+    "midpoint_all_state": true,
+    "midpoint_weights": true,
+    "sigma_suffix": true
+  },
+  "intent_sha256": {
+    "fresh": "f2c58c0dfa600e7560769c989857fd785784a4a2d3843609e449da9a7d8829a3",
+    "interrupted": "b9b5e7c1d22e2377cd6a2e188f94c680fcc0f4d1fd13b3395c318b228d2f6cc0",
+    "resumed": "91083b646e4e396932cf42c48be4ab7d1a527670476fa36461e84a8376e2f2c8"
+  },
+  "interrupted_midpoint_manifest_sha256": "5bc9d2aabdb24521b047796e7aec0a6cf34cd0ba44fb93781e2c6f43d01188bd",
+  "main_app_resume_qualified": false,
+  "passed": true,
+  "physical_device": 0,
+  "plan_sha256": "2b56d8c4caaed968530c6f83133728fdf56e41e46a5200e6e79298269c72104e",
+  "profile_id": "s02-rank8",
+  "quality_qualified": false,
+  "receipt_sha256": {
+    "fresh": "9a58cf12b1a706e53baee016afa6938194e2be2413a99e01cb262b4c2cdb0381",
+    "interrupted": "995b3abe9b022f84a47ed06bf4618f9b0588b3d3d1416f2394c560e1683ba30e",
+    "resumed": "5d30ddcfde0468b6380054a3377dd72d59be5eab374ddd657a0b256993b12159"
+  },
+  "schema_version": "ltx-broader-interrupted-resume-comparison-v1",
+  "scope": "Declared cooperative interruption after a flushed midpoint; exact decoded CPU-state comparison only. No crash or power-loss recovery claim.",
+  "serialization_diagnostics": {
+    "adapter_file_sha256_equal": true
+  },
+  "source_commit": "5c00607d94f936de5ac6ce5afe6601fdbf1eafb1",
+  "techniques_completed": false,
+  "training_seed": 42
+}

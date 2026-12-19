@@ -1,0 +1,20 @@
+{
+  "controller_and_admission_held": true,
+  "current_physical_drain_confirmed": true,
+  "device": 0,
+  "exact_original_controller_fault_removed": true,
+  "gpu4_unchanged": true,
+  "intent_sha256": "dd06dcad2bbea17bccf765faec7b249ec1c6be74ffd6628a2a630f2d6215ee1d",
+  "native_action_id": "kprobe_dd56f91d3909de5ee5a0a9ab72489d57",
+  "new_native_operations": 0,
+  "new_optimizer_updates": 0,
+  "original_cuda_synchronization_known": false,
+  "original_files_unchanged": true,
+  "original_snapshot_retained": true,
+  "original_state": "terminal_failed",
+  "original_success_claimed": false,
+  "release_qualified": false,
+  "research_remains_paused": true,
+  "schema_version": "ltx-original-gpu0-cold-reconciliation-receipt-v1",
+  "selected_mutex_held": true
+}
