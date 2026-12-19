@@ -123,6 +123,32 @@ def require_capacity(used, stage_elapsed, remaining_outer, plan):
             and remaining_outer >= 480, "AUTO_TIME_CEILING")
 
 
+def resume_prior_scope(meta, resume, run_directory):
+    """Count preserved prior attempts without reopening or reclassifying them."""
+    names = ("resume_prior_stage_roots", "resume_prior_stage_wall_seconds")
+    if not any(name in meta for name in names):
+        return [], 0
+    require(all(name in meta for name in names), "AUTO_RESUME_PRIOR_SCOPE")
+    roots = meta[names[0]]
+    wall = meta[names[1]]
+    require(type(roots) is list and 1 <= len(roots) <= 8 and all(type(root) is str for root in roots)
+            and type(wall) in {int, float} and math.isfinite(wall)
+            and 0 <= wall <= resume["budgets"]["stage_max_wall_seconds"], "AUTO_RESUME_PRIOR_SCOPE")
+    parent = Path(resume["host_probe_root"])
+    base = parent.parent
+    run = Path(run_directory)
+    require(run.parent == base, "AUTO_RESUME_PRIOR_NAMESPACE")
+    paths = [private_dir(Path(root)) for root in roots]
+    require(len(paths) == len(set(paths))
+            and all(path != base and path.is_relative_to(base) for path in paths),
+            "AUTO_RESUME_PRIOR_NAMESPACE")
+    selected = [parent, run, *paths]
+    require(all(not left.is_relative_to(right) and not right.is_relative_to(left)
+                for index, left in enumerate(selected) for right in selected[index + 1:]),
+            "AUTO_RESUME_PRIOR_OVERLAP")
+    return paths, wall
+
+
 def parsed_command(command):
     argv = command["argv"]
     require(type(argv) is list and argv[1:5] == ["-B", "-m", "infra.gpu.ltx_campaign_probe", "run"]
@@ -282,6 +308,7 @@ def load_plan(path, expected):
             and resume["budgets"]["per_operation_max_output_bytes"] == 8 * GIB,
             "AUTO_FROZEN_BUDGETS")
     require(not Path(resume["host_probe_root"]).exists(), "AUTO_STAGE_EXISTS_STATUS_ONLY")
+    resume_prior_scope(meta, resume, Path(meta["run_directory"]))
     for profile in resume["profiles"]:
         for role in ROLES:
             command = command_for(resume, profile, role)
@@ -472,6 +499,7 @@ class Runtime:
 
     def verify_sources(self):
         assert_host_sources(self.meta)
+        resume_prior_scope(self.meta, self.plan, self.run_dir)
         require(checked_json(self.meta["_plan_path"], self.meta["_plan_sha256"])["schema_version"] == SCHEMA,
                 "AUTO_PLAN_CHANGED")
         checked_json(self.meta["resume_plan_path"], self.meta["resume_plan_sha256"])
@@ -738,6 +766,7 @@ class Runner:
         self.device = device_of(plan)
         self.resume = plan["_resume"]
         self.run_dir = Path(run_dir)
+        self.prior_resume_roots, self.prior_resume_wall = resume_prior_scope(plan, self.resume, self.run_dir)
         self.runtime = runtime
         self.clock = clock
         self.wall_clock = wall_clock
@@ -766,6 +795,9 @@ class Runner:
                     "AUTO_ABSOLUTE_DEADLINE")
             remaining = min(remaining, deadline - self.wall_clock())
         return remaining
+
+    def resume_elapsed(self, stage_started):
+        return self.prior_resume_wall + self.clock() - stage_started
 
     def wait(self, status):
         require(self.remaining() > 0, "AUTO_WATCH_WINDOW_EXPIRED")
@@ -804,22 +836,26 @@ class Runner:
             require(not (self.run_dir / "STOP").exists(), "AUTO_STOP_REQUESTED")
             self.runtime.verify_sources()
             parent = Path(self.resume["host_probe_root"])
-            require_capacity(used_bytes([parent, self.run_dir]), 0, self.remaining(), self.resume)
+            resume_roots = [parent, self.run_dir, *self.prior_resume_roots]
+            require_capacity(used_bytes(resume_roots), self.prior_resume_wall, self.remaining(), self.resume)
             private_dir(parent, create=True)
             probe.write(parent / "autorun-stage-intent.json", {
                 "plan_sha256": self.resume["_external_sha256"], "execution_plan_sha256": self.plan["_plan_sha256"],
                 "physical_device": self.device,
                 "started_at": now(), "maximum_native_operations": self.resume["maximum_native_operations"],
-                "expected_new_updates": self.resume["expected_new_updates"], "budgets": self.resume["budgets"]})
+                "expected_new_updates": self.resume["expected_new_updates"], "budgets": self.resume["budgets"],
+                **({"prior_retained_roots_counted": [str(path) for path in self.prior_resume_roots],
+                    "prior_stage_wall_seconds_counted": self.prior_resume_wall}
+                   if self.prior_resume_roots else {})})
             stage_started = self.clock()
             for profile in self.resume["profiles"]:
                 for role in ROLES:
                     while not self.runtime.native_ready():
-                        require_capacity(used_bytes([parent, self.run_dir]), self.clock() - stage_started, self.remaining(), self.resume)
+                        require_capacity(used_bytes(resume_roots), self.resume_elapsed(stage_started), self.remaining(), self.resume)
                         self.wait("waiting_for_owned_gpu" + str(self.device))
                     self.runtime.verify_sources()
                     require(not (self.run_dir / "STOP").exists(), "AUTO_STOP_REQUESTED")
-                    require_capacity(used_bytes([parent, self.run_dir]), self.clock() - stage_started, self.remaining(), self.resume)
+                    require_capacity(used_bytes(resume_roots), self.resume_elapsed(stage_started), self.remaining(), self.resume)
                     require(self.ops < self.resume["maximum_native_operations"], "AUTO_OPERATION_CEILING")
                     name = profile["operations"][role]
                     self.status("native_operation_running", profile=profile["id"], role=role)
@@ -832,14 +868,14 @@ class Runner:
                     self.ops += 1
                     self.interrupted += int(role == "interrupted")
                 self.runtime.verify_sources()
-                require(self.clock() - stage_started + 180 <= self.resume["budgets"]["stage_max_wall_seconds"]
+                require(self.resume_elapsed(stage_started) + 180 <= self.resume["budgets"]["stage_max_wall_seconds"]
                         and self.remaining() >= 180, "AUTO_TIME_CEILING")
                 result = self.runtime.compare(profile, self.run_dir / (profile["id"] + "-comparison.log"))
-                require(self.clock() - stage_started <= self.resume["budgets"]["stage_max_wall_seconds"]
+                require(self.resume_elapsed(stage_started) <= self.resume["budgets"]["stage_max_wall_seconds"]
                         and self.remaining() >= 0, "AUTO_TIME_CEILING")
                 verify_comparison(result, self.resume, profile)
                 self.qualified_profiles.append(profile["id"])
-                require(used_bytes([parent, self.run_dir]) <= self.resume["budgets"]["stage_max_retained_bytes"], "AUTO_STORAGE_CEILING")
+                require(used_bytes(resume_roots) <= self.resume["budgets"]["stage_max_retained_bytes"], "AUTO_STORAGE_CEILING")
             require(self.ops == self.resume["maximum_native_operations"], "AUTO_OPERATION_COUNT")
             require(self.remaining() >= 0, "AUTO_TIME_CEILING")
             if "_resource" in self.plan:

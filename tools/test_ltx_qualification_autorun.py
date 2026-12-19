@@ -1139,3 +1139,100 @@ def test_old_gpu4_config_or_extra_semantic_change_cannot_qualify_a_gpu0_resource
         config['config_digest'] = a.comparison.digest({key: value for key, value in config.items() if key != 'config_digest'})
         case['config_digest'] = config['config_digest']
     with pytest.raises(a.AutoBlocked): a.verify_resource_config_identity(case, old_case, 0)
+
+
+def prior_resume(case, *, wall=66):
+    plan, run, _, _ = case
+    old_operations = run.parent/'original-failed-resume'
+    old_run = run.parent/'original-coordinator'
+    old_operations.mkdir(mode=0o700); old_run.mkdir(mode=0o700)
+    (old_operations/'retained-snapshot.bin').write_bytes(b'private synthetic retained input')
+    (old_run/'failure.log').write_bytes(b'original failure is preserved')
+    plan['resume_prior_stage_roots'] = [str(old_operations), str(old_run)]
+    plan['resume_prior_stage_wall_seconds'] = wall
+    return old_operations, old_run
+
+
+def test_resume_continuation_counts_all_prior_roots_without_altering_original_evidence(runner_case, monkeypatch):
+    roots = prior_resume(runner_case)
+    before = {path: {child.name: child.read_bytes() for child in path.iterdir()} for path in roots}
+    observed = []
+    original = a.used_bytes
+    def counted(paths):
+        observed.append([Path(path) for path in paths])
+        return original(paths)
+    monkeypatch.setattr(a, 'used_bytes', counted)
+    run_case(runner_case)
+    assert all(all(root in paths for root in roots) for paths in observed)
+    intent = json.loads((Path(runner_case[0]['_resume']['host_probe_root'])/'autorun-stage-intent.json').read_bytes())
+    assert intent['prior_retained_roots_counted'] == [str(path) for path in roots]
+    assert intent['prior_stage_wall_seconds_counted'] == 66
+    assert {path: {child.name: child.read_bytes() for child in path.iterdir()} for path in roots} == before
+
+
+def test_prior_retained_bytes_can_block_the_first_new_admission(runner_case, monkeypatch):
+    roots = prior_resume(runner_case)
+    def counted(paths):
+        return 15*a.GIB+1 if all(root in [Path(value) for value in paths] for root in roots) else 0
+    monkeypatch.setattr(a, 'used_bytes', counted)
+    with pytest.raises(a.AutoBlocked, match='AUTO_STORAGE_CEILING'): run_case(runner_case)
+    assert not executions(runner_case)
+
+
+def test_prior_wall_reservation_can_exhaust_the_unchanged_stage_before_first_admission(runner_case):
+    prior_resume(runner_case, wall=10321)
+    with pytest.raises(a.AutoBlocked, match='AUTO_TIME_CEILING'): run_case(runner_case)
+    assert not executions(runner_case)
+    assert runner_case[0]['_resume']['budgets']['stage_max_wall_seconds'] == 10800
+
+
+def test_prior_wall_is_counted_again_before_the_next_native_admission(runner_case):
+    prior_resume(runner_case, wall=10320)
+    execute = runner_case[3].execute
+    def advance(*args):
+        result = execute(*args)
+        runner_case[2].sleep(120)
+        return result
+    runner_case[3].execute = advance
+    # The first admission fits exactly, but the next full 480s reservation does
+    # not. A continuation cannot reset the old wall offset at operation change.
+    with pytest.raises(a.AutoBlocked, match='AUTO_TIME_CEILING'): run_case(runner_case)
+    assert len(executions(runner_case)) == 1
+
+
+def test_prior_wall_is_counted_before_the_cpu_comparison_reservation(runner_case):
+    prior_resume(runner_case, wall=10200)
+    execute = runner_case[3].execute
+    def advance(command, *args):
+        result = execute(command, *args)
+        if command['argv'][command['argv'].index('--output')+1].endswith('-resumed'):
+            runner_case[2].sleep(480)
+        return result
+    runner_case[3].execute = advance
+    with pytest.raises(a.AutoBlocked, match='AUTO_TIME_CEILING'): run_case(runner_case)
+    assert len(executions(runner_case)) == 3
+    assert not any(event[0] == 'compare' for event in runner_case[3].events)
+
+
+@pytest.mark.parametrize('wall', [False, -1, float('nan'), float('inf'), 10801, '66'])
+def test_prior_wall_offset_must_be_finite_nonnegative_and_inside_original_stage(runner_case, wall):
+    prior_resume(runner_case, wall=wall)
+    with pytest.raises(a.AutoBlocked, match='AUTO_RESUME_PRIOR_SCOPE'): run_case(runner_case)
+    assert not executions(runner_case)
+
+
+@pytest.mark.parametrize('mutation', ['missing', 'outside', 'symlink', 'duplicate', 'ancestor', 'new-root', 'missing-offset'])
+def test_prior_roots_must_be_private_existing_nonoverlapping_scoped_directories(runner_case, mutation):
+    plan, run, _, _ = runner_case
+    first, second = prior_resume(runner_case)
+    if mutation == 'missing': plan['resume_prior_stage_roots'] = [str(first/'absent')]
+    elif mutation == 'outside': plan['resume_prior_stage_roots'] = [str(run.parent.parent)]
+    elif mutation == 'symlink':
+        link = run.parent/'alias'; link.symlink_to(first, target_is_directory=True)
+        plan['resume_prior_stage_roots'] = [str(link)]
+    elif mutation == 'duplicate': plan['resume_prior_stage_roots'] = [str(first), str(first)]
+    elif mutation == 'ancestor': plan['resume_prior_stage_roots'] = [str(run.parent)]
+    elif mutation == 'new-root': plan['resume_prior_stage_roots'] = [str(run)]
+    else: plan.pop('resume_prior_stage_wall_seconds')
+    with pytest.raises((a.AutoBlocked, FileNotFoundError)): run_case(runner_case)
+    assert not executions(runner_case)
