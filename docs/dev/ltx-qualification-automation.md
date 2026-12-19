@@ -78,7 +78,10 @@ From the project root, use the private execution plan and its trusted hash:
 
 The run directory is declared in the private plan and must not already exist.
 `--check-only` checks source/plan bindings and recovery readiness without
-dispatching tests. `status.json` records waiting, running, stopped or engineering
+dispatching tests. It is a pre-admission check: once a native stage namespace
+exists, the original plan is rejected for new admission. Read the preserved
+`status.json` for an active or completed run instead. It records waiting,
+running, stopped or engineering
 completion; per-operation dispatch/process/verification records remain private.
 The original one-hour watcher timeout is preserved as historical evidence.
 

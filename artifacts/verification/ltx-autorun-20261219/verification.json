@@ -1,0 +1,99 @@
+{
+  "T0_T9_completed_by_runner": 0,
+  "at": "2026-12-19T16:46:43.526185+00:00",
+  "budgets": {
+    "combined_old_and_new_resource_retained_cap_bytes": 21474836480,
+    "cpu_comparison_observation_seconds": 180,
+    "native_host_observation_seconds": 480,
+    "native_output_reservation_bytes": 8589934592,
+    "native_transient_reservation_bytes": 1073741824,
+    "outer_window_seconds": 28800,
+    "prior_resource_wall_reserve_seconds": 3600,
+    "resource_active_seconds": 7200,
+    "resume_retained_cap_bytes": 25769803776,
+    "resume_stage_seconds": 10800
+  },
+  "canonical_state_at_observation": {
+    "heldout_exposures": 0,
+    "receipts_by_kind": [
+      {
+        "kind": "dataset_import",
+        "n": 1
+      },
+      {
+        "kind": "metric_qualification",
+        "n": 1
+      },
+      {
+        "kind": "resource_profile",
+        "n": 11
+      }
+    ],
+    "sealed_final_cohorts": 0,
+    "source_human_reviews": 0
+  },
+  "coordinator_observed_alive": true,
+  "dataset_closed": false,
+  "foreign_physical_gpu4_contexts_at_launch": 3,
+  "gpu0_runner_model_operations": 0,
+  "initial_broader_profiles_verified": 0,
+  "initial_new_native_operations": 0,
+  "initial_resource_continuation_cases_verified": 0,
+  "later_datasets_locked": true,
+  "main_app_resume_qualified": false,
+  "new_worker_window_seconds": 28800,
+  "old_one_hour_watcher_expired_without_restoration": true,
+  "original_story_controller_fence_retained": true,
+  "original_story_running": false,
+  "physical_native_test_devices": [
+    4
+  ],
+  "planned_broader_native_operations": 15,
+  "planned_broader_updates": 40,
+  "planned_cpu_exact_state_comparisons": 5,
+  "planned_engineering_operations": 28,
+  "planned_expected_failed_interruptions": 5,
+  "planned_native_successes": 23,
+  "planned_new_optimizer_updates": 66,
+  "planned_resource_continuation_operations": 13,
+  "planned_resource_continuation_updates": 26,
+  "poll_seconds": 60,
+  "previous_resource_successes": 4,
+  "previous_resource_updates": 8,
+  "release_qualified": false,
+  "remaining_gates": [
+    "Independent current-packet source/caption/timing decisions.",
+    "Qualified camera-command evaluator and justified powered cohorts.",
+    "Application campaign dispatcher and typed successful metric/matrix/technique/final/release registration paths.",
+    "All T0-T9 comparisons, final seeds and sealed held-out evaluation.",
+    "Blinded human judgments and verified distribution scope."
+  ],
+  "schema_version": "ltx-qualification-autorun-public-verification-v1",
+  "scope": "A bounded unattended operator engineering queue. Source/CPU controls and live blocked-readiness observation are verified; none of its future native tests has run at this snapshot. This is not complete automatic campaign/release execution.",
+  "source_commit": "2400da3527e4c9967a2f54fd22be6df83d51107b",
+  "source_files": {
+    "infra/gpu/ltx_probe_recovery.py": "37844ad49188be9f3a936682c3672e409621041704667223a51f0bb987e1a05d",
+    "tools/ltx_qualification_autorun.py": "6dea1e987ca6f43d48f89f249060f74abb427b5f96527bd94022901ee6553264"
+  },
+  "status": "waiting_for_original_story_restoration",
+  "verification": {
+    "independent_envelope_checks_passed": 463,
+    "independent_recovery_cpu_tests_passed": 72,
+    "independent_scheduler_cpu_tests_passed": 60,
+    "initial_relative_plan_path_rejected_before_runtime": true,
+    "merged_cpu_skips": 0,
+    "merged_cpu_tests_passed": 281,
+    "native_success_claimed_from_mock_tests": false,
+    "pinned_source_files": 387,
+    "private_broader_plan_sha256": "27095db7ad654df8d02c4c123cddd8669874a8281a6c6cef67d02b9559f77bf7",
+    "private_continuation_plan_sha256": "c9761cf99d285479f68b830b73374373dc9154bc134b6fec2877313cac0df405",
+    "private_execution_acceptance_sha256": "6a0884a3d458d0ec8110fd3717bec7eb641f93272225893345d886a08eec54ea",
+    "private_execution_plan_sha256": "b0dd9f8ddb24244e5d5c7b98f4b2bb8073678ae5bbe129cad1266d44edce6e5d",
+    "private_live_readonly_check_sha256": "76710d98796fbf81472ef7c69761f497097ddf9b429e705b3e7427972b9992b6",
+    "private_merged_cpu_proof_sha256": "260f024719b4532025cf316aaf42048369185402e893b4f860639e139866b4bd",
+    "private_postlaunch_observation_sha256": "21f2108911d5f35d48c265e9370646f2734d79f2721ae0778e6de28b33f6dac7",
+    "private_recovery_independent_proof_sha256": "0e90cfcc7035b9c89acb2709791170b44eedfc6be2d1ce012f36089f6822ab1c",
+    "private_recovery_plan_sha256": "3adafef8a8dc8abcd5d4d8065047aeb15e978aeedb55dd3fc008eea48b78fba8",
+    "private_scheduler_independent_proof_sha256": "79b86ecff71197dd2427900c46f6deca097225db1e3023c6af1a6b8e473fe595"
+  }
+}

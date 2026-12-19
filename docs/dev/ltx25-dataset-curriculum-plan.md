@@ -5,6 +5,16 @@ campaign registry and external-data training building blocks are implemented;
 native prerequisite qualification is in progress. No dataset's full technique
 matrix or new model release is complete. Later datasets remain locked.
 
+Automatic engineering queue, 2026-12-19: an eight-hour bounded worker now waits
+for safe original Story restoration, then can execute five interruption/resume
+triples and thirteen separately planned resource cases. These are 28 planned
+operations/66 new updates, not full-technique comparisons. Source/CPU tests and
+the private envelope passed verification; initial native admissions remain zero
+because three foreign physical GPU4 contexts persist. The full application
+campaign dispatcher and typed scientific completion registrars remain engineering
+work, alongside human review, camera qualification and powered cohorts. See the
+[automatic-queue report](../verification/ltx-autorun-20261219.md).
+
 Execution checkpoint, 2026-12-19: the new temporal camera diagnostic completed
 960 development observations on 240 validation videos, but did not establish
 improvement or qualify a camera-command metric. Cohort planning is implemented
