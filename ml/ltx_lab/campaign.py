@@ -151,10 +151,12 @@ def matrix():
 
 
 def freeze_run(trial_id, records, dataset_digest, *, steps, validation_ids,
-               max_wall_seconds, max_output_bytes, training_seed=None, deterministic=False):
+               max_wall_seconds, max_output_bytes, training_seed=None, deterministic=False,
+               physical_device=4):
     """Freeze a bounded run with explicit train/validation records, no test data."""
     rows = {row['id']: row for row in matrix()['trials']}
     _require(type(deterministic) is bool, 'CAMPAIGN_DETERMINISTIC_FLAG')
+    _require(type(physical_device) is int and physical_device in {0, 4}, 'CAMPAIGN_PHYSICAL_DEVICE')
     _require(trial_id in rows, 'CAMPAIGN_TRIAL')
     value = deepcopy(rows[trial_id]['recipe'])
     if training_seed is not None:
@@ -198,7 +200,7 @@ def freeze_run(trial_id, records, dataset_digest, *, steps, validation_ids,
               'steps': steps, 'validation_ids': validation_ids, 'validation_seeds': [42, 43],
               'max_wall_seconds': max_wall_seconds, 'max_output_bytes': max_output_bytes,
               'base_checkpoint_digest': spec.base.CHECKPOINT_DIGEST,
-              'physical_device': 4, 'quality_qualified': False, 'native_qualified': False}
+              'physical_device': physical_device, 'quality_qualified': False, 'native_qualified': False}
     if deterministic:
         config['deterministic_policy'] = deepcopy(DETERMINISTIC_POLICY)
     return {**config, 'config_digest': spec.digest(config)}
@@ -206,12 +208,15 @@ def freeze_run(trial_id, records, dataset_digest, *, steps, validation_ids,
 
 def validate_run(config, records):
     _require(type(config) is dict and 'config_digest' in config, 'CAMPAIGN_CONFIG')
+    _require(type(config.get('physical_device')) is int and config['physical_device'] in {0, 4},
+             'CAMPAIGN_PHYSICAL_DEVICE')
     unsigned = {key: value for key, value in config.items() if key != 'config_digest'}
     _require(config['config_digest'] == spec.digest(unsigned), 'CAMPAIGN_CONFIG_CHANGED')
     expected = freeze_run(config['trial_id'], records, config['dataset_digest'],
         steps=config['steps'], validation_ids=config['validation_ids'],
         max_wall_seconds=config['max_wall_seconds'], max_output_bytes=config['max_output_bytes'],
-        training_seed=config['recipe']['training_seed'], deterministic='deterministic_policy' in config)
+        training_seed=config['recipe']['training_seed'], deterministic='deterministic_policy' in config,
+        physical_device=config['physical_device'])
     _require(config == expected, 'CAMPAIGN_RECIPE_CHANGED')
     return config
 

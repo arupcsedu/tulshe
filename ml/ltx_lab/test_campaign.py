@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -72,6 +74,105 @@ def test_freeze_and_revalidation_bind_every_record_and_config(records):
     changed['config_digest'] = spec.digest({k: v for k, v in changed.items() if k != 'config_digest'})
     with pytest.raises(ValueError):
         campaign.validate_run(changed, records)
+
+
+def test_physical_device_default_preserves_frozen_gpu4_bytes(records):
+    expected = [(False, 'bbd298f82f852c257728af94e14334567186e040850cd3bd6c57eeb631ba8f84',
+                 '34b78d0a076de09104feaa42c50b310278787a30f9b208939b697fa194c29a38'),
+                (True, '98da76cf4564a5efc0e44f03ce539a5df937f3e7286b5eecc4bd024a84b728be',
+                 '930cc8c0ae23475c6625f7bb8b800898582e585a1969d27d8b71ff00f33a5c47')]
+    for strict, config_digest, serialized_digest in expected:
+        default = freeze(records, deterministic=strict)
+        explicit = freeze(records, deterministic=strict, physical_device=4)
+        assert spec.packed(default) == spec.packed(explicit)
+        assert default['config_digest'] == config_digest and spec.digest(default) == serialized_digest
+
+
+def test_gpu0_config_is_freshly_bound_without_changing_recipe(records):
+    original = freeze(records, deterministic=True)
+    moved = freeze(records, deterministic=True, physical_device=0)
+    assert campaign.validate_run(moved, records) == moved
+    assert {key for key in original if original[key] != moved[key]} == {'physical_device', 'config_digest'}
+    assert moved['physical_device'] == 0 and not moved['native_qualified']
+
+
+@pytest.mark.parametrize('device', [True, False, 0., 4., 1, 2, -1, '0', None])
+def test_physical_device_is_a_closed_integer_choice_even_after_rehash(records, device):
+    with pytest.raises(ValueError, match='CAMPAIGN_PHYSICAL_DEVICE'):
+        freeze(records, physical_device=device)
+    changed = freeze(records); changed['physical_device'] = device
+    changed['config_digest'] = spec.digest({key: value for key, value in changed.items() if key != 'config_digest'})
+    with pytest.raises(ValueError, match='CAMPAIGN_PHYSICAL_DEVICE'):
+        campaign.validate_run(changed, records)
+
+
+@pytest.mark.parametrize('configured,passed', [(0, 4), (4, 0), (0, False), (4, 4.), (4, True)])
+def test_engine_rejects_wrong_host_device_before_torch_import(tmp_path, records, monkeypatch, configured, passed):
+    monkeypatch.setitem(sys.modules, 'torch', None)
+    with pytest.raises(ValueError, match='CAMPAIGN_PHYSICAL_DEVICE'):
+        campaign_engine.run(tmp_path, tmp_path / 'output', freeze(records, physical_device=configured),
+            dataset_root=tmp_path, records=records, physical_uuid='GPU-synthetic', physical_device=passed)
+    assert not (tmp_path / 'output').exists()
+
+
+def _fake_cuda_namespace(monkeypatch, uuid, **changes):
+    # This exercises the production admission path without loading Torch/LTX,
+    # opening media or creating a real CUDA context.
+    options = dict(is_available=lambda: True, device_count=lambda: 1,
+        get_device_capability=lambda index: (8, 0), get_device_name=lambda index: 'NVIDIA A100 80GB',
+        get_device_properties=lambda index: SimpleNamespace(uuid=uuid))
+    options.update(changes); cuda = SimpleNamespace(**options)
+    monkeypatch.setitem(sys.modules, 'torch', SimpleNamespace(cuda=cuda))
+    monkeypatch.setitem(sys.modules, 'safetensors', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'safetensors.torch', SimpleNamespace(load_file=None, save_file=None))
+    monkeypatch.setitem(sys.modules, 'ltx_trainer', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'ltx_trainer.model_loader', SimpleNamespace(load_transformer=None, read_video_scale_factors=None))
+
+
+@pytest.mark.parametrize('device', [0, 4])
+def test_engine_binds_selected_host_device_to_actual_visible_uuid_before_cache(tmp_path, records, monkeypatch, device):
+    uuid = 'GPU-' + ('a' if device == 0 else 'b') * 8 + '-1111-2222-3333-444444444444'
+    _fake_cuda_namespace(monkeypatch, uuid)
+    def forbidden(*_args, **_kwargs):
+        pytest.fail('Cancelled admission must not load cache/model/media')
+    monkeypatch.setattr(campaign_engine, '_cache', forbidden)
+    with pytest.raises(InterruptedError):
+        campaign_engine.run(tmp_path, tmp_path / 'output', freeze(records, physical_device=device),
+            dataset_root=tmp_path, records=records, physical_uuid=uuid, physical_device=device,
+            cancelled=lambda: True)
+    assert (tmp_path / 'output').is_dir()
+
+
+@pytest.mark.parametrize('device', [0, 4])
+def test_engine_rejects_visible_uuid_from_another_physical_gpu(tmp_path, records, monkeypatch, device):
+    _fake_cuda_namespace(monkeypatch, 'GPU-aaaaaaaa-1111-2222-3333-444444444444')
+    with pytest.raises(ValueError, match='CAMPAIGN_GPU_UUID'):
+        campaign_engine.run(tmp_path, tmp_path / 'output', freeze(records, physical_device=device),
+            dataset_root=tmp_path, records=records,
+            physical_uuid='GPU-bbbbbbbb-1111-2222-3333-444444444444', physical_device=device)
+    assert not (tmp_path / 'output').exists()
+
+
+@pytest.mark.parametrize('field,value', [('is_available', False), ('device_count', 2),
+    ('get_device_capability', (9, 0)), ('get_device_name', 'RTX')])
+def test_gpu0_still_requires_exactly_one_visible_a100(tmp_path, records, monkeypatch, field, value):
+    uuid = 'GPU-aaaaaaaa-1111-2222-3333-444444444444'
+    _fake_cuda_namespace(monkeypatch, uuid, **{field: lambda *_: value})
+    with pytest.raises(ValueError, match='CAMPAIGN_GPU_NAMESPACE'):
+        campaign_engine.run(tmp_path, tmp_path / 'output', freeze(records, physical_device=0),
+            dataset_root=tmp_path, records=records, physical_uuid=uuid, physical_device=0)
+    assert not (tmp_path / 'output').exists()
+
+
+def test_legacy_engine_call_without_device_remains_gpu4(tmp_path, records, monkeypatch):
+    uuid = 'GPU-bbbbbbbb-1111-2222-3333-444444444444'
+    _fake_cuda_namespace(monkeypatch, uuid)
+    with pytest.raises(InterruptedError):
+        campaign_engine.run(tmp_path, tmp_path / 'output', freeze(records), dataset_root=tmp_path,
+            records=records, physical_uuid=uuid, cancelled=lambda: True)
+    with pytest.raises(ValueError, match='CAMPAIGN_PHYSICAL_DEVICE'):
+        campaign_engine.run(tmp_path, tmp_path / 'wrong', freeze(records, physical_device=0),
+            dataset_root=tmp_path, records=records, physical_uuid=uuid)
 
 
 @pytest.mark.parametrize('kind', ['test', 'same-scene', 'duplicate-id', 'wrong-dataset', 'missing-window'])

@@ -332,7 +332,7 @@ def _cache(base, output, records, value, guard, progress):
     return latent_paths, context_paths, manifest
 
 
-def run(base, output, config, *, dataset_root, records, physical_uuid,
+def run(base, output, config, *, dataset_root, records, physical_uuid, physical_device=4,
         cancelled=lambda: False, progress=lambda *_: None, resume_checkpoint=None):
     """Execute real gradients; caller supplies signed custody and manifest scope.
 
@@ -340,6 +340,8 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
     into the enclosing native operation before this function is admitted.
     """
     campaign.validate_run(config, records)
+    _require(type(physical_device) is int and physical_device in {0, 4}
+             and config['physical_device'] == physical_device, 'CAMPAIGN_PHYSICAL_DEVICE')
     import torch
     from safetensors.torch import load_file, save_file
     from ltx_trainer.model_loader import load_transformer, read_video_scale_factors
@@ -351,7 +353,6 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
     observed_uuid = str(torch.cuda.get_device_properties(0).uuid)
     _require(type(physical_uuid) is str and observed_uuid.removeprefix('GPU-') == physical_uuid.removeprefix('GPU-'),
              'CAMPAIGN_GPU_UUID')
-    _require(config['physical_device'] == 4, 'CAMPAIGN_PHYSICAL_DEVICE')
     base = Path(base); output = Path(output)
     _require(base.is_absolute() and base.is_dir() and not base.is_symlink()
              and output.is_absolute() and not output.exists()
@@ -461,7 +462,7 @@ def run(base, output, config, *, dataset_root, records, physical_uuid,
         'matrix_digest': config['matrix_digest'], 'recipe_digest': config['recipe_digest'],
         'records_digest': config['records_digest'], 'config_digest': config['config_digest'],
         'trial_id': config['trial_id'], 'adapter_sha256': adapter_sha,
-        'physical_device': 4, 'physical_uuid': physical_uuid, 'namespace_uuid': observed_uuid,
+        'physical_device': physical_device, 'physical_uuid': physical_uuid, 'namespace_uuid': observed_uuid,
         'training': {'updates': len(losses), 'optimizer_steps': len(losses), 'new_updates': config['steps'] - start_step,
             'losses': losses, 'grad_norms': grad_norms, 'sigmas_for_new_updates': sigmas,
             'captions_retained_for_new_updates': selected_captions, 'adapter_delta_l2': delta,

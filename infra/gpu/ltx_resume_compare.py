@@ -101,7 +101,8 @@ def validate_plan(path,expected_sha):
     require(type(expected_sha)is str and SHA.fullmatch(expected_sha),'RESUME_COMPARISON_TRUSTED_PLAN_REQUIRED')
     raw=private_bytes(path);require(hashlib.sha256(raw).hexdigest()==expected_sha,'RESUME_COMPARISON_PLAN_HASH')
     plan=json.loads(raw)
-    require(plan.get('schema_version')==SCHEMA and plan.get('device')==4
+    require(plan.get('schema_version')==SCHEMA and type(plan.get('device'))is int
+        and plan['device']in {0,4}
         and re.fullmatch(r'GPU-[a-f0-9-]{36}',str(plan.get('gpu_uuid')))
         and plan.get('comparator_sha256')==hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'RESUME_COMPARISON_PLAN_BINDING')
@@ -119,7 +120,8 @@ def validate_plan(path,expected_sha):
     for profile in profiles:
         config=profile['config'];identities.append(profile['id'])
         require(NAME.fullmatch(profile['id'])and config['trial_id']in {'S02','S09','S15','S17','S18'}
-            and config['steps']==4 and config['physical_device']==4
+            and config['steps']==4 and type(config.get('physical_device'))is int
+            and config['physical_device']==plan['device']
             and packed(config.get('deterministic_policy'))==packed(campaign.DETERMINISTIC_POLICY)
             and config['config_digest']==digest({k:v for k,v in config.items()if k!='config_digest'}),
             'RESUME_COMPARISON_CONFIG_PLAN')
@@ -136,13 +138,15 @@ def validate_plan(path,expected_sha):
 
 def inspect_operation(root,name,role,profile,plan):
     from ml.ltx_lab import campaign
+    require(type(plan.get('device'))is int and plan['device']in {0,4},'RESUME_COMPARISON_DEVICE')
     directory=root/name;config_raw=private_bytes(directory/'inputs/config.json');config=json.loads(config_raw)
     require(config_raw==packed(profile['config']),'RESUME_COMPARISON_CONFIG_BYTES')
     records_raw=private_bytes(directory/'inputs/records.json');records=json.loads(records_raw)
     campaign.validate_run(config,records)
     intent_raw=private_bytes(directory/'inputs/intent.json');intent=json.loads(intent_raw);intent_sha=hashlib.sha256(intent_raw).hexdigest()
     require(all(intent.get(k)==plan[k]for k in ['image_digest','executor_digest','engine_digest','source_manifest_digest','gpu_uuid'])
-        and intent.get('device')==4 and intent.get('config_digest')==config['config_digest']
+        and type(intent.get('device'))is int and intent['device']==plan['device']==config['physical_device']
+        and intent.get('config_digest')==config['config_digest']
         and intent.get('dataset_digest')==config['dataset_digest']and intent.get('trial_id')==config['trial_id']
         and intent.get('steps')==4 and intent.get('training_seed')==config['recipe']['training_seed']
         and intent.get('base_revision')==plan['base_revision']
@@ -206,10 +210,12 @@ def inspect_operation(root,name,role,profile,plan):
             and receipt.get('result_sha256')==file_sha(training/'result.json')
             and all(receipt.get('custody',{}).get(k)is True for k in ['mutex_held_through_cuda_drain','drain_confirmed','prior_profile_restored']),
             'RESUME_COMPARISON_COMPLETED_CUSTODY')
-        require(all(receipt.get(k)==intent.get(k)for k in ['image_digest','executor_digest','engine_digest',
+        require(type(receipt.get('device'))is int
+            and all(receipt.get(k)==intent.get(k)for k in ['image_digest','executor_digest','engine_digest',
             'base_revision','device','gpu_uuid','config_digest','dataset_digest','recipe_digest','matrix_digest','trial_id','steps']),
             'RESUME_COMPARISON_COMPLETED_RECEIPT_PINS')
-        require(result.get('config_digest')==config['config_digest']and result.get('physical_device')==4
+        require(result.get('config_digest')==config['config_digest']and type(result.get('physical_device'))is int
+            and result['physical_device']==plan['device']==config['physical_device']
             and result.get('physical_uuid')==plan['gpu_uuid']and result.get('deterministic_policy')==config['deterministic_policy'],
             'RESUME_COMPARISON_RESULT_PINS')
         observed=result['deterministic_runtime'];flags=set(config['deterministic_policy'])-{
@@ -309,7 +315,7 @@ def compare(root,plan_path,expected_plan_sha256,profile_id):
         'receipt_sha256':{role:arm['receipt_sha256']for role,arm in arms.items()},
         'intent_sha256':{role:arm['intent_sha256']for role,arm in arms.items()},
         'interrupted_midpoint_manifest_sha256':interrupted['midpoint']['manifest_sha256'],
-        'physical_device':4,'training_seed':profile['config']['recipe']['training_seed'],
+        'physical_device':plan['device'],'training_seed':profile['config']['recipe']['training_seed'],
         'quality_qualified':False,'main_app_resume_qualified':False,'techniques_completed':False,
         'scope':'Declared cooperative interruption after a flushed midpoint; exact decoded CPU-state comparison only. No crash or power-loss recovery claim.'}
 
