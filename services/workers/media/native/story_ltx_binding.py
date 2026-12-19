@@ -30,15 +30,19 @@ MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 
 
 def placement_environment():
-    expected = {'TULSHE_GPU_PROFILE': 'two-a100', 'TULSHE_STORY_PHYSICAL_DEVICE': '4',
-                'CUDA_VISIBLE_DEVICES': '0', 'TULSHE_STORY_RESOURCE_POOL_ID': 'gpu-media',
-                'TULSHE_MEDIA_GPU_LOCK': '/shared/gpu4.lock',
+    selected=os.getenv('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE')
+    if selected is not None and selected not in{'0','4'}:
+        raise MediaError('GPU_PROFILE_MISMATCH','Unsupported private LTX physical device')
+    device='4'if selected is None else selected
+    expected = {'TULSHE_GPU_PROFILE': 'two-a100', 'TULSHE_STORY_PHYSICAL_DEVICE': device,
+                'CUDA_VISIBLE_DEVICES': '0', 'TULSHE_STORY_RESOURCE_POOL_ID': 'gpu-image'if device=='0'else'gpu-media',
+                'TULSHE_MEDIA_GPU_LOCK': '/shared/gpu'+device+'.lock',
                 'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1'}
     visible = os.getenv('NVIDIA_VISIBLE_DEVICES')
     # CDI normalizes this to void on this host; the controller separately
     # attests exact physical4 and the worker still requires one logical A100.
-    if visible not in {'4', 'void'} or any(os.getenv(key) != value for key, value in expected.items()):
-        raise MediaError('GPU_PROFILE_MISMATCH', 'LTX story requires its assigned physical A1004 namespace and lock')
+    if visible not in {device, 'void'} or any(os.getenv(key) != value for key, value in expected.items()):
+        raise MediaError('GPU_PROFILE_MISMATCH', 'LTX story requires its assigned physical A100 namespace and lock')
     return {**expected, 'NVIDIA_VISIBLE_DEVICES': visible}
 
 

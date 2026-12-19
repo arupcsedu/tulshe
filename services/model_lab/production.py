@@ -102,6 +102,23 @@ def source_digest():
                    'story_source_digest': video_spec.source_digest()})
 
 
+def runtime_device(value):
+    """Resolve only a complete trusted private-runtime identity; legacy is GPU4."""
+    legacy={'runtime_image_digest','executor_digest','source_digest'}
+    _require(type(value)is dict and set(value)in(legacy,legacy|{'physical_device','gpu_uuid'}),
+             'PRODUCTION_RUNTIME_DEVICE')
+    _require(type(value.get('runtime_image_digest'))is str
+             and re.fullmatch(r'sha256:[0-9a-f]{64}',value['runtime_image_digest'])
+             and all(type(value.get(key))is str and SHA.fullmatch(value[key])
+                     for key in ['executor_digest','source_digest']),'PRODUCTION_RUNTIME_DEVICE')
+    if set(value)==legacy:return 4
+    _require(type(value.get('physical_device'))is int and value['physical_device']in{0,4}
+             and type(value.get('gpu_uuid'))is str
+             and re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',value['gpu_uuid']),
+             'PRODUCTION_RUNTIME_DEVICE')
+    return value['physical_device']
+
+
 def inspect_adapter(path, manifest):
     """Parse the bounded safetensors header, without Torch or pickle loading."""
     _require(type(manifest) is dict and type(manifest.get('recipe')) is dict, 'PRODUCTION_ADAPTER_FORMAT')
@@ -169,8 +186,9 @@ def approve_private_adapter(store, training_dir, intent_path, receipt_path, *, w
              and receipt.get('status') == 'completed' and receipt.get('intent_sha256') == intent_sha
              and receipt.get('result_sha256') == result_sha
              and intent.get('base_revision') == pins.UPSTREAM_REVISION
-             and type(intent.get('device')) is int and intent['device'] == 4
-             and result.get('physical_device') == 4 and result.get('physical_uuid') == intent.get('gpu_uuid'), 'PRODUCTION_NATIVE_RECEIPT')
+             and type(intent.get('device')) is int and intent['device'] in {0,4}
+             and type(result.get('physical_device'))is int and result['physical_device']==intent['device']
+             and result.get('physical_uuid') == intent.get('gpu_uuid'), 'PRODUCTION_NATIVE_RECEIPT')
     for key in ['native_action_id', 'dataset_digest', 'config_digest', 'image_digest', 'executor_digest', 'engine_digest', 'base_revision', 'device', 'gpu_uuid']:
         _require(key in intent and intent[key] == receipt.get(key), 'PRODUCTION_NATIVE_RECEIPT')
     _require(IDENT.fullmatch(str(intent['native_action_id']))
@@ -402,6 +420,12 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
         identity.update(command_schema_version=2,approved_pair_id=approved_pair_id,head_epoch=head_epoch,
             campaign_dataset_digest=campaign_dataset_digest,source_adapter_campaign_id=source_campaign,
             source_adapter_dataset_digest=approval['dataset_digest'])
+        if 'private_physical_device'in profile:
+            selected=profile['private_physical_device']
+            _require(type(selected)is int and selected in{0,4}
+                     and re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',str(profile.get('private_gpu_uuid'))),
+                     'PRODUCTION_RUNTIME_DEVICE')
+            identity.update(physical_device=selected,gpu_uuid=profile['private_gpu_uuid'])
     pair_id = digest(identity); folder = _directory(output_root / pair_id, create=True)
     _require(not any((folder / (variant + suffix)).exists() for variant in ['baseline','candidate']
                      for suffix in ['.mp4','.native.mp4']), 'PRODUCTION_EXISTING_OUTPUT')
@@ -552,6 +576,14 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
     parent_id = response.get('id')
     _require(type(parent_id) is str and IDENT.fullmatch(parent_id), 'PRODUCTION_BROWSER_RECEIPT')
     parent = canonical_parent_lookup(pair['workspace_id'], parent_id)
+    _require(type(parent)is dict,'PRODUCTION_CANONICAL_PARENT')
+    selected_device=pair.get('physical_device',4)
+    _require(type(selected_device)is int and selected_device in{0,4},'PRODUCTION_RUNTIME_DEVICE')
+    if selected_device==0 or 'runtime'in parent:
+        runtime=parent.get('runtime')
+        _require(runtime_device(runtime)==selected_device,'PRODUCTION_RUNTIME_DEVICE')
+        if selected_device==0:
+            _require(runtime.get('gpu_uuid')==pair.get('gpu_uuid'),'PRODUCTION_RUNTIME_DEVICE')
     parent_expected = {'id': parent_id, 'workspace_id': pair['workspace_id'], 'state': 'completed',
         'operation': 'production_evaluation', 'request_id': body['request_id'], 'request_body_digest': digest(body),
         'approved_pair_id': pair['approved_pair_id'], 'campaign_id': pair['campaign_id'],
@@ -602,6 +634,9 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
             'source_digest': parent['source_digest'], 'command_schema_version': 2,
             'native_receipt_sha256': native_profile.digest(signed),
             'custody_receipt_sha256': native_profile.digest(custody)}), 'PRODUCTION_CANONICAL_JOB')
+        if selected_device==0:
+            _require(matches(canonical,{'physical_device':0,'physical_uuid':pair['gpu_uuid']}),
+                     'PRODUCTION_CANONICAL_JOB')
         context = proof.get('context')
         native_profile.context(context)
         _require(matches(context, {'experiment_id': parent_id, 'config_sha256': parent['config_sha256'],
@@ -614,11 +649,13 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
                 'campaign_id': pair['campaign_id'], 'head_epoch': pair['head_epoch'],
                 'approved_adapter_sha256': pair['adapter_sha256'], 'source_adapter_campaign_id': pair['source_adapter_campaign_id'],
                 'approval_digest': pair['approval_digest'], 'command_schema_version': 2,
-                'physical_device': 4, 'base_revision': pins.UPSTREAM_REVISION,
+                'physical_device': selected_device, 'base_revision': pins.UPSTREAM_REVISION,
                 'checkpoint_digest': pins.CHECKPOINT_DIGEST, 'original_sources_unchanged': True,
                 'private_evaluation_only': True, 'qualified': False, 'quality_qualified': False,
                 'release_qualified': False, 'synthetic': False})
             and native_profile.UUID.fullmatch(str(proof.get('physical_uuid')))
+            and (selected_device==4 and 'gpu_uuid'not in pair or proof.get('physical_uuid')==pair.get('gpu_uuid'))
+            and native_profile.device(context)==selected_device
             and matches(custody, {'schema_version': native_profile.SCHEMA, 'context': context, 'job_id': job_id,
                                  'native_confirmed': True, 'restored': True}), 'PRODUCTION_NATIVE_CUSTODY')
         application = validate_application(proof.get('adapter_application'), variant=variant,

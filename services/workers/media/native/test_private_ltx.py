@@ -164,7 +164,7 @@ def _custody_world(tmp_path,*,stop_failure=False):
 @pytest.mark.parametrize('failure',['stop','drain'])
 def test_custody_precedes_any_stop_and_survives_stop_or_drain_failure(tmp_path,monkeypatch,failure):
     gpu,docker,deployed,calls=_custody_world(tmp_path,stop_failure=failure=='stop')
-    if failure=='drain':monkeypatch.setattr(client,'_wait_drained',lambda *_:(_ for _ in ()).throw(RuntimeError('synthetic drain error')))
+    if failure=='drain':monkeypatch.setattr(client,'_wait_drained',lambda *_,**__:(_ for _ in ()).throw(RuntimeError('synthetic drain error')))
     intent={'context':{'native_action_id':'actionA'},'job_id':'jobA'};state={}
     with pytest.raises(RuntimeError):client._prepare(gpu,docker,deployed,tmp_path,intent,state)
     custody=p.load(tmp_path/'custody.json')
@@ -352,7 +352,7 @@ def test_canonical_client_cpu_transaction_restores_before_returning_any_output(t
             'campaign_id':ctx['campaign_id'],'head_epoch':ctx['head_epoch'],
             **{key:body[key]for key in ['source_adapter_campaign_id','approval_digest','prompt_digest','reference_digest','settings_digest','command_digest']},
             'adapter_sha256':body['adapter_sha256'],'approved_adapter_sha256':body['adapter_sha256'],
-            'envelope_sha256':p.digest(body),'native_execution_verified':True,'native_process_drained':True,
+            'envelope_sha256':p.digest(body),'native_execution_verified':True,'native_process_drained':True,'physical_device':4,
             'synthetic':False,'quality_qualified':False,'release_qualified':False,
             'adapter_application':synthetic_application(body['adapter_sha256'])}
         return httpx.Response(202,json={'request_id':body['request_id'],'workspace_id':'workspaceA','job_id':'jobA',

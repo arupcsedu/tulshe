@@ -28,8 +28,10 @@ def run():
         index=argv.index('--lora')
         profile.require(index+2<len(argv)and argv[index+2]=='1.0','PRIVATE_LTX_ADAPTER_STRENGTH')
         adapter=Path(argv[index+1]).absolute()
+        manifest_path=adapter.parent/'adapter.json'
+        manifest=profile.load(manifest_path,4*1024**2)if manifest_path.exists()else None
         structural=inspect_binding(adapter,argument(argv,'--transformer-path'),
-            expected_adapter_sha256=profile.file_sha(adapter),upstream_root='/opt/ltx-src',verify_upstream=True)
+            expected_adapter_sha256=profile.file_sha(adapter),upstream_root='/opt/ltx-src',verify_upstream=True,manifest=manifest)
         audit=FusionAudit(adapter,argument(argv,'--distilled-lora'),structural).install()
     try:
         result=story.main()

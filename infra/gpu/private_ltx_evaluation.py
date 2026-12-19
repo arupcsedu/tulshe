@@ -94,11 +94,12 @@ def build(area):
 
 class Installer(existing.Installer):
     """Independent cell/config with the existing durable stopped-create journal."""
-    def __init__(self,docker,*,project_root,weights,image_record,adapter_store,gpu_uuid):
+    def __init__(self,docker,*,project_root,weights,image_record,adapter_store,gpu_uuid,device=4):
         self.docker=docker;self.project_root=Path(project_root)
-        self.capability_id='video-ltx25';self.p={**story.profile('video-ltx25'),'port':profile.PORT}
-        self.key=profile.CELL;self.engine='ltx'
-        self.directory=self.project_root/'.data/private-ltx-evaluation/profile'
+        self.device=profile.physical_device(device);self.port=profile.port(self.device)
+        self.capability_id='video-ltx25';self.p={**story.profile('video-ltx25'),'port':self.port}
+        self.key=profile.cell(self.device);self.engine='ltx'
+        self.directory=self.project_root/('.data/private-ltx-evaluation-gpu0/profile'if self.device==0 else'.data/private-ltx-evaluation/profile')
         self.keys=self.directory.parent/'keys'
         self.requests=self.directory.parent/'requests'
         self.checkpoint=Path(weights).absolute();self.adapter_store=Path(adapter_store).absolute()
@@ -146,7 +147,7 @@ class Installer(existing.Installer):
                 new_file(public,key.public_key().public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo))
 
     def launch(self):
-        return {'schema_version':profile.SCHEMA,'runtime_image_digest':self.image,'executor_digest':self.source,
+        value={'schema_version':profile.SCHEMA,'runtime_image_digest':self.image,'executor_digest':self.source,
                 'binding_source_digest':production.source_digest(),'story_source_digest':story.source_digest(),
                 'physical_uuid':self.uuid,'story_profile':{**story.launch_profile('video-ltx25'),
                     'runtime_image_digest':self.image,'max_execution_seconds':profile.MAX_SECONDS,
@@ -155,6 +156,10 @@ class Installer(existing.Installer):
                 'receipt_private_key_file':'/run/receipt-private.pem',
                 'signing_public_key_sha256':profile.file_sha(self.keys/'signing-public.pem'),
                 'receipt_public_key_sha256':profile.file_sha(self.keys/'receipt-public.pem')}
+        if self.device==0:
+            value['physical_device']=0
+            value['story_profile'].update(private_physical_device=0,private_gpu_uuid=self.uuid)
+        return value
 
     def config(self,token):
         value=self.launch();path=self.directory/'profile.json'
@@ -170,6 +175,14 @@ class Installer(existing.Installer):
         body['Entrypoint']=['/opt/ltx/bin/python','-B','-m','services.workers.media.native.private_ltx_server']
         body['Env'] += ['TULSHE_PRIVATE_LTX_TOKEN_FILE=/run/service.token']
         body['Labels'][LABEL]=owner
+        if self.device==0:
+            env=dict(item.split('=',1)for item in body['Env'])
+            env.update(NVIDIA_VISIBLE_DEVICES='0',TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE='0',
+                       TULSHE_STORY_PHYSICAL_DEVICE='0',TULSHE_STORY_RESOURCE_POOL_ID='gpu-image',
+                       TULSHE_MEDIA_GPU_LOCK='/shared/gpu0.lock')
+            body['Env']=[key+'='+value for key,value in sorted(env.items())]
+            for mount in body['HostConfig']['Mounts']:
+                if mount['Target']=='/shared':mount['Source']=str(ctl.STATE/'devices/0')
         body['HostConfig']['Mounts'] += [
             {'Type':'bind','Source':str(self.adapter_store),'Target':'/registry','ReadOnly':True,'BindOptions':{'Propagation':'rprivate'}},
             {'Type':'bind','Source':str(self.keys/'signing-public.pem'),'Target':'/run/signing-public.pem','ReadOnly':True,'BindOptions':{'Propagation':'rprivate'}},
@@ -179,7 +192,7 @@ class Installer(existing.Installer):
     def plan(self):
         self.current_readiness();cell=ctl.CELLS.get(self.key)
         profile.require(cell is not None and (cell.name,cell.device,cell.port,cell.upstream,cell.free_mib)==
-                        ('tulshe-private-ltx-eval-gpu4',4,profile.PORT,profile.PORT,73728),'PRIVATE_LTX_CONTROLLER_PROFILE')
+                        ('tulshe-private-ltx-eval-gpu'+str(self.device),self.device,self.port,self.port,73728),'PRIVATE_LTX_CONTROLLER_PROFILE')
         applied=ctl.applied(self.docker);ctl.layout();self.image_metadata()
         profile.require('wan'in applied['cells'],'PRIVATE_LTX_TEMPLATE_REQUIRED')
         template=self.docker.inspect(applied['cells']['wan']['id']);ctl.attest_clone('wan',template,applied['cells']['wan'])
@@ -198,6 +211,7 @@ class Installer(existing.Installer):
                'runtime_profile_sha256':profile.file_sha(self.directory/'profile.json'),
                'signing_public_key_sha256':profile.file_sha(self.keys/'signing-public.pem'),
                'receipt_public_key_sha256':profile.file_sha(self.keys/'receipt-public.pem')}
+        if self.device==0:stage['physical_device']=0
         stage_file=self.directory.parent/'native-stage.json'
         if stage_file.exists():profile.require(profile.load(stage_file)==stage,'PRIVATE_LTX_STAGE_CHANGED')
         else:profile.atomic(stage_file,stage,exclusive=True)
@@ -205,7 +219,7 @@ class Installer(existing.Installer):
                 'stage_file':str(stage_file),'signing_private_key_file':str(self.keys/'signing-private.pem'),
                 'receipt_public_key_file':str(self.keys/'receipt-public.pem'),
                 'service_token_file':str(self.directory/'service.token'),'requests_root':str(self.requests),
-                'base_url':'http://127.0.0.1:'+str(profile.PORT)}
+                'base_url':'http://127.0.0.1:'+str(self.port)}
         client_file=self.directory.parent/'client.json'
         if client_file.exists():profile.require(profile.load(client_file)==client,'PRIVATE_LTX_CLIENT_CHANGED')
         else:profile.atomic(client_file,client,exclusive=True)
@@ -217,7 +231,7 @@ def main():
     parser.add_argument('action',choices=['build','plan','stage']);parser.add_argument('--area',type=Path)
     parser.add_argument('--deployment-root',type=Path,default=ROOT);parser.add_argument('--weights',type=Path)
     parser.add_argument('--image-record',type=Path);parser.add_argument('--adapter-store',type=Path)
-    parser.add_argument('--gpu-uuid');args=parser.parse_args()
+    parser.add_argument('--gpu-uuid');parser.add_argument('--device',type=int,choices=[0,4],default=4);args=parser.parse_args()
     if args.action=='build':
         profile.require(args.area is not None,'PRIVATE_LTX_BUILD_AREA_REQUIRED');print(json.dumps(build(args.area)));return
     profile.require(all(value is not None for value in [args.weights,args.image_record,args.adapter_store,args.gpu_uuid]),
@@ -225,7 +239,7 @@ def main():
     root=deployment(args.deployment_root);docker=ctl.Docker()
     try:
         installer=Installer(docker,project_root=root,weights=args.weights,image_record=args.image_record,
-                            adapter_store=args.adapter_store,gpu_uuid=args.gpu_uuid)
+                            adapter_store=args.adapter_store,gpu_uuid=args.gpu_uuid,device=args.device)
         print(json.dumps(installer.plan()if args.action=='plan'else installer.stage()))
     finally:docker.client.close()
 

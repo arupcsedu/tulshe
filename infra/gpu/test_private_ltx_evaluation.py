@@ -106,3 +106,27 @@ def test_private_build_context_has_no_credential_or_weight_paths():
     assert not any(name.startswith('.data/')or '.cache/'in name or 'credential'in name for name in sources)
     assert install.profile.BASE_IMAGE in install.dockerfile()
     assert 'ENTRYPOINT []'in install.dockerfile()
+
+
+def test_gpu0_stage_is_a_distinct_stopped_cell_with_exact_selected_mounts(private_world,monkeypatch):
+    from services.workers.media.native import private_ltx_client
+    w=private_world;legacy=w.private();before=deepcopy(w.docker.rows)
+    installer=install.Installer(w.docker,project_root=w.root,weights=legacy.checkpoint,
+        image_record=legacy.readiness_path,adapter_store=legacy.adapter_store,
+        gpu_uuid='GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',device=0)
+    result=installer.stage();row=w.docker.inspect(ctl.CELLS['private-ltx-eval-gpu0'].name)
+    assert result['physical_gpu']==0 and result['model_starts']==0 and row['State']['Running']is False
+    assert row['HostConfig']['DeviceRequests'][0]['DeviceIDs']==['0']
+    env=dict(item.split('=',1)for item in row['Config']['Env'])
+    assert env['NVIDIA_VISIBLE_DEVICES']=='0' and env['TULSHE_STORY_PHYSICAL_DEVICE']=='0'
+    assert env['TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE']=='0' and env['TULSHE_MEDIA_GPU_LOCK']=='/shared/gpu0.lock'
+    assert env['TULSHE_STORY_RESOURCE_POOL_ID']=='gpu-image'
+    shared=next(m for m in row['Mounts']if m['Destination']=='/shared')
+    assert shared['Source']==str(ctl.STATE/'devices/0') and shared['RW']is True
+    assert all(w.docker.rows[ident]==value for ident,value in before.items())
+    assert ctl.applied(w.docker)['cells']['private-ltx-eval-gpu0']['assigned_device']==0
+    monkeypatch.setenv(install.profile.CONFIG_ENV,result['client_config'])
+    assert private_ltx_client.readiness()['available']is True
+    assert private_ltx_client.readiness()['physical_device']==0
+    assert install.profile.load(result['client_config'])['base_url']=='http://127.0.0.1:18129'
+    assert not any(op[0]in{'start','stop','remove'}for op in w.docker.operations)

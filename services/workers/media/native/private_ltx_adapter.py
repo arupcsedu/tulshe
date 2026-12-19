@@ -1,4 +1,4 @@
-"""Strict S00 LoRA binding and actual-fusion audit for the pinned upstream.
+"""Exact campaign LoRA binding and actual-fusion audit for the pinned upstream.
 
 Header inspection reads less than 1MB of the 42GB base. It is separate from the
 full snapshot-hash gate. Native audit hooks observe the real upstream fuser;
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 
@@ -40,10 +41,52 @@ def header(path):
     return value,8+size,hashlib.sha256(prefix+raw).hexdigest()
 
 
-def inspect_binding(adapter_path,base_path,*,expected_adapter_sha256,upstream_root=None,verify_upstream=True):
+def binding_policy(manifest=None):
+    """Legacy S00 stays closed; expanded scopes require their trained manifest."""
+    if manifest is None:return 4,TARGETS,None
+    from ml.ltx_lab import campaign
+    p.require(type(manifest)is dict and type(manifest.get('recipe'))is dict,'PRIVATE_LTX_ADAPTER_MANIFEST')
+    try:recipe=campaign.recipe(manifest['recipe'])
+    except (ValueError,TypeError):p.require(False,'PRIVATE_LTX_ADAPTER_MANIFEST')
+    targets=campaign.target_names(48,recipe['modules'])
+    p.require(manifest.get('schema_version')=='ltx-kubric-adapter-v1'
+              and manifest.get('format')=='upstream-Comfy-diffusion_model-lora_A-B-weight'
+              and type(manifest.get('alpha'))is int and manifest['alpha']==recipe['rank']
+              and type(manifest.get('adapter_scale'))is float and manifest['adapter_scale']==1.0
+              and manifest.get('recipe_digest')==p.digest(recipe)
+              and type(manifest.get('targets'))is list and len(manifest['targets'])==len(targets)
+              and all(type(name)is str for name in manifest['targets'])
+              and set(manifest['targets'])==set(targets)
+              and manifest.get('base')==base.snapshot_manifest(),'PRIVATE_LTX_ADAPTER_MANIFEST')
+    return recipe['rank'],tuple(name+'.weight'for name in targets),recipe
+
+
+def structural_policy(value):
+    p.require(type(value)is dict,'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
+    if value.get('binding_version')is None:return 4,TARGETS
+    from ml.ltx_lab import campaign
+    p.require(type(value.get('binding_version'))is int and value['binding_version']==2 and type(value.get('recipe'))is dict
+              and type(value.get('adapter_manifest_digest'))is str
+              and p.SHA.fullmatch(value['adapter_manifest_digest']),'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
+    try:recipe=campaign.recipe(value['recipe'])
+    except (ValueError,TypeError):p.require(False,'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
+    targets=tuple(name+'.weight'for name in campaign.target_names(48,recipe['modules']))
+    records=value.get('targets')
+    p.require(type(records)is list and len(records)==len(targets)
+              and {r.get('target')for r in records if type(r)is dict}==set(targets),
+              'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
+    return recipe['rank'],targets
+
+
+def inspect_binding(adapter_path,base_path,*,expected_adapter_sha256,upstream_root=None,verify_upstream=True,manifest=None):
     """Reject every unmatched factor/shape using the actual upstream mappings."""
     adapter_path=Path(adapter_path).absolute();base_path=Path(base_path).absolute()
     p.require(p.file_sha(adapter_path)==expected_adapter_sha256,'PRIVATE_LTX_ADAPTER_CHANGED')
+    rank,targets,recipe=binding_policy(manifest)
+    if manifest is not None:
+        from services.model_lab.production import inspect_adapter
+        p.require(manifest.get('adapter_sha256')==expected_adapter_sha256,'PRIVATE_LTX_ADAPTER_MANIFEST')
+        inspect_adapter(adapter_path,manifest)
     factors,offset,adapter_header=header(adapter_path);model,_,base_header=header(base_path)
     if verify_upstream:
         from ltx_core.loader.sd_ops import LTXV_LORA_COMFY_RENAMING_MAP
@@ -73,37 +116,45 @@ def inspect_binding(adapter_path,base_path,*,expected_adapter_sha256,upstream_ro
         converted=map_factor(name)
         p.require(converted is not None and converted not in mapped,'PRIVATE_LTX_ADAPTER_FACTOR')
         mapped[converted]=row;raw_names[converted]=name
-    p.require(len(mapped)==32,'PRIVATE_LTX_ADAPTER_FACTOR_COUNT')
+    p.require(len(mapped)==2*len(targets),'PRIVATE_LTX_ADAPTER_FACTOR_COUNT')
     pairs=factor_pairs(mapped)
-    p.require(set(pairs)==set(TARGETS),'PRIVATE_LTX_ADAPTER_TARGETS')
+    p.require(set(pairs)==set(targets),'PRIVATE_LTX_ADAPTER_TARGETS')
     model_mapped={map_model(name):row for name,row in model.items()if name!='__metadata__'and map_model(name)is not None}
-    records=[];hashes={}
+    records=[];hashes={};spans=[]
     with adapter_path.open('rb')as stream:
-        for target in TARGETS:
+        for target in targets:
             pair=pairs[target];a=mapped[pair.a];b=mapped[pair.b];weight=model_mapped.get(target)
-            p.require(weight is not None and weight.get('dtype')=='BF16'
-                      and a.get('shape')==[4,4096]and b.get('shape')==[4096,4]
-                      and weight.get('shape')==[4096,4096], 'PRIVATE_LTX_ADAPTER_TARGET_SHAPE')
+            shape=weight.get('shape')if type(weight)is dict else None
+            p.require(type(shape)is list and len(shape)==2 and all(type(n)is int and 0<n<=65536 for n in shape)
+                      and weight.get('dtype')=='BF16'
+                      and a.get('shape')==[rank,shape[1]]and b.get('shape')==[shape[0],rank]
+                      and (manifest is not None or shape==[4096,4096]), 'PRIVATE_LTX_ADAPTER_TARGET_SHAPE')
             for key,row in [(pair.a,a),(pair.b,b)]:
                 span=row.get('data_offsets')
+                size=math.prod(row['shape'])*4
                 p.require(type(span)is list and len(span)==2 and all(type(n)is int for n in span)
                           and 0<=span[0]<span[1]<=adapter_path.stat().st_size-offset
-                          and span[1]-span[0]==65536,'PRIVATE_LTX_ADAPTER_FACTOR_SPAN')
+                          and span[1]-span[0]==size,'PRIVATE_LTX_ADAPTER_FACTOR_SPAN')
                 stream.seek(offset+span[0]);data=stream.read(span[1]-span[0])
-                p.require(len(data)==65536,'PRIVATE_LTX_ADAPTER_FACTOR_SPAN');hashes[key]=hashlib.sha256(data).hexdigest()
+                p.require(len(data)==size,'PRIVATE_LTX_ADAPTER_FACTOR_SPAN');hashes[key]=hashlib.sha256(data).hexdigest();spans.append(span)
             records.append({'target':target,'a':pair.a,'b':pair.b,'a_shape':a['shape'],'b_shape':b['shape'],
                             'base_shape':weight['shape'],'base_dtype':weight['dtype']})
     source={}
     if upstream_root is not None:
         root=Path(upstream_root).absolute()
         source={name:p.file_sha(root/name)for name in UPSTREAM_FILES}
-    return {'schema_version':'ltx-private-adapter-binding-v1','adapter_sha256':expected_adapter_sha256,
+    spans.sort()
+    p.require(spans[0][0]==0 and spans[-1][1]==adapter_path.stat().st_size-offset
+              and all(a[1]==b[0]for a,b in zip(spans,spans[1:])),'PRIVATE_LTX_ADAPTER_FACTOR_SPAN')
+    result={'schema_version':'ltx-private-adapter-binding-v1','adapter_sha256':expected_adapter_sha256,
         'adapter_header_sha256':adapter_header,'base_header_sha256':base_header,
         'base_transformer_sha256':next(row['sha256']for row in base.FILES if row['path']==base.COMPONENT_FILES['transformer']),
         'base_revision':base.UPSTREAM_REVISION,'native_source_revision':base.NATIVE_SOURCE_REVISION,
-        'target_count':16,'factor_tensor_count':32,'rank':4,'targets':records,'factor_sha256':hashes,
+        'target_count':len(targets),'factor_tensor_count':2*len(targets),'rank':rank,'targets':records,'factor_sha256':hashes,
         'unmatched_factors':[],'upstream_mapping_verified':verify_upstream,'upstream_sources':source,
         'full_base_file_hash_gate':'required-separately-before-execution','quality_qualified':False}
+    if manifest is not None:result.update(binding_version=2,recipe=recipe,adapter_manifest_digest=p.digest(manifest))
+    return result
 
 
 class FusionAudit:
@@ -111,6 +162,7 @@ class FusionAudit:
     def __init__(self,adapter_path,distilled_path,structural):
         self.adapter=Path(adapter_path).resolve();self.distilled=Path(distilled_path).resolve()
         self.structural=structural;self.loaded={'stage_1':set(),'stage_2':set()}
+        _,self.targets=structural_policy(structural)
         self.written={'stage_1':set(),'stage_2':set()};self.calls={'stage_1':0,'stage_2':0}
         self.originals={}
 
@@ -135,10 +187,11 @@ class FusionAudit:
             for index,adapter in selected:
                 pair=adapter.bindings.get(key)
                 if pair is None:continue
-                p.require(key in TARGETS,'PRIVATE_LTX_ADAPTER_UNEXPECTED_TARGET')
+                p.require(key in audit.targets,'PRIVATE_LTX_ADAPTER_UNEXPECTED_TARGET')
                 for name in [pair.a,pair.b]:
                     value=factors[index].tensors[name]
-                    p.require(not value.is_meta and value.dtype==torch.float32,'PRIVATE_LTX_ADAPTER_LOADED_DTYPE')
+                    p.require(not value.is_meta and value.dtype==torch.float32
+                              and bool(torch.isfinite(value).all()),'PRIVATE_LTX_ADAPTER_LOADED_DTYPE')
                     raw=value.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes()
                     p.require(hashlib.sha256(raw).hexdigest()==audit.structural['factor_sha256'].get(name),
                               'PRIVATE_LTX_ADAPTER_LOADED_BYTES')
@@ -148,7 +201,7 @@ class FusionAudit:
             stage,selected=audit.selected(spec.loras)
             for _,adapter in selected:
                 touched=set(adapter.bindings)&set(keys)
-                p.require(touched<=set(TARGETS),'PRIVATE_LTX_ADAPTER_UNEXPECTED_TARGET')
+                p.require(touched<=set(audit.targets),'PRIVATE_LTX_ADAPTER_UNEXPECTED_TARGET')
                 audit.written[stage].update(touched);audit.calls[stage]+=bool(touched)
         def patch(fuser,spec,clean,factors):
             value=audit.originals['patch'](fuser,spec,clean,factors);record(spec,value);return value
@@ -163,7 +216,7 @@ class FusionAudit:
 
     def receipt(self):
         for stage in ['stage_1','stage_2']:
-            p.require(self.written[stage]==set(TARGETS)and self.loaded[stage]==set(self.structural['factor_sha256']),
+            p.require(self.written[stage]==set(self.targets)and self.loaded[stage]==set(self.structural['factor_sha256']),
                       'PRIVATE_LTX_ADAPTER_NOT_APPLIED_BOTH_STAGES')
         return {'schema_version':'ltx-private-adapter-application-v1',
             'adapter_sha256':self.structural['adapter_sha256'],'structural_digest':p.digest(self.structural),
@@ -183,16 +236,17 @@ def validate_application(value,*,variant,adapter_sha256):
                   and value.get('private_adapter_applied')is False,'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
         return value
     structural=value.get('structural',{})
+    rank,targets=structural_policy(structural)
     p.require(value.get('adapter_sha256')==adapter_sha256 and value.get('actual_fuser_observed')is True
               and value.get('adapter_strength')==1.0 and value.get('private_adapter_applied')is True
               and value.get('additional_lora_count')==1
               and structural.get('adapter_sha256')==adapter_sha256
               and structural.get('upstream_mapping_verified')is True
               and value.get('structural_digest')==p.digest(structural)
-              and structural.get('target_count')==16 and structural.get('factor_tensor_count')==32
+              and structural.get('target_count')==len(targets) and structural.get('factor_tensor_count')==2*len(targets)
               and structural.get('unmatched_factors')==[],'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
-    factors={target.removesuffix('.weight')+'.lora_'+letter+'.weight'for target in TARGETS for letter in ['A','B']}
-    p.require(structural.get('rank')==4 and structural.get('base_revision')==base.UPSTREAM_REVISION
+    factors={target.removesuffix('.weight')+'.lora_'+letter+'.weight'for target in targets for letter in ['A','B']}
+    p.require(structural.get('rank')==rank and structural.get('base_revision')==base.UPSTREAM_REVISION
               and structural.get('native_source_revision')==base.NATIVE_SOURCE_REVISION
               and structural.get('base_transformer_sha256')==next(row['sha256']for row in base.FILES if row['path']==base.COMPONENT_FILES['transformer'])
               and type(structural.get('factor_sha256'))is dict and set(structural['factor_sha256'])==factors
@@ -203,7 +257,7 @@ def validate_application(value,*,variant,adapter_sha256):
               'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
     for stage in ['stage_1','stage_2']:
         item=value.get('stages',{}).get(stage,{})
-        p.require(item.get('target_count')==16 and item.get('factor_tensor_count')==32
-                  and item.get('targets')==sorted(TARGETS)and type(item.get('patch_calls'))is int
+        p.require(item.get('target_count')==len(targets) and item.get('factor_tensor_count')==2*len(targets)
+                  and item.get('targets')==sorted(targets)and type(item.get('patch_calls'))is int
                   and item['patch_calls']>0,'PRIVATE_LTX_ADAPTER_APPLICATION_PROOF')
     return value

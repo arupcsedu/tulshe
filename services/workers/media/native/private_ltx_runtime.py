@@ -44,8 +44,14 @@ class PrivateLTXGenerator:
         expected = {'schema_version',*profile.PIN_FIELDS,'story_profile','adapter_store',
                     'signing_public_key_file','receipt_private_key_file',
                     'signing_public_key_sha256','receipt_public_key_sha256'}
-        profile.require(type(launch) is dict and set(launch) == expected
+        profile.require(type(launch) is dict and set(launch) in (expected,expected|{'physical_device'})
                         and launch['schema_version'] == profile.SCHEMA, 'PRIVATE_LTX_LAUNCH')
+        self.device=profile.device(launch);self.lock=profile.lock(self.device)
+        if self.device==0 or os.getenv('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE')is not None:
+            profile.require(os.getenv('TULSHE_STORY_PHYSICAL_DEVICE')==str(self.device)
+                        and os.getenv('TULSHE_MEDIA_GPU_LOCK')==self.lock
+                        and (self.device==4 or os.getenv('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE')=='0'),
+                        'PRIVATE_LTX_DEVICE_CHANGED')
         profile.pins({key:launch[key] for key in profile.PIN_FIELDS})
         profile.require(launch['executor_digest'] == profile.source_digest()
                         and launch['story_source_digest'] == story.source_digest()
@@ -57,6 +63,7 @@ class PrivateLTXGenerator:
                           'max_execution_seconds':profile.MAX_SECONDS,
                           'private_evaluation_worker':profile.WORKER_MODULE,
                           'runtime_image_digest':launch['runtime_image_digest']}
+        if self.device==0:expected_story.update(private_physical_device=0,private_gpu_uuid=launch['physical_uuid'])
         profile.require(type(p) is dict and p == expected_story,
                         'PRIVATE_LTX_LAUNCH')
         self.profile = dict(launch); self.story_profile = dict(p)
@@ -85,7 +92,7 @@ class PrivateLTXGenerator:
         self.cpu_threads = configure_cpu_threads(); self.cleanup_failed = False
 
     def health(self):
-        value = profile.health(self.profile, ready=not self.cleanup_failed and not fenced('/shared/gpu4.lock'))
+        value = profile.health(self.profile, ready=not self.cleanup_failed and not fenced(self.lock))
         return {**value,'cpu_threads':self.cpu_threads,'model_starts':0,
                 'model_loading_policy':'Pinned offline components are verified per accepted private evaluation.'}
 
@@ -133,7 +140,7 @@ class PrivateLTXGenerator:
             profile.require(command_digest == body['command_digest'], 'PRIVATE_LTX_COMMAND_CHANGED')
             if interrupted(): raise InterruptedError('Private LTX cancelled before native dispatch')
             try:
-                with serial('/shared/gpu4.lock', cancelled=interrupted, synchronize=self._drain):
+                with serial(self.lock, cancelled=interrupted, synchronize=self._drain):
                     verify_snapshot(self.story_profile)
                     native = binding.generate(body['prompt'], body['parameters'], path,
                         reference_path=source, scene_plan=story.scene_plan(body['prompt'],body['parameters']),
@@ -160,7 +167,7 @@ class PrivateLTXGenerator:
                 **body['pins'],'adapter_sha256':body['adapter_sha256'] if body['context']['variant']=='candidate' else None,
                 'approved_adapter_sha256':body['adapter_sha256'],'command_schema_version':2,
                 'native_execution_verified':True,'native_process_drained':not self.cleanup_failed,
-                'physical_device':4,'physical_uuid':self.profile['physical_uuid'],
+                'physical_device':self.device,'physical_uuid':self.profile['physical_uuid'],
                 'base_revision':story.profile('video-ltx25')['revision'],
                 'checkpoint_digest':story.profile('video-ltx25')['checkpoint_digest'],
                 'adapter_application':binding.application,

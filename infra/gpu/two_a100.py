@@ -77,6 +77,7 @@ OPTIONAL_CELLS={
  'native-flux-adapter':Cell('tulshe-native-flux-adapter-gpu0',0,18132,18132,49152,120),
  'native-ltx-lab':Cell('tulshe-native-ltx-lab-gpu4',4,18127,18127,73728,120),
  'private-ltx-eval':Cell('tulshe-private-ltx-eval-gpu4',4,18128,18128,73728,1200),
+ 'private-ltx-eval-gpu0':Cell('tulshe-private-ltx-eval-gpu0',0,18129,18129,73728,1200),
  'ltx25':Cell('tulshe-conditioned-ltx25-gpu4',4,18119,18119,73728,1200),
  'story-ltx':Cell('tulshe-story-ltx-gpu4',4,18122,18122,73728,1200),
  'story-wan':Cell('tulshe-story-wan-gpu4',4,18121,18121,49152,1200),
@@ -363,9 +364,9 @@ def idle(device,training_action_id=None,active_job_id=None,cleanup_only=False):
         conn.execute('SELECT pg_advisory_xact_lock(7092123)')
         rows=conn.execute("SELECT id,payload FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchall()
         production_scope=False
-        if device==4 and active_job_id is not None:
+        if device in{0,4} and active_job_id is not None:
             own=next((row for row in rows if row['id']==active_job_id),None)
-            if own and own['payload'].get('internal_purpose')=='model_lab_production':
+            if own and own['payload'].get('internal_purpose')=='model_lab_production'and physical_device(own['payload'],DEFAULT_PROFILE)==device:
                 from services.api import model_lab_production_jobs as production
                 check=production.validate_cleanup_scope if cleanup_only else production.validate_switch_scope
                 require(check(conn,active_job_id,training_action_id)is True,'The production child switch scope cannot be verified.')

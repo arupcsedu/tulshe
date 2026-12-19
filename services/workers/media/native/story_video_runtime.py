@@ -13,6 +13,9 @@ def file_sha(path):
  with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
 def placement():
+ if os.getenv('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE')is not None:
+  from .story_ltx_binding import placement_environment
+  return placement_environment()
  expected={'TULSHE_GPU_PROFILE':'two-a100','TULSHE_STORY_PHYSICAL_DEVICE':'4','CUDA_VISIBLE_DEVICES':'0',
   'TULSHE_STORY_RESOURCE_POOL_ID':'gpu-media','TULSHE_MEDIA_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1'}
  if os.getenv('NVIDIA_VISIBLE_DEVICES')not in{'4','void'}or any(os.getenv(k)!=v for k,v in expected.items()):

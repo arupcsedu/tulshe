@@ -41,6 +41,28 @@ CONTEXT_FIELDS = {'experiment_id','config_sha256','campaign_id','head_epoch','pa
                   'variant','native_action_id','native_attempt_id','parent_lease_token','parent_worker_id'}
 
 
+def physical_device(value=4):
+    require(type(value)is int and value in{0,4},'PRIVATE_LTX_DEVICE')
+    return value
+
+
+def device(value):
+    require(type(value)is dict,'PRIVATE_LTX_DEVICE')
+    return physical_device(value.get('physical_device',4))
+
+
+def cell(value):
+    return 'private-ltx-eval-gpu0'if physical_device(value)==0 else CELL
+
+
+def port(value):
+    return 18129 if physical_device(value)==0 else PORT
+
+
+def lock(value):
+    return '/shared/gpu'+str(physical_device(value))+'.lock'
+
+
 def require(value, code):
     if not value:
         raise MediaError(code, code)
@@ -126,7 +148,8 @@ def parameters(prompt, value):
 
 
 def context(value):
-    require(type(value) is dict and set(value) == CONTEXT_FIELDS, 'PRIVATE_LTX_CONTEXT')
+    require(type(value) is dict and set(value) in (CONTEXT_FIELDS,CONTEXT_FIELDS|{'physical_device'}), 'PRIVATE_LTX_CONTEXT')
+    device(value)
     require(all(type(value[key]) is str and ID.fullmatch(value[key]) for key in
                 ['experiment_id','campaign_id','native_action_id','native_attempt_id','parent_lease_token','parent_worker_id'])
             and all(SHA.fullmatch(str(value[key])) for key in ['config_sha256','pair_digest'])
@@ -169,6 +192,7 @@ def validate_envelope(value, profile, key, *, now=None):
     require(all(type(body[key_]) is str and ID.fullmatch(body[key_]) for key_ in
                 ['request_id','workspace_id','job_id','source_adapter_campaign_id']), 'PRIVATE_LTX_SCOPE')
     context(body['context']); pins(body['pins'])
+    require(device(body['context'])==device(profile),'PRIVATE_LTX_DEVICE_CHANGED')
     require(body['pins'] == {key_: profile[key_] for key_ in PIN_FIELDS}, 'PRIVATE_LTX_RUNTIME_CHANGED')
     require(type(body['prompt'])is str and 1<=len(body['prompt'])<=2000
             and all(type(body[key_])is str and SHA.fullmatch(body[key_]) for key_ in
@@ -195,7 +219,7 @@ def validate_envelope(value, profile, key, *, now=None):
 
 def health(profile, *, ready):
     return {'schema_version':SCHEMA,'profile_id':PROFILE_ID,'ready':ready,
-            **{key:profile[key] for key in PIN_FIELDS}, 'physical_device':DEVICE,
+            **{key:profile[key] for key in PIN_FIELDS}, 'physical_device':device(profile),
             'qualified':False,'synthetic':False,'private_evaluation_only':True,
             'quality_qualified':False,'release_qualified':False}
 

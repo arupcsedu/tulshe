@@ -36,9 +36,11 @@ def _configuration(*, current=True):
     p.require(supplied is not None, 'PRIVATE_LTX_NOT_CONFIGURED')
     config = p.load(supplied)
     p.require(type(config) is dict and set(config) == CONFIG_FIELDS
-              and config['schema_version'] == p.SCHEMA
-              and config['base_url'] == 'http://127.0.0.1:'+str(p.PORT), 'PRIVATE_LTX_CLIENT_PROFILE')
+              and config['schema_version'] == p.SCHEMA, 'PRIVATE_LTX_CLIENT_PROFILE')
     launch = p.load(config['runtime_profile_file']); stage = p.load(config['stage_file'])
+    device=p.device(launch)
+    p.require(config['base_url']=='http://127.0.0.1:'+str(p.port(device))
+              and p.device(stage)==device,'PRIVATE_LTX_CLIENT_PROFILE')
     p.pins({key:launch[key] for key in p.PIN_FIELDS})
     p.require(stage.get('profile_id') == p.PROFILE_ID and stage.get('runtime_image_digest') == launch['runtime_image_digest']
               and stage.get('executor_digest') == launch['executor_digest']
@@ -66,6 +68,7 @@ def readiness():
         _,launch,_ = _configuration()
         return {'available':True,'profile_id':p.PROFILE_ID,
                 **{key:launch[key] for key in p.PIN_FIELDS},'source_digest':launch['executor_digest'],
+                'physical_device':p.device(launch),
                 'model_starts':0,'generation_calls':0,'native_serving_qualified':False}
     except (OSError,ValueError,KeyError,TypeError,MediaError):
         return {'available':False,'profile_id':p.PROFILE_ID,'model_starts':0,'generation_calls':0,
@@ -109,21 +112,23 @@ def _signed_metadata(value, intent, receipt_key):
     return metadata
 
 
-def _wait_drained(gpu, *, seconds=30):
+def _wait_drained(gpu, *, seconds=30,device=4):
     """Bounded read-only retry, with no process signaling or replacement start."""
     deadline = time.monotonic()+seconds
     while True:
-        try: gpu.drained(4); return
+        try: gpu.drained(p.physical_device(device)); return
         except (RuntimeError,OSError):
             if time.monotonic() >= deadline:
                 raise MediaError('PRIVATE_LTX_DRAIN_UNCONFIRMED','PRIVATE_LTX_DRAIN_UNCONFIRMED') from None
             time.sleep(min(.1,max(0,deadline-time.monotonic())))
 
 
-def _previous(gpu,docker,deployment):
+def _previous(gpu,docker,deployment,device=4):
+    device=p.physical_device(device)
     active = [key for key,record in deployment['cells'].items()
-              if gpu.CELLS[key].device == 4 and docker.inspect(record['id'])['State']['Running']]
-    p.require(len(active) <= 1 and p.CELL not in active, 'PRIVATE_LTX_PRIOR_CUSTODY_MISSING')
+              if gpu.CELLS[key].device == device and docker.inspect(record['id'])['State']['Running']]
+    p.require(len(active) <= 1 and p.cell(device) not in active
+              and (device==4 or not active), 'PRIVATE_LTX_PRIOR_CUSTODY_MISSING')
     previous = active[0] if active else None
     if previous: gpu.attest_clone(previous,docker.inspect(deployment['cells'][previous]['id']),deployment['cells'][previous])
     return previous
@@ -131,10 +136,11 @@ def _previous(gpu,docker,deployment):
 
 def _prepare(gpu,docker,deployment,directory,intent,state):
     """Caller holds canonical controller lock and admission maintenance."""
-    previous = _previous(gpu,docker,deployment)
+    device=p.device(intent['context']);cell=p.cell(device)
+    previous = _previous(gpu,docker,deployment,device)
     custody = {'schema_version':p.SCHEMA,'context':intent['context'],'job_id':intent['job_id'],
                'intent_sha256':p.digest(intent),'previous_profile':previous,
-               'previous_record':deployment['cells'].get(previous),'native_record':deployment['cells'][p.CELL],
+               'previous_record':deployment['cells'].get(previous),'native_record':deployment['cells'][cell],
                'peer_stop_sent':False,'start_sent':False,'native_confirmed':False,'restored':False}
     # This fsynced intent precedes the first peer stop, including failed stops.
     p.atomic(directory/'custody.json',custody,exclusive=True)
@@ -143,20 +149,22 @@ def _prepare(gpu,docker,deployment,directory,intent,state):
         state['peer_stop_sent'] = True
         p.atomic(directory/'custody.json',state)
         docker.stop(custody['previous_record']['id'])
-    _wait_drained(gpu); gpu.assert_activation_faults_clear(4)
-    p.require(gpu.hardware(4) >= gpu.CELLS[p.CELL].free_mib, 'PRIVATE_LTX_INSUFFICIENT_MEMORY')
+    _wait_drained(gpu,device=device); gpu.assert_activation_faults_clear(device)
+    p.require(gpu.hardware(device) >= gpu.CELLS[cell].free_mib, 'PRIVATE_LTX_INSUFFICIENT_MEMORY')
     state['start_sent'] = True; p.atomic(directory/'custody.json',state)
-    gpu.activate_owned(docker,p.CELL,deployment)
+    gpu.activate_owned(docker,cell,deployment)
     return state
 
 
 def _restore(gpu,docker,deployment,directory,state):
     p.require(state.get('native_confirmed') is True, 'PRIVATE_LTX_RESTORE_UNCONFIRMED')
-    record = deployment['cells'][p.CELL]
+    p.require(type(state.get('context'))is dict,'PRIVATE_LTX_RESTORE_UNCONFIRMED')
+    device=p.device(state['context']);cell=p.cell(device)
+    record = deployment['cells'][cell]
     p.require(record == state['native_record'], 'PRIVATE_LTX_NATIVE_CELL_CHANGED')
-    native = docker.inspect(record['id']); gpu.attest_clone(p.CELL,native,record)
+    native = docker.inspect(record['id']); gpu.attest_clone(cell,native,record)
     if native['State']['Running']: docker.stop(record['id'])
-    _wait_drained(gpu); gpu.assert_activation_faults_clear(4)
+    _wait_drained(gpu,device=device); gpu.assert_activation_faults_clear(device)
     previous = state['previous_profile']
     if previous:
         p.require(deployment['cells'].get(previous) == state['previous_record'], 'PRIVATE_LTX_PRIOR_PROFILE_CHANGED')
@@ -178,7 +186,7 @@ def _host_failure(gpu,directory,intent,state,error):
     path = directory/'failure.json'
     if not path.exists(): p.atomic(path,value,exclusive=True)
     if (state.get('start_sent') and not state.get('native_confirmed')) or (state.get('peer_stop_sent') and not state.get('restored')):
-        gpu.fence_controller(4,{'reason':'private_ltx_native_or_restore_unconfirmed',
+        gpu.fence_controller(p.device(intent['context']),{'reason':'private_ltx_native_or_restore_unconfirmed',
                                'native_action_id':intent['context']['native_action_id'],'job_id':intent['job_id']})
 
 
@@ -252,6 +260,8 @@ def _run(job,cancelled,*,recover_only):
     from infra.gpu import two_a100 as gpu
     config,launch,stage=_configuration(current=not recover_only)
     ctx=job['payload']['model_lab_production_context']; p.context(ctx)
+    device=p.device(ctx);cell=p.cell(device)
+    p.require(device==p.device(launch),'PRIVATE_LTX_DEVICE_CHANGED')
     root=Path(config['requests_root']); p.require(root.resolve()==root and root.is_dir() and not root.stat().st_mode&0o077,'PRIVATE_LTX_DIRECTORY')
     directory=root/p.digest({'workspace':job['workspace_id'],'job':job['id'],'action':ctx['native_action_id']})
     if recover_only: p.require(directory.is_dir(),'PRIVATE_LTX_RECOVERY_INTENT_MISSING')
@@ -263,7 +273,10 @@ def _run(job,cancelled,*,recover_only):
         native=bridge.native_context(job); pair=native['pair']; bridge.guard(job)
         p.require(pair['runtime']['runtime_image_digest']==launch['runtime_image_digest']
                   and pair['runtime']['executor_digest']==launch['executor_digest']
-                  and pair['runtime']['source_digest']==launch['executor_digest'],'PRIVATE_LTX_RUNTIME_CHANGED')
+                  and pair['runtime']['source_digest']==launch['executor_digest']
+                  and p.device(pair['runtime'])==device
+                  and (device==4 or pair['runtime'].get('gpu_uuid')==launch['physical_uuid']),
+                  'PRIVATE_LTX_RUNTIME_CHANGED')
         parameters=p.story.settings('video-ltx25',pair['prompt'],pair['parameters']); p.parameters(pair['prompt'],parameters)
         with bridge.local_sources(job) as sources:
             from .story_video_client import _sources
@@ -285,7 +298,8 @@ def _run(job,cancelled,*,recover_only):
                   'campaign_id':ctx['campaign_id'],'head_epoch':ctx['head_epoch'],
                   **{key_:body[key_] for key_ in ['source_adapter_campaign_id','approval_digest','prompt_digest','reference_digest','settings_digest','command_digest']},
                   'adapter_sha256':pair['adapter_sha256']if ctx['variant']=='candidate'else None,
-                  'approved_adapter_sha256':pair['adapter_sha256'],'envelope_sha256':p.digest(first_body)}
+                  'approved_adapter_sha256':pair['adapter_sha256'],'envelope_sha256':p.digest(first_body),
+                  'physical_device':device}
         intent={'schema_version':p.SCHEMA,'job_id':job['id'],'workspace_id':job['workspace_id'],
                 'request_id':body['request_id'],'context':ctx,'expected_metadata':expected,'parameters':parameters,
                 'runtime_image_digest':launch['runtime_image_digest'],'created_at':at.isoformat()}
@@ -305,21 +319,21 @@ def _run(job,cancelled,*,recover_only):
         docker=gpu.Docker()
         try:
             deployment=gpu.applied(docker)
-            p.require(deployment['cells'].get(p.CELL,{}).get('id')==stage['container_id']
-                      and deployment['cells'][p.CELL]['image']==launch['runtime_image_digest'],'PRIVATE_LTX_CONTROLLER_CHANGED')
+            p.require(deployment['cells'].get(cell,{}).get('id')==stage['container_id']
+                      and deployment['cells'][cell]['image']==launch['runtime_image_digest'],'PRIVATE_LTX_CONTROLLER_CHANGED')
             if not recover_only: bridge.native_state(job,'preparing')
             # The controller authenticates this one executing canonical job and
             # its bound native action; no queued sibling or foreign job is exempt.
-            with gpu.admission_maintenance(4,training_action_id=ctx['native_action_id'],active_job_id=job['id'],
+            with gpu.admission_maintenance(device,training_action_id=ctx['native_action_id'],active_job_id=job['id'],
                                            cleanup_only=recover_only):
                 try:
                     if recover_only:
                         state=p.load(directory/'custody.json')
                         p.require(state['intent_sha256']==p.digest(intent),'PRIVATE_LTX_CUSTODY_CHANGED')
                     else:
-                        bridge.guard(job); gpu.assert_activation_faults_clear(4)
+                        bridge.guard(job); gpu.assert_activation_faults_clear(device)
                         owned={record['id']for record in deployment['cells'].values()}
-                        p.require(not gpu.foreign_allocations(docker,4,owned),'PRIVATE_LTX_FOREIGN_ALLOCATION')
+                        p.require(not gpu.foreign_allocations(docker,device,owned),'PRIVATE_LTX_FOREIGN_ALLOCATION')
                         _prepare(gpu,docker,deployment,directory,intent,state)
                         bridge.native_state(job,'running')
                     if (directory/'result.json').is_file():
@@ -404,10 +418,11 @@ def _offline_purge(config,launch,stage,job,ctx):
     with gpu.exclusive():
         docker=gpu.Docker()
         try:
-            deployed=gpu.applied(docker);record=deployed['cells'].get(p.CELL)
+            cell=p.cell(p.device(launch))
+            deployed=gpu.applied(docker);record=deployed['cells'].get(cell)
             p.require(record and record['id']==stage['container_id']and record['image']==launch['runtime_image_digest'],
                       'PRIVATE_LTX_PURGE_RUNTIME_CHANGED')
-            row=docker.inspect(record['id']);gpu.attest_clone(p.CELL,row,record)
+            row=docker.inspect(record['id']);gpu.attest_clone(cell,row,record)
             if row['State']['Running']:return False
             runtime=Path(config['runtime_profile_file']).parent/'cell'
             attempts=runtime/'attempts'

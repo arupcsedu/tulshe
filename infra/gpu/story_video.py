@@ -230,7 +230,7 @@ class Installer:
             require(row['HostConfig'].get(field) == body['HostConfig'].get(field),
                     'STORY_CREATED_RESOURCE_OR_ISOLATION_CHANGED')
         record = {'id': row['Id'], 'image': self.image, 'original_id': body['Labels']['com.tulshe.two-a100-original'],
-                  'original_name': ctl.CELLS[TEMPLATE].name, 'assigned_device': 4, 'fingerprint': ctl.fingerprint(row)}
+                  'original_name': ctl.CELLS[TEMPLATE].name, 'assigned_device': ctl.CELLS[self.key].device, 'fingerprint': ctl.fingerprint(row)}
         ctl.attest_clone(self.key, row, record)
         return record
 
@@ -333,7 +333,7 @@ class Installer:
         new_layout=ctl.packed(publication['new_layout'])+b'\n'
         new_applied=ctl.packed(publication['new_applied'])+b'\n'
         require(publication['new_applied'].get('cells',{}).get(self.key)==record
-                and self.key in publication['new_layout'].get('groups',{}).get('4',[])
+                and self.key in publication['new_layout'].get('groups',{}).get(str(ctl.CELLS[self.key].device),[])
                 and publication['new_applied'].get('layout_sha256')==digest(new_layout),
                 'STORY_PREPARED_PUBLICATION_BINDING_CHANGED')
         layout_path,applied_path=ctl.LAYOUT,ctl.STATE/'applied.json'
@@ -397,7 +397,7 @@ class Installer:
                 self.last_journal=private_read(self.journal_path)
             shared.assert_preserved(before,shared.inventory(self.docker),new_ids)
             return {'already_installed':proposed['already_installed'],'installed_stopped':[record['id']],
-                    'physical_gpu':4,'enabled':False,'model_starts':0,'generation_calls':0,'build_calls':0,
+                    'physical_gpu':ctl.CELLS[self.key].device,'enabled':False,'model_starts':0,'generation_calls':0,'build_calls':0,
                     'api_flags_changed':False}
 
 

@@ -36,6 +36,26 @@ def test_pair_binds_current_head_separately_from_historical_adapter(native):
     assert not value['quality_qualified']and not value['release_qualified']
     assert all(command[2]=='services.workers.media.native.private_ltx_worker'for command in value['commands'].values())
 
+
+def test_runtime_device_requires_a_complete_bound_identity():
+    legacy={'runtime_image_digest':'sha256:'+'a'*64,'executor_digest':'b'*64,'source_digest':'c'*64}
+    assert p.runtime_device(legacy)==4
+    extended={**legacy,'physical_device':0,'gpu_uuid':'GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f'}
+    assert p.runtime_device(extended)==0
+    for wrong in [{**legacy,'physical_device':0},{**extended,'physical_device':False},
+                  {**extended,'physical_device':1},{**extended,'gpu_uuid':'GPU-unbound'},
+                  {**extended,'extra':'untrusted'}]:
+        with pytest.raises(ValueError,match='RUNTIME_DEVICE'):p.runtime_device(wrong)
+
+
+def test_explicit_gpu0_pair_includes_device_and_uuid_in_immutable_identity(native):
+    profile={**native['profile'],'private_physical_device':0,
+             'private_gpu_uuid':'GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f'}
+    pair=frozen(native,profile=profile)
+    assert pair['physical_device']==0 and pair['gpu_uuid']==profile['private_gpu_uuid']
+    unsigned=deepcopy(pair);declared=unsigned.pop('digest')
+    assert p.digest(unsigned)==declared
+
 def test_known_mount_aliases_have_identical_logical_command(native,tmp_path):
     value=frozen(native);command=list(value['commands']['candidate'])
     root=Path(native['profile']['model_path']);alias=tmp_path/'container-models';shutil.copytree(root,alias)
@@ -155,6 +175,41 @@ def completed(native,tmp_path):
 
 def verify_completed(value):
     return p.validate_completed_pair_v2(Path(value['pair']['outputs']['baseline']).parent/'pair.json',value['proofs'],**value['options'])
+
+
+def _bind_completed_to_gpu0(value):
+    from services.workers.media.native import private_ltx_profile as np
+    pair=value['pair'];uuid='GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f'
+    pair.update(physical_device=0,gpu_uuid=uuid);unsigned=deepcopy(pair);unsigned.pop('digest');pair['digest']=p.digest(unsigned)
+    folder=Path(pair['outputs']['baseline']).parent;value['save'](folder/'pair.json',pair)
+    parent=value['parent'];parent['pair_digest']=pair['digest'];parent['runtime']={
+        'runtime_image_digest':pair['runtime_image_digest'],'executor_digest':parent['executor_digest'],
+        'source_digest':parent['source_digest'],'physical_device':0,'gpu_uuid':uuid}
+    for variant in ['baseline','candidate']:
+        body=np.verify(value['results'][variant]['metadata'],value['key'].public_key())
+        body.update(physical_device=0,physical_uuid=uuid,pair_digest=pair['digest'])
+        body['context'].update(physical_device=0,pair_digest=pair['digest'])
+        signed=np.signed(body,value['key']);value['results'][variant]['metadata']=signed
+        custody=value['custodies'][variant];custody['context']=body['context']
+        child=value['children']['job-'+variant]
+        child.update(physical_device=0,physical_uuid=uuid,pair_digest=pair['digest'],
+                     native_receipt_sha256=np.digest(signed),custody_receipt_sha256=np.digest(custody))
+        value['save'](value['proofs'][variant]['result'],value['results'][variant])
+        value['save'](value['proofs'][variant]['custody'],custody)
+
+
+def test_gpu0_complete_pair_requires_exact_canonical_device_uuid_and_parent_runtime(completed):
+    _bind_completed_to_gpu0(completed)
+    report=verify_completed(completed)
+    assert report['native_execution_verified']is True and report['quality_qualified']is False
+    completed['parent']['runtime']['gpu_uuid']='GPU-65be4c86-ba09-d1e9-808c-982249492645'
+    with pytest.raises(ValueError,match='RUNTIME_DEVICE'):verify_completed(completed)
+
+
+def test_gpu0_signed_proof_cannot_substitute_for_missing_canonical_device(completed):
+    _bind_completed_to_gpu0(completed)
+    del completed['children']['job-candidate']['physical_device']
+    with pytest.raises(ValueError,match='CANONICAL_JOB'):verify_completed(completed)
 
 
 def test_one_original_parent_post_links_both_signed_results_and_all_seven_roles(completed):
