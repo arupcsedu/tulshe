@@ -1,5 +1,10 @@
 # Unattended native prerequisite queue, 2026-12-19
 
+**Later update:** this original GPU4 queue was stopped without native dispatch.
+The user requested moving its unfinished work to GPU0 after pausing research.
+See the [GPU0 migration and current execution status](ltx-gpu0-migration-20261219.md).
+The record below describes the earlier GPU4 launch.
+
 A bounded automatic engineering worker was started from published source
 `2400da3527e4c9967a2f54fd22be6df83d51107b`. Its process identity and status were
 observed alive. The initial state is **waiting for original Story restoration**,

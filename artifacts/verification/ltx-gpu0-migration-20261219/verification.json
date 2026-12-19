@@ -1,0 +1,158 @@
+{
+  "budgets": {
+    "cumulative_native_attempt_ceiling": 29,
+    "future_native_attempt_ceiling_at_registration": 28,
+    "future_new_optimizer_updates_at_registration": 66,
+    "historical_failed_native_attempts": 1,
+    "prior_resume_and_coordinator_retained_bytes_counted": true,
+    "prior_resume_wall_seconds_charged": 90,
+    "resource_active_wall_cap_seconds": 7200,
+    "resource_original_wall_reserve_seconds": 3600,
+    "resource_retained_cap_bytes": 21474836480,
+    "resume_retained_cap_bytes": 25769803776,
+    "resume_wall_cap_seconds": 10800
+  },
+  "captured_at": "2026-12-19T20:22:22.528699+00:00",
+  "execution_plan_sha256": "7943de23617f25ac9781434d3767032e01810074b3d33340c484e8d44f7ab360",
+  "first_native_result": {
+    "adapter_delta_l2": 0.15830736509579563,
+    "all_finite": true,
+    "device": 0,
+    "executor_wall_seconds": 24.394851286895573,
+    "forced_termination": false,
+    "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+    "peak_vram_bytes": 38497799168,
+    "physical_drain_verified_before_next_admission": true,
+    "prior_profile": null,
+    "private_original_cuda_receipt_sha256": "821c2b13e46e700fe1b10e1ab4b39526a3ed38ba2b6473f4971cd9983e5a641f",
+    "private_original_receipt_sha256": "9a58cf12b1a706e53baee016afa6938194e2be2413a99e01cb262b4c2cdb0381",
+    "private_original_result_sha256": "9abcebd75bc8cf364f56147c4368e68a34c7561d03fac98a6775a5599565e5d7",
+    "published_cuda_receipt_sha256": "d03620d39581285da8b4d78e2ae8ab4b936dab9bb9ae6b09f66a461dcf063027",
+    "published_host_receipt_sha256": "d32c1a12f95f3fe32889aeddb59d01b13812a9e0c0cc9edc353db3417e20639e",
+    "restored_state_before_next_admission": "owned GPU0 profiles cold; research route remains paused",
+    "status": "completed",
+    "training_seconds": 3.2094522044062614,
+    "trial": "S02",
+    "updates": 4
+  },
+  "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+  "image_digest": "sha256:7d99487e968216b637869bbbca9f6476f83d008e9e679bcbdb6a04f2f9b143b6",
+  "independent_reviews": {
+    "final_plan_metadata": {
+      "checks": 610,
+      "proof_sha256": "e1c98ebc2cbc457773a0d97a4d53b96465e1c715e2a605cd6a1b0f671fba0753"
+    },
+    "first_native_fresh": {
+      "checkpoint_tensor_equality_claimed": false,
+      "checks": 28,
+      "proof_sha256": "d1f9b767d2ad3f4889274949c65cf722ee5bf0d6e81579a24759a30a957caee2",
+      "reviewer_cuda_or_model_calls": 0
+    }
+  },
+  "operational_state": {
+    "gpu4_foreign_workloads_untouched": true,
+    "gpu4_original_story_fault_preserved": true,
+    "historical_gpu0_attempt_cuda_synchronization_unknown": true,
+    "old_gpu4_queue_stopped_without_dispatch": true,
+    "original_failed_gpu0_operation_preserved_status_only": true,
+    "research64k_stopped": true,
+    "research_capability_paused_until_explicit_user_resume": true,
+    "research_configuration_preserved": true
+  },
+  "original_deadline_epoch": 1797727543.9883049,
+  "original_deadline_utc": "2026-12-20T00:45:43.988305+00:00",
+  "physical_device": 0,
+  "s02_fresh_interrupted_resumed": {
+    "actual_new_optimizer_updates": 8,
+    "adapter_file_sha256_equal": true,
+    "checks": {
+      "adapter_matches_final_weights": true,
+      "cache_maps": true,
+      "caption_suffix": true,
+      "checkpoint_histories_bound": true,
+      "cuda_not_initialized": true,
+      "final_all_state": true,
+      "final_cpu_rng": true,
+      "final_cuda_rng": true,
+      "final_optimizer": true,
+      "final_weights": true,
+      "gradient_history": true,
+      "loss_history": true,
+      "midpoint_all_state": true,
+      "midpoint_weights": true,
+      "sigma_suffix": true
+    },
+    "completed_native_runs": 2,
+    "exact_cpu_comparison_checks_passed": 15,
+    "expected_failed_interruptions": 1,
+    "main_app_resume_qualified": false,
+    "passed": true,
+    "physical_device": 0,
+    "private_original_comparison_sha256": "f771753d15c7f4a1d017019d375ad6de7eeb166dcb3afb7220321332bc9f3ca9",
+    "published_comparison_sha256": "d0af86e95e5105024135d98796adab8bea535d294c30644f8941c3b75abcdee5",
+    "quality_qualified": false,
+    "resume_plan_sha256": "2b56d8c4caaed968530c6f83133728fdf56e41e46a5200e6e79298269c72104e",
+    "scope": "Declared cooperative interruption after a flushed midpoint; exact decoded CPU-state comparison only. No crash or power-loss recovery claim.",
+    "source_commit": "5c00607d94f936de5ac6ce5afe6601fdbf1eafb1",
+    "verified_operations": 3
+  },
+  "schema_version": "ltx-gpu0-migration-verification-v1",
+  "scope": {
+    "T0_T9_completed": 0,
+    "camera_metric_qualified": false,
+    "engineering_only": true,
+    "human_reviews_provided": 0,
+    "later_datasets_locked": true,
+    "main_app_resume_qualified": false,
+    "powered_cohort_sealed": false,
+    "release_qualified": false
+  },
+  "source_branch": "feature/ltx-native-gpu0-startup-20261219",
+  "source_commit": "5c00607d94f936de5ac6ce5afe6601fdbf1eafb1",
+  "status_at_capture": {
+    "T0_T9_completed_by_runner": 0,
+    "broader_profiles_verified": [
+      "s02-rank8"
+    ],
+    "expected_failed_interruptions_verified": 1,
+    "human_reviews_supplied": 0,
+    "main_app_resume_qualified": false,
+    "native_operations_finished": 3,
+    "physical_device": 0,
+    "profile": "s09-adapter-dropout",
+    "release_qualified": false,
+    "resource_cases_verified": [],
+    "role": "fresh",
+    "schema_version": "ltx-qualification-autorun-status-v1",
+    "status": "native_operation_running",
+    "updated_at": 1797711695.6075008
+  },
+  "tests": {
+    "actual_container_runtime_startup_regression": {
+      "exit_code": 0,
+      "host_selector_remains_strict": true,
+      "runtime_selector": "void",
+      "torch_imported": false
+    },
+    "host_suite": {
+      "passed": 609,
+      "proof_sha256": "1751ab4ae4581cb38ea9bedb1f9854aba58e69d98c916e3a1ddd3c45101a83e9",
+      "reason": "Host venv lacks numerical dependencies.",
+      "skipped": 18
+    },
+    "native_image_torch_cpu_suite": {
+      "gpu_requests": 0,
+      "network": "none",
+      "passed": 103,
+      "proof_sha256": "c266fe546e239b3500e2d5928533b3aea4b1f6d82f65b0f22434f4587f9d4cbc",
+      "skipped": 0,
+      "weights_or_dataset_mounted": false
+    }
+  },
+  "worker": {
+    "detached": true,
+    "pid": 280741,
+    "start_ticks": "598339953",
+    "status_path": ".data/ltx-qualification-20261219/automatic-gpu0-run-v2/status.json"
+  }
+}

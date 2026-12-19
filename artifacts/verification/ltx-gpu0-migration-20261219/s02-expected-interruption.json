@@ -1,0 +1,17 @@
+{
+  "child": {
+    "checkpoint_interruption_sha256": "fdd8c021fb0ed1d4f0d916d1f0083bab2e199ffc5172f72c74ed025c656e72f2",
+    "cuda_synchronized_before_exit": true,
+    "device": 0,
+    "error_class": "InterruptedError",
+    "error_code": "PROBE_EXPECTED_CHECKPOINT_INTERRUPTION",
+    "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+    "intent_sha256": "b9b5e7c1d22e2377cd6a2e188f94c680fcc0f4d1fd13b3395c318b228d2f6cc0",
+    "schema_version": "tulshe-ltx-campaign-probe-child-v1",
+    "state": "failed"
+  },
+  "drain_confirmed": true,
+  "expected_checkpoint_interruption": true,
+  "native_action_id": "kprobe_fcdb8ca20f93da5750e1cb3b535dcdc8",
+  "prior_profile_restored": true
+}

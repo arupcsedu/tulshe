@@ -1,0 +1,24 @@
+{
+  "code_sha256": "d56c26e68b5a12b36137b0a97b083c3bf780ac1a4d849d12e5fd59842c4b139b",
+  "exit_code": 0,
+  "image": "sha256:7d99487e968216b637869bbbca9f6476f83d008e9e679bcbdb6a04f2f9b143b6",
+  "imports_torch": false,
+  "name": "tulshe-gpu0-startup-env-diag-20261219-v2",
+  "native_optimizer_updates": 0,
+  "no_original_rerun": true,
+  "observed": {
+    "actual_nvidia_selector": "void",
+    "bound": {
+      "device": 0,
+      "path": "/shared/gpu0.lock",
+      "uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f"
+    },
+    "host_selector_remains_strict": true,
+    "runtime_binding_accepted": true,
+    "torch_imported": false
+  },
+  "original_inputs_read_only": true,
+  "physical_device": 0,
+  "schema_version": "ltx-runtime-env-startup-regression-v1",
+  "stdout_sha256": "a207753e9490b5c8dce03017ee8f2c79f62143eac5b5e64215f2e245a39ed766"
+}

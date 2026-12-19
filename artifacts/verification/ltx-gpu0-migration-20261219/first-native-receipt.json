@@ -1,0 +1,66 @@
+{
+  "base_revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+  "config_digest": "b69cc751d86e572828411c0d114d61a526b77d570e3f64c03b8cf5b10f63769a",
+  "custody": {
+    "drain_confirmed": true,
+    "mutex_held_through_cuda_drain": true,
+    "prior_profile_restored": true
+  },
+  "dataset_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+  "deterministic_policy": {
+    "allow_bf16_reduced_precision_reduction": false,
+    "allow_fp16_reduced_precision_reduction": false,
+    "cublas_workspace_config": ":4096:8",
+    "cudnn_allow_tf32": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "cudnn_sdp": false,
+    "deterministic_algorithms": true,
+    "flash_sdp": false,
+    "float32_matmul_precision": "highest",
+    "masked_attention": "SDPA[MATH]",
+    "math_sdp": true,
+    "matmul_allow_tf32": false,
+    "memory_efficient_sdp": false,
+    "optimizer_foreach": false,
+    "optimizer_fused": false,
+    "schema_version": "ltx-kubric-deterministic-v1",
+    "unmasked_attention": "SDPA[MATH]",
+    "warn_only": false
+  },
+  "device": 0,
+  "engine_digest": "20a3ce8598c28a222d20c0af6395f4049cf3ecab1de1061290b6ee200e68d0c4",
+  "executor_digest": "3b4a0aa1a8d220b758db7f3fa0e6194bd0c67bce78fb4f6b823e6d5b192d6db0",
+  "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+  "image_digest": "sha256:7d99487e968216b637869bbbca9f6476f83d008e9e679bcbdb6a04f2f9b143b6",
+  "intent_sha256": "f2c58c0dfa600e7560769c989857fd785784a4a2d3843609e449da9a7d8829a3",
+  "matrix_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+  "measurements": {
+    "elapsed_seconds": 24.394851286895573,
+    "peak_vram_bytes": 38497799168
+  },
+  "native_action_id": "kprobe_2e62ce371bc2be470b5c894c32c10f63",
+  "qualification": {
+    "adapter_delta_l2": 0.15830736509579563,
+    "adapter_sha256": "e61c53f76f6b794ae6bbd4313d3e52a38599c7c73b982a30c7ad7524cd691208",
+    "all_finite": true,
+    "grad_norms": [
+      0.005331848748028278,
+      0.0024231181014329195,
+      0.0032853111624717712,
+      0.0033485223539173603
+    ],
+    "new_updates": 4,
+    "trainable_parameters": 1048576,
+    "updates": 4
+  },
+  "quality_qualified": false,
+  "recipe_digest": "1c83e9518c02358dfac4591dd11315af22e1ba2a0e413fd879e0898f3d400184",
+  "result_sha256": "9abcebd75bc8cf364f56147c4368e68a34c7561d03fac98a6775a5599565e5d7",
+  "resumed_from": null,
+  "schema_version": "tulshe-ltx-campaign-probe-receipt-v1",
+  "status": "completed",
+  "steps": 4,
+  "techniques_completed": false,
+  "trial_id": "S02"
+}
