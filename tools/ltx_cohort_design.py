@@ -1,8 +1,9 @@
 """Offline, metadata-only sample-size sensitivity for the Kubric curriculum.
 
-This module never reads a dataset, freezes a cohort, verifies a receipt, admits
-work or qualifies a release. Its output is always a draft for independent
-review. Variances and independence are declared assumptions, never observations.
+The original draft mode uses declared assumptions. The separate proposal mode
+reads authenticated metadata/validation observations and derives scene variance;
+it still cannot resolve canonical authority, freeze a cohort, admit work or
+qualify a release. Neither mode reads source media or sealed test content.
 """
 import argparse
 from copy import deepcopy
@@ -355,21 +356,31 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--write-template', metavar='NEW_JSON')
+    source.add_argument('--write-proposal-template', metavar='NEW_JSON')
     source.add_argument('--request', metavar='METADATA_JSON')
+    source.add_argument('--proposal-request', metavar='HASH_BOUND_OBSERVATIONS_JSON')
     parser.add_argument('--output', metavar='NEW_DRAFT_JSON')
     parser.add_argument('--request-freeze', action='store_true', help='Always rejected: use the trusted campaign registrar after independent qualification.')
     args = parser.parse_args(argv)
     if args.request_freeze:
         parser.error('COHORT_FREEZE_REQUIRES_TRUSTED_REGISTRAR')
+    if args.write_proposal_template:
+        if args.output: parser.error('--output requires a request')
+        from tools.ltx_cohort_proposal import template as proposal_template
+        _write_new(args.write_proposal_template, proposal_template())
+        return
     if args.write_template:
         if args.output: parser.error('--output requires --request')
         _write_new(args.write_template, template())
         return
     if not args.output: parser.error('--request requires --output')
-    with Path(args.request).open('rb') as stream:
+    with Path(args.proposal_request or args.request).open('rb') as stream:
         raw = stream.read(65537)
     if len(raw) > 65536: parser.error('COHORT_REQUEST_TOO_LARGE')
-    _write_new(args.output, build_design(json.loads(raw)))
+    if args.proposal_request:
+        from tools.ltx_cohort_proposal import build_proposal
+        _write_new(args.output, build_proposal(json.loads(raw)))
+    else: _write_new(args.output, build_design(json.loads(raw)))
 
 
 if __name__ == '__main__':
