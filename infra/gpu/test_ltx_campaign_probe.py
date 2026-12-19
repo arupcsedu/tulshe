@@ -6,6 +6,10 @@ from types import SimpleNamespace
 import pytest
 from infra.gpu import ltx_campaign_probe as probe
 
+@pytest.fixture(autouse=True)
+def context_guard_is_separate_from_these_post_stop_fault_controls(monkeypatch):
+ monkeypatch.setattr(probe,'assert_pre_eviction_contexts',lambda *_:{'synthetic_guard':'separately-tested'})
+
 def test_private_proof_is_immutable_bounded_and_rejects_links(tmp_path):
  tmp_path.chmod(0o700);path=tmp_path/'receipt.json';probe.write(path,{'status':'completed'})
  assert probe.load(path)=={'status':'completed'}

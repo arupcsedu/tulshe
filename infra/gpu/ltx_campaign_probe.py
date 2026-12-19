@@ -68,6 +68,62 @@ def resume_identity(path,config,records):
   require(info.st_uid==os.getuid()and not info.st_mode&0o077 and info.st_nlink==1,'PROBE_RESUME_PRIVATE_FILE')
  return {'step':manifest['step'],'manifest_sha256':file_sha(path/'manifest.json'),'files':manifest['files'],'sample_order_digest':manifest['sample_order_digest']}
 
+def validate_probe_options(args):
+ seed=getattr(args,'training_seed',None);stop=getattr(args,'stop_after_checkpoint',False)
+ require(seed is None or type(seed)is int and seed in {42,43,44},'PROBE_TRAINING_SEED')
+ require(type(stop)is bool and type(args.steps)is int and 1<=args.steps<=2000,'PROBE_INTERRUPT_OPTIONS')
+ require(not stop or args.steps>=2 and getattr(args,'resume_from',None)is None,'PROBE_INTERRUPT_MIDPOINT_ONLY')
+ return seed,stop
+
+class CheckpointStop:
+ """Cancel only after the existing committed midpoint is independently durable."""
+ def __init__(self,output,intent,config,records,intent_path):
+  self.output=Path(output);self.intent=intent;self.config=config;self.records=records
+  self.intent_path=Path(intent_path);self.trigger=None
+  flag=intent.get('stop_after_checkpoint',False);step=intent.get('stop_after_checkpoint_step')
+  require(type(flag)is bool and(not flag and step is None or flag and type(step)is int and config['steps']>=2
+   and step==max(1,config['steps']//2)and intent.get('resume_checkpoint')is None),'PROBE_INTERRUPT_INTENT')
+ def __call__(self):
+  if(self.output/'cancel').exists():return True
+  if not self.intent.get('stop_after_checkpoint',False):return False
+  if self.trigger is not None:return True
+  step=self.intent['stop_after_checkpoint_step'];path=self.output/'training/checkpoints'/f'step-{step:05d}'
+  if not path.exists():return False
+  require((path/'manifest.json').is_file(),'PROBE_INTERRUPT_CHECKPOINT_INCOMPLETE')
+  before=resume_identity(path,self.config,self.records)
+  require(before['step']==step,'PROBE_INTERRUPT_CHECKPOINT_STEP')
+  # The unchanged engine commits the directory by rename. Flush every payload
+  # and both directory entries here before writing evidence or cancelling.
+  for name in ['weights.safetensors','state.pt','manifest.json']:
+   fd=os.open(path/name,os.O_RDONLY|os.O_NOFOLLOW)
+   try:os.fsync(fd)
+   finally:os.close(fd)
+  for directory in [path,path.parent,path.parent.parent,self.output]:
+   fd=os.open(directory,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+   try:os.fsync(fd)
+   finally:os.close(fd)
+  require(resume_identity(path,self.config,self.records)==before,'PROBE_INTERRUPT_CHECKPOINT_CHANGED')
+  trigger={'schema_version':SCHEMA+'-checkpoint-interruption-v1','native_action_id':self.intent['native_action_id'],
+   'intent_sha256':file_sha(self.intent_path),'config_digest':self.config['config_digest'],
+   'step':step,'checkpoint':before,'all_checkpoint_files_and_directories_fsynced':True,
+   'trigger':'next-engine-guard-after-committed-midpoint','quality_qualified':False}
+  write(self.output/'checkpoint-interruption.json',trigger);self.trigger=trigger
+  return True
+
+def validate_interruption(output,intent,config,records,child_receipt,intent_path):
+ output=Path(output);marker=output/'checkpoint-interruption.json'
+ require(intent.get('stop_after_checkpoint')is True and child_receipt.get('error_class')=='InterruptedError'
+  and child_receipt.get('error_code')=='PROBE_EXPECTED_CHECKPOINT_INTERRUPTION'
+  and child_receipt.get('checkpoint_interruption_sha256')==file_sha(marker),'PROBE_INTERRUPT_EVIDENCE')
+ trigger=load(marker);step=intent['stop_after_checkpoint_step']
+ checkpoint=resume_identity(output/'training/checkpoints'/f'step-{step:05d}',config,records)
+ require(trigger.get('schema_version')==SCHEMA+'-checkpoint-interruption-v1'
+  and trigger.get('native_action_id')==intent['native_action_id']
+  and trigger.get('intent_sha256')==file_sha(intent_path)and trigger.get('config_digest')==config['config_digest']
+  and trigger.get('step')==step and trigger.get('checkpoint')==checkpoint
+  and trigger.get('all_checkpoint_files_and_directories_fsynced')is True,'PROBE_INTERRUPT_EVIDENCE')
+ return trigger
+
 def build(output):
  """Build from the installed, pinned offline runtime; no GPU is requested."""
  import shutil
@@ -117,6 +173,7 @@ def child():
  from infra.gpu import ltx_probe_inputs
  body=json.loads(sys.stdin.buffer.read(1024**2));intent=load('/probe/intent.json');config=load('/probe/config.json');records=load('/probe/records.json')
  receipt={'schema_version':SCHEMA+'-child-v1','intent_sha256':file_sha('/probe/intent.json'),'state':'failed','cuda_synchronized_before_exit':False}
+ stop=None
  try:
   require(intent['config_digest']==config['config_digest']and intent['dataset_digest']==config['dataset_digest'],'PROBE_INPUT_CHANGED')
   require(intent['dataset_input_scope_digest']==checksum(load('/probe/dataset-input-scope.json')),'PROBE_DATASET_INPUT_SCOPE_CHANGED')
@@ -125,16 +182,21 @@ def child():
   require(file_sha('/usr/local/bin/ffmpeg')==intent['ffmpeg_sha256']and Path('/usr/local/bin/ffmpeg').stat().st_size==intent['ffmpeg_size_bytes'],'PROBE_FFMPEG_CHANGED')
   resume=intent.get('resume_checkpoint')
   if resume is not None:require(resume_identity('/resume',config,records)==resume,'PROBE_RESUME_CHANGED')
+  stop=CheckpointStop('/output',intent,config,records,'/probe/intent.json')
   config_gpu={'device':4,'path':'/shared/gpu4.lock','uuid':intent['gpu_uuid']}
   custody.inherited_descriptor(config_gpu,body['descriptor'],bytes.fromhex(body['marker_hex']))
   custody.verify_cuda(config_gpu)
   def progress(phase,done,total):
    with open('/output/progress.jsonl','a')as stream:stream.write(json.dumps({'phase':phase,'completed':done,'total':total})+'\n')
   result=campaign_engine.run('/models','/output/training',config,dataset_root='/dataset',records=records,physical_uuid=intent['gpu_uuid'],
-   cancelled=lambda:Path('/output/cancel').exists(),progress=progress,resume_checkpoint=Path('/resume')if resume is not None else None)
+   cancelled=stop,progress=progress,resume_checkpoint=Path('/resume')if resume is not None else None)
+  require(not intent.get('stop_after_checkpoint',False),'PROBE_EXPECTED_INTERRUPTION_NOT_OBSERVED')
   receipt.update(state='completed',result_sha256=file_sha('/output/training/result.json'),config_digest=result['config_digest'])
  except BaseException as error:
   receipt.update(error_class=type(error).__name__,error_code=str(error)if re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}',str(error))else'PROBE_ENGINE_FAILED')
+  if type(error)is InterruptedError and stop is not None and stop.trigger is not None:
+   receipt.update(error_code='PROBE_EXPECTED_CHECKPOINT_INTERRUPTION',
+    checkpoint_interruption_sha256=file_sha('/output/checkpoint-interruption.json'))
   import traceback
   diagnostic={'error_class':type(error).__name__,'frames':[{'file':Path(x.filename).name,'line':x.lineno,'function':x.name}for x in traceback.extract_tb(error.__traceback__)[-12:]]}
   write('/output/private-diagnostic.json',diagnostic)
@@ -210,16 +272,56 @@ def wait_drained(device,timeout_seconds=30):
   if remaining<=0:raise ValueError('PROBE_PREPARATION_DRAIN_UNCONFIRMED')
   time.sleep(min(.1,remaining))
 
+def _physical_compute_pids():
+ """Read physical GPU4 host PIDs; an unreadable namespace is never idle."""
+ try:
+  raw=subprocess.check_output(['nvidia-smi','-i','4','--query-compute-apps=pid',
+   '--format=csv,noheader,nounits'],text=True,stderr=subprocess.PIPE,timeout=10)
+ except(OSError,subprocess.SubprocessError):raise ValueError('PROBE_PHYSICAL_CONTEXT_QUERY_UNAVAILABLE')from None
+ require(type(raw)is str and len(raw)<=65536,'PROBE_PHYSICAL_CONTEXT_QUERY_MALFORMED')
+ rows=[]if not raw.strip()else[line.strip()for line in raw.splitlines()]
+ require(all(re.fullmatch(r'[1-9][0-9]{0,9}',row)and int(row)<=2147483647 for row in rows)
+  and len(rows)==len(set(rows)),'PROBE_PHYSICAL_CONTEXT_QUERY_MALFORMED')
+ return {int(row)for row in rows}
+
+def assert_pre_eviction_contexts(docker,prior_id):
+ """Only exact attested prior-container host PIDs may own existing contexts.
+
+ The second snapshot narrows the observation race; strict post-stop drain is
+ still mandatory. Local /proc visibility is deliberately not consulted.
+ """
+ first=_physical_compute_pids();allowed=set()
+ if prior_id is not None:
+  try:top=docker.call('GET','/containers/'+prior_id+'/top',params={'ps_args':'-eo pid'})
+  except(Exception):raise ValueError('PROBE_PRIOR_CONTAINER_TOP_UNAVAILABLE')from None
+  require(type(top)is dict and top.get('Titles')==['PID']and type(top.get('Processes'))is list
+   and 0<len(top['Processes'])<=4096,'PROBE_PRIOR_CONTAINER_TOP_MALFORMED')
+  for row in top['Processes']:
+   require(type(row)is list and len(row)==1 and type(row[0])is str
+    and re.fullmatch(r'[1-9][0-9]{0,9}',row[0].strip())and int(row[0])<=2147483647,
+    'PROBE_PRIOR_CONTAINER_TOP_MALFORMED')
+   allowed.add(int(row[0]))
+  require(len(allowed)==len(top['Processes']),'PROBE_PRIOR_CONTAINER_TOP_MALFORMED')
+ require(first<=allowed,'PROBE_FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION')
+ second=_physical_compute_pids()
+ require(second<=allowed,'PROBE_FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION')
+ return {'schema_version':SCHEMA+'-pre-eviction-contexts-v1','device':4,
+  'prior_container_id':prior_id,'first_compute_host_pids':sorted(first),'confirmed_compute_host_pids':sorted(second),
+  'allowed_prior_host_pids':sorted(allowed),'local_proc_namespace_used':False,
+  'scope':'Read-only pre-eviction snapshots; strict physical post-stop drain remains required.'}
+
 def prepare_peer(gpu,docker,probe,deployed,intent,state):
  """Caller holds maintenance/exclusive; commit prior identity before eviction."""
  active=[key for key,record in deployed['cells'].items()if gpu.CELLS[key].device==4 and docker.inspect(record['id'])['State']['Running']]
  require(len(active)<=1,'PROBE_CONTROLLER_DRIFT');prior=active[0]if active else None
  original=docker.inspect(deployed['cells'][prior]['id'])if prior else None
  if prior:gpu.attest_clone(prior,original,deployed['cells'][prior])
+ state['stage']='pre_eviction_physical_context_check'
+ contexts=assert_pre_eviction_contexts(docker,original['Id']if original else None)
  identity={'native_action_id':intent['native_action_id'],'container_name':'tulshe-kubric-probe-'+intent['native_action_id'][-16:],
   'image_digest':intent['image_digest'],'prior_profile':prior,'prior_record':deployed['cells'].get(prior),
   'prior_started_at':original['State'].get('StartedAt')if original else None,
-  'intent_sha256':file_sha(probe/'inputs/intent.json'),'phase':'before_peer_stop'}
+  'intent_sha256':file_sha(probe/'inputs/intent.json'),'phase':'before_peer_stop','physical_context_guard':contexts}
  write(probe/'custody-intent.json',identity);state['stage']='custody_intent_committed'
  if prior:
   state['peer_evicted']=True;state['stage']='peer_stop_sent';docker.stop(original['Id'])
@@ -243,6 +345,7 @@ def host_failure(probe,intent,state,error):
 def run(args):
  from infra.gpu import ltx_probe_inputs
  probe=private_dir(args.output);require(not any(probe.iterdir()),'PROBE_ORIGINAL_INTENT_EXISTS_STATUS_ONLY')
+ validate_probe_options(args)
  state={'start_sent':False,'drained':False}
  with ltx_probe_inputs.prepare(args.dataset_root,args.import_id,
    expected_manifest_digest=getattr(args,'expected_manifest_digest',None),snapshot_parent=probe,
@@ -260,14 +363,18 @@ def _run_selected(args,probe,state,selected):
  ffmpeg=Path(args.ffmpeg)
  require(ffmpeg.is_absolute()and ffmpeg.is_file()and not any(p.is_symlink()for p in [ffmpeg,*ffmpeg.parents])and not ffmpeg.stat().st_mode&0o022,'PROBE_FFMPEG_SCOPE')
  dataset=selected['manifest'];records=selected['selected_records']
- config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3,deterministic=args.deterministic)
+ config=campaign.freeze_run(args.trial,records,dataset['manifest_digest'],steps=args.steps,validation_ids=[r['sample_id']for r in records if r['split']=='validation'],max_wall_seconds=args.max_wall_seconds,max_output_bytes=8*1024**3,deterministic=args.deterministic,training_seed=getattr(args,'training_seed',None))
  resume=resume_identity(args.resume_from,config,records)if args.resume_from is not None else None
  gpu=_deployment(args.deployment_root)
  inputs=private_dir(probe/'inputs');output=private_dir(probe/'output')
  action='kprobe_'+secrets.token_hex(16)
  intent={'schema_version':SCHEMA+'-intent-v1','native_action_id':action,'dataset_digest':dataset['manifest_digest'],'config_digest':config['config_digest'],'image_digest':image['image_digest'],'executor_digest':image['executor_digest'],'engine_digest':image['engine_digest'],'base_revision':spec.base.UPSTREAM_REVISION,'device':4,'gpu_uuid':gpu_uuid,'max_wall_seconds':args.max_wall_seconds,'qualification_only':True,'timeline_policy':'raw-frame-index-at-metadata-24Hz; MP4-playback10Hz recorded separately','source_manifest_digest':checksum(image['sources']),'ffmpeg_sha256':file_sha(ffmpeg),'ffmpeg_size_bytes':ffmpeg.stat().st_size,'recipe_digest':config['recipe_digest'],'matrix_digest':config['matrix_digest'],'trial_id':args.trial,'steps':args.steps}
  intent['resume_checkpoint']=resume
+ intent['resume_source_path']=str(Path(args.resume_from).resolve())if resume is not None else None
  intent['deterministic_policy']=config.get('deterministic_policy')
+ intent['training_seed']=config['recipe']['training_seed']
+ intent['stop_after_checkpoint']=getattr(args,'stop_after_checkpoint',False)
+ intent['stop_after_checkpoint_step']=max(1,args.steps//2)if intent['stop_after_checkpoint']else None
  intent['dataset_input_scope_digest']=checksum(selected['input_scope'])
  write(inputs/'dataset-input-scope.json',selected['input_scope'])
  write(inputs/'config.json',config);write(inputs/'records.json',records);write(inputs/'intent.json',intent)
@@ -281,7 +388,7 @@ def _run_selected(args,probe,state,selected):
     identity=prepare_peer(gpu,docker,probe,deployed,intent,state);prior=identity['prior_profile'];name=identity['container_name']
     env={'CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':'4','TULSHE_NATIVE_GPU_UUID':gpu_uuid,'TULSHE_NATIVE_GPU_LOCK':'/shared/gpu4.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','HF_HUB_DISABLE_TELEMETRY':'1','HF_HUB_DISABLE_IMPLICIT_TOKEN':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':'/jit','TRITON_CACHE_DIR':'/jit/triton','TORCHINDUCTOR_CACHE_DIR':'/jit/inductor','HF_HOME':'/scratch/hf','XDG_CACHE_HOME':'/scratch/cache','OMP_NUM_THREADS':'4','MKL_NUM_THREADS':'4','OPENBLAS_NUM_THREADS':'4','CUBLAS_WORKSPACE_CONFIG':':4096:8'}
     mounts=[(Path(args.weights),'/models',True),(selected['snapshot_root'],'/dataset',True),(inputs,'/probe',True),(output,'/output',False),(gpu.STATE/'devices/4','/shared',False),(Path(args.ffmpeg),'/usr/local/bin/ffmpeg',True)]
-    if resume is not None:mounts.append((Path(args.resume_from),'/resume',True))
+    if resume is not None:mounts.append((Path(intent['resume_source_path']),'/resume',True))
     body={'Image':image['image_digest'],'User':f'{os.getuid()}:{os.getgid()}','Entrypoint':['/opt/ltx/bin/python'],'Cmd':['-B','-m','infra.gpu.ltx_campaign_probe','container-parent'],'WorkingDir':'/opt/tulshe','Env':[k+'='+v for k,v in env.items()],'Labels':{LABEL:action},'HostConfig':{'NetworkMode':'none','ReadonlyRootfs':True,'CapDrop':['ALL'],'SecurityOpt':['no-new-privileges'],'Memory':96*1024**3,'MemorySwap':96*1024**3,'DeviceRequests':[{'Driver':'nvidia','DeviceIDs':['4'],'Capabilities':[['gpu']]}],'Tmpfs':{'/scratch':f'rw,noexec,nosuid,nodev,size=8g,mode=0700,uid={os.getuid()},gid={os.getgid()}','/jit':f'rw,exec,nosuid,nodev,size=1g,mode=0700,uid={os.getuid()},gid={os.getgid()}'},'Mounts':[{'Type':'bind','Source':str(source.resolve()),'Target':target,'ReadOnly':ro,'BindOptions':{'Propagation':'rprivate'}}for source,target,ro in mounts]}}
     inspected=docker.call('GET','/images/'+image['image_digest']+'/json');require(inspected['Config']['Labels'].get(LABEL)==image['recipe_digest'],'PROBE_IMAGE_CHANGED')
     state['stage']='container_create_sent';container_id=docker.create(name,body);state['container_id']=container_id;write(probe/'container.json',{'id':container_id,'body_digest':checksum(body),'native_action_id':action});state['start_sent']=True;state['stage']='container_start_sent';docker.start(container_id)
@@ -303,7 +410,12 @@ def _run_selected(args,probe,state,selected):
      require(deployed['cells'][prior]==identity['prior_record'],'PROBE_PRIOR_PROFILE_CHANGED');gpu.activate_owned(docker,prior,deployed)
     state['restored']=True
     if native.get('state')!='completed':
-     write(probe/'failed.json',{'native_action_id':action,'drain_confirmed':True,'prior_profile_restored':True,'child':load(output/'child-receipt.json')});raise ValueError('PROBE_ENGINE_FAILED')
+     child_receipt=load(output/'child-receipt.json');interruption=None
+     if child_receipt.get('error_code')=='PROBE_EXPECTED_CHECKPOINT_INTERRUPTION':
+      interruption=validate_interruption(output,intent,config,records,child_receipt,inputs/'intent.json')
+     write(probe/'failed.json',{'native_action_id':action,'drain_confirmed':True,'prior_profile_restored':True,
+      'child':child_receipt,'expected_checkpoint_interruption':interruption is not None})
+     raise ValueError('PROBE_EXPECTED_CHECKPOINT_INTERRUPTION'if interruption is not None else'PROBE_ENGINE_FAILED')
     result=load(output/'training/result.json');training=result['training']
     require(result['config_digest']==config['config_digest']and result['dataset_digest']==dataset['manifest_digest']and result['physical_uuid']==gpu_uuid,'PROBE_RESULT_CHANGED')
     require(result.get('deterministic_policy')==config.get('deterministic_policy'),'PROBE_DETERMINISM_CHANGED')
@@ -332,6 +444,8 @@ def main():
  parser.add_argument('--resume-from',type=Path)
  parser.add_argument('--expected-manifest-digest',help='SHA256 from a trusted registered import receipt or independent operator pin; required for run.')
  parser.add_argument('--deterministic',action='store_true')
+ parser.add_argument('--training-seed',type=int,choices=[42,43,44])
+ parser.add_argument('--stop-after-checkpoint',action='store_true',help='Cooperatively interrupt after the existing durable midpoint; incompatible with --resume-from.')
  args=parser.parse_args();os.umask(0o077)
  if args.action=='cuda-child':child();return 0
  if args.action=='container-parent':return container_parent()
