@@ -1,0 +1,16 @@
+{
+  "all_prior_phase_139_containers_preserved_claimed": false,
+  "all_task_initial_138_containers_preserved_after_declared_changes": true,
+  "already_absent_before_current_task_mutations": true,
+  "caller_or_cause_known": false,
+  "current_task_initial_container_count": 138,
+  "historical_disclosure_at": "2026-12-19T13:38:14.683093+00:00",
+  "initial_baseline_sha256": "5fe28b0159de8875bb5674f3fa1d2a37b20da488503880a9c225613ea4683ad7",
+  "later_transient_foreign_gemma_qwen_state_changes_are_separate": true,
+  "missing_foreign_container": "/dgx86_qwen",
+  "prior_phase_container_count": 139,
+  "private_report_sha256": "3ea5b70514a7dc995c74db52fdb8b926858e6e3d31a82fb33bf1be5de8eefa97",
+  "schema_version": "ltx-historical-host-disclosure-summary-v1",
+  "stopped_or_removed_by_this_task": false,
+  "subsequent_controlled_changes": "One new stopped owned CPU training cell, old cell retained; then four known stopped native probe containers, yielding143 at the final audit."
+}

@@ -1,0 +1,40 @@
+{
+  "blinded_output_review_completed": false,
+  "camera_evaluator_qualified": false,
+  "complete_no_release_report": false,
+  "current_dataset": "Kubric-5D Tiny",
+  "dataset_stage_closed": false,
+  "distribution_scope_verified": false,
+  "heldout_final_evaluation_completed": false,
+  "later_datasets_locked": true,
+  "observed_at": "2026-12-19T15:05:40.893863+00:00",
+  "ordered_dependencies": [
+    "Restore original Story service after physical GPU4 drain without disturbing foreign workers.",
+    "Complete guarded resource/conditioning/objective profiles and actual five-profile interruption/resume qualification.",
+    "Obtain actual independent source/timing assessments and qualify a command-aware evaluator.",
+    "Establish justified independent cohorts, complete matched baseline, recipes and finite budgets, then freeze.",
+    "Qualify native serving configurations and activate verified campaign mode through the main app.",
+    "Execute all T0-T9 controls/candidates/checkpoints, repeat final seeds and sealed held-out evaluation.",
+    "Complete blinded human evaluations and applicable distribution-scope records; close with a verified release or complete no-release report."
+  ],
+  "powered_cohort_sealed": false,
+  "release_qualified": false,
+  "schema_version": "ltx-release-evaluation-readiness-v1",
+  "scientific_matrix_frozen": false,
+  "source_human_reviews": 0,
+  "status": "blocked_incomplete",
+  "technique_status": {
+    "T0": "pending",
+    "T1": "pending",
+    "T2": "pending",
+    "T3": "pending",
+    "T4": "pending",
+    "T5": "pending",
+    "T6": "pending",
+    "T7": "pending",
+    "T8": "pending",
+    "T9": "pending"
+  },
+  "techniques_completed": 0,
+  "techniques_required": 10
+}

@@ -1,0 +1,87 @@
+{
+  "auth_posts_only": [
+    "dev-session",
+    "step-up"
+  ],
+  "component_message": "Measurements are unavailable for one or more completed videos. Their retained details may have expired or are no longer accessible.",
+  "earlier_failed_observations_and_fetch_scripting_error_retained": true,
+  "expired_content_bypassed": false,
+  "explicit_observer_job_gets": 2,
+  "focused_browser_cases": 7,
+  "fresh_generation_verified_by_this_observer": false,
+  "live_browser": {
+    "api_interception": false,
+    "artifact_downloads": [],
+    "expired_job_observations": [
+      {
+        "error_code": "job_content_expired",
+        "http_status": 200,
+        "output_text_empty": true,
+        "result_is_null": true,
+        "state": "completed",
+        "variant": "baseline"
+      },
+      {
+        "error_code": "job_content_expired",
+        "http_status": 200,
+        "output_text_empty": true,
+        "result_is_null": true,
+        "state": "completed",
+        "variant": "candidate"
+      }
+    ],
+    "finished_at": "2026-12-19T14:31:30.734Z",
+    "new_training_submitted": 0,
+    "other_jobs_submitted": 0,
+    "passed": true,
+    "production_posts": 0,
+    "refreshed_pilot_schema_ready": true,
+    "retention_redaction_verified": true,
+    "roles": [
+      {
+        "id": "data_developer",
+        "status": "completed"
+      },
+      {
+        "id": "training_developer",
+        "status": "completed"
+      },
+      {
+        "id": "evaluation_developer",
+        "status": "completed"
+      },
+      {
+        "id": "data_verifier",
+        "status": "completed"
+      },
+      {
+        "id": "training_verifier",
+        "status": "completed"
+      },
+      {
+        "id": "evaluation_verifier",
+        "status": "completed"
+      },
+      {
+        "id": "master",
+        "status": "completed"
+      }
+    ],
+    "source_reviews_submitted": 0,
+    "started_at": "2026-12-19T14:31:27.263Z"
+  },
+  "live_browser_report_sha256": "d581638074bc28df9cd07525f8a1f1e37d39f29e4c29425bb4b58470cb7ebe9b",
+  "main_merged_ui_matches_tested_worktree": true,
+  "main_ui_equivalence_private_proof_sha256": "f3cf3d44570f6e198b58b0494df5c8b789fde2e897fd01ed3c96f78deef37a30",
+  "private_ui_verification_sha256": "5dfbfe1fd7cfb23737372ebc83b4ba9ce64ce6474b22a35c3aa639931de7b812",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "ltx-web-retention-verification-summary-v1",
+  "source_fix_commit": "aa53319",
+  "typescript_and_production_build_passed": true,
+  "ui_file_sha256": {
+    "apps/web/src/modelLab/ProductionMeasurements.tsx": "d0c568d16b92117ee6b93db351a62ac2f89917a49e11575e9835134588a1c4a8",
+    "apps/web/tests/browser/model-lab.spec.ts": "5f9afe73051f13ef8eaa0d8c1c2394c5a12cb62a5c87c589efe3f9830a138f9a"
+  },
+  "web_unit_tests": 1258
+}

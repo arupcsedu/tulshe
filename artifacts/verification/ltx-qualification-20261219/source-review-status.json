@@ -1,0 +1,53 @@
+{
+  "at": "2026-12-19T13:36:28.889963+00:00",
+  "cohort_state": {
+    "model_lab_final_cohorts": 0,
+    "model_lab_heldout_exposures": 0
+  },
+  "historical_receipt_count_before_new_resource_registration": 9,
+  "human_review_performed_by_agent": false,
+  "later_datasets_locked": true,
+  "packet": {
+    "all_24_human_assessments_still_blank": true,
+    "all_media_member_hashes_reverified": false,
+    "attribution_notice_present": true,
+    "blank_form_rejected_by_intake_validation": true,
+    "cc_by_4_license_sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+    "dataset_manifest_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+    "examples": 12,
+    "limit": "Whole ZIP hash reverified; source media members were not decompressed in this audit.",
+    "membership_matches_pinned_authenticated_intake": true,
+    "name": "review-packet-camera-v3.zip",
+    "packet_digest": "68ae76aeab9fb102db7863e6993dd599f1775a00740caa2840eff83ab6f75243",
+    "packet_mp4_pose_members_decompressed": false,
+    "read_members": [
+      "packet.json",
+      "review-blank.json",
+      "NOTICE.md",
+      "Licenses/CC-BY-4.0.txt"
+    ],
+    "review_windows": 24,
+    "zip_bytes": 18624403,
+    "zip_members": 68,
+    "zip_sha256": "338bf9d4076fa2f766509d53867f6bf59ea386678c748fd98fbe9264ffe5a83a"
+  },
+  "quality_qualified": false,
+  "read_only": true,
+  "release_qualified": false,
+  "required_action": "Independent reviewers must inspect and submit their own 24-window assessments using their own authorized accounts.",
+  "reviews": {
+    "all_workspaces_record_count": 0,
+    "current_campaign_record_count": 0,
+    "current_packet_record_count": 0,
+    "decisions": {
+      "approve": 0,
+      "needs-correction": 0,
+      "reject": 0
+    },
+    "encrypted_assessments_decrypted": false,
+    "human_decisions_available": false,
+    "records": []
+  },
+  "schema_version": "tulshe-kubric-source-review-status-v1",
+  "source_report_sha256": "0e509ece9b4bea78dcda4006c8f5bccfa5003a8d05293d84e3d76c51c4e1eac6"
+}

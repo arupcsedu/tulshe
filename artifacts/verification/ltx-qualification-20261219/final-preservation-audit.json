@@ -1,0 +1,127 @@
+{
+  "all_t0_t9_pending": true,
+  "assertion_count": 18,
+  "assertions_passed": true,
+  "at": "2026-12-19T15:06:27.729867+00:00",
+  "audit_actions": {
+    "container_mutations": 0,
+    "explicit_locks": 0,
+    "fault_changes": 0,
+    "foreign_signals": 0,
+    "gpu_drains": 0,
+    "gpu_mutations": 0,
+    "model_starts_or_stops": 0,
+    "sql_writes": 0
+  },
+  "canonical_resource_profiles": 11,
+  "canonical_total_receipts": 13,
+  "cohorts_and_heldout_exposures": 0,
+  "current_containers": 143,
+  "foreign_docker_gpu4_allocations_empty_but_not_clearance": true,
+  "foreign_physical_gpu4_context_count": 3,
+  "host_application_services_healthy": 19,
+  "independent_preservation_assertions": [
+    {
+      "id": "canonical_database_read_only_identity",
+      "passed": true
+    },
+    {
+      "id": "canonical_jobs_holds_and_custody_quiet",
+      "passed": true
+    },
+    {
+      "id": "wallet_and_canonical_job_billing_counts_unchanged",
+      "passed": true
+    },
+    {
+      "id": "original_nine_receipts_unchanged_subset_of_thirteen",
+      "passed": true
+    },
+    {
+      "id": "four_new_trusted_resource_profiles_match_actual_native_cases",
+      "passed": true
+    },
+    {
+      "id": "eleven_resource_profiles_total",
+      "passed": true
+    },
+    {
+      "id": "campaign_head_epoch_one_unchanged",
+      "passed": true
+    },
+    {
+      "id": "campaign_configuration_unchanged",
+      "passed": true
+    },
+    {
+      "id": "all_T0_T9_pending_metric_blocked_no_campaign_admission",
+      "passed": true
+    },
+    {
+      "id": "no_human_reviews_or_final_cohorts_exposures",
+      "passed": true
+    },
+    {
+      "id": "all_original_experiment_configurations_and_status_preserved",
+      "passed": true
+    },
+    {
+      "id": "all_139_cpu_refresh_originals_preserved_four_known_stopped_probes_only",
+      "passed": true
+    },
+    {
+      "id": "four_completed_native_containers_remain_stopped",
+      "passed": true
+    },
+    {
+      "id": "older_138_baseline_preserved_with_declared_cpu_cell_delta",
+      "passed": true
+    },
+    {
+      "id": "original_story_identity_preserved_and_reconciliation_status_consistent",
+      "passed": true
+    },
+    {
+      "id": "s07_original_failure_remains_unmodified_without_retry",
+      "passed": true
+    },
+    {
+      "id": "nineteen_host_application_services_alive_owned",
+      "passed": true
+    },
+    {
+      "id": "api_and_web_http_health_only",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Pass/fail applies to preservation assertions, not operational GPU4readiness or modelquality.",
+    "Canonical SQLquietness does not close standaloneS07hostcustody or clear its physicalfault.",
+    "Dockerallocation emptiness does not prove GPUidleness: actualNVMLhostcontexts remainauthoritative even outside our pidnamespace.",
+    "Thisauditor reads watcher receipts/logs only; it neither waits/drains nor acquires locks or changes any restoration state.",
+    "Source/docs/artifact publication is separate from the currentread-only runtimepreservation audit."
+  ],
+  "native_campaign_training_admitted": false,
+  "native_story_health_claimed": false,
+  "new_stopped_probe_containers": 4,
+  "operational_blockers": [
+    "original_story_profile_restoration_pending",
+    "foreign_host_gpu4_compute_contexts_present",
+    "original_controller4_fault_fence_present"
+  ],
+  "operational_ready_for_gpu4_native_work": false,
+  "original_nine_receipts_unchanged": true,
+  "private_source_report_sha256": "ade7a4b6fc6ef0d732bf3f2d38482c6651935de66ae2c33eccbb4ed31adab282",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "ltx-final-host-canonical-audit-v1",
+  "source_commit": "a8fc908906af6a3be785888737edefbd9a51eecd",
+  "source_human_reviews": 0,
+  "status": "preservation_checks_passed_with_operational_blocker",
+  "story_native_running": false,
+  "story_restoration_status": "pending_original_reconciliation",
+  "wallet": {
+    "available": 50415,
+    "held": 0
+  }
+}

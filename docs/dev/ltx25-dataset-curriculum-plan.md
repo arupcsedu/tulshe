@@ -5,7 +5,21 @@ campaign registry and external-data training building blocks are implemented;
 native prerequisite qualification is in progress. No dataset's full technique
 matrix or new model release is complete. Later datasets remain locked.
 
-Execution checkpoint, 2026-12-18: the original S00 adapter and matched base have
+Execution checkpoint, 2026-12-19: the new temporal camera diagnostic completed
+960 development observations on 240 validation videos, but did not establish
+improvement or qualify a camera-command metric. Cohort planning is implemented
+and independently checked; its outputs remain drafts. Four additional native
+resource profiles completed eight real optimizer updates on A100 4 and were
+registered in the dashboard, bringing resource profiles to eleven. A fifth
+preparation encountered foreign physical CUDA processes and stopped before
+native admission; its original restoration remains a separate guarded operation.
+The runner now checks host GPU process ownership before evicting a service.
+Broader durable-interruption/resume verification is implemented and CPU-tested;
+its native execution is still pending. Source/timing human reviews remain zero.
+See the [qualification report](../verification/ltx-qualification-20261219.md)
+for current outcomes, failures, restoration state and dependencies.
+
+Previous checkpoint, 2026-12-18: the original S00 adapter and matched base have
 now completed real production MP4 generation through the web dashboard, using
 nine model calls across seven roles on GPU 0 and two sequential videos on GPU 4.
 Actual adapter application in both LTX stages, retained video playback and

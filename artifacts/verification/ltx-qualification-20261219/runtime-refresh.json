@@ -1,0 +1,67 @@
+{
+  "all_other_container_identities_configs_states_epochs_unchanged": true,
+  "at": "2026-12-19T14:02:51.057501+00:00",
+  "attestations_copied_byte_equivalent": true,
+  "authorized_delta": "one new stopped owned training cell; old owned training cell name retired",
+  "baseline_containers_preserved": 138,
+  "cpu_jit_exec_ready": true,
+  "cpu_package_ready": true,
+  "current_containers": 139,
+  "environment_keys_changed": [
+    "TULSHE_MODEL_LAB_CONFIG"
+  ],
+  "evaluation_digest": "ddbfcc86758a475c81078ec1810a13c177a18bbe278d9494ff7e4de0972b44d9",
+  "executor_digest": "73cbc55d9d4ea952421bf3373cb3d1ad01fd44eac2ee0835785434072bb6090f",
+  "foreign_gpu_clearance_inferred": false,
+  "gpu_calls": 0,
+  "gpu_model_starts": 0,
+  "gpu_model_stops": 0,
+  "http_health": {
+    "5173": {
+      "path": "/",
+      "status": 200
+    },
+    "8000": {
+      "path": "/healthz",
+      "status": 200
+    },
+    "8001": {
+      "path": "/healthz",
+      "status": 200
+    }
+  },
+  "independent_cpu_refresh_sha256": "14107d2ff1ba72bbb0905972611b409dac55dab050e5d6498c72733eee8a2876",
+  "initial_foreign_name_observer_failure_preserved": true,
+  "native_engine_sha256": "64ea7cd2037494b3e2add4d147da80dc7f5a981ef24840b342c799b059e91b92",
+  "native_engine_unchanged": true,
+  "native_runtime_qualified_by_this_refresh": false,
+  "new_camera_qualification": false,
+  "new_training_cell_stopped_never_started": true,
+  "new_training_container_id": "a48d3195b6a81147c619e18ce527922cda806d4cb11a53ce9b0d22d3d8b42434",
+  "new_training_executed": false,
+  "normal_preparation_profiles_unchanged": 12,
+  "old_executor_digest": "686cfba9de55f03d8f63c7513b0785f81640ffdad8f6f15a7861421435c7e7de",
+  "old_image_preserved_stopped": true,
+  "old_runtime_image_digest": "sha256:0aab4687be553693ff09f7f3fb87f9a2f722d96470f4cf26456703d66c2b5ef1",
+  "old_training_container_id": "0a8e9badd60b8ce3692980eb052dfd036ff3ac5143e2485c2a018d115311bc72",
+  "original_gpu0_research_unchanged": true,
+  "original_gpu4_story_unchanged": true,
+  "original_pilot_readiness": true,
+  "preparation_inventory_sha256_after": "0b0ddbaf552012d3625bbaf5c6d4beaa749b6fabf36dd3e9d2b39a93dff00cd5",
+  "preparation_inventory_sha256_before": "0b0ddbaf552012d3625bbaf5c6d4beaa749b6fabf36dd3e9d2b39a93dff00cd5",
+  "preparation_inventory_unchanged_and_valid": true,
+  "private_serving_executor_digest": "d9179ae3f19e120ee1612479020134fd1532a93ba1998764fdeb7a11247231bb",
+  "private_serving_readiness": true,
+  "private_serving_runtime_image": "sha256:18c0fbb7f9b1d374a22acd82177725ae139553551d0275a1eb54ff0bf82aee80",
+  "private_serving_source_unchanged": true,
+  "private_serving_stopped_unchanged": true,
+  "private_source_report_sha256": "7d0f7b8026aefcbd8cb64848fdc451f14ed6db40348d33b89b5a8c942c1e7203",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "runtime_config_generation": "operator-qualification-v8",
+  "runtime_image_digest": "sha256:732230dc5b5d1cccd8656699ee007590dcd7fc3f210e6a6bae2e1a61e2fcb15c",
+  "schema_version": "ltx-qualification-cpu-runtime-refresh-v1",
+  "scope": "Historical CPU-refresh snapshot before the subsequent native resource batch; the Story unchanged field refers only to this refresh snapshot.",
+  "services_healthy": true,
+  "services_running": 19
+}

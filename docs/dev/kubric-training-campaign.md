@@ -143,6 +143,7 @@ python -m infra.gpu.ltx_campaign_probe run \
   --deployment-root /ABSOLUTE/tulshe \
   --dataset-root /ABSOLUTE/PRIVATE/kubric5d \
   --import-id VERIFIED_IMPORT_ID \
+  --expected-manifest-digest TRUSTED_REGISTERED_MANIFEST_SHA256 \
   --image-record /ABSOLUTE/PRIVATE/native-build/image-RECIPE_PREFIX.json \
   --weights /ABSOLUTE/LICENSED/LTX-2.5 \
   --ffmpeg /ABSOLUTE/TRUSTED/ffmpeg \
@@ -158,6 +159,13 @@ child, and restores the exact previous managed profile after verified drain.
 Only physical GPU4 is assigned; the existing GPU0 service stays in place.
 Full controller start/restoration time is separate from executor measurements.
 The probe does not admit campaign training or complete any T0-T9 comparison.
+
+The trusted manifest pin is required. The runner selects two training and two
+validation groups before copying only their selected videos into a private
+read-only native mount; it does not revalidate sealed media or the archive.
+Physical GPU process ownership is checked before peer eviction, including
+processes outside Docker. See the [input guard](ltx-resource-probe-inputs.md)
+and [checkpoint/ownership controls](ltx-interrupted-resume-qualification.md).
 
 After an uncertain acknowledgement, inspect the original attempt only:
 

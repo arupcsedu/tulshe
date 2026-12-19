@@ -5,6 +5,13 @@ validation clips, but **failed qualification as a release-quality camera metric*
 These results measure the evaluator on original dataset videos, not the quality
 of LTX-2.5 or a trained Tulshe model.
 
+A separate [temporal diagnostic](kubric-temporal-camera-diagnostic-v2.md) was
+implemented and exercised on 2026-12-19. It also remains unqualified: its
+development comparison did not demonstrate improvement, and unknown intrinsics
+remain ambiguous. The [new report](../verification/ltx-qualification-20261219.md)
+preserves both methods and their different coverage contracts. Neither result
+is a qualified primary metric for the training matrix.
+
 ## Executed calibration
 
 Method `kubric-orb-essential-camera-diagnostic-v1` uses mutual ORB matches,

@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-19T15:15:08.352460+00:00",
+  "audited_file_sha256": {
+    "artifacts/verification/ltx-qualification-20261219/README.md": "509e6981684a8fb6a43b9095b98d2a4d8768d6178d63f71093f8a207fcad2bc7",
+    "artifacts/verification/ltx-qualification-20261219/camera-development.json": "ab0ace76beca319225f1a1f3d7455bfdcc1a7d7e97e149c02d1adcb59fc9a1f6",
+    "artifacts/verification/ltx-qualification-20261219/canonical-resource-registration.json": "9375336148b721e4fda60e89db2fb0ab877900addd87681bf1464339e28ed8c4",
+    "artifacts/verification/ltx-qualification-20261219/checkpoint-protocol.json": "a8a799017063989aad7c03087b37f426878812c4722c4baed80d45c7c15968b3",
+    "artifacts/verification/ltx-qualification-20261219/cohort-draft.json": "18ce830fb0af901d91e22b67abb4358c660eeec61a5288675c2450302876cc25",
+    "artifacts/verification/ltx-qualification-20261219/cpu-controls.json": "67892f43d5225f6ef4848e55af6cafde1fb87857f4c461266d180456a52bd7f4",
+    "artifacts/verification/ltx-qualification-20261219/final-preservation-audit.json": "e1e563c0d1afc74a8fe7f12ead75d597c2db533c2726d9223d7a105bf0baba5b",
+    "artifacts/verification/ltx-qualification-20261219/historical-host-disclosure.json": "cffe0b45388dc8fbb7f3c094e50ba8b20636e6e9f9881c9a1b3056f9931d04c1",
+    "artifacts/verification/ltx-qualification-20261219/official-evaluation-inventory.json": "49278615a697c1dd9681579aac83c7e24422569f0e2746f73eb58f3bcc5d7390",
+    "artifacts/verification/ltx-qualification-20261219/probe-image-sources.json": "280639fb58895656c8b875e7184d174936b1262ea108d80b7f5b89c8b9c6d6da",
+    "artifacts/verification/ltx-qualification-20261219/probe-input-isolation.json": "5aebe44b198294392821ac3f5ec9e9b4d210d056ffb90af7e6613c968949e1f9",
+    "artifacts/verification/ltx-qualification-20261219/recovery-state.json": "7406d0c05edbf295b89ec08e81bb077ea808d06ff078df9758114f834c140d68",
+    "artifacts/verification/ltx-qualification-20261219/release-evaluation-readiness.json": "4b9ca2c628153ee5a65e90d47485821a36e88a58148c94388ab48795d5496e2a",
+    "artifacts/verification/ltx-qualification-20261219/resource-screen-plan.json": "9b5fbae332b77eb1c9a80e0afca7839a4ad033e6ee19aba37d857f3d8c8c4d11",
+    "artifacts/verification/ltx-qualification-20261219/resource-screen-preflight-v2.json": "9606706e243b94d54c874e3603769a50025dda087f0836a4fa769b130e59a4ea",
+    "artifacts/verification/ltx-qualification-20261219/resource-screen-status.json": "35b5c36c54d255b7e65909e59a4d24ed489bcb5ff36cc56c311de4e1e1cde6f5",
+    "artifacts/verification/ltx-qualification-20261219/runtime-refresh.json": "94d60832fd7f0ea229069d8dfb749564cd180fa763976e90bea72e137f2ec7ae",
+    "artifacts/verification/ltx-qualification-20261219/source-review-status.json": "485979c33fa78dfa05d641d837777a5e652709248edb107869b2e6749e333e28",
+    "artifacts/verification/ltx-qualification-20261219/web-retention.json": "1924774890f9f70fe7d7cd9154b5046c4ca4bf1aa1eff1ec118ae617a4d09042",
+    "docs/verification/ltx-qualification-20261219.md": "918b95f39687da553e2a7ab03dc8e2c605f9356e628697e6bb9995065c569680"
+  },
+  "audited_public_JSON_count": 18,
+  "checks": {
+    "187_independent_source_receipt_result_config_scope_cross_checks_passed": true,
+    "260_host_pass7_skips_separate18_CPU_cases7_actual_tensor_tests": true,
+    "97_check_external_plan_pin_review_linked": true,
+    "Story_pending_and_GPU4_readiness_false_explicit": true,
+    "actual4_native_cases8_updates_and0_broader_ops_accurate": true,
+    "all18_JSON_valid_and_no_sensitive_patterns_or_private_host_paths": true,
+    "frozen9f_and17b_Git_source_closures_checked": true,
+    "historical9_receipts_distinguished_from_current13_and11_profiles": true,
+    "later_datasets_locked_allT0_T9_pending": true,
+    "latest_recovery_observation_hash_checked": true,
+    "local_Markdown_links_resolve": true,
+    "main_UI_source_equivalence_proof_and2_real_file_hashes_checked": true,
+    "packet_signature_and_receipt_wording_corrected": true,
+    "preexisting_foreign_Qwen_absence_disclosed_separately": true,
+    "qualification_flags_false": true
+  },
+  "checks_passed": 15,
+  "closed_findings": [
+    {
+      "id": "unsupported_packet_signature_wording",
+      "resolution": "Pinned packet identity and operator receipts are now described accurately."
+    },
+    {
+      "id": "preexisting_foreign_Qwen_absence",
+      "resolution": "Prior139 to initial138 discrepancy, unknown caller and exact retained proof are now disclosed separately."
+    }
+  ],
+  "independent_cross_checks_passed": 187,
+  "private_source_report_sha256": "cc4128271aee060bba97673f121fb8679f7f33b5e2949424ba2720f7781ba809",
+  "quality_qualified": false,
+  "readonly_audit_actions": {
+    "Docker_calls": 0,
+    "GPU_calls": 0,
+    "corpus_or_raw_media_access": 0,
+    "database_calls": 0,
+    "private_adapter_files_hashed_without_decoding": 4,
+    "service_mutations": 0,
+    "source_or_public_artifact_edits": 0
+  },
+  "release_qualified": false,
+  "remaining_material_content_issues": [],
+  "schema_version": "ltx-public-evidence-independent-review-v1",
+  "scope": "Independent content review before the final checksum/audit wrapper and Git publication. Remote verification is a separate operator receipt.",
+  "status": "content_review_passed_publication_pending"
+}

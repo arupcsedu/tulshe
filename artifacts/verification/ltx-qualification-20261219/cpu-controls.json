@@ -1,0 +1,54 @@
+{
+  "camera_driver_independent_report_sha256": "f5ee57fa2a76a4810e0c878e208087e2bc46f41bc3751335b5a4be22f9a6a1fc",
+  "camera_synthetic_controls": 33,
+  "cohort_independent_checks": 32,
+  "cohort_independent_report_sha256": "35875edf75851bed66076c37a14e7d1e73f35ad23ba858c8579228233ae1b813",
+  "combined_tests": {
+    "failed": 0,
+    "log_sha256": "489861133c75e051e98ec02ce12fc0e133d0c53feceacc4ab301cee6948dade5",
+    "passed": 260,
+    "proof_sha256": "745eb54eaeac5e471417494bb44f69f22667b63eb7d18df3b4086862e0dc48b7",
+    "skipped": 7,
+    "source_base_commit": "a8fc908906af6a3be785888737edefbd9a51eecd",
+    "summary": "260 passed, 7 skipped, 1 warning in 8.21s",
+    "test_file_sha256": {
+      "infra/gpu/test_ltx_campaign_probe.py": "44bc66cba0ad0f3e3639d924b4e7f26bbe46c660a15864a019455c292df2e84e",
+      "infra/gpu/test_ltx_probe_checkpoint_stop.py": "530a8591ed5b246846d5871bc4350163f6742068efb116f67d93e15cb8acaae2",
+      "infra/gpu/test_ltx_probe_context_guard.py": "5d167532ac7766ecef31a694ff1855a94aef433ed76dc1f92fc12ecac35e8b3b",
+      "infra/gpu/test_ltx_probe_inputs.py": "824fa3346721c06996e3e0d1b031a2c9f4150c5cdc3374adb6dc2f336f760ef3",
+      "infra/gpu/test_ltx_resume_compare.py": "363c36c2a10be25c4903b2f5a4ee5dc00864cc20fbb6a04ac43b6d594cc8dc16",
+      "ml/ltx_lab/test_kubric_evaluation.py": "1a626a5fc33434ded81d5e3f3a83b620405d336a43d152ca5a723bbad7d2058f",
+      "ml/ltx_lab/test_kubric_temporal_evaluation.py": "d14023d3dbc51154ae3893f281fd0ac4fa409dbdf5ffae62cf943fd9f202f21c",
+      "ml/ltx_lab/test_kubric_validation_scope.py": "aba4eea2eac4d9c055c44d21e5dc2c51d47d05157053aeff5f2e7dbe23dd7bba",
+      "services/model_lab/test_curriculum.py": "05964255d2bac595d3487dd12d54096b0a27083d053a51e66f1d435422ea1675",
+      "tools/test_ltx_camera_development.py": "56aa177b8acfcd3e6891219bb1b6cfd5ad726e326976e9a601722547059fe6f1",
+      "tools/test_ltx_cohort_design.py": "eeed1f682000e3b13c279c3e29ec77a1327d6e367d2941dd063385ea999bed09"
+    },
+    "wall_seconds": 9.5679,
+    "warning_count": 1
+  },
+  "earlier_combined_tests": {
+    "failed": 0,
+    "passed": 201,
+    "proof_sha256": "0c03d531d4748b5e28a0fdb5a2723b4273e50ce36e18776e10f4e013fcd42b59",
+    "skipped": 0,
+    "wall_seconds": 7.02
+  },
+  "existing_camera_and_scope_regressions": 44,
+  "native_gpu_execution_established": false,
+  "probe_guard_focused_tests_passed": 76,
+  "probe_guard_independent_report_sha256": "d14d360f95c4befa08099bf1cb967376a96be7e95e4d57712b93fb2bf4ef199f",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "tulshe-ltx-qualification-cpu-controls-v1",
+  "scope": "CPU controls only. Four separate native resource successes are reported in resource-screen-status.json; these CPU controls do not establish broader native resume.",
+  "separate_cpu_image_tests": {
+    "actual_torch_cases": 7,
+    "gpu_requests": 0,
+    "independent_review_sha256": "d23488f8631f58e6ed750bede954f6da2604340d94c0abfd8df65ab1c3d04182",
+    "metadata_cases": 11,
+    "passed": 18,
+    "proof_sha256": "894c34497e14184a8e7d52a3c61bcadd1e273859ff603425c21b61093a045438",
+    "skipped": 0
+  }
+}

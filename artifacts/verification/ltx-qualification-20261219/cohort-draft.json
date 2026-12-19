@@ -1,0 +1,355 @@
+{
+  "blockers": [
+    "missing_fresh_cohort_record_digest",
+    "missing_inference_settings_digest",
+    "missing_metric_receipt_digest",
+    "missing_source_review_receipt_digest",
+    "missing_validation_variance_record_digest",
+    "independent_source_reviews_not_declared",
+    "scene_level_variance_not_declared:blinded_preference,primary,prompt_adherence,temporal_stability,visual_quality",
+    "standalone_prompt_and_conditioning_control_schedule_not_counted",
+    "operational_pairs_below_central95_zero_event_scenario",
+    "budget_pipeline_wall_seconds:unknown",
+    "budget_training_gpu_seconds:unknown",
+    "budget_video_storage_bytes:unknown",
+    "budget_virtual_credits:unknown",
+    "receipt_references_require_trusted_independent_verification",
+    "operational_tail_choice_and_request_independence_not_registered",
+    "training_and_evaluator_costs_not_measured",
+    "finite_technique_matrix_and_exact_evaluation_schedule_not_frozen"
+  ],
+  "budget_checks": [
+    {
+      "conditional_estimate": 344153.36569824256,
+      "declared_ceiling": null,
+      "resource": "pipeline_wall_seconds",
+      "state": "unknown"
+    },
+    {
+      "conditional_estimate": null,
+      "declared_ceiling": null,
+      "resource": "training_gpu_seconds",
+      "state": "unknown"
+    },
+    {
+      "conditional_estimate": 162762600,
+      "declared_ceiling": null,
+      "resource": "video_storage_bytes",
+      "state": "unknown"
+    },
+    {
+      "conditional_estimate": 245700,
+      "declared_ceiling": null,
+      "resource": "virtual_credits",
+      "state": "unknown"
+    }
+  ],
+  "confidence_interval": "central 95 percent for semantic endpoint lower bounds",
+  "devices": [
+    0,
+    4
+  ],
+  "draft_digest": "5fe97d9f7cd3042de935e4689e0a03719f6cc5256a4e6c3449d49886826cecb7",
+  "freeze_allowed": false,
+  "joint_power_rule": "For five semantic endpoints, allocate beta_total/5 to each endpoint and take the maximum sufficient n; union bound needs no between-endpoint independence. Marginal 80/90 percent is not joint power.",
+  "limits": [
+    "Declared inputs and digest references are not authenticated by this offline tool.",
+    "No views, frames, seeds, checkpoints or reviewers multiply the independent scene count.",
+    "Normal designs are asymptotic and conditional on the supplied population variance/effect assumptions; a zero observed variance is not proof of zero population variance.",
+    "The distribution-free number is sufficient, not necessary; a smaller inventory alone cannot prove every possible design infeasible.",
+    "More groups must remain within the current Kubric stage and pass overlap/freshness checks before registration; no additional corpus is downloaded here.",
+    "The projected workload is an unapproved scenario, not permission to increase any execution ceiling."
+  ],
+  "native_training_admitted": false,
+  "primary_binary_sensitivity": [
+    {
+      "assumed_discordance": 0.1,
+      "assumed_variance": 0.09,
+      "groups_80pct": 283,
+      "groups_90pct": 379,
+      "meaning": "One binary paired outcome per independent group; not inferred multi-view variance."
+    },
+    {
+      "assumed_discordance": 0.25,
+      "assumed_variance": 0.24,
+      "groups_80pct": 754,
+      "groups_90pct": 1009,
+      "meaning": "One binary paired outcome per independent group; not inferred multi-view variance."
+    },
+    {
+      "assumed_discordance": 0.5,
+      "assumed_variance": 0.49,
+      "groups_80pct": 1539,
+      "groups_90pct": 2060,
+      "meaning": "One binary paired outcome per independent group; not inferred multi-view variance."
+    },
+    {
+      "assumed_discordance": 1.0,
+      "assumed_variance": 0.99,
+      "groups_80pct": 3109,
+      "groups_90pct": 4161,
+      "meaning": "One binary paired outcome per independent group; not inferred multi-view variance."
+    }
+  ],
+  "quality_qualified": false,
+  "release_qualified": false,
+  "reliability_scenarios": [
+    {
+      "all_candidate_outputs_playable_required_trials": 149,
+      "confidence": 0.95,
+      "declared_pairs_meet_zero_event_scenario": false,
+      "interval": "one_sided",
+      "lower_playable_probability": 0.9800951837793149,
+      "upper_candidate_only_failure_probability": 0.009969146792899269,
+      "zero_candidate_only_failures_required_pairs": 299,
+      "zero_event_scenario_only": true
+    },
+    {
+      "all_candidate_outputs_playable_required_trials": 183,
+      "confidence": 0.95,
+      "declared_pairs_meet_zero_event_scenario": false,
+      "interval": "two_sided",
+      "lower_playable_probability": 0.9800439991586838,
+      "upper_candidate_only_failure_probability": 0.009974054826946351,
+      "zero_candidate_only_failures_required_pairs": 368,
+      "zero_event_scenario_only": true
+    }
+  ],
+  "reliability_scope": "Exact binomial zero-event endpoints require independent identically distributed request pairs. Candidate-only failure means candidate fails while matched baseline succeeds; its probability conservatively upper-bounds candidate-minus-baseline failure risk. Unequal or correlated workloads need a registered cluster-aware design instead.",
+  "request": {
+    "available_independent_groups": 15,
+    "dataset_id": "kubric5d-tiny-v1",
+    "declared_ceilings": {
+      "pipeline_wall_seconds": null,
+      "training_gpu_seconds": null,
+      "video_storage_bytes": null,
+      "virtual_credits": null
+    },
+    "group_variances": {
+      "blinded_preference": null,
+      "primary": null,
+      "prompt_adherence": null,
+      "temporal_stability": null,
+      "visual_quality": null
+    },
+    "independent_source_review_count": 0,
+    "references": {
+      "fresh_cohort_record_digest": null,
+      "inference_settings_digest": null,
+      "metric_receipt_digest": null,
+      "source_review_receipt_digest": null,
+      "validation_variance_record_digest": null
+    },
+    "schema_version": "ltx-cohort-design-request-v1",
+    "workload": {
+      "checkpoints_per_configuration": 1,
+      "final_training_seed_repetitions": 2,
+      "generation_seeds": 1,
+      "independent_reliability_pairs": 0,
+      "inference_profiles": 1,
+      "planned_groups": 15,
+      "prompts_per_group": 1,
+      "reviewers_per_pair": 3,
+      "screening_configurations": 24,
+      "standalone_control_pairs": 0
+    }
+  },
+  "schema_version": "ltx-cohort-design-draft-v1",
+  "sealed_content_read": false,
+  "semantic_designs": [
+    {
+      "declared_variance": null,
+      "designs": [
+        {
+          "distribution_free_sufficient_groups": 8138,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 11040,
+          "marginal_power": 0.8,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        },
+        {
+          "distribution_free_sufficient_groups": 9457,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 12159,
+          "marginal_power": 0.9,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        }
+      ],
+      "endpoint": "primary",
+      "expected_mean_assumption": 0.1,
+      "required_lower_confidence_bound_exceeds": 0.05,
+      "score_range": [
+        -1.0,
+        1.0
+      ]
+    },
+    {
+      "declared_variance": null,
+      "designs": [
+        {
+          "distribution_free_sufficient_groups": 509,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 690,
+          "marginal_power": 0.8,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        },
+        {
+          "distribution_free_sufficient_groups": 592,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 760,
+          "marginal_power": 0.9,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        }
+      ],
+      "endpoint": "blinded_preference",
+      "expected_mean_assumption": 0.6,
+      "required_lower_confidence_bound_exceeds": 0.5,
+      "score_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "declared_variance": null,
+      "designs": [
+        {
+          "distribution_free_sufficient_groups": 8138,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 11040,
+          "marginal_power": 0.8,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        },
+        {
+          "distribution_free_sufficient_groups": 9457,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 12159,
+          "marginal_power": 0.9,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        }
+      ],
+      "endpoint": "prompt_adherence",
+      "expected_mean_assumption": 0.0,
+      "required_lower_confidence_bound_exceeds": -0.05,
+      "score_range": [
+        -1.0,
+        1.0
+      ]
+    },
+    {
+      "declared_variance": null,
+      "designs": [
+        {
+          "distribution_free_sufficient_groups": 8138,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 11040,
+          "marginal_power": 0.8,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        },
+        {
+          "distribution_free_sufficient_groups": 9457,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 12159,
+          "marginal_power": 0.9,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        }
+      ],
+      "endpoint": "temporal_stability",
+      "expected_mean_assumption": 0.0,
+      "required_lower_confidence_bound_exceeds": -0.05,
+      "score_range": [
+        -1.0,
+        1.0
+      ]
+    },
+    {
+      "declared_variance": null,
+      "designs": [
+        {
+          "distribution_free_sufficient_groups": 8138,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 11040,
+          "marginal_power": 0.8,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        },
+        {
+          "distribution_free_sufficient_groups": 9457,
+          "inventory_meets_normal_approximation": null,
+          "inventory_meets_sufficient_bound": false,
+          "joint_power_sufficient_groups_five_endpoints": 12159,
+          "marginal_power": 0.9,
+          "normal_approximation_groups": null,
+          "planned_groups_meet_normal_approximation": null,
+          "planned_groups_meet_sufficient_bound": false
+        }
+      ],
+      "endpoint": "visual_quality",
+      "expected_mean_assumption": 0.0,
+      "required_lower_confidence_bound_exceeds": -0.05,
+      "score_range": [
+        -1.0,
+        1.0
+      ]
+    }
+  ],
+  "semantic_group_unit": "Independent scene; average within scene under a frozen equal-scene-weight schedule.",
+  "status": "draft",
+  "workload": {
+    "agent_queue_drain_and_restore_overhead_included_in_wall_estimate": false,
+    "baseline_reuse_assumed": false,
+    "candidate_checkpoint_evaluations": 26,
+    "complete_T0_through_T9_schedule_enumerated": false,
+    "conditional_pipeline_wall_seconds": 344153.36569824256,
+    "conditional_video_storage_bytes": 162762600,
+    "conditional_virtual_credits": 245700,
+    "control_schedule_limit": "Standalone literal/structured/reference prompt controls must be separately enumerated. Zero control pairs omits their cost; 24 configurations plus two repetitions alone does not prove T0-T9 coverage.",
+    "cpu_evaluator_seconds": null,
+    "extrapolation_limit": "One S00 pair is not a timing, credit or byte ceiling for other ranks, profiles, references, concurrency or prompts.",
+    "human_assessments": 1170,
+    "independent_semantic_groups": 15,
+    "native_video_requests": 780,
+    "physical_gpu_occupancy_seconds": null,
+    "reference_measurement": {
+      "baseline_pipeline_wall_seconds": 447.26799470186234,
+      "baseline_video_bytes": 210208,
+      "candidate_pipeline_wall_seconds": 435.17653272952884,
+      "candidate_video_bytes": 207132,
+      "scope": "One S00 rank-4 five-second 480p seed-42 pair, no reference image.",
+      "source": "artifacts/verification/ltx-private-production-20261218/native-serving.json",
+      "virtual_credits": 630,
+      "whole_application_wall_seconds": 1180.145137
+    },
+    "semantic_pairs": 390,
+    "separate_operational_pairs": 0,
+    "standalone_prompt_and_conditioning_control_pairs": 0,
+    "total_matched_pairs": 390,
+    "training_gpu_seconds": null,
+    "usd_operating_cost": null
+  }
+}

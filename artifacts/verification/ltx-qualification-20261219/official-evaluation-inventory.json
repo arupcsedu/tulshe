@@ -1,0 +1,134 @@
+{
+  "access_counts": {
+    "archive_downloads": 0,
+    "archive_extractions": 0,
+    "archive_http_requests": 0,
+    "bounded_metadata_files_fetched": 5,
+    "database_reads_or_writes": 0,
+    "gpu_calls": 0,
+    "local_dataset_files_read": 0,
+    "media_or_pose_reads": 0,
+    "metadata_payload_bytes": 17008,
+    "model_starts": 0
+  },
+  "cohort_frozen": false,
+  "evaluation_archives": [
+    {
+      "archive_body_requested": false,
+      "archive_bytes_verified": false,
+      "archive_name": "Kubric5D_val.tar.gz",
+      "archive_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_val.tar.gz",
+      "media_or_pose_inspected": false,
+      "metadata_consistency": "index_sidecar_and_pinned_readme_ranges_match",
+      "publisher_declared_scene_range": {
+        "count": 200,
+        "first": "scn09600",
+        "last": "scn09799"
+      },
+      "publisher_declared_sha256": "2e9495bad9e7d18371e86d833f965bc351ae5150bf388ac3f8e47dfa83264e78",
+      "publisher_declared_size_bytes": 4319865393,
+      "publisher_top_directory": "Kubric5D_val",
+      "sidecar_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_val.tar.gz.sha256",
+      "split": "val"
+    },
+    {
+      "archive_body_requested": false,
+      "archive_bytes_verified": false,
+      "archive_name": "Kubric5D_test.tar.gz",
+      "archive_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_test.tar.gz",
+      "media_or_pose_inspected": false,
+      "metadata_consistency": "index_sidecar_and_pinned_readme_ranges_match",
+      "publisher_declared_scene_range": {
+        "count": 200,
+        "first": "scn09800",
+        "last": "scn09999"
+      },
+      "publisher_declared_sha256": "51732f15e212e1d3cba37647c329ff9356de00aeebb93df6b989070b4c939557",
+      "publisher_declared_size_bytes": 4249800272,
+      "publisher_top_directory": "Kubric5D_test",
+      "sidecar_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_test.tar.gz.sha256",
+      "split": "test"
+    }
+  ],
+  "limits": [
+    "Current publisher index omits Tiny. Its exact size and exact scene membership cannot be cross-checked from this index; the known historical size pin is explicitly not newly verified.",
+    "Archive sizes/checksums/ranges are publisher declarations consistent with sidecars; no archive bytes were fetched or verified.",
+    "Declared split domains do not prove raw archive membership, perceptual or object disjointness, removal status or base-model pretraining independence.",
+    "Pinned README identifies test scenes scn09800-scn09863 as AnyViewBench episodes; public benchmark exposure must be considered in the independent cohort design.",
+    "S3 URLs are mutable; source content hashes and HTTP metadata pin this retrieved snapshot, not future server content.",
+    "No source reviews, metric qualification, powered final cohort, training or release follows from this inventory."
+  ],
+  "power_note": {
+    "a_conservative_or_conditional_shortfall_is_not_universal_impossibility": true,
+    "basis": "Conditional normal approximation already implemented; an assumed scene-level difference variance .09 and expected gain .10 versus required central95 lower bound above .05. These are assumptions, not measured Kubric values.",
+    "groups_for_marginal80pct_under_assumption": 283,
+    "groups_for_marginal90pct_under_assumption": 379,
+    "independent_official_test_groups_declared": 200,
+    "official_test_count_meets_this_conditional80pct_design": false,
+    "validation_and_test_must_not_be_pooled_after_development": true
+  },
+  "power_qualified": false,
+  "publisher_source_revision": "9272f3620382908d294516f24114dafb7dbeff7d",
+  "quality_qualified": false,
+  "recorded_at_utc": "2026-12-19T13:46:21.010587+00:00",
+  "release_qualified": false,
+  "schema_version": "kubric-official-evaluation-source-inventory-v1",
+  "scope": "Current Kubric dataset only; bounded publisher JSON/text metadata and checksums, no archive bodies or local dataset content.",
+  "source_metadata": [
+    {
+      "final_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_index.json",
+      "requested_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_index.json",
+      "retrieved_at_utc": "2026-12-19T13:44:29.913691+00:00",
+      "sha256": "30ae707e5383efeafe35c731a7127b272750b883c99e05ee7ffdb6b160a36c90",
+      "size_bytes": 6052
+    },
+    {
+      "final_url": "https://raw.githubusercontent.com/TRI-ML/Kubric-5D/9272f3620382908d294516f24114dafb7dbeff7d/README.md",
+      "requested_url": "https://raw.githubusercontent.com/TRI-ML/Kubric-5D/9272f3620382908d294516f24114dafb7dbeff7d/README.md",
+      "retrieved_at_utc": "2026-12-19T13:44:30.074003+00:00",
+      "sha256": "70a2b857b3cd472baa42f0fe92bed60ce8589c82fecd4db2e090342403e4234d",
+      "size_bytes": 10696
+    },
+    {
+      "final_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_val.tar.gz.sha256",
+      "requested_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_val.tar.gz.sha256",
+      "retrieved_at_utc": "2026-12-19T13:45:16.614988+00:00",
+      "sha256": "15f39789c73e49affe2910c8cfb778cc1e9694b696ba10a9cf83bf1b34e170ed",
+      "size_bytes": 86
+    },
+    {
+      "final_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_test.tar.gz.sha256",
+      "requested_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_test.tar.gz.sha256",
+      "retrieved_at_utc": "2026-12-19T13:45:16.615838+00:00",
+      "sha256": "cf684aac37366938d6759053ad480b5b7ea07b94e1fd7fbc80eb814e3b4a03dc",
+      "size_bytes": 87
+    },
+    {
+      "final_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_tiny.tar.gz.sha256",
+      "requested_url": "https://s3.us-east-1.amazonaws.com/tri-ml-public.s3.amazonaws.com/datasets/anyview/Kubric5D_tiny.tar.gz.sha256",
+      "retrieved_at_utc": "2026-12-19T13:45:16.616685+00:00",
+      "sha256": "18567a28e38c7720c8d719d364869cf7ccd61df950d388d3b1a60ed8ad596878",
+      "size_bytes": 87
+    }
+  ],
+  "source_report_sha256": "162b43d8f4782410857e0150611770aaae468b9f2f8429b6247f80d68f932215",
+  "status": "partial_metadata_inventory",
+  "tiny_continuity_check": {
+    "archive_name": "Kubric5D_tiny.tar.gz",
+    "exact_size_newly_verified": false,
+    "exact_size_present_in_current_index": false,
+    "exact_tiny_scene_ids_from_index": null,
+    "exact_tiny_scene_ids_read": false,
+    "historical_known_size_pin_bytes": 2174459703,
+    "index_entry_missing_disclosed": true,
+    "index_entry_present": false,
+    "known_importer_sha256_pin": "2c4586adb1b111d4df90ca10de7aef258866147ca4c1f862d90db9a3c8553ad6",
+    "publisher_readme_declares_training_scenes": 100,
+    "sidecar_matches_existing_importer_sha256_pin": true,
+    "training_domain_declared_by_publisher": {
+      "count": 9600,
+      "first": "scn00000",
+      "last": "scn09599"
+    }
+  }
+}

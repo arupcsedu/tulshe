@@ -1,0 +1,125 @@
+{
+  "campaign_id": "campaign_119372ad45f44720aa22ad1babe7e535",
+  "canonical_campaign_training_admitted": false,
+  "independent_source_report_sha256": "1345ed29842bd69b816836e5da08a85a1cc37d66db29d60a6b09b39a28c31b2f",
+  "new_native_resource_receipts": 4,
+  "old_receipts_preserved": 9,
+  "prerequisites": [
+    {
+      "id": "dataset_import",
+      "label": "Verified source and media import",
+      "reason": null,
+      "status": "completed"
+    },
+    {
+      "id": "split_audit",
+      "label": "Grouped splits and leakage audit",
+      "reason": "Executed, independently checked evidence is not registered.",
+      "status": "pending"
+    },
+    {
+      "id": "resource_profile",
+      "label": "Measured native resource profile",
+      "reason": null,
+      "status": "completed"
+    },
+    {
+      "id": "baseline",
+      "label": "Matched production baseline",
+      "reason": "Executed, independently checked evidence is not registered.",
+      "status": "pending"
+    },
+    {
+      "id": "metric_qualification",
+      "label": "Qualified evaluator and rights",
+      "reason": "The automatic camera scorer failed qualification (about 35% type/direction accuracy). Independent camera/caption review or a better qualified scorer is required before freezing the benchmark.",
+      "status": "blocked"
+    },
+    {
+      "id": "matrix_freeze",
+      "label": "Frozen recipes, cohorts and budgets",
+      "reason": "Executed, independently checked evidence is not registered.",
+      "status": "pending"
+    }
+  ],
+  "private_registration_report_sha256": "6661ec8f2d2d92fd0dbce07e3db5fe9f6a64762868fc29b6fab145c9f283e820",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "ltx-completed-resource-profile-registration-v1",
+  "source_reviews": 0,
+  "state": "blocked",
+  "techniques": [
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T0",
+      "label": "Baseline and prompt controls",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T1",
+      "label": "Caption quality",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T2",
+      "label": "LoRA capacity",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T3",
+      "label": "Trainable modules",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T4",
+      "label": "Optimization and regularization",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T5",
+      "label": "Sampling and curriculum",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T6",
+      "label": "Temporal and spatial context",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T7",
+      "label": "Native reference conditioning",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T8",
+      "label": "Objective and noise sampling",
+      "status": "pending"
+    },
+    {
+      "comparisons": 0,
+      "completed_comparisons": 0,
+      "id": "T9",
+      "label": "Combination and reproducibility",
+      "status": "pending"
+    }
+  ],
+  "total_receipts": 13,
+  "total_resource_profiles": 11
+}

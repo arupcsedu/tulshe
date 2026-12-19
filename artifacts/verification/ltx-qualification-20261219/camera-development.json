@@ -1,0 +1,199 @@
+{
+  "camera_evaluator_qualified": false,
+  "candidate_policy_digest": "4efbf5f5d3c629144ecd977399e3e11d5fcea32c66301d07123de95a37b6ef8a",
+  "comparison_limit": "V1 reports endpoint recovery; v2 requires every fixed temporal segment. These are different coverage contracts. No improvement or world-command qualification is established.",
+  "completed_video_records": 240,
+  "cpu_wall_seconds": 356.8833059715107,
+  "independent_exposed_scene_groups": 15,
+  "independent_review": {
+    "checks_passed": 13648,
+    "passed": true,
+    "raw_corpus_reopened": false,
+    "source_report_sha256": "6c626f038b70cfab7838bb5ac090ab93bca6c3c40dcbb197138208317bd45b3f"
+  },
+  "input_scope": {
+    "archive_opened": false,
+    "dataset_manifest_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+    "reference_images_opened": 0,
+    "sealed_test_media_accessed": false,
+    "selected_validation_records": 240,
+    "snapshot_bytes": 307173316,
+    "snapshot_cleanup_completed": true,
+    "test_records_opened": false,
+    "train_records_opened": false
+  },
+  "limits": [
+    "All fifteen validation groups were exposed previously; these are development diagnostics.",
+    "Neither camera-axis hypothesis is selected or independently qualified.",
+    "Unknown intrinsics remain ambiguous; segment directions are not metric trajectories.",
+    "Background identity, human source review and generated-command validity remain unqualified."
+  ],
+  "new_gpu_calls": 0,
+  "packages": {
+    "numpy": "2.2.6",
+    "opencv": "4.12.0"
+  },
+  "policy": {
+    "all_failures_retained": true,
+    "assumed_focal_width_ratio": 0.8,
+    "intrinsics_conditions": [
+      "known_intrinsics",
+      "assumed_intrinsics"
+    ],
+    "max_wall_seconds": 1800,
+    "pose_axis_sensitivities": [
+      "published_c2w",
+      "blender_to_optical_hypothesis"
+    ],
+    "primary_camera_command_metric": null,
+    "qualified": false,
+    "records": 240,
+    "rotation_error_limit_degrees": 5.0,
+    "seed": 1729,
+    "segment_direction_limit_degrees": 30.0,
+    "subset_selection": "all-240-already-exposed-validation-records",
+    "windows": [
+      17,
+      49
+    ],
+    "workers": 2
+  },
+  "private_plan_digest": "207571c2b9781ff19a02148474d2175a05ce6e0eadc84f4df863b6b0d8881679",
+  "private_plan_sha256": "bb153557a77292bb267cd1420b029f7143936b74574a91c6079a4c5aa9f03b66",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "tulshe-kubric-camera-development-summary-v1",
+  "source_report_sha256": "25126a03fd29ff4d9f19232e56a2898df9694b441f11396d414aff89c675eb3e",
+  "source_sha256": {
+    "ml/ltx_lab/kubric.py": "25440a7a078cf2b5dc946230a63f27775982b6de7adedcf7fb958a7ab7862a0c",
+    "ml/ltx_lab/kubric_camera.py": "cf7e412b8d9306d0bc5edf85962fd0c04e36b9b66a57173b46497026010c7779",
+    "ml/ltx_lab/kubric_evaluation.py": "57ce604ebc960193f71dda923427078929e54916f176c55fed4315ce52aea079",
+    "ml/ltx_lab/kubric_temporal_evaluation.py": "efff24b1861e863301821ed01b502b0c46cb5cab3b1178cd872b1b53941ac303",
+    "ml/ltx_lab/kubric_validation_scope.py": "c953c5f97d6401da08747fd4605d56ce8ef5aaf03309954f27741a2589408630",
+    "tools/ltx_camera_development.py": "f3b935a2e4597e19825e092f948ed2dd9fe0ee3840f55999a912450dffb89dca"
+  },
+  "status": "completed_unqualified",
+  "summary": {
+    "assumed_intrinsics": {
+      "candidate": {
+        "failure_reasons": {
+          "one_or_more_segments_unresolved": 480
+        },
+        "status_counts": {
+          "unrecoverable": 480
+        },
+        "whole_window_recovery_fraction": 0.0
+      },
+      "control": {
+        "failure_reasons": {
+          "features_not_spatially_distributed": 7,
+          "insufficient_mutual_matches": 131,
+          "insufficient_positive_depth_support": 17,
+          "insufficient_rigid_inlier_support": 1,
+          "rigid_support_not_spatially_distributed": 52
+        },
+        "status_counts": {
+          "recovered": 272,
+          "unrecoverable": 208
+        },
+        "whole_window_recovery_fraction": 0.5666666666666667
+      },
+      "pose_axis_sensitivities": {
+        "blender_to_optical_hypothesis": {
+          "candidate": {
+            "rotation_success_all_windows": 0.0,
+            "rotation_success_observations": 0
+          },
+          "candidate_segment_direction": {
+            "independent_scene_count_not_segment_count": 15,
+            "observations": 3440,
+            "within_30_degrees": 0
+          },
+          "control": {
+            "rotation_success_all_windows": 0.33958333333333335,
+            "rotation_success_observations": 163
+          }
+        },
+        "published_c2w": {
+          "candidate": {
+            "rotation_success_all_windows": 0.0,
+            "rotation_success_observations": 0
+          },
+          "candidate_segment_direction": {
+            "independent_scene_count_not_segment_count": 15,
+            "observations": 3440,
+            "within_30_degrees": 0
+          },
+          "control": {
+            "rotation_success_all_windows": 0.46041666666666664,
+            "rotation_success_observations": 221
+          }
+        }
+      },
+      "scene_groups": 15,
+      "window_observations": 480
+    },
+    "known_intrinsics": {
+      "candidate": {
+        "failure_reasons": {
+          "one_or_more_segments_unresolved": 246
+        },
+        "status_counts": {
+          "partial": 217,
+          "recovered": 234,
+          "unrecoverable": 29
+        },
+        "whole_window_recovery_fraction": 0.4875
+      },
+      "control": {
+        "failure_reasons": {
+          "features_not_spatially_distributed": 7,
+          "insufficient_mutual_matches": 131,
+          "insufficient_positive_depth_support": 21,
+          "insufficient_rigid_inlier_support": 1,
+          "rigid_support_not_spatially_distributed": 47
+        },
+        "status_counts": {
+          "recovered": 273,
+          "unrecoverable": 207
+        },
+        "whole_window_recovery_fraction": 0.56875
+      },
+      "pose_axis_sensitivities": {
+        "blender_to_optical_hypothesis": {
+          "candidate": {
+            "rotation_success_all_windows": 0.19583333333333333,
+            "rotation_success_observations": 94
+          },
+          "candidate_segment_direction": {
+            "independent_scene_count_not_segment_count": 15,
+            "observations": 3440,
+            "within_30_degrees": 496
+          },
+          "control": {
+            "rotation_success_all_windows": 0.34375,
+            "rotation_success_observations": 165
+          }
+        },
+        "published_c2w": {
+          "candidate": {
+            "rotation_success_all_windows": 0.43125,
+            "rotation_success_observations": 207
+          },
+          "candidate_segment_direction": {
+            "independent_scene_count_not_segment_count": 15,
+            "observations": 3440,
+            "within_30_degrees": 2646
+          },
+          "control": {
+            "rotation_success_all_windows": 0.45208333333333334,
+            "rotation_success_observations": 217
+          }
+        }
+      },
+      "scene_groups": 15,
+      "window_observations": 480
+    }
+  },
+  "window_observations": 960
+}

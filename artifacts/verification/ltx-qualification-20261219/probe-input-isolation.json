@@ -1,0 +1,36 @@
+{
+  "gpu_calls": 0,
+  "independent_checks_passed": 20,
+  "independent_report_sha256": "d14d360f95c4befa08099bf1cb967376a96be7e95e4d57712b93fb2bf4ef199f",
+  "live_scope": {
+    "archive_opened": false,
+    "dataset_manifest_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+    "native_mount_policy": "selected-video-snapshot-only-readonly",
+    "pose_files_opened": 0,
+    "records_digest": "a7ca66469948653dcda68f48380511a867ceb8ea0b2669d2d51c44c860534b57",
+    "reference_images_opened": 0,
+    "sealed_test_media_accessed": false,
+    "selected_input_digest": "bb9cd600bb18dbaf22294a92c4cf2559fa1f7583ed250646f06a581e95debf86",
+    "snapshot_bytes": 4930612,
+    "snapshot_video_files": 4,
+    "source_scene_metadata_opened": 0,
+    "test_records_opened": false
+  },
+  "live_scope_proof_sha256": "b18e8fa5cc86dbe0b92242d3854347d5bcd609de04b4473ed1354416160c1c83",
+  "pre_cuda_mounted_video_integrity_required": true,
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "tulshe-kubric-resource-input-isolation-v1",
+  "snapshot_child_verification": {
+    "cuda_calls": 0,
+    "input_scope_digest": "c55fd05c4b3403a259873038b37b244c4d0b42901da58c867d66a9e078d42fa8",
+    "schema_version": "kubric-resource-probe-inputs-v1-child-verification",
+    "verified_video_files": 4
+  },
+  "snapshot_removed_after_context": true,
+  "source_commit": "9fdbfe8",
+  "status": "passed",
+  "techniques_completed": false,
+  "tests_summary": "76 passed, 1 warning in 2.43s",
+  "uncertain_cuda_snapshot_policy": "retain original snapshots and status-only records until original drain is confirmed"
+}

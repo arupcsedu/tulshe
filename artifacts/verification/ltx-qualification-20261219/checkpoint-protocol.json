@@ -1,0 +1,280 @@
+{
+  "actual_broader_native_operations": 0,
+  "actual_broader_new_updates": 0,
+  "actual_cpu_image_tensor_tests": {
+    "actual_tensor_cases": 7,
+    "all_passed": true,
+    "independent_review_sha256": "d23488f8631f58e6ed750bede954f6da2604340d94c0abfd8df65ab1c3d04182",
+    "proof_sha256": "894c34497e14184a8e7d52a3c61bcadd1e273859ff603425c21b61093a045438",
+    "skipped": 0,
+    "tests": 18
+  },
+  "budgets": {
+    "actual_cost_usd": null,
+    "expected_new_updates": 40,
+    "gpu0_must_remain_unchanged": true,
+    "maximum_native_operations": 15,
+    "per_operation_executor_wall_seconds": 300,
+    "per_operation_host_status_timeout_seconds": 480,
+    "per_operation_max_output_bytes": 8589934592,
+    "physical_devices_for_native_training": [
+      4
+    ],
+    "policy": "Independent stage and per-operation ceilings. Before each dispatch require stage-used bytes plus the full 8GiB per-operation ceiling <=24GiB; stop admissions at 3h or any ceiling/failure without automatic budget increase or deleting retained receipts.",
+    "stage_max_retained_bytes": 25769803776,
+    "stage_max_wall_seconds": 10800
+  },
+  "engine_digest": "27bbab656cd18ef3ea60ae53c0830bab5bc4a23bc28ba865ebf03b07d7f7b227",
+  "execution_gates": {
+    "dispatch_order": "Per profile fresh4, actualstop2, resume2; do not admit the resumed arm without verified failed interruption plus original drain/restoration.",
+    "foreign_contexts_must_not_be_signalled_or_stopped": true,
+    "original_controller_fault_resolved_required": true,
+    "original_s07_reconciled_required": true,
+    "physical_gpu4_compute_ownership_rechecked_before_every_eviction": true,
+    "planned_interruption_is_completed_training": false,
+    "preregistration_authorizes_dispatch": false,
+    "strict_post_stop_physical_drain_required": true,
+    "uncertain_original_operations_status_only": true,
+    "unplanned_failures": "Stop new admissions; preserve original evidence; no automatic retry or replacement operation."
+  },
+  "host_source_tests": {
+    "passed": 103,
+    "proof_sha256": "8a2802ef39359ef9d7fc8f854c94f7aa63d5f33ec3e091426529e9d6e5b54e0f",
+    "torch_skipped": 7
+  },
+  "independent_exact_plan_review": {
+    "checks_passed": 97,
+    "native_dispatch_authorized_by_plan_review": false,
+    "plan_accepted": true,
+    "private_report_sha256": "d7b38aa1921c546aeff3f5c7f92bafb21d75524263371a7974656bfd281d08e0"
+  },
+  "independent_host_source_tests": {
+    "extra_durability_controls": 14,
+    "passed": 117,
+    "proof_sha256": "bb5ae92ae3b4a95ab13911262aa679d0314a556d577a844974129414e8a67d22",
+    "torch_skipped": 7
+  },
+  "interruption_semantics": "Actual cooperative interruption after an fsynced committed midpoint, followed by a distinct original resume operation; not machine crash or power-loss recovery.",
+  "live_physical_ownership_guard": {
+    "cuda_calls": 0,
+    "existing_fault_evidence_unchanged": true,
+    "expected_rejection_code": "PROBE_FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION",
+    "foreign_physical_context_count": 3,
+    "gpu_model_starts_or_stops": 0,
+    "local_proc_namespace_used": false,
+    "native_resume_qualified": false,
+    "original_story_state_unchanged": true,
+    "passed": true,
+    "quality_qualified": false,
+    "release_qualified": false,
+    "schema_version": "ltx-physical-context-live-guard-check-v1",
+    "source_commit": "17b7ebf7d6301e409da9cea77b29c59bf5014610"
+  },
+  "main_app_resume_qualified": false,
+  "native_executor_digest": "cac4384593e56639ff891c6cfe59750d697ed99525fb23f83b5a91050d6b8269",
+  "native_resume_qualified": false,
+  "new_probe_image_cpu_import_passed": true,
+  "new_probe_image_digest": "sha256:758148b0cae917d1ff1275ffd887b9793dee3ca82f7ad4c76fce622bd1210e83",
+  "new_probe_image_native_operations": 0,
+  "new_probe_image_record_sha256": "52d3308482eda0753346a867f537ce2acd62b90e92f83215350ad2868931cfe4",
+  "observed_at": "2026-12-19T15:05:40.893863+00:00",
+  "planned_native_operations": 15,
+  "planned_new_updates": 40,
+  "private_exact_plan_sha256": "27095db7ad654df8d02c4c123cddd8669874a8281a6c6cef67d02b9559f77bf7",
+  "private_plan_validation_sha256": "db43e74789c81a80d63b325119438cb4b6599bb9388a6457878d0d86400afc0c",
+  "profiles": [
+    {
+      "caption_retained_expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "config_digest": "c1a5d08ad2fbde53661c259a12f8aa2f5634ed61996b8744eea02435bd01195d",
+      "id": "s02-rank8",
+      "operations": {
+        "fresh": "s02-rank8-fresh4",
+        "interrupted": "s02-rank8-stop2",
+        "resumed": "s02-rank8-resume2"
+      },
+      "recipe": {
+        "caption_dropout": 0.0,
+        "caption_style": "structured",
+        "conditioning": "text",
+        "curriculum": false,
+        "frame_rate": 24,
+        "frames": 17,
+        "height": 320,
+        "learning_rate": 0.0001,
+        "lora_dropout": 0.0,
+        "modules": "outer_qv",
+        "rank": 8,
+        "sampling": "natural",
+        "scheduler": "constant",
+        "timestep_sampling": "uniform",
+        "training_seed": 42,
+        "warmup_fraction": 0.1,
+        "weight_decay": 0.0,
+        "width": 320
+      },
+      "training_seed": 42
+    },
+    {
+      "caption_retained_expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "config_digest": "bc0b558dca345f752352c702a24a63509d417cde7db58a890c54d7b7bf7156dc",
+      "id": "s09-adapter-dropout",
+      "operations": {
+        "fresh": "s09-adapter-dropout-fresh4",
+        "interrupted": "s09-adapter-dropout-stop2",
+        "resumed": "s09-adapter-dropout-resume2"
+      },
+      "recipe": {
+        "caption_dropout": 0.0,
+        "caption_style": "structured",
+        "conditioning": "text",
+        "curriculum": false,
+        "frame_rate": 24,
+        "frames": 17,
+        "height": 320,
+        "learning_rate": 0.0001,
+        "lora_dropout": 0.1,
+        "modules": "outer_qv",
+        "rank": 4,
+        "sampling": "natural",
+        "scheduler": "constant",
+        "timestep_sampling": "uniform",
+        "training_seed": 42,
+        "warmup_fraction": 0.1,
+        "weight_decay": 0.0,
+        "width": 320
+      },
+      "training_seed": 42
+    },
+    {
+      "caption_retained_expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "config_digest": "badd4101394e8980f96f10097b21174e04f9faa74003a612aedd70ebf089a7e2",
+      "id": "s15-first-frame",
+      "operations": {
+        "fresh": "s15-first-frame-fresh4",
+        "interrupted": "s15-first-frame-stop2",
+        "resumed": "s15-first-frame-resume2"
+      },
+      "recipe": {
+        "caption_dropout": 0.0,
+        "caption_style": "structured",
+        "conditioning": "first_frame",
+        "curriculum": false,
+        "frame_rate": 24,
+        "frames": 17,
+        "height": 320,
+        "learning_rate": 0.0001,
+        "lora_dropout": 0.0,
+        "modules": "outer_qv",
+        "rank": 4,
+        "sampling": "natural",
+        "scheduler": "constant",
+        "timestep_sampling": "uniform",
+        "training_seed": 42,
+        "warmup_fraction": 0.1,
+        "weight_decay": 0.0,
+        "width": 320
+      },
+      "training_seed": 42
+    },
+    {
+      "caption_retained_expected": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "config_digest": "f5bb07e90bf8463ec289c4f37ac226f7da96de91ae55b9ca34ce9d0deceb7a63",
+      "id": "s17-caption-dropout-seed43",
+      "operations": {
+        "fresh": "s17-caption-dropout-seed43-fresh4",
+        "interrupted": "s17-caption-dropout-seed43-stop2",
+        "resumed": "s17-caption-dropout-seed43-resume2"
+      },
+      "recipe": {
+        "caption_dropout": 0.1,
+        "caption_style": "structured",
+        "conditioning": "text",
+        "curriculum": false,
+        "frame_rate": 24,
+        "frames": 17,
+        "height": 320,
+        "learning_rate": 0.0001,
+        "lora_dropout": 0.0,
+        "modules": "outer_qv",
+        "rank": 4,
+        "sampling": "natural",
+        "scheduler": "constant",
+        "timestep_sampling": "uniform",
+        "training_seed": 43,
+        "warmup_fraction": 0.1,
+        "weight_decay": 0.0,
+        "width": 320
+      },
+      "training_seed": 43
+    },
+    {
+      "caption_retained_expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "config_digest": "5dfd73c345801933b157b56fad8c74a191bf2f62daa28be28d189852bb7a14f7",
+      "id": "s18-combined",
+      "operations": {
+        "fresh": "s18-combined-fresh4",
+        "interrupted": "s18-combined-stop2",
+        "resumed": "s18-combined-resume2"
+      },
+      "recipe": {
+        "caption_dropout": 0.0,
+        "caption_style": "structured",
+        "conditioning": "text",
+        "curriculum": false,
+        "frame_rate": 24,
+        "frames": 17,
+        "height": 320,
+        "learning_rate": 5e-05,
+        "lora_dropout": 0.0,
+        "modules": "outer_qkvo",
+        "rank": 8,
+        "sampling": "balanced",
+        "scheduler": "warmup_cosine",
+        "timestep_sampling": "uniform",
+        "training_seed": 42,
+        "warmup_fraction": 0.1,
+        "weight_decay": 0.0,
+        "width": 320
+      },
+      "training_seed": 42
+    }
+  ],
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "ltx-interrupted-resume-protocol-status-v1",
+  "source_commit": "17b7ebf7d6301e409da9cea77b29c59bf5014610",
+  "source_files": {
+    "infra/gpu/ltx_campaign_probe.py": "1322d3f3285c4d672b51fb79f580cd4224bda708db8f6c998384f4e454568220",
+    "infra/gpu/ltx_resume_compare.py": "2f16bdf80791a4efbd307268b78bf34fe1755459e6b02f0e76d921b1d0f2763d",
+    "infra/gpu/test_ltx_probe_checkpoint_stop.py": "530a8591ed5b246846d5871bc4350163f6742068efb116f67d93e15cb8acaae2",
+    "infra/gpu/test_ltx_probe_context_guard.py": "5d167532ac7766ecef31a694ff1855a94aef433ed76dc1f92fc12ecac35e8b3b",
+    "infra/gpu/test_ltx_resume_compare.py": "363c36c2a10be25c4903b2f5a4ee5dc00864cc20fbb6a04ac43b6d594cc8dc16"
+  },
+  "status": "source_cpu_controls_and_plan_only",
+  "techniques_completed": false
+}

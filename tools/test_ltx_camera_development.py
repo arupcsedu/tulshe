@@ -3,8 +3,10 @@ import json
 import os
 from pathlib import Path
 
-import numpy as np
 import pytest
+
+np = pytest.importorskip('numpy')
+pytest.importorskip('cv2')
 
 from tools import ltx_camera_development as development
 
