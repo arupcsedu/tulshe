@@ -151,6 +151,31 @@ test('private production measurements hide a SHA-mismatched completed response',
  const f=await studio(page,{productionMP4:true}),{child,manifest}=measuredVideo(f);manifest.sha256='0'.repeat(64);
  await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded video measurements'});await expect(panel.getByRole('status')).toContainText('unavailable or their job binding changed');await expect(panel.getByRole('table')).toHaveCount(0);await expect(panel).not.toContainText('143.25');expect([...new Set(f.jobReads)]).toEqual([child.id]);expect(f.productionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
+test('private production measurements report expired completed children without requesting redacted jobs',async({page})=>{
+ const f=await studio(page,{productionMP4:true});measuredVideo(f);measuredVideo(f,'candidate');
+ f.experiment.status='completed';f.experiment.artifacts=[];
+ for(const variant of ['baseline','candidate']as const){const child=f.experiment.production_jobs!.jobs[variant]!;delete child.output_sha256;delete child.asset_id;}
+ f.measurementJobs.clear();
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded video measurements'});
+ await expect(panel.getByRole('status')).toHaveText('Measurements are unavailable for one or more completed videos. Their retained details may have expired or are no longer accessible.');
+ await expect(panel).not.toContainText('Measurements appear after');await expect(panel.getByRole('table')).toHaveCount(0);await expect(panel).not.toContainText('143.25');
+ expect(f.jobReads).toEqual([]);expect(f.artifactReads).toEqual([]);expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('private production measurements keep a retained child while identifying an unavailable completed child',async({page})=>{
+ const f=await studio(page,{productionMP4:true}),{child:baseline}=measuredVideo(f);const {child:candidate}=measuredVideo(f,'candidate');
+ f.experiment.status='completed';f.experiment.artifacts=[];delete f.experiment.production_jobs!.jobs.candidate!.output_sha256;delete f.experiment.production_jobs!.jobs.candidate!.asset_id;f.measurementJobs.delete(candidate.id);
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded video measurements'});
+ await expect(panel.getByRole('table')).toContainText('143.25 s');await expect(panel.getByRole('row')).toHaveCount(2);await expect(panel.getByRole('row').filter({hasText:baseline.id})).toContainText('854 × 480');
+ await expect(panel.getByRole('status')).toContainText('Measurements are unavailable for one or more completed videos.');await expect(panel).not.toContainText('Measurements appear after');
+ expect([...new Set(f.jobReads)]).toEqual([baseline.id]);expect(f.artifactReads).toEqual([]);expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('private production measurements keep the waiting state while video jobs are pending',async({page})=>{
+ const f=await studio(page,{productionMP4:true});f.experiment.status='running';f.experiment.artifacts=[];
+ f.experiment.production_jobs={jobs:{baseline:{id:'job_waiting_measurement',state:'processing',charge_state:'reserved',charged_credits:0,released_credits:0}},engineering_completed:false,quality_qualified:false,release_qualified:false};
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded video measurements'});
+ await expect(panel).toContainText('Measurements appear after a video job completes.');await expect(panel).not.toContainText('Measurements are unavailable');await expect(panel.getByRole('table')).toHaveCount(0);
+ expect(f.jobReads).toEqual([]);expect(f.artifactReads).toEqual([]);expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
 test('private production measurements discard a delayed response after a workspace change',async({page})=>{
  const f=await studio(page,{productionMP4:true}),{child,job}=measuredVideo(f);let release=()=>{};f.measurementJobs.set(child.id,new Promise(resolve=>{release=()=>resolve(job);}));
  await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();await expect.poll(()=>f.jobReads.length).toBeGreaterThan(0);await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption('workspace_beta');release();await expect(page.getByText('Beta has no experiments.',{exact:false})).toBeVisible();await expect(page.getByRole('region',{name:'Recorded video measurements'})).toHaveCount(0);await expect(page.getByText('143.25 s',{exact:true})).toHaveCount(0);expect(f.productionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
