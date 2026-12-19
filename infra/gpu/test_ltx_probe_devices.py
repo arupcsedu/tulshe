@@ -53,6 +53,27 @@ def test_child_custody_uses_exact_intent_device_config_uuid_and_lock(device):
             probe.device_custody(intent, {'physical_device': device}, wrong)
 
 
+@pytest.mark.parametrize('device', [0, 4])
+def test_runtime_consumed_void_selector_preserves_other_strict_device_bindings(device):
+    intent, env = bindings(device); env['NVIDIA_VISIBLE_DEVICES'] = 'void'
+    assert probe.device_custody(intent, {'physical_device': device}, env, runtime=True)['device'] == device
+    with pytest.raises(ValueError, match='PROBE_DEVICE_ENV_CHANGED'):
+        probe.device_custody(intent, {'physical_device': device}, env)
+    for key in ['CUDA_VISIBLE_DEVICES', 'TULSHE_NATIVE_GPU_UUID', 'TULSHE_NATIVE_GPU_LOCK']:
+        wrong = dict(env); wrong[key] = 'other'
+        with pytest.raises(ValueError, match='PROBE_DEVICE_ENV_CHANGED'):
+            probe.device_custody(intent, {'physical_device': device}, wrong, runtime=True)
+
+
+@pytest.mark.parametrize('selector', ['opposite', 'all', '', 'none', 'VOID', None])
+@pytest.mark.parametrize('device', [0, 4])
+def test_runtime_rejects_other_card_or_unregistered_selectors(device, selector):
+    intent, env = bindings(device)
+    env['NVIDIA_VISIBLE_DEVICES'] = str(4-device) if selector == 'opposite' else selector
+    with pytest.raises(ValueError, match='PROBE_DEVICE_ENV_CHANGED'):
+        probe.device_custody(intent, {'physical_device': device}, env, runtime=True)
+
+
 def container(device, root):
     intent, env = bindings(device)
     intent.update(image_digest='sha256:'+'f'*64, native_action_id='original-action')
@@ -73,7 +94,7 @@ def test_actual_container_device_attestation_accepts_only_selected_card(tmp_path
 
 @pytest.mark.parametrize('mutation', ['other', 'both', 'all', 'wrong_driver', 'wrong_capabilities',
     'options', 'extra_request', 'device_node', 'wrong_lock', 'wrong_uuid', 'wrong_visible',
-    'duplicate_env', 'wrong_mount', 'readonly_mount', 'duplicate_mount', 'already_running', 'wrong_image', 'wrong_action'])
+    'duplicate_env', 'wrong_mount', 'readonly_mount', 'duplicate_mount', 'already_running', 'wrong_image', 'wrong_action', 'host_void'])
 @pytest.mark.parametrize('device', [0, 4])
 def test_actual_container_rejects_cross_device_requests_env_and_mounts(tmp_path, device, mutation):
     intent, row = container(device, tmp_path); request = row['HostConfig']['DeviceRequests'][0]
@@ -96,6 +117,7 @@ def test_actual_container_rejects_cross_device_requests_env_and_mounts(tmp_path,
     elif mutation == 'already_running': row['State']['Running'] = True
     elif mutation == 'wrong_image': row['Image'] = 'sha256:'+'e'*64
     elif mutation == 'wrong_action': row['Config']['Labels'][probe.LABEL] = 'another-action'
+    elif mutation == 'host_void': row['Config']['Env'] = [v if not v.startswith('NVIDIA_VISIBLE_DEVICES=') else 'NVIDIA_VISIBLE_DEVICES=void' for v in row['Config']['Env']]
     with pytest.raises(ValueError): probe.assert_container_device(row, intent, tmp_path)
 
 
@@ -204,13 +226,15 @@ def test_cross_device_checkpoint_is_rejected_by_original_config_binding(tmp_path
         probe.resume_identity(checkpoint, other, records)
 
 
+@pytest.mark.parametrize('selector', ['selected', 'void'])
 @pytest.mark.parametrize('device', [0, 4])
-def test_child_passes_intent_device_to_engine_and_inherited_lock(tmp_path, monkeypatch, device):
+def test_child_passes_intent_device_to_engine_and_inherited_lock(tmp_path, monkeypatch, device, selector):
     import io
     from ml.native import custody
     from ml.ltx_lab import campaign_engine
     from infra.gpu import ltx_probe_inputs
     intent, env = bindings(device); events = []; receipts = {}; source = {'source.py': 'a'*64}
+    if selector == 'void': env['NVIDIA_VISIBLE_DEVICES'] = 'void'
     ffmpeg = tmp_path/'ffmpeg'; ffmpeg.write_bytes(b'fake executable identity')
     intent.update(config_digest='b'*64, dataset_digest='c'*64,
         dataset_input_scope_digest=probe.checksum({}), executor_digest=probe.checksum(source),
@@ -255,3 +279,50 @@ def test_cli_rejects_an_unapproved_device_before_run(monkeypatch):
     monkeypatch.setattr(probe, 'run', lambda _: pytest.fail('No live action'))
     with pytest.raises(SystemExit) as failure: probe.main()
     assert failure.value.code == 2
+
+
+@pytest.mark.parametrize('boundary', ['device_binding', 'mutex_entry'])
+def test_parent_early_failure_preserves_sanitized_diagnostic_without_spawning(monkeypatch, boundary):
+    from ml.native import custody
+    from ml.native.profiles import NativeError
+    intent, env = bindings(0); intent['native_action_id'] = 'original-private-operation'
+    diagnostics = []
+    monkeypatch.setattr(probe, 'load', lambda _: intent)
+    monkeypatch.setattr(probe, 'file_sha', lambda _: 'a'*64)
+    monkeypatch.setattr(probe, 'write', lambda path, value: diagnostics.append((path, value)))
+    for key, value in env.items(): monkeypatch.setenv(key, value)
+    def forbidden(*_a, **_k): pytest.fail('An early parent failure must never spawn or signal a child')
+    monkeypatch.setattr(probe.subprocess, 'Popen', forbidden)
+    monkeypatch.setattr(custody, 'signal_owned', forbidden)
+    if boundary == 'device_binding':
+        def invalid(*_a, **_k): raise ValueError('private secret exception text')
+        monkeypatch.setattr(probe, 'device_custody', invalid)
+        monkeypatch.setattr(custody, 'owned_lock', forbidden)
+    else:
+        @contextmanager
+        def locked(*_a, **_k):
+            raise NativeError('GPU_DEVICE_FENCED', 'private secret exception text')
+            yield  # Keep the same context-manager boundary as the real lock.
+        monkeypatch.setattr(custody, 'owned_lock', locked)
+    assert probe.container_parent() == 3
+    assert len(diagnostics) == 1 and diagnostics[0][0] == '/output/parent-diagnostic.json'
+    value = diagnostics[0][1]
+    assert value['stage'] == boundary and value['device'] == 0
+    assert value['child_spawned'] is value['child_reaped'] is value['forced_termination'] is False
+    assert value['error_code'] == ('GPU_DEVICE_FENCED' if boundary == 'mutex_entry' else 'PROBE_PARENT_FAILED')
+    assert value['intent_sha256'] == 'a'*64 and value['status_only'] is value['qualification_only'] is True
+    assert len(value['frames']) <= 12 and all('/' not in frame['file'] for frame in value['frames'])
+    assert 'private secret' not in probe.packed(value).decode()
+
+
+def test_parent_diagnostic_cannot_replace_an_existing_original_record(tmp_path, monkeypatch):
+    original = tmp_path/'parent-diagnostic.json'
+    original.write_bytes(b'Original immutable diagnostic bytes.'); original.chmod(0o600)
+    write = probe.write
+    monkeypatch.setattr(probe, 'load', lambda _: {'device': 0})
+    monkeypatch.setattr(probe, 'file_sha', lambda _: 'a'*64)
+    monkeypatch.setattr(probe, 'write', lambda _path, value: write(original, value))
+    def invalid(*_a, **_k): raise ValueError('PROBE_DEVICE_ENV_CHANGED')
+    monkeypatch.setattr(probe, 'device_custody', invalid)
+    assert probe.container_parent() == 3
+    assert original.read_bytes() == b'Original immutable diagnostic bytes.'

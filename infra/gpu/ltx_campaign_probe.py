@@ -32,15 +32,20 @@ def require(value,code):
 def physical_device(value=4):
  require(type(value)is int and value in{0,4},'PROBE_DEVICE_SCOPE')
  return value
-def device_custody(intent,config=None,environ=None):
+def device_custody(intent,config=None,environ=None,*,runtime=False):
  """Derive child custody only from a strictly bound host intent."""
+ require(type(runtime)is bool,'PROBE_DEVICE_ENV_SCOPE')
  device=physical_device(intent['device']);uuid=intent['gpu_uuid']
  require(type(uuid)is str and re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',uuid),'PROBE_GPU_UUID_REQUIRED')
  if config is not None:require(physical_device(config['physical_device'])==device,'PROBE_CONFIG_DEVICE_CHANGED')
  value={'device':device,'path':f'/shared/gpu{device}.lock','uuid':uuid}
  if environ is not None:
+  # NVIDIA's CDI injection may consume the selector and set it to exactly
+  # 'void' inside the process. The actual Docker configuration stays strict;
+  # the child must still verify one visible A100 with the exact physical UUID.
+  require(environ.get('NVIDIA_VISIBLE_DEVICES')in({str(device),'void'}if runtime else{str(device)}),'PROBE_DEVICE_ENV_CHANGED')
   require(all(environ.get(key)==expected for key,expected in
-   {'NVIDIA_VISIBLE_DEVICES':str(device),'CUDA_VISIBLE_DEVICES':'0','TULSHE_NATIVE_GPU_UUID':uuid,'TULSHE_NATIVE_GPU_LOCK':value['path']}.items()),'PROBE_DEVICE_ENV_CHANGED')
+   {'CUDA_VISIBLE_DEVICES':'0','TULSHE_NATIVE_GPU_UUID':uuid,'TULSHE_NATIVE_GPU_LOCK':value['path']}.items()),'PROBE_DEVICE_ENV_CHANGED')
  return value
 def verify_physical_uuid(device,uuid):
  device=physical_device(device);device_custody({'device':device,'gpu_uuid':uuid})
@@ -218,7 +223,7 @@ def child():
   resume=intent.get('resume_checkpoint')
   if resume is not None:require(resume_identity('/resume',config,records)==resume,'PROBE_RESUME_CHANGED')
   stop=CheckpointStop('/output',intent,config,records,'/probe/intent.json')
-  config_gpu=device_custody(intent,config,os.environ)
+  config_gpu=device_custody(intent,config,os.environ,runtime=True)
   receipt.update(device=config_gpu['device'],gpu_uuid=config_gpu['uuid'])
   custody.inherited_descriptor(config_gpu,body['descriptor'],bytes.fromhex(body['marker_hex']))
   custody.verify_cuda(config_gpu)
@@ -247,28 +252,47 @@ def child():
 def container_parent():
  """No Torch import in this process; keep the mutex through child reaping."""
  from ml.native import custody
- intent=load('/probe/intent.json');receipt={};reaped=False;forced=False;process=None;owner=None
+ intent={};receipt={};reaped=False;forced=False;process=None;owner=None;stage='intent_load'
  def drained():return reaped and receipt.get('cuda_synchronized_before_exit')is True and receipt.get('intent_sha256')==file_sha('/probe/intent.json')and not forced
  try:
-  bound=device_custody(intent,environ=os.environ)
+  intent=load('/probe/intent.json');stage='device_binding'
+  bound=device_custody(intent,environ=os.environ,runtime=True)
+  stage='mutex_entry'
   with custody.owned_lock(bound['path'],drained,metadata={'native_action_id':intent['native_action_id'],'device':bound['device'],'gpu_uuid':intent['gpu_uuid'],'purpose':'kubric-resource-probe'})as(fd,marker):
    try:
+    stage='child_spawn'
     process=subprocess.Popen([sys.executable,'-B','-m','infra.gpu.ltx_campaign_probe','cuda-child'],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,pass_fds=(fd,),start_new_session=True)
+    stage='child_identity'
     owner=custody.identity(process);process.stdin.write(packed({'descriptor':fd,'marker_hex':marker.hex()}));process.stdin.close();started=time.monotonic();cancelled_at=None
+    stage='child_wait'
     while process.poll()is None:
      if Path('/output/cancel').exists()or time.monotonic()-started>intent['max_wall_seconds']+30:
       if cancelled_at is None:Path('/output/cancel').touch(mode=0o600);cancelled_at=time.monotonic()
       if time.monotonic()-cancelled_at>10:custody.signal_owned(process,owner,signal.SIGINT)
       if time.monotonic()-cancelled_at>30:forced=True;custody.signal_owned(process,owner,signal.SIGKILL)
      time.sleep(.1)
-    process.wait(timeout=10);reaped=True;receipt=load('/output/child-receipt.json')
+    process.wait(timeout=10);reaped=True;stage='child_receipt';receipt=load('/output/child-receipt.json');stage='mutex_release'
    finally:
     if process is not None and process.poll()is None:
      forced=True;custody.signal_owned(process,owner,signal.SIGKILL);process.wait(timeout=10);reaped=True
+  stage='container_receipt'
   value={'schema_version':SCHEMA+'-container-v1','device':bound['device'],'gpu_uuid':bound['uuid'],'state':receipt.get('state'),'child_reaped':reaped,'forced_termination':forced,'cuda_synchronized_before_exit':receipt.get('cuda_synchronized_before_exit'),'intent_sha256':file_sha('/probe/intent.json'),'mutex_held_through_cuda_drain':drained()}
   write('/output/container-receipt.json',value)
   return 0 if value['state']=='completed'else 2
- except BaseException:
+ except BaseException as error:
+  # Keep the original failure/custody unchanged while preserving enough bounded
+  # context to diagnose failures before the CUDA child can create its receipt.
+  try:
+   import traceback
+   code=getattr(error,'code',str(error))
+   write('/output/parent-diagnostic.json',{'schema_version':SCHEMA+'-parent-diagnostic-v1',
+    'stage':stage,'device':intent.get('device'),'native_action_id':intent.get('native_action_id'),
+    'intent_sha256':file_sha('/probe/intent.json'),'error_class':type(error).__name__,
+    'error_code':code if type(code)is str and re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}',code)else'PROBE_PARENT_FAILED',
+    'child_spawned':process is not None,'child_reaped':reaped,'forced_termination':forced,
+    'frames':[{'file':Path(x.filename).name,'line':x.lineno,'function':x.name}for x in traceback.extract_tb(error.__traceback__)[-12:]],
+    'status_only':True,'qualification_only':True})
+  except BaseException:pass
   return 3
 
 def _deployment(root):

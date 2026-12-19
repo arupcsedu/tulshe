@@ -37,6 +37,16 @@ extra device nodes, mismatched environment or an incorrect shared mount. The
 container's logical CUDA index remains `0` because only one physical card is
 visible. Source and input-scope checks remain required.
 
+The host's inspected Docker configuration must retain the exact selected index.
+Inside a running process, NVIDIA's CDI device injection can consume that selector
+and rewrite `NVIDIA_VISIBLE_DEVICES` to exactly `void`. Only this known runtime
+value is additionally accepted by the CPU parent and child binding check; empty,
+`all`, another card and other selectors remain rejected. The inherited lock,
+logical CUDA index and declared UUID still match, and the child must verify one
+visible A100 with the exact physical UUID before model/cache work. A host Docker
+configuration declaring `void` is rejected. Parent failures retain a bounded,
+sanitized `parent-diagnostic.json` alongside the unchanged original custody.
+
 Example operator arguments appended to a separately reviewed complete command:
 
 ```bash
