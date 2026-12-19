@@ -1009,6 +1009,7 @@ def test_gpu0_host_custody_requires_none_prior_and_actual_zero_container(gpu0_ru
 
 def test_current_pause_control_uses_only_readonly_sql(monkeypatch, idle_hold):
     import sys
+    import services.api as api_package
     from datetime import datetime
     queries = []
     row = {**idle_hold.control, 'updated_at': datetime.fromisoformat(idle_hold.control['updated_at'])}
@@ -1018,10 +1019,15 @@ def test_current_pause_control_uses_only_readonly_sql(monkeypatch, idle_hold):
             return SimpleNamespace(fetchone=lambda: row)
     @contextmanager
     def transaction(): yield Connection()
-    monkeypatch.setitem(sys.modules, 'services.api.db', SimpleNamespace(
-        __file__=str(a.ROOT/'services/api/db.py'), transaction=transaction))
-    monkeypatch.setitem(sys.modules, 'services.api.config', SimpleNamespace(
-        __file__=str(a.ROOT/'services/api/config.py'), DATA_ROOT=idle_hold.deployment/'.data'))
+    fake_db = SimpleNamespace(__file__=str(a.ROOT/'services/api/db.py'), transaction=transaction)
+    fake_config = SimpleNamespace(__file__=str(a.ROOT/'services/api/config.py'),
+                                  DATA_ROOT=idle_hold.deployment/'.data')
+    monkeypatch.setitem(sys.modules, 'services.api.db', fake_db)
+    monkeypatch.setitem(sys.modules, 'services.api.config', fake_config)
+    # Earlier tests can leave real submodules cached as package attributes;
+    # Python's from-package import consults those as well as sys.modules.
+    monkeypatch.setattr(api_package, 'db', fake_db, raising=False)
+    monkeypatch.setattr(api_package, 'config', fake_config, raising=False)
     runtime = object.__new__(a.Runtime)
     runtime.meta = {**idle_hold.meta, 'source_root': str(a.ROOT)}
     assert runtime.current_pause_control() == idle_hold.control
