@@ -1214,6 +1214,25 @@ def test_prior_wall_is_counted_before_the_cpu_comparison_reservation(runner_case
     assert not any(event[0] == 'compare' for event in runner_case[3].events)
 
 
+def test_resource_capacity_counts_prior_resume_and_old_coordinator_roots(runner_case, monkeypatch):
+    prior_roots = prior_resume(runner_case)
+    resource = add_resource_stage(runner_case)
+    old_resource = Path(resource['frozen_records_path']).parents[2]
+    observed = []
+    def counted(roots):
+        paths = [Path(path) for path in roots]
+        if old_resource in paths:
+            observed.append(paths)
+            return 11*a.GIB+1 if all(root in paths for root in prior_roots) else 0
+        return 0
+    monkeypatch.setattr(a, 'used_bytes', counted)
+    with pytest.raises(a.AutoBlocked, match='AUTO_STORAGE_CEILING'): run_case(runner_case)
+    assert len(executions(runner_case)) == 15  # Resume stage only; no resource admission.
+    assert not status(runner_case)['resource_cases_verified']
+    assert observed and all(all(root in paths for root in prior_roots) for paths in observed)
+    assert resource['stage_output_cap_bytes'] == 20*a.GIB
+
+
 @pytest.mark.parametrize('wall', [False, -1, float('nan'), float('inf'), 10801, '66'])
 def test_prior_wall_offset_must_be_finite_nonnegative_and_inside_original_stage(runner_case, wall):
     prior_resume(runner_case, wall=wall)

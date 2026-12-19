@@ -915,7 +915,8 @@ class Runner:
                                "stage_max_wall_seconds": self.plan.get("resource_active_wall_seconds", resource["stage_wall_ceiling_seconds"])}}
         # Count the previous successful/failed resource records as well as this
         # continuation and coordinator logs under the original resource ceiling.
-        roots = [Path(resource["frozen_records_path"]).parents[2], parent, self.run_dir]
+        roots = [Path(resource["frozen_records_path"]).parents[2], parent, self.run_dir,
+                 *self.prior_resume_roots]
         for case in resource["cases"]:
             while not self.runtime.native_ready():
                 require_capacity(used_bytes(roots), self.clock() - stage_started, self.remaining(), budget)

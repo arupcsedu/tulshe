@@ -68,6 +68,8 @@ snapshots, remain inside every new resume-stage storage check. The finite
 nonnegative prior wall offset is added to every stage admission and comparison
 check. The original 24-GiB/10,800-second ceilings stay unchanged. This accounting
 does not rerun, rewrite, clean up or qualify an earlier failed operation.
+When supplied, those prior resume/coordinator roots also count conservatively
+inside every resource-continuation storage check under its unchanged 20-GiB cap.
 
 Only actual physical GPU PID ownership grants readiness. Foreign Docker
 allocations and CUDA workers outside Docker block the queue. Local `/proc`
