@@ -401,6 +401,7 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
                   'engine_digest':p['engine_digest']}
         require(type(scope.get('runtime'))is dict and all(scope['runtime'].get(k)==v for k,v in expected.items()),
                 'CAMPAIGN_QUALIFIED_RUNTIME_CHANGED')
+        require(scope.get('max_pipeline_wall_seconds')==p['max_pipeline_wall_seconds'], 'CAMPAIGN_QUALIFIED_PIPELINE_CAP_CHANGED')
     action=scope['native_action_id'];require(type(action)is str and ID.fullmatch(action),'CAMPAIGN_HOST_ACTION')
     directory=Path(p['operation_root'])/action
     # Every existing namespace is status-only, including an empty failed mkdir.
@@ -563,10 +564,14 @@ def execute(run, attempt, guard, progress=None):
         and config['recipe_digest']==attempt['config']['recipe_digest'],'CAMPAIGN_HOST_SCOPE')
     require(config['max_wall_seconds']<=run['config']['budget']['max_wall_seconds']
         and config['max_output_bytes']<=run['config']['budget']['max_storage_bytes'],'CAMPAIGN_HOST_BUDGET')
+    from .campaign_matrix import pipeline_cap
+    pipeline=pipeline_cap(run['config']['execution_envelope'])
+    require(pipeline<=run['config']['budget']['max_wall_seconds'],'CAMPAIGN_HOST_PIPELINE_BUDGET')
     scope={'run_id':run['id'],'attempt_id':attempt['id'],'campaign_id':run['campaign_id'],
         'head_epoch':run['head_epoch'],'workspace_id':run['workspace_id'],
         'run_config_sha256':run['config_sha256'],'attempt_config_sha256':attempt['config_sha256'],
         'native_action_id':attempt['native_action_id'],'campaign_matrix_digest':run['config']['matrix_digest'],
+        'max_pipeline_wall_seconds':pipeline,
         'runtime':deepcopy(run['config']['runtime']),'max_storage_bytes':run['config']['budget']['max_storage_bytes']}
     return _execute(os.environ[CONFIG_ENV],config,scope,guard,progress,engineering=False,
                     resume_from=attempt['config'].get('resume_from'),_meter=meter)
@@ -660,7 +665,12 @@ def verify_host_receipt(result,run,attempt):
             and all(custody.get(k)is True for k in ['drain_confirmed','mutex_held_through_cuda_drain','prior_profile_restored'])
             and (p['device']==4 or custody.get('prior_profile')is None and custody.get('prior_record')is None),
             'CAMPAIGN_RECEIPT_CUSTODY')
-    if host is sys.modules[__name__]:authenticated_telemetry(receipt,loaded,directory)
+    if host is sys.modules[__name__]:
+        from .campaign_matrix import pipeline_cap
+        require(receipt.get('max_pipeline_wall_seconds')==p['max_pipeline_wall_seconds']
+            and pipeline_cap(run['config']['execution_envelope'])==p['max_pipeline_wall_seconds'],
+            'CAMPAIGN_RESOURCE_RUN_ENVELOPE')
+        authenticated_telemetry(receipt,loaded,directory)
     else:require('resource_telemetry'not in receipt and 'host_receipt_version'not in receipt,'CAMPAIGN_LEGACY_TELEMETRY_FORBIDDEN')
     return deepcopy(receipt)
 

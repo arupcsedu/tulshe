@@ -227,7 +227,8 @@ def create(conn, request, campaign_id, body):
         'serving_runtime':deepcopy(content.get('serving_runtime')),
         'serving_authority_sha256':content.get('serving_authority_sha256'),
         'full_training_input_snapshot_bytes':content.get('full_training_input_snapshot_bytes'),
-        'budget':body['budget'],'server_caps_sha256':server_caps()[1],'pair_budget':deepcopy(content.get('pair_budget')),'native_profile_sha256':dispatch['raw_sha256'],'agent_capability_id':agent_capability,'runtime':runtime,'scientific_scope':scope,'agents':role_manifest('campaign-v1'),
+        'budget':body['budget'],'execution_envelope':deepcopy(content['execution_envelope']),
+        'server_caps_sha256':server_caps()[1],'pair_budget':deepcopy(content.get('pair_budget')),'native_profile_sha256':dispatch['raw_sha256'],'agent_capability_id':agent_capability,'runtime':runtime,'scientific_scope':scope,'agents':role_manifest('campaign-v1'),
         'comparisons':[deepcopy(available[value])for value in body['comparison_ids']],
         'admitted_at':admitted.isoformat(),'execution_expires_at':(admitted+timedelta(seconds=body['budget']['max_wall_seconds'])).isoformat(),
         'quality_qualified':False,'release_qualified':False}
@@ -528,13 +529,15 @@ def engineering(conn,row):
 
 
 def validate_dispatch(dispatch,matrix,runtime,device):
-    from services.model_lab.campaign_matrix import deferred
+    from services.model_lab.campaign_matrix import deferred,pipeline_cap
     profile=dispatch['value'];image=dispatch['image']
     expected={'runtime_image_digest':image['image_digest'],'executor_digest':profile['executor_digest'],'engine_digest':profile['engine_digest']}
     if (profile['device']!=device or any(runtime.get(key)!=value for key,value in expected.items())
         or type(matrix.get('full_training_input_snapshot_bytes'))is not int
         or not 0<matrix['full_training_input_snapshot_bytes']<=profile['max_snapshot_bytes']):
         fail(409,'model_lab_campaign_dispatcher_mismatch','The frozen runtime, physical A100 or complete input snapshot exceeds this operator dispatcher profile.')
+    if 'max_pipeline_wall_seconds'in profile and profile['max_pipeline_wall_seconds']!=pipeline_cap(matrix['execution_envelope']):
+        fail(409,'model_lab_campaign_dispatcher_mismatch','The explicit whole-host pipeline cap differs from the frozen execution envelope.')
     for comparison in matrix['comparisons']:
         native=comparison.get('native_config')
         configs=list(native['alternatives'].values())if deferred(native)else[native]if native is not None else[]

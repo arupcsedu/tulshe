@@ -81,7 +81,17 @@ def validate_comparisons(payload,records,*,dataset_digest,settings,validation_id
             'validation_schedule_digest':spec.digest(sorted(reference_schedule))}
 
 
+def pipeline_cap(envelope):
+    """Explicit whole-host cap; legacy documents never gain extra time."""
+    require(type(envelope)is dict and type(envelope.get('max_wall_seconds'))is int
+        and 60<=envelope['max_wall_seconds']<=7200,'MATRIX_EXECUTOR_WALL_ENVELOPE')
+    value=envelope.get('max_pipeline_wall_seconds',envelope['max_wall_seconds'])
+    require(type(value)is int and envelope['max_wall_seconds']<=value<=18000,'MATRIX_PIPELINE_WALL_ENVELOPE')
+    return value
+
+
 def _envelope(config,envelope,dataset):
+    pipeline_cap(envelope)
     require(config['dataset_digest']==dataset and config['physical_device']in envelope['physical_devices']
         and config['steps']==envelope['max_steps']and config['max_wall_seconds']==envelope['max_wall_seconds']
         and config['max_output_bytes']==envelope['max_storage_bytes'],'MATRIX_FULL_RECIPE_ENVELOPE')

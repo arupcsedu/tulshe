@@ -362,7 +362,8 @@ def test_scientific_entry_binds_actual_frozen_run_and_authorization(world,monkey
     config={'dataset_digest':world.config['dataset_digest'],'device':0,'matrix_digest':'9'*64,
         'runtime':{'runtime_image_digest':world.image['image_digest'],
             'executor_digest':world.p['executor_digest'],'engine_digest':world.p['engine_digest']},
-        'budget':{'max_wall_seconds':300,'max_storage_bytes':5*1024**2}}
+        'execution_envelope':{'max_wall_seconds':world.config['max_wall_seconds'],'max_pipeline_wall_seconds':600},
+        'budget':{'max_wall_seconds':600,'max_storage_bytes':5*1024**2}}
     run={'id':'run_A','campaign_id':'campaign_A','workspace_id':'workspace_A','head_epoch':3,
         'config':config,'config_sha256':spec.digest(config)}
     comparison={'native_config':world.config,'recipe_digest':world.config['recipe_digest']}

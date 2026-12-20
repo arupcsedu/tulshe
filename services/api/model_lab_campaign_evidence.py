@@ -265,7 +265,8 @@ def _validate(conn,row,kind,payload,authority):
         from . import model_lab_production as serving
         serving_document,serving_authority_sha256,_=serving._document()
         require(payload['serving_runtime']==serving_document['runtime'],'SCIENTIFIC_SERVING_RUNTIME_CHANGED')
-        require(type(envelope)is dict and set(envelope)=={'max_steps','max_wall_seconds','max_storage_bytes','max_peak_vram_bytes','physical_devices'}
+        envelope_fields={'max_steps','max_wall_seconds','max_storage_bytes','max_peak_vram_bytes','physical_devices'}
+        require(type(envelope)is dict and set(envelope)in(envelope_fields,envelope_fields|{'max_pipeline_wall_seconds'})
                 and type(envelope['max_steps'])is int and 1<=envelope['max_steps']<=2000
                 and type(envelope['max_wall_seconds'])is int and 60<=envelope['max_wall_seconds']<=7200
                 and type(envelope['max_storage_bytes'])is int and 1024**2<=envelope['max_storage_bytes']<=256*1024**3
@@ -273,6 +274,8 @@ def _validate(conn,row,kind,payload,authority):
                 and envelope['physical_devices']in([0],[4])and all(type(value)is int for value in envelope['physical_devices']),
                 'SCIENTIFIC_MATRIX_ENVELOPE')
         from services.model_lab import campaign_matrix
+        pipeline_cap=campaign_matrix.pipeline_cap(envelope)
+        require(pipeline_cap<=budget['max_wall_seconds'],'SCIENTIFIC_PIPELINE_CAMPAIGN_BUDGET')
         from ml.ltx_lab.campaign_inputs import metadata_records
         settings_record=_ref(conn,row,payload['inference_settings'],kinds={'inference_settings'})
         roots=authority.get('dataset_roots',{})
@@ -331,11 +334,13 @@ def _validate(conn,row,kind,payload,authority):
             configs=native['alternatives'].values()if campaign_matrix.deferred(native)else[native]
             for config in configs:
                 calibration=coverage.get(config['config_digest'])
+                expected_envelope={key:config[key]for key in('steps','max_wall_seconds','max_output_bytes')}
+                expected_envelope['max_pipeline_wall_seconds']=pipeline_cap
                 require(calibration and calibration.get('exact_native_config')==config
                     and calibration.get('dataset_digest')==dataset and calibration.get('records_digest')==config['records_digest']
                     and calibration.get('recipe_digest')==config['recipe_digest']
                     and calibration.get('physical_device')==config['physical_device']
-                    and calibration.get('envelope')=={key:config[key]for key in('steps','max_wall_seconds','max_output_bytes')},
+                    and calibration.get('envelope')==expected_envelope,
                     'SCIENTIFIC_EXACT_NATIVE_CALIBRATION_REQUIRED')
         from . import model_lab_campaign_final as final
         inventory_record=_ref(conn,row,payload['final_protocol']['inventory'],kinds={'official_evaluation_inventory'})

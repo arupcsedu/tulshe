@@ -56,6 +56,9 @@ def test_create_exact_profile_and_fresh_private_keys_without_native_actions(setu
     loaded=cli.host.load_profile(setup.output/'profile.json');p=loaded['value']
     assert set(p)==cli.host.PROFILE_FIELDS and p['device']==device
     assert p['max_steps']==2 and p['max_wall_seconds']==600
+    assert p['max_pipeline_wall_seconds']==600
+    assert p['telemetry_source_sha256']==cli.spec.file_sha(cli.host.telemetry.__file__)
+    assert receipt['resource_time_scopes']['training_gpu_seconds']=='controller_admission_reserved_device_seconds'
     assert p['max_output_bytes']==8*1024**3 and p['max_snapshot_bytes']==64*1024**2
     assert len(Path(p['signing_public_key_file']).read_bytes())==32
     assert Path(p['signing_private_key_file']).read_bytes().startswith(b'-----BEGIN PRIVATE KEY-----')
@@ -76,6 +79,8 @@ def test_create_exact_profile_and_fresh_private_keys_without_native_actions(setu
     {'max_steps':2001},{'max_wall_seconds':59},{'max_wall_seconds':7201},
     {'max_output_bytes':0},{'max_output_bytes':257*1024**3},{'max_snapshot_bytes':True},
     {'max_snapshot_bytes':257*1024**3},{'import_id':'wrong'},{'dataset_digest':'wrong'},
+    {'max_pipeline_wall_seconds':True},{'max_pipeline_wall_seconds':599},{'max_pipeline_wall_seconds':18001},
+    {'max_pipeline_wall_seconds':600.0},
     {'expected_image_record_sha256':None},{'expected_image_record_sha256':'0'*64},
 ])
 def test_bad_pins_devices_or_caps_fail_before_namespace_creation(setup,patch):
@@ -121,10 +126,11 @@ def test_incomplete_creation_preserves_original_namespace_and_disallows_retry(se
 
 def test_cap_boundaries_are_explicit_metadata_and_never_dispatch(setup):
     cli.create_profile(setup.output,**setup.args,max_steps=2000,max_wall_seconds=7200,
-        max_output_bytes=256*1024**3,max_snapshot_bytes=256*1024**3)
+        max_output_bytes=256*1024**3,max_snapshot_bytes=256*1024**3,max_pipeline_wall_seconds=18000)
     loaded=cli.host.load_profile(setup.output/'profile.json')
     assert loaded['value']['max_steps']==2000
     assert loaded['value']['max_wall_seconds']==7200
+    assert loaded['value']['max_pipeline_wall_seconds']==18000
     assert not list((setup.output/'operations').iterdir())
 
 
@@ -146,3 +152,21 @@ def test_private_cpu_receipt_permissions_are_enforced(setup):
     setup.image_path.chmod(0o644)
     with pytest.raises(ValueError):cli.create_profile(setup.output,**setup.args)
     assert not setup.output.exists()
+
+
+def test_explicit_pipeline_cap_is_written_to_new_source_pinned_profile(setup):
+    receipt=cli.create_profile(setup.output,**setup.args,max_pipeline_wall_seconds=1200)
+    loaded=cli.host.load_profile(setup.output/'profile.json')
+    assert loaded['value']['max_wall_seconds']==600 and loaded['value']['max_pipeline_wall_seconds']==1200
+    assert receipt['max_pipeline_wall_seconds']==1200
+    assert receipt['telemetry_source_sha256']==loaded['value']['telemetry_source_sha256']
+    assert receipt['gpu_calls']==receipt['docker_calls']==0
+
+
+def test_verify_cli_accepts_original_ac55_profile_only_as_historical_readonly(capsys):
+    root=Path('/raid/arup/tulshe/.data/ltx-qualification-20261219/campaign-native-gpu0-rank8-v1')
+    if not(root/'profile.json').exists():pytest.skip('Private original profile is unavailable on this machine')
+    original=(root/'profile.json').read_bytes()
+    value=cli.main(['verify','--profile',str(root/'profile.json')])
+    assert value['historical_verification_only']is True and value['dispatch']is False
+    assert value['gpu_calls']==value['docker_calls']==0 and(root/'profile.json').read_bytes()==original

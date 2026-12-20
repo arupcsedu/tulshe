@@ -72,13 +72,14 @@ def _image(path,expected):
 def create_profile(output,*,deployment_root,dataset_root,import_id,dataset_digest,weights,ffmpeg,
                    image_record,expected_image_record_sha256,device,gpu_uuid,max_steps=2,
                    max_wall_seconds=600,max_output_bytes=DEFAULT_OUTPUT_BYTES,
-                   max_snapshot_bytes=DEFAULT_SNAPSHOT_BYTES):
+                   max_snapshot_bytes=DEFAULT_SNAPSHOT_BYTES,max_pipeline_wall_seconds=None):
     """Create one fresh namespace. A partial original is retained, never reused.
 
     Keys are generated locally. No credentials, dataset records, model weights
     or existing deployment files are copied into the profile namespace.
     """
     probe.device_custody({'device':device,'gpu_uuid':gpu_uuid})
+    if max_pipeline_wall_seconds is None:max_pipeline_wall_seconds=max_wall_seconds
     require(type(import_id)is str and host.SHA.fullmatch(import_id)
             and type(dataset_digest)is str and host.SHA.fullmatch(dataset_digest),
             'CAMPAIGN_PROFILE_DATASET_PIN')
@@ -86,6 +87,8 @@ def create_profile(output,*,deployment_root,dataset_root,import_id,dataset_diges
             ('output',max_output_bytes,1024**2,256*1024**3),
             ('snapshot',max_snapshot_bytes,1024**2,256*1024**3)]:
         require(type(value)is int and low<=value<=high,'CAMPAIGN_PROFILE_CAP_'+key.upper())
+    require(type(max_pipeline_wall_seconds)is int and max_wall_seconds<=max_pipeline_wall_seconds<=18000,
+            'CAMPAIGN_PROFILE_CAP_PIPELINE_WALL')
     root=_path(deployment_root,directory=True);dataset=_path(dataset_root,directory=True)
     model=_path(weights,directory=True);binary=_path(ffmpeg,directory=False)
     image_path=_path(image_record,directory=False)
@@ -116,11 +119,13 @@ def create_profile(output,*,deployment_root,dataset_root,import_id,dataset_diges
             'ffmpeg_sha256':spec.file_sha(binary),'ffmpeg_size_bytes':binary_size,
             'image_record':str(image_path),'image_record_sha256':expected_image_record_sha256,
             'source_sha256':probe.source_files(),'host_source_sha256':spec.file_sha(host.__file__),
+            'telemetry_source_sha256':spec.file_sha(host.telemetry.__file__),
             'executor_digest':spec.source_digest(),
             'engine_digest':spec.file_sha(spec.ROOT/'ml/ltx_lab/campaign_engine.py'),
             'device':device,'gpu_uuid':gpu_uuid,'signing_private_key_file':str(private),
             'signing_public_key_file':str(public),'public_key_sha256':spec.file_sha(public),
             'max_steps':max_steps,'max_wall_seconds':max_wall_seconds,
+            'max_pipeline_wall_seconds':max_pipeline_wall_seconds,
             'max_output_bytes':max_output_bytes,'max_snapshot_bytes':max_snapshot_bytes,
             'max_agent_calls':16}
         require(set(value)==host.PROFILE_FIELDS,'CAMPAIGN_PROFILE_SCHEMA_CHANGED')
@@ -131,6 +136,10 @@ def create_profile(output,*,deployment_root,dataset_root,import_id,dataset_diges
             'profile_sha256':host._sha(profile_path),'runtime_image_digest':image['image_digest'],
             'image_record_sha256':expected_image_record_sha256,
             'host_source_sha256':value['host_source_sha256'],'executor_digest':value['executor_digest'],
+            'telemetry_source_sha256':value['telemetry_source_sha256'],
+            'max_pipeline_wall_seconds':max_pipeline_wall_seconds,
+            'resource_time_scopes':{'pipeline_wall_seconds':host.telemetry.PIPELINE_SCOPE,
+                'training_gpu_seconds':host.telemetry.RESERVATION_SCOPE},
             'image_executor_digest':image['executor_digest'],'engine_digest':value['engine_digest'],
             'public_key_sha256':value['public_key_sha256'],'physical_device':device,
             'native_operations_executed':0,'gpu_calls':0,'docker_calls':0,
@@ -162,22 +171,26 @@ def main(argv=None):
     create.add_argument('--gpu-uuid',required=True)
     create.add_argument('--max-steps',type=int,default=2)
     create.add_argument('--max-wall-seconds',type=int,default=600)
+    create.add_argument('--max-pipeline-wall-seconds',type=int,
+        help='Whole host operation cap; defaults to max-wall-seconds without increasing it.')
     create.add_argument('--max-output-bytes',type=int,default=DEFAULT_OUTPUT_BYTES)
     create.add_argument('--max-snapshot-bytes',type=int,default=DEFAULT_SNAPSHOT_BYTES)
     verify=sub.add_parser('verify',help='Verify existing immutable metadata; no dispatch.')
     verify.add_argument('--profile',type=Path,required=True)
     args=parser.parse_args(argv)
     if args.action=='verify':
-        loaded=host.load_profile(args.profile)
+        verifier=host.verification_host(args.profile);loaded=verifier.load_profile(args.profile)
         value={'profile_valid':True,'profile_sha256':loaded['raw_sha256'],
-            'physical_device':loaded['value']['device'],'dispatch':False,'gpu_calls':0,'docker_calls':0}
+            'physical_device':loaded['value']['device'],'dispatch':False,'gpu_calls':0,'docker_calls':0,
+            'historical_verification_only':verifier is not host}
     else:
         value=create_profile(args.output,deployment_root=args.deployment_root,dataset_root=args.dataset_root,
             import_id=args.import_id,dataset_digest=args.expected_manifest_digest,weights=args.weights,
             ffmpeg=args.ffmpeg,image_record=args.image_record,
             expected_image_record_sha256=args.expected_image_record_sha256,device=args.device,
             gpu_uuid=args.gpu_uuid,max_steps=args.max_steps,max_wall_seconds=args.max_wall_seconds,
-            max_output_bytes=args.max_output_bytes,max_snapshot_bytes=args.max_snapshot_bytes)
+            max_output_bytes=args.max_output_bytes,max_snapshot_bytes=args.max_snapshot_bytes,
+            max_pipeline_wall_seconds=args.max_pipeline_wall_seconds)
     print(json.dumps(value,sort_keys=True))
     return value
 

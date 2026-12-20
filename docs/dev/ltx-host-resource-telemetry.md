@@ -46,6 +46,35 @@ directory; preserve all previous profile bytes, action directories and receipts.
 Select a pipeline cap within the already authorized execution/stage budget.
 Changing a cap is not an implicit budget increase.
 
+The portable creator supplies the new helper pin automatically:
+
+```sh
+python -m infra.gpu.ltx_campaign_profile create \
+  --output /absolute/private/new-runtime \
+  --deployment-root /absolute/project \
+  --dataset-root /absolute/private/kubric \
+  --import-id <import-sha256> --expected-manifest-digest <manifest-sha256> \
+  --weights /absolute/private/weights --ffmpeg /absolute/pinned/ffmpeg \
+  --image-record /absolute/private/image.json \
+  --expected-image-record-sha256 <image-record-sha256> \
+  --device 0 --gpu-uuid <physical-gpu-uuid> \
+  --max-wall-seconds 600 --max-pipeline-wall-seconds 600
+```
+
+If `--max-pipeline-wall-seconds` is omitted, it defaults to the explicit executor
+wall cap. Preparation time therefore reduces the time available for execution;
+the creator never adds extra time silently. An increased pipeline cap must be
+chosen explicitly within the reviewed budget. Profile creation/verification
+opens metadata and generates fresh local keys; it does not dispatch work.
+
+New scientific matrix envelopes may supply `max_pipeline_wall_seconds` alongside
+the existing executor `max_wall_seconds`. An older matrix document defaults to
+the executor cap. The dispatcher profile's pipeline cap must match that frozen
+value. Exact calibration coverage includes the same cap; a changed profile or
+larger cap cannot reuse narrower evidence. The accepted envelope is retained
+in the immutable run configuration and signed native intent. This adds no field
+to the frozen ML training configuration or image.
+
 The private-engineering API verifies the original signed host, child, native,
 adapter, input and custody proofs before exposing resource fields. A new
 reservation measurement is accepted as `training_gpu_seconds` only when the
@@ -92,6 +121,9 @@ The registry and profiles must be operator-owned private regular files. At most
 match exactly one operation namespace. Unsupported source hashes, changed
 profile bytes or ambiguous namespaces fail closed. Verification never changes
 the active execution environment or imports a caller-selected module.
+The portable creator's `verify --profile ...` command also selects the fixed
+legacy verifier and reports `historical_verification_only: true`; that does not
+make an old profile executable by the current host.
 
 The original `ac55…` engineering receipt still records **22.529646611772478
 executor wall seconds**. Its whole-host pipeline and GPU reservation time stay
