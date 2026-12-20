@@ -57,6 +57,17 @@ flag. Catalogs are private operator configuration:
   critical-case grant. See the
   [critical-case runbook](ltx-whole-critical-engineering-bootstrap.md).
 
+Qualification data acquisition has a finite staged enrollment grant:
+`TULSHE_MODEL_LAB_QUALIFICATION_ENROLLMENT_CATALOG_FILE`. See the
+[enrollment runbook](../runbooks/ltx-qualification-native-enrollment.md). The
+protocol reserves independent source groups before generation; each real queued
+parent is bound to its frozen slots before any agent or native job. Only one
+parent is active at a time. This preserves the ordinary 16-pair approval limit
+and does not require an already qualified metric. Generating the cohort issues
+no metric certificate. A feasible 30-calibration/80-assessment layout would
+reserve 110 validation groups and leave at most 90 for tuning; it is not an
+observed or automatically funded cohort.
+
 The optional consumer is disabled by default. After actual approved inputs,
 source pins, current authority and resource availability are in place, the
 operator configures `TULSHE_MODEL_LAB_ENGINEERING_BOOTSTRAP_ENABLED=1` and starts
@@ -114,7 +125,12 @@ variance or established power. All other endpoints and joint power still need
 independent statistical justification. Additional views do not repair an
 insufficient number of independent scenes.
 
-Only after independent source/method/design reviews, authentic calibration,
+The present scoring adapter supports canonical two-variant private pairs.
+Baseline-only controls, safety cases and broader final-held-out inputs still
+need separately implemented and qualified adapters. The paired certificate
+cannot freeze a full campaign matrix or authorize scientific spending.
+
+Only after complete adapter coverage, independent source/method/design reviews, authentic calibration,
 qualified moderation and explicit full funding can the current cohort and
 matrix be frozen and T0–T9 admitted. The 30 comparisons, final training seeds,
 held-out evaluation, blinded output review and release/no-release decision
