@@ -134,6 +134,17 @@ record or funding approval.
 
 ## Cohort and funding decision
 
+Provision `TULSHE_MODEL_LAB_CAMPAIGN_CAPS_FILE` from the reviewed full budget
+before freeze/admission. Its default 100,000-credit ceiling cannot fit the
+minimum final protocol: 200 matched pairs, 300 worst-case native safety cases,
+their nine-call parent waves and sixteen outer calls reserve at least 247,820
+credits at the current pinned quote. Validation, reliability, calibration and
+larger cohorts add work. The existing finite caps profile supports larger
+reviewed ceilings; it supplies no credits or funding approval. Its hash is
+pinned by an active run, so changing it mid-run stops that run. Preserve the
+actual signed matrix, final earmark, whole-campaign budget and cumulative
+reservation checks.
+
 Use **Cohort and budget planning preview** to explore counts and explicitly
 hypothetical scene-level variances. With 200 validation groups, 200 final groups,
 one view and one seed, 368 reliability pairs and 300 safety cases, the current
