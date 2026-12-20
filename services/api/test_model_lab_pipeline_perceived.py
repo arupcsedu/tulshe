@@ -33,6 +33,15 @@ def test_perceived_report_uses_exact_current_typed_protocol_not_physical_default
     assert pipeline.final_thresholds(state,matrix,value)['blinded_preference']==.54
 
 
+def test_ambiguous_current_metric_inventory_cannot_hide_bound_new_endpoint():
+    state,matrix,*_=bound()
+    record(state,'metric_qualification',{'qualification':{'qualified':True,'scope':'primary-camera-command','blockers':[]}})
+    assert state.one('metric_qualification') is None
+    matrix['content'].pop('endpoint_protocol')
+    with pytest.raises(ValueError):
+        pipeline.final_thresholds(state,matrix,{})
+
+
 @pytest.mark.parametrize('change',['caller_margin','missing_selection','stale_power','changed_review','wrong_settings','stat_hash','false_margin','legacy_relabel'])
 def test_final_metadata_rejects_unbound_or_relabelled_thresholds(change):
     state,matrix,value,power,review,settings=bound()

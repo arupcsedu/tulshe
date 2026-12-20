@@ -291,8 +291,12 @@ def final_thresholds(snapshot, matrix, value):
     selected=value.get('endpoint_protocol')
     if selected is None:
         _require(not fields & set(value) and matrix['content'].get('endpoint_protocol') is None)
-        metric=snapshot.one('metric_qualification')
-        _require(not metric or metric['content'].get('schema_version')!=endpoints.PERCEIVED_CERT)
+        checksum=matrix['content'].get('scientific_dependencies',{}).get('metric_qualification')
+        metrics=[r for r in snapshot.matching('metric_qualification')if checksum is None or r['content_sha256']==checksum]
+        _require(checksum is None or bool(metrics))
+        _require(all(r['content'].get('schema_version')!=endpoints.PERCEIVED_CERT
+            and r['content'].get('primary_endpoint')!=endpoints.PERCEIVED
+            and r['content'].get('qualification',{}).get('scope')!='perceived-camera-adherence'for r in metrics))
         return {'primary':.05,'blinded_preference':.5,'prompt_adherence':-.05,'temporal_stability':-.05,'visual_quality':-.05}
     selected=endpoints.validate_selection(selected)
     dependencies=matrix['content']['scientific_dependencies']
