@@ -2,9 +2,9 @@
 
 The [December 20 LTX engineering report](docs/verification/ltx-native-resource-evidence-20261220.md)
 records actual GPU 0 training/resource measurements and native video delivery,
-with signed results registered in the dashboard. The latest serving run completed
-both videos, nine model calls and eleven timing records, but its final agent
-decision remains blocked. Camera scoring, powered budget
+with signed results registered in the dashboard. The latest private-serving run
+completed both videos, nine model calls and eleven timing records with genuine
+verifier/master acceptance. Camera scoring, powered budget
 acceptance, complete T0–T9 experiments and release qualification remain unfinished.
 Later datasets remain locked until the Kubric decision is complete.
 

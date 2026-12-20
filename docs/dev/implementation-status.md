@@ -9,19 +9,24 @@ its selected training/validation clips on the GPU; it is not a full epoch or a
 powered evaluation. Reservation time includes CPU/idle work and is not kernel
 busy time or USD operating cost. Older probes retain unmeasured intervals.
 
-V6 completed both five-second native videos, nine canonical model calls, seven
-role tasks and eleven original measured phase clocks. Actual browser playback,
-download checksums, timing UI and strict full CPU decoding pass. Its parent is
-blocked: data/evaluation model verifiers applied campaign quality/release criteria
-to private serving, despite all deterministic serving checks passing. The master
-correctly honored their veto. A separate private-serving instruction scope is
-being implemented for a new prospective comparison; old decisions stay unchanged.
-Earlier token overflow, observation race and cleanup timeout results remain in the
-report. The ordinary token limit and 60-second cleanup acknowledgement bound
-remain enforced. No missing historical timer was backfilled.
+V7 completed both five-second native videos, nine actual accepted model calls,
+seven role tasks and eleven original measured phase clocks. Canonical receipts,
+actual browser playback/download checksums and timing UI, strict full CPU decoding,
+original GPU 0 drain and restored normal workers pass. Its seven private-serving
+skills are frozen by explicit approved-pair opt-in and manifest pin; legacy and
+campaign skills remain unchanged. Source controls passed 283 merged CPU cases,
+independently repeated, plus seven actual owned PostgreSQL cases with zero skips
+and all temporary resources removed. This is private engineering acceptance.
+
+V6 remains blocked: its model verifiers applied campaign quality/release criteria
+to serving despite passing deterministic checks, and the master correctly honored
+their veto. Earlier token overflow, observation race and cleanup timeout results
+also remain in the report. Token and cleanup bounds remain enforced; no decision
+or unavailable historical clock was backfilled. No model-quality gain, scientific
+campaign completion, funded budget or release is inferred.
 
 The decoded-frame observation producer passed 47 merged CPU controls and ran on
-both native outputs with exact frame/PTS checks; camera, prompt and temporal-quality
+both v6 and v7 native output pairs with exact frame/PTS checks; camera, prompt and temporal-quality
 endpoints remain null/unqualified. The new offline power/resource sensitivity tool
 passed 134 merged controls and keeps missing phase totals unknown. Both received
 independent review and change no admission authority. Earlier test snapshots

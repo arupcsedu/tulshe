@@ -5,23 +5,31 @@ supersede the older queue snapshots below. Signed GPU 0 training measurements,
 dashboard resource registration and actual native video delivery have completed
 bounded engineering checks. They grant no scientific or release qualification.
 
-1. Separate private-serving instructions from campaign acceptance, then qualify a
-   fresh workflow. V6 completed both videos, nine calls/seven tasks and eleven
-   measured clocks, but model verifiers blocked on campaign quality/release criteria.
-   Preserve that veto and all earlier failures; no decision or clock backfill.
-2. Qualify camera-command scoring: independent background identification, verified
-   archive axes, world/subject anchors and fresh unknown-intrinsics generation tests.
-   The new decoded-frame producer passes actual v6 CPU observations and retains
-   unknown camera/semantic/temporal-quality endpoints; it grants no qualification.
-3. Obtain genuine independent source/caption/timing and statistical reviews, qualify
-   the evaluation endpoints, then freeze a powered cohort and funded complete budget.
-   Two-update timings cover only their exact configurations and input scopes.
-   The offline sensitivity tool now derives exact phase counts and preserves
-   missing duration/rate inputs; its drafts cannot approve funding or freezing.
-4. Complete all T0–T9 comparisons, selected final seeds, held-out measurements,
-   blinded human quality reviews and release/distribution checks. Scientific execution
-   remains disabled until its prerequisites pass. Evaluator/coordinator/scanner
-   resource evidence, qualified moderation and operating-cost inputs remain open.
+The seven-role private-serving check is complete: v7 delivered two original
+videos, all nine accepted model calls and eleven measured clocks, with actual
+browser playback/download, strict CPU decode and original GPU 0 cleanup verified.
+The earlier v6 veto and all older failures remain history. This grants no
+scientific or release qualification.
+
+1. Qualify the camera/prompt/temporal evaluation bundle and its trusted artifact
+   bridge. Camera diagnostics still need independent background identification,
+   verified archive axes, world/subject anchors and generated unknown-intrinsics
+   applicability. The decoded-frame producer runs on actual v6/v7 outputs but
+   keeps all three semantic/quality endpoints null and unqualified.
+2. Implement inclusive whole-comparison and standalone-case clocks and a bounded
+   engineering scanner bootstrap, then collect matching full-configuration,
+   evaluator, reliability and safety resource coverage. The private media/agent
+   timing producer is verified for its bounded original workflow; broader budget
+   calibration and qualified moderation remain separate.
+3. Obtain genuine independent source/caption/timing and statistical reviews,
+   qualify endpoints and scene-level variance, then freeze a powered cohort and
+   funded complete budget. The offline sensitivity tool preserves missing inputs;
+   its drafts cannot approve funding or freezing. Two-update training timings
+   cover only their exact configurations and input scopes. Actual USD inputs
+   remain unavailable.
+4. Complete all 30 T0–T9 comparisons, selected final seeds, held-out measurements,
+   blinded human quality reviews and release/distribution checks. Scientific
+   execution remains disabled until its prerequisites pass.
 
 There are zero qualified technique families or releases. Multiface, DL3DV and
 FineVideo stay locked until Kubric has a complete verified release/no-release

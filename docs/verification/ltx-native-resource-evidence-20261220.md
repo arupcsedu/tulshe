@@ -1,20 +1,19 @@
 # Actual LTX native resource evidence — 2026-12-20
 
-Two signed training engineering operations completed on physical A100 0 and
-their resource records are registered in the main application. V6 delivered
-both native videos, completed nine model calls across seven role tasks and
-measured all eleven original phase clocks. Its parent remains **blocked**:
-model verifiers applied campaign quality/release requirements to private
-serving. The master correctly honored their veto. A distinct private-serving
-instruction scope is in development for a future v7, which is not admitted.
+The full private-serving workflow now passes on physical A100 0: two original
+native videos, nine actual model calls across seven roles, eleven measured
+phase clocks, genuine verifier/master acceptance and terminal cleanup.
+Browser playback/download checks and strict full CPU decoding also pass.
+Two signed training engineering operations and their dashboard resource records
+remain verified. Earlier failed and blocked runs, including v6, are preserved.
 
 The powered cohort and complete resource budget remain unfrozen. Qualified
 T0–T9 families, scientific campaign runs, human review submissions and adapter
 releases remain **zero**. Multiface, DL3DV and FineVideo remain locked.
 
-The deployed source for v6 is `ca03552754000638cbb14899b53724e937feda1c`.
-Earlier test snapshots below retain their source attribution. Exact measurements,
-scopes and original proof digests are in the [sanitized JSON artifact](../../artifacts/verification/ltx-native-resource-evidence-20261220.json).
+The deployed v7 source is `da1e78776181e59d123f5848eccfd51987d968bc`.
+Earlier tests and native outcomes retain their exact source attribution. Exact
+measurements, scopes and original proof digests are in the [sanitized JSON artifact](../../artifacts/verification/ltx-native-resource-evidence-20261220.json).
 Earlier dated checkpoints remain unchanged.
 
 ## Completed training resource checks
@@ -78,13 +77,13 @@ profiles and 34 older profiles whose pipeline/reservation cells remain
 API/UI agreement; it does not independently attest a deployed Git commit.
 
 The resource-dashboard checkpoint used metadata authority v7. The current
-v10 authority uses source `69c5070f…` and authority-document digest
-`3c4c5aef…`, under deployed source `ca03552`. It permits only
-`official_evaluation_import` and `official_evaluation_inventory`. Two new
-source-versioned metadata records retain the previous 27, giving 29 records.
-All 38 curriculum rows, all five phase tables, three failed parents and one
-blocked parent were preserved byte-for-byte at the row-projection level.
-No human approval or broader scientific/native authority was added.
+v11 authority uses source `80427dff…` and authority-document digest `d3a5850c…`,
+under deployed source `da1e787`. It permits only `official_evaluation_import`
+and `official_evaluation_inventory`. Two new source-versioned metadata records
+retain the previous 29, giving 31 scientific-table records. These are not
+scientific campaign runs. All 38 curriculum rows, all five phase tables and
+five earlier failed/blocked parent rows were preserved. No human approval or
+broader scientific/native authority was added by this metadata rotation.
 
 ## Earlier web pair: videos pass, parent remains failed
 
@@ -228,8 +227,62 @@ restored with process-local collectors removed; all 20 enabled services run.
 Research stays stopped and indefinitely route-paused; GPU 4's fault is unchanged.
 A repeatable-read audit (`c1ed5cc4…`) retained all 27 prior scientific-table rows,
 38 curriculum rows, original phase rows and four older failed/blocked parents.
-The current authority still grants only the same two metadata kinds. V7 needs
-separate prospective qualification; the blocked v6 stays immutable.
+The current authority still grants only the same two metadata kinds. V7 is verified separately below; the blocked v6 stays immutable.
+
+## V7 private-serving workflow verified
+
+`private_gpu0_rank8_20261220_v7`, experiment
+`lab_de091ae96c534d9e883fced682f5b926`, configuration `c67bdc3d…`,
+completed its original workflow. All nine actual model verdicts accepted.
+The three deterministic verifier receipts were recomputed and matched the
+original accepted inputs, persisted role evidence and final-master packet.
+The final master accepted with `complete`; no veto was ignored or replaced.
+
+The new seven skills under `agents/model_lab_private_serving_v1/` apply only
+through an explicitly approved new pair with scope `private-serving-v1` and
+manifest digest `6ab9f4ba…`. The server freezes and rechecks that scope/manifest.
+HTTP callers cannot choose them; legacy and campaign skills remain unchanged.
+False quality, primary, production and release flags stay required limitations.
+A completed private serving check does not close the scientific campaign.
+
+| Variant | Full media/moderation/cleanup wall | Delivery checks |
+| --- | ---: | --- |
+| Baseline | 445.674108787 s | Actual browser playback/download, checksum and strict full CPU decode pass |
+| Candidate | 443.390268043 s | Actual browser playback/download, checksum and strict full CPU decode pass |
+
+Both outputs are five seconds, 854×480, with 120 decoded frames at 24 fps.
+All nine original agent jobs, seven role tasks and eleven phase clocks are
+completed/measured; zero clocks are unavailable. The actual timing UI matches
+all eleven API records. Both canonical receipts bind the existing four-update
+adapter/base controls and physical GPU 0. The settled charge is 630 application
+credits with zero held; actual USD cost and GPU busy time remain unavailable.
+These intervals include CPU/queue/cleanup work and overlap where calls run
+concurrently. One matched pair establishes neither a speedup nor reliability
+or quality statistics, full resource coverage or a funded campaign budget.
+
+The positive canonical proof is `726da457…`; live observation `33a13173…`;
+actual browser playback/download `57aa6fee…`; timing UI `15d50ed0…`;
+strict CPU decode/frame-PTS observations `ab9374d8…`. The separately pinned
+CPU input plan verifies the original downloaded bytes, complete presentation
+timestamps and all 147,571,200 RGB bytes per clip without crop/resampling.
+Unknown camera intrinsics cause abstention. Primary, prompt and temporal-quality
+scores remain null/unqualified. No new training or model-quality claim is made.
+
+Original prepare/verify planning lanes released, GPU 0 drained, and the normal
+consumer was restored with all scoped collector variables removed. All 20
+enabled services run. Research remains stopped and indefinitely paused;
+GPU 4's original fault is unchanged. The post-run repeatable-read audit
+`38a9fab3…` preserves all 29 prior scientific-table records, 38 curriculum rows,
+original phase rows and five prior failed/blocked parent rows. Genuine human
+reviews, scientific runs, frozen final cohorts and releases remain zero.
+
+The merged scope implementation passed 283 CPU controls and seven nonce-owned
+PostgreSQL controls, with no skips and all temporary SQL resources removed.
+Independent review repeated 283 CPU cases plus 47 additional controls. Twelve
+counterfactual exact-token checks fit at 2,035–3,168 tokens under the unchanged
+8,000 limit. The invalid first observer's mapping-key count and one failed
+preparation path check are retained; neither admitted a model/job. See the
+[scope runbook and source evidence](../dev/ltx-private-serving-role-scope.md).
 
 ## Source checks and remaining work
 
@@ -262,8 +315,8 @@ The [decoded-frame producer](../dev/ltx-decoded-video-observations.md) records
 actual frame hashes, duplicates, photometric differences and presentation-time
 cadence; missing intrinsics cause camera abstention. It passed 47 merged and
 47 independently repeated CPU controls, plus 15 independent scalar/hash checks.
-The producer also ran on both original v6 outputs through the verified CPU
-input chain above. Primary, semantic prompt and temporal-quality endpoints
+The producer ran on both original v6 and v7 outputs through the verified CPU
+input chains above. Primary, semantic prompt and temporal-quality endpoints
 remain null and unqualified.
 
 The [campaign sensitivity tool](../dev/ltx-campaign-sensitivity.md) passed 134
@@ -284,8 +337,8 @@ The remaining work includes implementable software and scientific work:
    needed; authenticating supplied numerical reports does not execute that
    evaluation bundle.
 2. Implement inclusive whole-comparison and standalone-case coordinator
-   clocks with their exact workload boundaries. Finish complete media/agent
-   measurements and matching runtime/device/recipe/seed/step resource coverage.
+   clocks with their exact workload boundaries. Carry the bounded private media/agent measurements into legitimately scoped
+   calibration and finish matching full-configuration resource coverage.
 3. Complete a bounded engineering scanner bootstrap before initial scientific
    funding. Existing scoped critical-scanner timing is limited to F01 and does
    not resolve first-campaign budget admission. Measure required scanner,

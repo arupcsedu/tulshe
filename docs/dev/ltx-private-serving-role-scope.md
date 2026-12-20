@@ -76,5 +76,8 @@ keys instead of IDs; its result was invalidated and retained, then replaced
 with a new measurement namespace before deployment. No inference or admission
 was performed by either tokenizer check. Source, scope, checks and proof hashes
 are in the [sanitized artifact](../../artifacts/verification/ltx-private-serving-role-scope-20261220.json).
-Fresh v7 native/model acceptance is still pending; this source evidence alone
-does not change the retained blocked v6 outcome.
+Fresh v7 then completed with nine actual accepted model verdicts, seven completed
+roles, two native videos and eleven measured original clocks. Canonical
+verification, original drain, actual browser playback/download and strict full
+CPU decode pass. The blocked v6 is unchanged. The [native engineering report](../verification/ltx-native-resource-evidence-20261220.md)
+records the complete scope; quality/scientific/budget/release gates remain false.
