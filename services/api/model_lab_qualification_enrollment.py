@@ -279,11 +279,18 @@ def authority(conn,parent,*,lock=True):
 
 
 def _parent_binding(conn,parent,row):
+ require(digest(parent['config'])==parent['config_sha256'],'ORIGINAL_PARENT_CONFIG')
  marker=parent['config']['engineering_qualification']
  require(marker=={'collection_id':row['id'],'profile_sha256':row['profile_sha256'],'config_sha256':row['config_sha256']}
   and parent['workspace_id']==row['workspace_id']and parent['operator_id']==row['operator_id']and parent['owner_id']==row['owner_id']and parent['session_hash']==row['session_hash'],'PARENT_SCOPE')
  phase=conn.execute('SELECT * FROM '+PAIRS+' WHERE collection_id=%s AND experiment_id=%s',(row['id'],parent['id'])).fetchone();pair=parent['config']['production']
  require(phase and phase['status']in{'queued','completed'}and digest(pair)==phase['pair_sha256']and digest(phase['intent'])==phase['intent_sha256'],'ORIGINAL_PAIR')
+ slot=phase['intent']['slot'];scope=pair.get('campaign_scope')
+ require(phase['intent']['schema_version']==SCHEMA+'-pair-intent'and phase['intent']['collection_id']==row['id']
+  and phase['intent']['config_sha256']==row['config_sha256']and sum(slot==s for s in row['config']['inputs']['slots'])==1
+  and phase['slot']==slot['sample_id']+':'+str(slot['seed'])and pair['settings_digest']==slot['settings_sha256']
+  and type(scope)is dict and scope['run_id']==scope['attempt_id']==row['id']and scope['matrix_digest']==row['config_sha256']
+  and scope['sample_id']==slot['sample_id']and scope['seed']==slot['seed'],'ORIGINAL_FROZEN_NATIVE_SLOT')
  source=row['config']['inputs']['source_pair'];variants=native_variants(row['profile'])
  from .model_lab_production_jobs import expected_variants
  require(tuple(expected_variants(pair))==variants and set(pair['command_digests'])==set(variants)
