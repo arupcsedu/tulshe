@@ -1,0 +1,106 @@
+{
+  "campaign": {
+    "authority_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ],
+    "canonical_measurements": 0,
+    "cohorts": 0,
+    "current_inventory_records": 1,
+    "heldout_exposures": 0,
+    "human_submissions": 0,
+    "later_datasets_locked": true,
+    "new_current_metadata_records": 2,
+    "previous_records_retained": 17,
+    "qualified_technique_families": 0,
+    "releases": 0,
+    "safety_batches": 0,
+    "safety_execution_enabled": false,
+    "scientific_execution_enabled": false,
+    "scientific_records": 19,
+    "scientific_runs": 0
+  },
+  "implemented_phases": [
+    "media",
+    "agent"
+  ],
+  "migration": "060_model_lab_phase_timing.sql",
+  "native": {
+    "automatic_native_dispatch_running": false,
+    "dispatches_in_this_batch": 0,
+    "foreign_processes_signalled": 0,
+    "gpu0_fences_retained": true,
+    "gpu0_observation": {
+      "memory_used_mib": 52145,
+      "owner": "lantern",
+      "utilization_percent": 100,
+      "worker_count": 5
+    },
+    "gpu4_mutated": false,
+    "new_optimizer_updates": 0,
+    "new_videos": 0,
+    "original_journal_files_retained": 2,
+    "physical_device": 0,
+    "prepared_training_updates": 2,
+    "private_video_source_files_matched": 82,
+    "research_stopped_and_route_paused": true,
+    "training_plan_metadata_check_passed": true,
+    "training_source_files_matched": 34
+  },
+  "phase_records": 0,
+  "private_evidence_sha256": {
+    "independent_backend_review": "14503c2522bb7dbbd58e0d8a7761d4d040ceb80574cf961b1856d811dc63dc41",
+    "independent_final_backend_review": "fa694f1302a4622c198954a923e9465280ee03c048b0d6072042ba067866f483",
+    "independent_ui_review": "65447a65522c8a27188b44162784b72b92adc5b57e247c735e4ab8d5eb5a9086",
+    "live_browser": "f5199106fc79f47cc64da38b425902c60fd575db77fd5b8a4fc5b194bfb20bfd",
+    "merged_cpu": "8c7ff411dbbda3b52ddfd04d268b5f78d84be1709f65dda9dcd9ca4a7b325e51",
+    "merged_owned_postgresql": "76d5eb2dd6ed7364ad1d5a5560fb0065065aa8c7782574386b148803b70155f1",
+    "metadata_registration": "2d7efd05653162154552284f7a27cd3006d468363e84e92251cc4b97fa575b74",
+    "native_state_observation": "201f502da5cbbc7d896a41a02a3116b4b213f56d01e2f30c1cae54617cc4e13e",
+    "owned_postgresql_cleanup": "409f460bcf9d75ee004373d358fe24f017539be0a04dc9827f57475598deb97a",
+    "readiness_checks": "4bdcfa0bf2043aa9e6408e3c43a303cecee8bc3db5fb5d943073099adc80360c",
+    "readiness_snapshot": "6fb8fddfaf45b8a20822282551fef24ed178447b8ce4b279e3486ff24d6a05bd",
+    "web_browser_regressions": "e8131c1035b55f18758c38502df500a7f4f8784e608fd095086d848bbc113391",
+    "web_build": "ab6b7d9803b0f5abe8e4c9fb4d624f117f8c8706e393ff0931c88b6bfb979411",
+    "web_unit": "6a213fde9caf490f8bcd84e2cddd527df4312cf2cabe1b0a8e0100ef27ee4f4a"
+  },
+  "profile_activated": false,
+  "qualification": {
+    "actual_operating_cost_measured": false,
+    "campaign_budget": false,
+    "completed_no_release_evaluation": false,
+    "gpu_busy_time_measured": false,
+    "primary_camera_command": false,
+    "quality": false,
+    "release": false,
+    "statistical_power_frozen": false
+  },
+  "recorded_at_utc": "2026-12-20T06:51:23.190092+00:00",
+  "remaining_phase_producers": [
+    "evaluator",
+    "scanner",
+    "comparison_coordinator",
+    "case_coordinator"
+  ],
+  "schema_version": "tulshe-ltx-phase-deployment-verification-v1",
+  "source_commit": "9e31f16384fa4466f7d35136484e67f86cb5d9fc",
+  "verification": {
+    "actual_backend_browser": true,
+    "both_negative_camera_v4_runs_displayed": true,
+    "browser_writes": 0,
+    "enabled_services_running": 19,
+    "external_identity_qualified": false,
+    "historical_timing_unrecorded": true,
+    "http_fixtures": false,
+    "independent_cpu_passed": 261,
+    "independent_deployed_checks_passed": 32,
+    "independent_owned_postgresql_passed": 99,
+    "merged_cpu_passed": 567,
+    "merged_owned_postgresql_passed": 42,
+    "owned_test_resources_removed": true,
+    "production_build_passed": true,
+    "test_scopes_overlap": true,
+    "web_browser_passed": 64,
+    "web_unit_passed": 1294
+  }
+}
