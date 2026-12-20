@@ -182,6 +182,7 @@ def test_operation_and_parent_binding_are_immutable(approved):
   receipt=production.canonical_parent_receipt(conn,ident,'workspaceA')
   assert receipt['operation']=='production_evaluation'and receipt['request_body_digest']==db.digest({'request_id':'production-one','approved_pair_id':'approved-pair-one','expected_head_epoch':1})
   assert receipt['all_agent_jobs_completed']is False and receipt['quality_qualified']is False
+  assert receipt['runtime']==approved['document']['runtime']
 
 
 def test_revocation_retains_original_planned_production_action_for_cleanup(approved):

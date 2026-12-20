@@ -51,8 +51,10 @@ def _device(pair):
 
 
 def _device_metadata(pair):
-    if 'physical_device' not in pair['runtime']:return {}
-    return {'physical_device':_device(pair),'physical_uuid':pair['runtime']['gpu_uuid']}
+    value={}
+    if 'physical_device'in pair['runtime']:value.update(physical_device=_device(pair),physical_uuid=pair['runtime']['gpu_uuid'])
+    if 'campaign_scope'in pair:value['campaign_scope']=deepcopy(pair['campaign_scope'])
+    return value
 
 
 def _context_device(ctx):

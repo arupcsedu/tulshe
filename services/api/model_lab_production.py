@@ -327,6 +327,8 @@ def canonical_parent_receipt(conn,experiment_id,workspace_id):
   'request_id':row['request_id'],'request_body_digest':row['config']['request']['request_body_digest'],'config_sha256':row['config_sha256'],
   'authority_sha256':row['config']['production_authority_sha256'],
   **{k:pair[k]for k in ['approved_pair_id','campaign_id','head_epoch','pair_digest','source_adapter_campaign_id','source_adapter_dataset_digest','adapter_sha256','approval_digest','prompt_digest','reference_digest','settings_digest']},
-  **pair['runtime'],'agent_roles_complete':[c['role']for c in completed],'canonical_agent_job_ids':ids,
+  **pair['runtime'],'runtime':deepcopy(pair['runtime']),
+  **({'campaign_scope':deepcopy(pair['campaign_scope'])}if 'campaign_scope'in pair else{}),
+  'agent_roles_complete':[c['role']for c in completed],'canonical_agent_job_ids':ids,
   'all_agent_jobs_completed':len(ids)==9 and len(calls)==9 and all(c['state']=='completed'for c in calls)and len(completed)==7,
   'quality_qualified':False,'release_qualified':False}
