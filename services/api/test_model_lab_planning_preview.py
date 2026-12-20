@@ -84,10 +84,10 @@ class Rows:
 
 
 class Metadata:
-    def __init__(self, records): self.records = records; self.statements = []
+    def __init__(self, records, reserved=()): self.records = records; self.reserved=reserved; self.statements = []
     def execute(self, query, args):
         assert query.startswith('SELECT ') and 'FOR UPDATE' not in query
-        self.statements.append((query,args)); return Rows(self.records)
+        self.statements.append((query,args)); return Rows([{'source_fingerprint':s}for s in self.reserved] if 'model_lab_metric_reserved_groups' in query else self.records)
 
 
 @pytest.fixture
@@ -96,7 +96,8 @@ def metadata(monkeypatch):
     monkeypatch.setattr(evidence,'_authority',lambda:({'allowed_kinds':['official_evaluation_import','official_evaluation_inventory']},'e'*64))
     monkeypatch.setattr(preview.core,'_receipts',lambda *_:[])
     monkeypatch.setattr(preview.curriculum,'derive',lambda *_:{'dataset_manifest_digest':'d'*64})
-    validation={'status':'verified','dataset_digest':'d'*64,'official_split':'validation','group_ids':list(known().validation_groups)}
+    validation={'status':'verified','dataset_digest':'d'*64,'official_split':'validation','group_ids':list(known().validation_groups),
+        'manifest_digest':'c'*64,'source_fingerprints':{g:f'{i+1:064x}'for i,g in enumerate(known().validation_groups)}}
     final={'status':'verified','dataset_digest':'d'*64,'official_split':'test','metadata_only':True,
         'publisher_inventory':{'group_ids':list(known().final_groups)},'validation_import':{'evidence_id':'validation_one','digest':digest(validation)}}
     records=[{'kind':kind,'content':value,'content_sha256':digest(value),'head_epoch':1,'authority_sha256':'e'*64}
@@ -111,6 +112,18 @@ def test_inventory_is_current_hash_bound_bounded_metadata_only(metadata):
     assert 'LIMIT 65' in conn.statements[0][0]
     duplicate=deepcopy(records);duplicate.append(deepcopy(records[0]))
     assert preview.inventory(Metadata(duplicate),row)==result
+
+
+def test_reserved_qualification_sources_are_excluded_from_draft_tuning_counts(metadata):
+    row,records=metadata
+    reserved=list(records[0]['content']['source_fingerprints'].values())[:110]
+    result=preview.inventory(Metadata(records,reserved),row)
+    assert result.publisher_validation_groups==200 and result.reserved_qualification_groups==110
+    assert len(result.validation_groups)==90
+    with pytest.raises(HTTPException):preview.calculate(result,request())
+    value=preview.calculate(result,{**request(),'validation_groups':90})
+    assert value['source_inventory']['reserved_qualification_groups']==110
+    assert value['qualification_reserved_groups_used']is False
 
 
 @pytest.mark.parametrize('fault',['head','authority','hash','dataset','overlap','reference','conflict','too_many'])

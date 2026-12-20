@@ -18,8 +18,10 @@
     "head_epoch": 1,
     "available": true,
     "reason": null,
-    "available_validation_publisher_groups": 200,
+    "available_validation_tuning_groups": 200,
     "available_final_publisher_groups": 200,
+    "publisher_validation_groups": 200,
+    "reserved_qualification_groups": 0,
     "limits": {
       "validation_groups": [
         2,
@@ -75,6 +77,12 @@
     "groups_frozen": false,
     "source_independence_verified": false,
     "sealed_media_accessed": false,
+    "qualification_reserved_groups_used": false,
+    "source_inventory": {
+      "publisher_validation_groups": 200,
+      "reserved_qualification_groups": 0,
+      "available_tuning_groups": 200
+    },
     "assumed_scene_variance": null,
     "target_power": 0.8,
     "inventory_evidence_sha256": [
@@ -131,7 +139,7 @@
       "The primary normal-approximation calculation does not establish all-endpoint or joint power.",
       "Quote credits are neither an approved budget nor USD cost. Full calibration, genuine reviews and funding are still required."
     ],
-    "preview_sha256": "47e7375eac69174e668ec5733fa8d2be8d48b713b6e0f26a54b5c2f583f9f987"
+    "preview_sha256": "f48949af1ace0b3e11478b4d662169fd64bc1720bb1b4051c8febf1bbabf9758"
   },
   "assumed": {
     "schema_version": "ltx-campaign-planning-preview-v1",
@@ -158,6 +166,12 @@
     "groups_frozen": false,
     "source_independence_verified": false,
     "sealed_media_accessed": false,
+    "qualification_reserved_groups_used": false,
+    "source_inventory": {
+      "publisher_validation_groups": 200,
+      "reserved_qualification_groups": 0,
+      "available_tuning_groups": 200
+    },
     "assumed_scene_variance": 0.09,
     "target_power": 0.8,
     "inventory_evidence_sha256": [
@@ -214,6 +228,6 @@
       "The primary normal-approximation calculation does not establish all-endpoint or joint power.",
       "Quote credits are neither an approved budget nor USD cost. Full calibration, genuine reviews and funding are still required."
     ],
-    "preview_sha256": "e508a57ced52d197eb3154a10b75f7803a039043f5f345e926db0b8354c2fb5c"
+    "preview_sha256": "913ff8231296fc14d9f646e8d008ba1ac0ececf385ca9f53ac0fcbfe2e9d4d17"
   }
 }

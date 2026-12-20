@@ -30,6 +30,13 @@ actor. Temporal observations identify localized defects and their timing.
 Missing or ambiguous evidence makes an endpoint abstain. Numerical controls are
 engineering tests, not human judgments or real-domain qualification.
 
+Ordinary 2D LTX video does not itself supply independently known 3D geometry.
+Human reviewers typing coordinates, copying source Kubric poses, or reconstructing
+the same clip cannot establish that missing ground truth. Without an independent
+same-generated-scene static-world reference, this geometric camera endpoint
+remains unavailable. A perceived-camera-motion endpoint would need its own
+declared method and independent qualification; it is not implied by this one.
+
 The protocol freezes the method source, numerical runtime, applicability,
 original parent IDs and independent source groups before generation. Its finite
 group reservations cannot be renamed into a training, tuning or final cohort.

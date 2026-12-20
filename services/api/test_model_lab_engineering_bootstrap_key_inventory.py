@@ -16,6 +16,9 @@ FIELDS = (
     ('model_lab_critical_bootstrap_scan_intents', 'receipt'),
     ('model_lab_critical_bootstrap_scans', 'protected_evidence'),
     ('model_lab_metric_executions', 'receipt'),
+    ('model_lab_qualification_collections', 'attestation'),
+    ('model_lab_qualification_collections', 'receipt'),
+    ('model_lab_qualification_pairs', 'receipt'),
 )
 WRITERS = {
     'model_lab_comparison_bootstraps': "status IN ('queued','running')",
@@ -23,6 +26,8 @@ WRITERS = {
     'model_lab_critical_bootstrap_collections': "status IN ('pending','claimed','scanning','input_allowed','preparing','running')",
     'model_lab_critical_bootstrap_scan_intents': "status='started'",
     'model_lab_metric_executions': "status='started'",
+    'model_lab_qualification_collections': "status IN ('queued','running')",
+    'model_lab_qualification_pairs': "status IN ('started','queued')",
 }
 
 
@@ -65,7 +70,7 @@ def test_separate_columns_keep_both_keys_visible_without_decryption(fixture):
     connection = Columns({field: [None, old if i < 3 else new] for i, field in enumerate(FIELDS)})
     database(connection)
     report = lifecycle.inventory(keyrings=[filename])
-    assert report['key_reference_counts'] == {old['key_id']: 3, new['key_id']: 5}
+    assert report['key_reference_counts'] == {old['key_id']: 3, new['key_id']: 8}
     assert report['invalid_encrypted_headers'] == 0 and report['unknown_key_reference_ids'] == []
     for table, column in FIELDS:
         assert any('SELECT "'+column+'"' in q and 'FROM "'+table+'"' in q for q in connection.queries)

@@ -11,7 +11,9 @@ import os
 import time
 
 ENABLED_ENV = 'TULSHE_MODEL_LAB_ENGINEERING_BOOTSTRAP_ENABLED'
-KINDS = ('critical', 'comparison')
+MODULES = {'critical':'critical_bootstrap', 'comparison':'comparison_bootstrap',
+    'qualification':'qualification_enrollment'}
+KINDS = tuple(MODULES)
 
 
 def enabled():
@@ -21,13 +23,13 @@ def enabled():
 def backend(kind):
     if kind not in KINDS:
         raise ValueError('ENGINEERING_BOOTSTRAP_KIND')
-    return importlib.import_module('services.api.model_lab_'+kind+'_bootstrap')
+    return importlib.import_module('services.api.model_lab_'+MODULES[kind])
 
 
 def executor(kind):
     if kind not in KINDS:
         raise ValueError('ENGINEERING_BOOTSTRAP_KIND')
-    return importlib.import_module('services.model_lab.'+kind+'_bootstrap')
+    return importlib.import_module('services.model_lab.'+MODULES[kind])
 
 
 def run_once(worker_id):

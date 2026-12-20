@@ -15,7 +15,8 @@ def current(campaign, monkeypatch):
     from . import model_lab_campaign_evidence as evidence
     monkeypatch.setattr(evidence, '_authority', lambda: ({}, 'a'*64))
     val = {'status':'verified','dataset_digest':'b'*64,'official_split':'validation',
-        'group_ids':[f'scn{i:05d}' for i in range(200)]}
+        'group_ids':[f'scn{i:05d}' for i in range(200)],'manifest_digest':'c'*64,
+        'source_fingerprints':{f'scn{i:05d}':f'{i+1:064x}'for i in range(200)}}
     final = {'status':'verified','dataset_digest':'b'*64,'official_split':'test','metadata_only':True,
         'validation_import':{'digest':db.digest(val)},
         'publisher_inventory':{'group_ids':[f'scn{i:05d}' for i in range(200,400)]}}

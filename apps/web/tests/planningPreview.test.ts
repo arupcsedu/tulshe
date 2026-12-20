@@ -20,5 +20,5 @@ it('rejects stale head, changed assumptions, authority claims and invented costs
 });
 it('rejects unsafe counts, nonfinite hypotheses, unknown fields and malformed inventory',()=>{
  for(const change of [{seeds:4},{validation_groups:0},{cameras:1.5},{safety_cases:299},{assumed_scene_variance:NaN},{assumed_scene_variance:Infinity},{target_power:1},{quote_credit_ceiling:0},{path:'/private'}])expect(planningParametersError({...p,...change})).not.toBeNull();
- for(const change of [{head_epoch:0},{available_validation_publisher_groups:201},{budget_approved:true},{limits:{}}])expect(()=>validatePlanningSchema({...fixture.schema,...change} as PlanningSchema,'campaign_synthetic')).toThrow();
+ for(const change of [{head_epoch:0},{available_validation_tuning_groups:201},{budget_approved:true},{limits:{}}])expect(()=>validatePlanningSchema({...fixture.schema,...change} as PlanningSchema,'campaign_synthetic')).toThrow();
 });

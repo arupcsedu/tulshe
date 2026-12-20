@@ -22,6 +22,8 @@ class Inventory:
     validation_groups: tuple
     final_groups: tuple
     evidence_sha256: tuple
+    publisher_validation_groups: int | None = None
+    reserved_qualification_groups: int = 0
 
 
 def _groups(value):
@@ -63,7 +65,13 @@ def inventory(conn, row):
         or type(reference) is not dict or reference.get('digest') != validation_sha
         or not _groups(vg) or not _groups(fg) or set(vg) & set(fg)):
         return None
-    return Inventory(row['id'], row['head_epoch'], tuple(vg), tuple(fg), (validation_sha, final_sha))
+    from .model_lab_grounded_qualification import filter_unreserved_groups
+    try:
+        eligible = filter_unreserved_groups(conn,row,validation)
+    except (OSError,ValueError,KeyError,TypeError):
+        return None
+    return Inventory(row['id'], row['head_epoch'], tuple(eligible['group_ids']), tuple(fg),
+        (validation_sha, final_sha), eligible['publisher_groups'], eligible['reserved_qualification_groups'])
 
 
 def _scope(conn, request, campaign_id):
@@ -75,10 +83,13 @@ def _scope(conn, request, campaign_id):
 
 def schema(conn, request, campaign_id):
     row = _scope(conn, request, campaign_id); known = inventory(conn, row)
+    available = known is not None and len(known.validation_groups)>=2
     return {'schema_version': SCHEMA+'-schema', 'campaign_id': row['id'], 'head_epoch': row['head_epoch'],
-        'available': known is not None, 'reason': None if known else 'Current source inventories are unavailable or ambiguous.',
-        'available_validation_publisher_groups': len(known.validation_groups) if known else 0,
+        'available': available, 'reason': None if available else 'Fewer than two unreserved validation groups remain.' if known else 'Current source inventories are unavailable or ambiguous.',
+        'available_validation_tuning_groups': len(known.validation_groups) if known else 0,
         'available_final_publisher_groups': len(known.final_groups) if known else 0,
+        'publisher_validation_groups': known.publisher_validation_groups if known else 0,
+        'reserved_qualification_groups': known.reserved_qualification_groups if known else 0,
         'limits': LIMITS, 'admission_granted': False, 'freeze_allowed': False, 'budget_approved': False}
 
 
@@ -124,6 +135,9 @@ def calculate(known, body):
         'status': 'draft_only', 'parameters': dict(body), 'admission_granted': False, 'freeze_allowed': False, 'budget_approved': False,
         'quality_qualified': False, 'release_qualified': False, 'groups_frozen': False,
         'source_independence_verified': False, 'sealed_media_accessed': False,
+        'qualification_reserved_groups_used': False,
+        'source_inventory': {'publisher_validation_groups': known.publisher_validation_groups if known.publisher_validation_groups is not None else len(known.validation_groups),
+            'reserved_qualification_groups': known.reserved_qualification_groups, 'available_tuning_groups': len(known.validation_groups)},
         'assumed_scene_variance': body['assumed_scene_variance'], 'target_power': body['target_power'],
         'inventory_evidence_sha256': list(known.evidence_sha256), 'request_sha256': digest(body),
         'sensitivity_report_sha256': calculated['report_sha256'],

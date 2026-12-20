@@ -17,3 +17,9 @@ it('binds status to the exact original and never offers to restart unknown or te
  for(const status of ['completed','cancelled','input_blocked'])expect(canChooseNextBootstrap({...v,status})).toBe(true);
  for(const status of ['running','queued','unknown','uncertain','incomplete','failed'])expect(canChooseNextBootstrap({...v,status})).toBe(false);
 });
+it('keeps qualification cohort generation distinct from a qualified metric',()=>{
+ const o={...original,kind:'qualification' as const},v={...engineeringStatus(o),schema_version:'ltx-qualification-native-enrollment-v1-status',qualified_metric_issued:false};
+ expect(validateBootstrapStatus(v,o).status).toBe('queued');
+ expect(()=>validateBootstrapStatus({...v,qualified_metric_issued:true},o)).toThrow();
+ expect(()=>validateBootstrapStatus({...v,qualified_metric_issued:undefined},o)).toThrow();
+});
