@@ -24,6 +24,7 @@ from ml.ltx_lab import campaign, campaign_inputs, spec
 from infra.gpu import ltx_campaign_probe as probe, ltx_probe_inputs
 
 SCHEMA = 'ltx-campaign-native-v1'
+ADAPTER_FILENAME = 'adapter_model.safetensors'
 CONFIG_ENV = 'TULSHE_MODEL_LAB_CAMPAIGN_RUNTIME_FILE'
 ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$')
 SHA = re.compile(r'^[0-9a-f]{64}$')
@@ -259,7 +260,7 @@ def _verify_result(result, child, native, intent, config, output, intent_sha):
             and manifest.get('targets')==sorted(campaign.target_names(48,config['recipe']['modules']))
             and manifest.get('public_release_approved')is False,'CAMPAIGN_NATIVE_ADAPTER_MANIFEST')
     from .production import inspect_adapter
-    inspected=inspect_adapter(output/'training/adapter.safetensors',manifest)
+    inspected=inspect_adapter(output/'training'/ADAPTER_FILENAME,manifest)
     require(inspected['sha256']==result.get('adapter_sha256'),'CAMPAIGN_NATIVE_ADAPTER')
     elapsed=result.get('timing',{}).get('executor_wall_seconds')
     require(positive(elapsed)and elapsed<=config['max_wall_seconds'],'CAMPAIGN_NATIVE_TIME')
@@ -485,6 +486,11 @@ def verify_host_receipt(result,run,attempt):
     require(result.get('receipt_path')==str(path)and result.get('receipt_sha256')==_sha(path),
             'CAMPAIGN_RECEIPT_PATH')
     receipt=_verified_signature(_json(path),loaded['public_key'])
+    require(result.get('intent_path')==str(directory/'inputs/intent.json')
+            and result.get('training_directory')==str(directory/'output/training')
+            and result.get('public_key_sha256')==p['public_key_sha256']
+            and all(type(result.get(k))is type(v)and result[k]==v for k,v in receipt.items()),
+            'CAMPAIGN_RECEIPT_RETURN_CHANGED')
     require(receipt.get('schema_version')==SCHEMA+'-host'and receipt.get('state')=='completed'
             and receipt.get('qualification_only')is False
             and receipt.get('quality_qualified')is False and receipt.get('release_qualified')is False,

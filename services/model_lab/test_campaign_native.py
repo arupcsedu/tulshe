@@ -1,5 +1,6 @@
 """CPU mocks exercise the real host bridge; no CUDA/native qualification."""
 from contextlib import contextmanager
+import ast
 from copy import deepcopy
 import hashlib
 import json
@@ -14,6 +15,17 @@ import pytest
 from ml.ltx_lab import campaign, spec
 from ml.ltx_lab.test_campaign import record
 from . import campaign_native as n
+
+
+def engine_adapter_filename():
+    """Read the real frozen exporter contract independently of host constants."""
+    source=ast.parse((spec.ROOT/'ml/ltx_lab/campaign_engine.py').read_text())
+    values=[node.value.right.value for node in ast.walk(source)
+        if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='adapter'for t in node.targets)
+        and isinstance(node.value,ast.BinOp)and isinstance(node.value.op,ast.Div)
+        and isinstance(node.value.right,ast.Constant)and isinstance(node.value.right.value,str)]
+    assert len(values)==1
+    return values[0]
 
 
 def private(path, raw):
@@ -138,7 +150,7 @@ def world(tmp_path,monkeypatch):
             mounts={m['Target']:Path(m['Source'])for m in self.body['HostConfig']['Mounts']}
             output=mounts['/output'];intent=json.loads((mounts['/probe']/'intent.json').read_bytes())
             config=json.loads((mounts['/probe']/'config.json').read_bytes());training=output/'training';training.mkdir(mode=0o700)
-            manifest=adapter_file(training/'adapter.safetensors',config)
+            manifest=adapter_file(training/engine_adapter_filename(),config)
             result={'schema_version':'ltx-kubric-training-result-v1','state':'completed',
                 **{k:config[k]for k in ['config_digest','dataset_digest','matrix_digest','recipe_digest','records_digest']},
                 'physical_device':intent['device'],'physical_uuid':intent['gpu_uuid'],
@@ -165,6 +177,10 @@ def world(tmp_path,monkeypatch):
 def test_profile_load_pins_source_image_keys_and_caps_without_native_actions(world):
     loaded=n.load_profile(world.path)
     assert loaded['value']==world.p and loaded['image']==world.image and world.calls==[]
+
+
+def test_host_filename_matches_actual_engine_export_contract():
+    assert engine_adapter_filename()==n.ADAPTER_FILENAME=='adapter_model.safetensors'
 
 
 def test_namespace_and_cancel_parent_entries_are_fsynced(tmp_path,monkeypatch):
@@ -322,10 +338,16 @@ def test_scientific_entry_binds_actual_frozen_run_and_authorization(world,monkey
     assert not any('TULSHE_CAMPAIGN_ENGINEERING_QUALIFICATION='in item for item in world.docker.body['Env'])
     assert n.verify_host_receipt(result,run,attempt)['container_id']==result['container_id']
     before=list(world.calls)
+    for key,value in [('training_directory','/another/training'),('intent_path','/another/intent.json'),
+            ('public_key_sha256','0'*64),('elapsed_seconds',999.),('head_epoch',False)]:
+        altered=deepcopy(result);altered[key]=value
+        with pytest.raises(ValueError,match='RETURN_CHANGED'):n.verify_host_receipt(altered,run,attempt)
+    altered=deepcopy(result);altered['execution']['new_updates']=999
+    with pytest.raises(ValueError,match='RETURN_CHANGED'):n.verify_host_receipt(altered,run,attempt)
     changed=deepcopy(run);changed['head_epoch']=4
     with pytest.raises(ValueError,match='RECEIPT_SCOPE'):n.verify_host_receipt(result,changed,attempt)
     assert world.calls==before  # verification never contacts Docker/NVML
-    private(Path(result['training_directory'])/'adapter.safetensors',b'changed after original completion')
+    private(Path(result['training_directory'])/engine_adapter_filename(),b'changed after original completion')
     with pytest.raises(ValueError):n.verify_host_receipt(result,run,attempt)
     assert world.calls==before
 
