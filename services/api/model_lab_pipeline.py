@@ -425,6 +425,11 @@ def report(snapshot, execution):
     methods = (metric or {}).get('content', {}).get('endpoint_methods', {})
     if not methods or not (metric or {}).get('content', {}).get('supported_evaluation_manifests'):
         problems.append(missing('qualified_endpoint_methods', 'The annotation-assisted prompt and temporal methods also require independent, applicable domain certificates.', owner='independent_reviewer'))
+    content=(metric or {}).get('content',{})
+    if not metric or content.get('execution_mode')=='annotation_assisted' and content.get('supported_input_shapes')==['canonical_private_pair']:
+        problems.append(blocker('broader_native_input_adapters_required','developer',
+            'The annotation-assisted adapter supports canonical two-variant private pairs. Baseline-only controls, safety cases and broader final-cohort inputs still need separately qualified adapters before full scientific admission.',
+            'Implement and independently verify the remaining canonical input shapes; do not treat paired engineering qualification as full campaign activation.','engineering'))
     if not s.one('baseline'):
         problems.append(missing('baseline', 'Register the matched canonical validation baseline with exact samples, seeds, settings and current cohort binding.', view='execution'))
     stage('metric', 'Applicable quality measurement', ['source'], problems,
