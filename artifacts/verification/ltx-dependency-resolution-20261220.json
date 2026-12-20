@@ -1,0 +1,244 @@
+{
+  "all_runtime_sources_match_cpu_proof_commit": true,
+  "budget_config": {
+    "cap_profile_grants_funding": false,
+    "credits_are_actual_usd": false,
+    "default_per_run_credit_cap": 100000,
+    "existing_finite_server_cap_configuration_supported": true,
+    "minimum_f01_quote_credit_floor": 247820
+  },
+  "date_utc": "2026-12-20",
+  "external_dependencies": [
+    "independent source/caption/timing and statistical reviews",
+    "approved issuer, original blinded observer/judge/training records and prospective protocols",
+    "qualified required moderation and approved safety-case inventory",
+    "approved actual pricing/usage and funded complete compute budget, finite grants and server caps",
+    "available owned physical GPUs 0 and 4 and controlled original GPU4 restoration",
+    "genuine native controls, measured calibration, powered cohort, all T0\u2013T9 comparisons and final release evaluation"
+  ],
+  "genuine_campaign_status": {
+    "actual_operating_cost_usd": null,
+    "engineering_control_runs": 0,
+    "heldout_exposures": 0,
+    "independent_assessments": 0,
+    "metric_preregistrations": 0,
+    "metric_qualifications": 0,
+    "new_training_or_video_calls": 0,
+    "powered_cohorts": 0,
+    "prospective_plan_custody_rows": 0,
+    "qualified_technique_families": 0,
+    "quality_qualified": false,
+    "release_qualified": false,
+    "scientific_comparisons_complete": 0,
+    "scientific_runs": 0,
+    "source_review_submissions": 0,
+    "user_confirmed_external_inputs_not_provisioned": true
+  },
+  "live_web": {
+    "actual_dependency_gets": 2,
+    "allowed_mutations": 0,
+    "auth_renewed": false,
+    "blocked_requests": [],
+    "cohort_freezes": 0,
+    "dataset_media_read": false,
+    "eligible_other_accounts": 1,
+    "engineering_consumer_enabled": false,
+    "existing_session_used": true,
+    "native_posts": 0,
+    "page_errors": [],
+    "profile_states": {
+      "comparison_bootstrap": "missing",
+      "critical_bootstrap": "missing",
+      "finance": "missing",
+      "metric_issuer": "missing",
+      "moderation": "missing",
+      "qualification_enrollment": "missing",
+      "required_safety": "missing"
+    },
+    "quality_qualified": false,
+    "release_qualified": false,
+    "request_sha256": "5f9030e74f364e678acb7a8010c7fd1cca96f1c81b1078a4dfb0fef418781814",
+    "review_submissions": 0,
+    "schema_version": "ltx-dependency-live-intake-v1",
+    "scientific_comparisons_complete": 0,
+    "source_inventory": {
+      "available_validation_tuning_groups": 200,
+      "evidence_digests": [
+        "ad594c34756144b433bc04baf9e6087233dce24ff8c4fab26b01f05ae1c2b736",
+        "0dd0c5224378b61553966d4b2e9c39b81506fa04894026ce18916ccc1b71937e"
+      ],
+      "final_publisher_groups": 200,
+      "media_opened": false,
+      "publisher_validation_groups": 200,
+      "reserved_qualification_groups": 0,
+      "source_independence_verified": false
+    },
+    "source_reviews": {
+      "approve": 0,
+      "needs_correction": 0,
+      "reject": 0
+    },
+    "unsigned_download_verified": true
+  },
+  "metadata_source_activation": {
+    "allowed_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ],
+    "changed_runtime_keys": [
+      "TULSHE_MODEL_LAB_SCIENTIFIC_AUTHORITY_FILE",
+      "TULSHE_MODEL_LAB_PRODUCTION_CONFIG"
+    ],
+    "genuine_qualification_created": false,
+    "native_calls": 0,
+    "new_metadata_records": 2,
+    "original_records_preserved": 35,
+    "private_authority_sha256": "b6c879b0518baa1a932796ae0966c121def2adeb66a04e7f8835933f7fcb571c",
+    "publisher_test_metadata_only": {
+      "digest": "0dd0c5224378b61553966d4b2e9c39b81506fa04894026ce18916ccc1b71937e",
+      "evidence_id": "scientific_9502f6ec1dc0410ea2c297c54a4c2c15",
+      "kind": "official_evaluation_inventory"
+    },
+    "scientific_authority_sha256": "306a9f5726b698ba137c59b45c9ba20b027ec7afe8385da0af2ad970e5f071ba",
+    "serving_pairs_preserved": 1,
+    "validation": {
+      "digest": "ad594c34756144b433bc04baf9e6087233dce24ff8c4fab26b01f05ae1c2b736",
+      "evidence_id": "scientific_a4547fd8b9e045dc909a699250b582b1",
+      "kind": "official_evaluation_import"
+    }
+  },
+  "preservation": {
+    "active_jobs": 0,
+    "active_parents": 0,
+    "all_enabled_services_running": true,
+    "all_original_financial_rows_unchanged": true,
+    "all_original_row_hashes_preserved": true,
+    "approved_serving_pair_and_runtime_unchanged": true,
+    "counts": {
+      "credit_lots": 2033,
+      "jobs": 1136,
+      "journals": 4399,
+      "model_lab_agent_calls": 80,
+      "model_lab_campaign_assessments": 0,
+      "model_lab_campaign_attempts": 0,
+      "model_lab_campaign_review_targets": 4,
+      "model_lab_campaign_runs": 0,
+      "model_lab_comparison_bootstrap_phases": 0,
+      "model_lab_comparison_bootstraps": 0,
+      "model_lab_coordinator_collections": 0,
+      "model_lab_coordinator_intents": 0,
+      "model_lab_coordinator_worker_receipts": 0,
+      "model_lab_critical_bootstrap_collections": 0,
+      "model_lab_critical_bootstrap_scan_intents": 0,
+      "model_lab_critical_bootstrap_scans": 0,
+      "model_lab_curriculum_receipts": 38,
+      "model_lab_experiments": 13,
+      "model_lab_final_cohorts": 0,
+      "model_lab_heldout_exposures": 0,
+      "model_lab_metric_enrollments": 0,
+      "model_lab_metric_executions": 0,
+      "model_lab_metric_preregistrations": 0,
+      "model_lab_metric_reserved_groups": 0,
+      "model_lab_phase_collections": 6,
+      "model_lab_phase_intents": 49,
+      "model_lab_phase_worker_receipts": 46,
+      "model_lab_qualification_collections": 0,
+      "model_lab_qualification_pairs": 0,
+      "model_lab_reviews": 0,
+      "model_lab_scanner_bootstrap_collections": 0,
+      "model_lab_scanner_bootstrap_intents": 0,
+      "model_lab_scanner_phase_collections": 0,
+      "model_lab_scanner_phase_intents": 0,
+      "model_lab_scientific_records": 37,
+      "model_lab_source_reviews": 0,
+      "model_lab_tasks": 91,
+      "postings": 8972,
+      "projects": 1621,
+      "purchases": 244,
+      "quote_reservations": null,
+      "workspaces": 1958
+    },
+    "enabled_owned_services": 20,
+    "engineering_and_campaign_consumers_disabled": true,
+    "human_reviews_created": 0,
+    "native_calls": 0,
+    "only_appended_rows": {
+      "model_lab_scientific_records": 2
+    },
+    "provider_calls": 0,
+    "quality_qualified": false,
+    "recovery_status": "blocked_foreign",
+    "release_qualified": false,
+    "research_stopped_and_route_indefinitely_paused": true,
+    "resources": {
+      "fault_fences": [
+        {
+          "physical_index": 0,
+          "sha256": null,
+          "state": "absent"
+        },
+        {
+          "physical_index": 4,
+          "sha256": "d632216c4ee01ecb277fe4a97f8dba8e45898b8f70941bf67890d3e9ff469466",
+          "state": "present"
+        }
+      ],
+      "gpu_query_state": "observed",
+      "gpus": [
+        {
+          "physical_index": 0,
+          "total_mib": 81920,
+          "used_mib": 10641,
+          "utilization_percent": 34
+        },
+        {
+          "physical_index": 4,
+          "total_mib": 81920,
+          "used_mib": 10641,
+          "utilization_percent": 34
+        }
+      ],
+      "native_admission_granted": false,
+      "ownership_verified": false,
+      "recovery_attempted": false,
+      "schema_version": "ltx-readonly-resource-observation-v1"
+    },
+    "runtime_keys_changed": [
+      "TULSHE_MODEL_LAB_PRODUCTION_CONFIG",
+      "TULSHE_MODEL_LAB_SCIENTIFIC_AUTHORITY_FILE"
+    ],
+    "schema_version": "ltx-dependency-preservation-final-v1",
+    "sealed_test_media_read": false,
+    "source_authority_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ]
+  },
+  "private_api_source_sha256": "4d9dcd1ab1d7f65513330a33a5267c2fb7c53ede4c486e7875247e99eac699e6",
+  "retained_diagnostics": {
+    "helper_startup_import_and_test_manifest_errors_stopped_before_mutation": true,
+    "initial_owned_baseline_fixture_missing_foreign_key_fixed": true,
+    "initial_preflight_optional_table_assumption_fixed": true,
+    "unknown_original_native_operations_replayed": false
+  },
+  "schema_version": "ltx-dependency-resolution-verification-v1",
+  "scientific_source_file_count": 131,
+  "scientific_source_sha256": "185272aa57263ab9f38c3c26dc8551b904ef3912f9c8e8ba4c36692fdd51f143",
+  "source_commit": "23975bdd8d4ec467e94fe5f5dc96124bcd69d2cb",
+  "verification": {
+    "additional_independent_plan_checks_passed": 5,
+    "browser_failed": 0,
+    "browser_passed": 73,
+    "cpu_junit_sha256": "9037edceb78a8387494ba91d1018b5a20b6d7f03c85bf734096aac068fd167ba",
+    "cpu_passed": 1721,
+    "cpu_sql_cases_moved_to_owned_fixture": 2,
+    "independent_plan_junit_sha256": "4dc4a87fc60c58b32c8bf57cc1939bcd5ed31a8ebfe2891f612218efcabec492",
+    "owned_junit_sha256": "bc6a363ab6f6a55ab2e051e3f0a95e6d821e5a0f53d5de37481d173c05b39f42",
+    "owned_postgres_cleanup": true,
+    "owned_postgres_passed": 191,
+    "primary_cpu_suite_passed": 1716,
+    "production_build_passed": true,
+    "test_harness_main_database_calls": 0,
+    "web_unit_passed": 1319
+  }
+}

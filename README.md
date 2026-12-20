@@ -1,11 +1,14 @@
 # Tulshe
 
-The [December 20 qualification follow-up](docs/verification/ltx-qualified-work-20261220.md)
-deploys the cohort/budget preview, bounded engineering bootstrap controls and
-paired annotation-assisted scoring software. The live web controls and local
-tests pass. Genuine scoring qualification, broader native input adapters,
-independent reviews, moderation/cost inputs and a funded powered cohort remain
-required before full T0–T9 activation or release. No new native run is claimed.
+The [December 20 dependency preparation](docs/verification/ltx-dependency-resolution-20261220.md)
+deploys canonical native input readers, bounded engineering controls, a separately
+named perceived-camera method, protected pre-generation plan custody and the
+dashboard's unsigned dependency handoff. Verification passed 1,721 CPU, 191 owned
+PostgreSQL, 1,319 web unit and 73 browser checks, build and the actual deployed web
+client. Genuine reviews/issuer records, qualified moderation, cost/funding inputs
+and available owned GPUs remain required before native qualification and full
+T0–T9 experiments. The user confirmed those external inputs are not provisioned.
+No new native run or qualified method is claimed.
 
 The [December 20 LTX engineering report](docs/verification/ltx-native-resource-evidence-20261220.md)
 records actual GPU 0 training/resource measurements and native video delivery,
