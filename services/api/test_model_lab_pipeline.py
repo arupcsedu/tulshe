@@ -12,7 +12,7 @@ from .db import digest, now
 
 def snapshot():
     return p.Snapshot({'id':'campaign-synthetic','workspace_id':'workspace-synthetic','operator_id':'operator',
-        'dataset_id':'kubric5d-tiny-v1','head_epoch':1}, [], {'dataset_manifest_digest':'b'*64},
+        'dataset_id':'kubric5d-tiny-v1','head_epoch':1,'is_current':True}, [], {'dataset_manifest_digest':'b'*64},
         {'approve':0,'reject':0,'needs_correction':0,'review_ids':[]}, {'allowed_kinds':sorted(p.KINDS)},
         'a'*64, [], 0, 0, False, None, 0, [], [], {})
 
@@ -155,7 +155,8 @@ def test_published_record_fact_is_distinct_from_expired_rights_and_new_permissio
 
 
 @pytest.mark.parametrize('outcome',['improved','no_gain'])
-def test_complete_synthetic_metadata_can_close_original_path_without_a_new_grant(outcome):
+@pytest.mark.parametrize('current',[True,False,None])
+def test_complete_synthetic_metadata_can_close_original_path_without_a_new_grant(outcome,current):
     """Positive report shape only; none of these DTOs enter a real registrar."""
     s=snapshot();matrix=full_matrix(s);final=final_result(s,matrix,outcome)
     groups=[{'source_group_id':'scn09800'},{'source_group_id':'scn09801'}]
@@ -195,6 +196,15 @@ def test_complete_synthetic_metadata_can_close_original_path_without_a_new_grant
     assert value['decision']['closed_if_current_snapshot']is True
     assert all(stage['status']=='complete'for stage in value['stages'])
     assert value['admission_granted']is value['release_qualified']is False
+    if current is not True:
+        s.row['is_current']=current;historical=p.report(s,{'ready':False})
+        assert historical['decision']['publication_recorded']is(outcome=='improved')
+        assert historical['decision']['no_release_recorded']is(outcome=='no_gain')
+        assert historical['decision']['closed_if_current_snapshot']is False
+        assert all(stage['status']=='blocked'and any(b['code']=='canonical_campaign_head_required'for b in stage['blockers'])for stage in historical['stages'])
+    else:
+        changed=p.report(s,{'ready':False,'blockers':['campaign_superseded']})
+        assert changed['decision']['closed_if_current_snapshot']is False
 
 
 def historical_exception(s, final):

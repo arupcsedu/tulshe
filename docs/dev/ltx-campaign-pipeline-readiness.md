@@ -17,7 +17,9 @@ using SELECTs without updating the entitlement cache.
 `stages[].status=complete` means matching current-head/current-validator
 records with intact content digests and the stage's metadata links. It is not
 a fresh external proof validation. Stale authority/head evidence is counted
-separately. Scientific records, attempts and budget units each have a 2,048-row
+separately. An archived or unknown canonical head blocks every stage and
+snapshot closure while preserving recorded publication/no-release facts.
+Scientific records, attempts and budget units each have a 2,048-row
 inventory ceiling; a truncated inventory blocks the preview. Measurement payloads,
 private paths, credentials and raw proofs are never returned.
 

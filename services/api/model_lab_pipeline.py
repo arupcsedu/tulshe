@@ -379,6 +379,7 @@ def report(snapshot, execution):
     def missing(kind, message, *, owner='operator', view=None):
         return blocker(kind+'_required', owner, message, 'Supply and register '+kind.replace('_', ' ')+'.', view)
     def stage(ident, label, dependencies, blockers, facts, evidence=(), complete=False, available=False):
+        blockers = [issue for issue in errors if issue not in blockers]+blockers
         stages.append({'id': ident, 'label': label,
             'status': 'blocked' if blockers else 'complete' if complete else 'available' if available else 'blocked',
             'depends_on': dependencies, 'blockers': blockers, 'facts': facts,
@@ -389,6 +390,10 @@ def report(snapshot, execution):
             'The current validator authority cannot register these evidence kinds: '+', '.join(unavailable)+'.',
             'Provision an independently approved, source-pinned validator for the missing kinds.')]
     errors = []
+    if row.get('is_current') is not True or set(execution.get('blockers', [])) & {'campaign_superseded','campaign_head_changed'}:
+        errors.append(blocker('canonical_campaign_head_required', 'operator',
+            'This report cannot establish the current canonical head. Historical publication facts remain visible but cannot close or unlock the current campaign.',
+            'Select the current immutable campaign revision and refresh its execution report.'))
     if s.invalid_records or s.truncated:
         errors.append(blocker('canonical_metadata_invalid_or_incomplete', 'operator',
             'Canonical metadata has changed or exceeds the bounded report inventory. It cannot establish readiness.',
