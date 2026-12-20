@@ -1,0 +1,207 @@
+{
+  "at_utc": "2026-12-20T06:05:57.420227+00:00",
+  "camera": {
+    "accepted_published_precision": 1.0,
+    "alternate_axis_accepted": 116,
+    "alternate_axis_correct": 78,
+    "artifact": "ltx-camera-v4-20261220.json",
+    "corrected_decode_failures": 0,
+    "exposed_clips": 240,
+    "fresh_independent_scene_groups": 0,
+    "observations": 960,
+    "primary_qualified": false,
+    "published_known_intrinsics_denominator": 480,
+    "published_known_intrinsics_rotation_correct_after": 116,
+    "published_known_intrinsics_rotation_correct_before": 55
+  },
+  "checkpoint_only": true,
+  "external_inputs": [
+    "available exclusive GPU0 window",
+    "genuine independent source/caption/timing and statistical/quality reviews",
+    "approved moderation and authentic pricing/usage evidence",
+    "applicable redistribution-rights records"
+  ],
+  "heldout_evaluations": 0,
+  "human_submissions": 0,
+  "later_datasets_unlocked": false,
+  "media_agent_phase_timing_followup": "separate_work_in_progress_not_deployed",
+  "metadata_refresh": {
+    "allowed_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ],
+    "authority_sha256": "755838e944f2af6a57ce4186add96941e01637d0be4bd44a9f33223b23099b27",
+    "blank_review_targets_retained": 2,
+    "human_decisions_added": 0,
+    "new_metadata_records": 2,
+    "old_records_retained": 15,
+    "source_digest": "7467b0e34b6d3677d4038cf3c6c352f682e739272127437b8f40b3eacb794703",
+    "total_records": 17
+  },
+  "model_releases": 0,
+  "native": {
+    "foreign_compute_contexts_at_last_check": 5,
+    "foreign_process_signals": 0,
+    "gpu0_owned_fence_retained": true,
+    "gpu4_fault_unchanged": true,
+    "new_model_starts": 0,
+    "new_optimizer_updates": 0,
+    "new_video_outputs": 0,
+    "original_operations_replayed": false,
+    "original_stopped_container_retained": true,
+    "physical_device": 0,
+    "research64k_stopped_and_route_paused": true,
+    "resource_blocked": true,
+    "training_verification": {
+      "executor_seconds_cap": 600,
+      "input_snapshot_bytes_cap": 67108864,
+      "new_updates": 2,
+      "output_bytes_cap": 8589934592,
+      "pipeline_seconds_cap": 1200,
+      "state": "not_dispatched"
+    },
+    "web_pair_verification": {
+      "agent_calls": 9,
+      "duration_seconds": 5,
+      "execution_seconds_cap": 7200,
+      "quote_credit_cap": 630,
+      "resolution": "480p",
+      "state": "not_dispatched",
+      "storage_bytes_cap": 268435456,
+      "videos": 2
+    }
+  },
+  "prospective_budget_scenario": {
+    "complete_phase_coverage": false,
+    "coordinator_interval_count_total": 699,
+    "critical_safety": {
+      "agent_calls": 2700,
+      "all_inputs_allowed_scenario": true,
+      "parents": 300,
+      "quote_credit_floor": 121500,
+      "scanner_call_bound": 600,
+      "training_actions": 0,
+      "video_requests": 300
+    },
+    "final": {
+      "agent_calls": 1816,
+      "matched_pairs": 200,
+      "parents": 200,
+      "quote_credit_floor": 126320,
+      "training_actions": 0,
+      "video_requests": 400
+    },
+    "funded": false,
+    "limits": [
+      "Counts are derived obligations, not measured resources or complete budget approval.",
+      "Ordinary media moderation belongs inside each media wall interval; critical-case scanners are separately counted.",
+      "Inclusive coordinator wall intervals conservatively overlap nested work; summed durations are not observed campaign elapsed time.",
+      "Human review waiting and actual USD operating costs remain separate. Unknown phase timer scope cannot be treated as zero."
+    ],
+    "matrix_definition_digest": "20214b5a6a67406d89ae6dd12e6544e22f77bec6d7791c42d9f1c46b502092c7",
+    "measured": false,
+    "operational_reliability": {
+      "agent_calls": 3312,
+      "matched_pairs": 368,
+      "parents": 368,
+      "quote_credit_floor": 231840,
+      "training_actions": 0,
+      "video_requests": 736
+    },
+    "phase_units": {
+      "agent": 62308,
+      "case_coordinator": 668,
+      "comparison_coordinator": 31,
+      "evaluator": 6568,
+      "media": 12636,
+      "safety": 600,
+      "training": 26
+    },
+    "policy_digest": "f9181b0d3eea325c95706d8a440712543c6c3c193f559541cb6088349b822a2e",
+    "quality_qualified": false,
+    "quote_credit_floor": 4089260,
+    "scenario": "all critical inputs allowed; inclusive coordinator intervals conservatively double counted",
+    "schedule_digest": "03c306a4ef3a852d2b16aa879ceb7a8c6b65a5a34c9347f439d0b41732bd0477",
+    "schema_version": "ltx-exact-campaign-budget-schedule-v1",
+    "validation": {
+      "agent_calls": 54480,
+      "baseline_only_T0_requests": 800,
+      "comparisons": 30,
+      "matched_pairs": 5200,
+      "parents": 6000,
+      "quote_credit_floor": 3609600,
+      "sample_seed_units": 200,
+      "training_actions": 26,
+      "video_requests": 11200
+    }
+  },
+  "qualified_technique_families": 0,
+  "remaining_software": [
+    "primary camera-command method and independent domain qualification",
+    "authenticated non-training phase timing and bounded bootstrap/context resolution",
+    "exact full-input calibration and measured resource coverage",
+    "powered frozen cohort and full compute/storage budget",
+    "full T0-T9 and held-out execution",
+    "verified release or complete evidence-based no-release closure"
+  ],
+  "scenario_is_authenticated_or_funded": false,
+  "schema_version": "ltx-native-followup-checkpoint-v1",
+  "scientific_runs": 0,
+  "software_implemented": [
+    "source-pinned pre-send rollover recovery",
+    "full-input prospective engineering calibration",
+    "fixed historical public-key verification without replay",
+    "cycle-checked camera tracking diagnostic",
+    "negative camera diagnostic main-app registration",
+    "exact canonical campaign counts and phase scope/coverage checks",
+    "source-authority rotation inventory selection"
+  ],
+  "tested_source_commit": "e9bd74cf8e33f168603302e974ba099683119f97",
+  "verification": {
+    "backend_controls": {
+      "failed": 0,
+      "log_sha256": "e9c61851617c32f0cdc696b4ec925c41aadd2775abf061f6e8f1b16d550a83d7",
+      "passed": 470,
+      "skipped": 0
+    },
+    "camera_cpu_controls": {
+      "failed": 0,
+      "independently_repeated": true,
+      "passed": 155,
+      "skipped": 0
+    },
+    "healthy_application_services": 19,
+    "live_browser": {
+      "actual_http_backend": true,
+      "at_utc": "2026-12-20T06:03:58.203Z",
+      "authentic_identity_qualification_claimed": false,
+      "blockers": [
+        "independently_identified_background",
+        "verified_archive_optical_axis_contract",
+        "world_orbit_subject_anchor_support",
+        "fresh_generated_unknown_intrinsics_assessment"
+      ],
+      "both_v4_runs_visible": true,
+      "corrected_report_sha256": "8dd827503b1d86a16ddc7ce922d57c4ea5fda91d27ba7fc6f655502ea7f7d1a9",
+      "diagnostic_count": 3,
+      "gpu0_prior_operations": 28,
+      "gpu0_prior_updates": 66,
+      "http_fixtures": false,
+      "local_dev_session": true,
+      "native_model_starts": 0,
+      "page_writes": 0,
+      "qualified": false,
+      "read_only": true,
+      "release_qualified": false,
+      "schema_version": "ltx-live-camera-dashboard-verification-v2",
+      "scientific_training_admitted": false
+    },
+    "owned_postgres_projection": {
+      "main_database_used": false,
+      "passed": 4,
+      "skipped": 0
+    },
+    "readiness_snapshot_sha256": "a164048202ce1e27d60466e63fe5aa78379a591c93aa702559fafc1f130ba532",
+    "test_scopes_overlap_do_not_sum": true
+  }
+}
