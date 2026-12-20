@@ -84,6 +84,20 @@ def campaign_execution(campaign_id:str,request:Request):
  from . import model_lab_campaigns
  with transaction()as conn:return model_lab_campaigns.readiness(conn,request,campaign_id)
 
+@router.get('/curriculum/campaigns/{campaign_id}/planning-preview/schema')
+def campaign_planning_schema(campaign_id:str,request:Request):
+ from . import model_lab_planning_preview
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return model_lab_planning_preview.schema(conn,request,campaign_id)
+
+@router.post('/curriculum/campaigns/{campaign_id}/planning-preview')
+def campaign_planning_preview(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_planning_preview
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return model_lab_planning_preview.preview(conn,request,campaign_id,body)
+
 @router.post('/curriculum/campaigns/{campaign_id}/runs',status_code=202)
 def create_campaign_run(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
  from . import model_lab_campaigns

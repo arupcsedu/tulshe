@@ -6,6 +6,7 @@ import {labSchema,labExperiment} from '../modelLabFixture';
 import {curriculumFixture} from '../curriculumFixture';
 import {campaignExecutionFixture} from '../campaignExecutionFixture';
 import {campaignPipelineFixture} from '../campaignPipelineFixture';
+import planningFixture from '../planningPreviewFixture.json' with {type:'json'};
 import type {CampaignRun} from '../../src/modelLab/campaignExecution';
 import type {CurriculumCampaign} from '../../src/modelLab/curriculum';
 import type {ProductionSchema} from '../../src/modelLab/productionEvaluation';
@@ -446,4 +447,30 @@ test('campaign prerequisite report refuses a cross-head response and unsafe acti
  await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');await expect(panel).not.toContainText('Registered prerequisites are ready.');
  pipeline.head_epoch=1;pipeline.stages[0].blockers[0].action={kind:'view',label:'Unsafe link',route:'https://example.com/claim'};
  await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');await expect(panel.getByRole('link',{name:'Unsafe link'})).toHaveCount(0);expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('planning preview keeps funding, measurements and sealed media unknown while computing counts',async({page})=>{
+ const f=await studio(page,{reviewPacket:true});let calls=0,reads=0;
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/planning-preview**',async route=>{
+  const req=route.request();if(req.method()==='GET'){reads++;return route.fulfill({json:planningFixture.schema});}
+  calls++;expect(req.method()).toBe('POST');expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);expect(req.postDataJSON()).toEqual(planningFixture.parameters);return route.fulfill({json:planningFixture.unknown});
+ });
+ expect(reads).toBe(0);await page.getByText('Cohort and budget planning preview',{exact:true}).first().click();
+ const panel=page.getByRole('region',{name:'Cohort and budget planning preview'});
+ await expect(panel).toContainText('Source independence is still unverified');expect(calls).toBe(0);
+ await panel.getByRole('button',{name:'Calculate planning preview'}).click();
+ const result=panel.getByLabel('Draft cohort planning result');await expect(result).toContainText('4,089,260 credits');await expect(result).toContainText('cohort and funding remain unapproved');await expect(result).toContainText('unknown; no variance supplied');await expect(result).toContainText('Actual USD cost and complete wall time remain unknown');
+ expect(calls).toBe(1);expect(f.counts.create).toBe(0);expect(f.executionCounts.create).toBe(0);expect(f.campaignCounts.sourceWrites).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('planning preview checks explicit hypotheses and clears a stale or authority-claiming result',async({page})=>{
+ const f=await studio(page,{reviewPacket:true});let mode='valid';
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/planning-preview**',route=>{
+  if(route.request().method()==='GET')return route.fulfill({json:planningFixture.schema});
+  expect(route.request().postDataJSON()).toEqual(planningFixture.assumed.parameters);
+  return route.fulfill({json:{...planningFixture.assumed,...(mode==='head'?{head_epoch:2}:mode==='authority'?{budget_approved:true}:{})}});
+ });
+ await page.getByText('Cohort and budget planning preview',{exact:true}).first().click();const panel=page.getByRole('region',{name:'Cohort and budget planning preview'});
+ await panel.getByLabel('Assumed scene-level difference variance (optional)').fill('0.09');await panel.getByLabel('Declared quote-credit ceiling (optional)').fill('50000');
+ await panel.getByRole('button',{name:'Calculate planning preview'}).click();await expect(panel).toContainText('Conditional primary groups required: 283');await expect(panel).toContainText('below the enumerated quote floor');await expect(panel).toContainText('Other endpoints and joint power remain unqualified');
+ mode='head';await panel.getByRole('button',{name:'Calculate planning preview'}).click();await expect(panel.getByRole('alert')).toContainText('disagrees');await expect(panel.getByLabel('Draft cohort planning result')).toHaveCount(0);
+ mode='authority';await panel.getByRole('button',{name:'Calculate planning preview'}).click();await expect(panel.getByRole('alert')).toContainText('unsupported authority');expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });

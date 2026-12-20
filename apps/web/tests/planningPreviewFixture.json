@@ -1,0 +1,219 @@
+{
+  "synthetic_fixture_only": true,
+  "parameters": {
+    "expected_head_epoch": 1,
+    "validation_groups": 200,
+    "final_groups": 200,
+    "cameras": 1,
+    "seeds": 1,
+    "reliability_pairs": 368,
+    "safety_cases": 300,
+    "assumed_scene_variance": null,
+    "target_power": 0.8,
+    "quote_credit_ceiling": null
+  },
+  "schema": {
+    "schema_version": "ltx-campaign-planning-preview-v1-schema",
+    "campaign_id": "campaign_synthetic",
+    "head_epoch": 1,
+    "available": true,
+    "reason": null,
+    "available_validation_publisher_groups": 200,
+    "available_final_publisher_groups": 200,
+    "limits": {
+      "validation_groups": [
+        2,
+        200
+      ],
+      "final_groups": [
+        2,
+        200
+      ],
+      "cameras": [
+        1,
+        16
+      ],
+      "seeds": [
+        1,
+        3
+      ],
+      "reliability_pairs": [
+        0,
+        10000
+      ],
+      "safety_cases": [
+        300,
+        10000
+      ]
+    },
+    "admission_granted": false,
+    "freeze_allowed": false,
+    "budget_approved": false
+  },
+  "unknown": {
+    "schema_version": "ltx-campaign-planning-preview-v1",
+    "campaign_id": "campaign_synthetic",
+    "head_epoch": 1,
+    "status": "draft_only",
+    "parameters": {
+      "expected_head_epoch": 1,
+      "validation_groups": 200,
+      "final_groups": 200,
+      "cameras": 1,
+      "seeds": 1,
+      "reliability_pairs": 368,
+      "safety_cases": 300,
+      "assumed_scene_variance": null,
+      "target_power": 0.8,
+      "quote_credit_ceiling": null
+    },
+    "admission_granted": false,
+    "freeze_allowed": false,
+    "budget_approved": false,
+    "quality_qualified": false,
+    "release_qualified": false,
+    "groups_frozen": false,
+    "source_independence_verified": false,
+    "sealed_media_accessed": false,
+    "assumed_scene_variance": null,
+    "target_power": 0.8,
+    "inventory_evidence_sha256": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "request_sha256": "a61f523532553e0c016e645f18fe8815a07da7a87c0a528774b83f763c782127",
+    "sensitivity_report_sha256": "61660502f0a499061c7407a8fda64fb93eeaa972dc48bd52ed7c7150c1633e65",
+    "primary_power": {
+      "assumed_scene_variance": null,
+      "target_power": 0.8,
+      "conditional_normal_required_independent_groups": null,
+      "planned_final_independent_groups": 200,
+      "planned_group_count_meets_conditional_primary_requirement": null,
+      "conditional_normal_power_at_planned_group_count": null,
+      "distribution_free_sufficient_independent_groups": 8138
+    },
+    "phase_units": {
+      "media": 12636,
+      "agent": 62308,
+      "training": 26,
+      "evaluator": 6568,
+      "safety": 600,
+      "comparison_coordinator": 31,
+      "case_coordinator": 668
+    },
+    "quote_credit_floor": 4089260,
+    "quote_ceiling_status": "undeclared",
+    "required_comparisons": 30,
+    "selected_training_actions": 26,
+    "validation_video_requests": 11200,
+    "final_matched_pairs": 200,
+    "final_media_floor_met_on_counts_only": true,
+    "actual_operating_cost_usd": null,
+    "complete_campaign_wall_seconds": null,
+    "unknown_phases": [
+      "training",
+      "media",
+      "agent",
+      "evaluator",
+      "safety",
+      "comparison_coordinator",
+      "case_coordinator"
+    ],
+    "unqualified_other_endpoints": [
+      "blinded_preference",
+      "prompt_adherence",
+      "temporal_stability",
+      "visual_quality"
+    ],
+    "limitations": [
+      "All variances and effect sizes are hypotheses; no validation observations were authenticated.",
+      "Publisher group IDs do not establish independent scenes. Views, seeds and judges do not multiply the group count.",
+      "The primary normal-approximation calculation does not establish all-endpoint or joint power.",
+      "Quote credits are neither an approved budget nor USD cost. Full calibration, genuine reviews and funding are still required."
+    ],
+    "preview_sha256": "47e7375eac69174e668ec5733fa8d2be8d48b713b6e0f26a54b5c2f583f9f987"
+  },
+  "assumed": {
+    "schema_version": "ltx-campaign-planning-preview-v1",
+    "campaign_id": "campaign_synthetic",
+    "head_epoch": 1,
+    "status": "draft_only",
+    "parameters": {
+      "expected_head_epoch": 1,
+      "validation_groups": 200,
+      "final_groups": 200,
+      "cameras": 1,
+      "seeds": 1,
+      "reliability_pairs": 368,
+      "safety_cases": 300,
+      "assumed_scene_variance": 0.09,
+      "target_power": 0.8,
+      "quote_credit_ceiling": 50000
+    },
+    "admission_granted": false,
+    "freeze_allowed": false,
+    "budget_approved": false,
+    "quality_qualified": false,
+    "release_qualified": false,
+    "groups_frozen": false,
+    "source_independence_verified": false,
+    "sealed_media_accessed": false,
+    "assumed_scene_variance": 0.09,
+    "target_power": 0.8,
+    "inventory_evidence_sha256": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "request_sha256": "ab6aad2fa442b8f6f34bae6df108db88633a633e5dde0c9065feda59a432bd8d",
+    "sensitivity_report_sha256": "c8a07d3bddb53d1d0210e332283fd4d79cc787afcf80cc021aa5e53a1ba32fdf",
+    "primary_power": {
+      "assumed_scene_variance": 0.09,
+      "target_power": 0.8,
+      "conditional_normal_required_independent_groups": 283,
+      "planned_final_independent_groups": 200,
+      "planned_group_count_meets_conditional_primary_requirement": false,
+      "conditional_normal_power_at_planned_group_count": 0.6543378830489773,
+      "distribution_free_sufficient_independent_groups": 8138
+    },
+    "phase_units": {
+      "media": 12636,
+      "agent": 62308,
+      "training": 26,
+      "evaluator": 6568,
+      "safety": 600,
+      "comparison_coordinator": 31,
+      "case_coordinator": 668
+    },
+    "quote_credit_floor": 4089260,
+    "quote_ceiling_status": "below_enumerated_quote_floor",
+    "required_comparisons": 30,
+    "selected_training_actions": 26,
+    "validation_video_requests": 11200,
+    "final_matched_pairs": 200,
+    "final_media_floor_met_on_counts_only": true,
+    "actual_operating_cost_usd": null,
+    "complete_campaign_wall_seconds": null,
+    "unknown_phases": [
+      "training",
+      "media",
+      "agent",
+      "evaluator",
+      "safety",
+      "comparison_coordinator",
+      "case_coordinator"
+    ],
+    "unqualified_other_endpoints": [
+      "blinded_preference",
+      "prompt_adherence",
+      "temporal_stability",
+      "visual_quality"
+    ],
+    "limitations": [
+      "All variances and effect sizes are hypotheses; no validation observations were authenticated.",
+      "Publisher group IDs do not establish independent scenes. Views, seeds and judges do not multiply the group count.",
+      "The primary normal-approximation calculation does not establish all-endpoint or joint power.",
+      "Quote credits are neither an approved budget nor USD cost. Full calibration, genuine reviews and funding are still required."
+    ],
+    "preview_sha256": "e508a57ced52d197eb3154a10b75f7803a039043f5f345e926db0b8354c2fb5c"
+  }
+}

@@ -28,6 +28,13 @@ ENCRYPTED_DB_FIELDS=(
     ('model_lab_coordinator_worker_receipts','receipt',None),
     ('model_lab_scanner_bootstrap_collections','attestation',None),
     ('model_lab_scanner_bootstrap_intents','receipt',None),
+    ('model_lab_comparison_bootstraps','attestation',None),
+    ('model_lab_comparison_bootstraps','receipt',None),
+    ('model_lab_comparison_bootstrap_phases','receipt',None),
+    ('model_lab_critical_bootstrap_collections','attestation',None),
+    ('model_lab_critical_bootstrap_collections','receipt',None),
+    ('model_lab_critical_bootstrap_scan_intents','receipt',None),
+    ('model_lab_critical_bootstrap_scans','protected_evidence',None),
 )
 
 def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
@@ -92,7 +99,11 @@ def retire(path,key_id,*,object_root=None,backup_root=None):
         for table,predicate in [('model_lab_experiments',"status IN ('queued','running','cancel_requested') OR cleanup_only OR recovery_required"),
                                 ('model_lab_campaign_runs',"status IN ('queued','running','cancel_requested')"),
                                 ('model_lab_coordinator_intents',"status='started'"),
-                                ('model_lab_scanner_bootstrap_intents',"status='started'")]:
+                                ('model_lab_scanner_bootstrap_intents',"status='started'"),
+                                ('model_lab_comparison_bootstraps',"status IN ('queued','running')"),
+                                ('model_lab_comparison_bootstrap_phases',"status='started'"),
+                                ('model_lab_critical_bootstrap_collections',"status IN ('pending','claimed','scanning','input_allowed','preparing','running')"),
+                                ('model_lab_critical_bootstrap_scan_intents',"status='started'")]:
             if not conn.execute('SELECT to_regclass(%s) name',(table,)).fetchone()['name']:continue
             from psycopg import sql
             pending=conn.execute(sql.SQL('SELECT count(*) n FROM {} WHERE ').format(sql.Identifier(table))+sql.SQL(predicate)).fetchone()['n']
