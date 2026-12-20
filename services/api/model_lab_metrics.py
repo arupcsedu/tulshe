@@ -61,6 +61,13 @@ def validate(record, config, candidate_version_id):
  if not isinstance(record['reason'],str) or len(record['reason'])>500:raise ValueError('MODEL_LAB_MEASUREMENT_REASON')
  if type(record['raw'])is not dict or len(record['raw'])>24:raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
  for key,value in record['raw'].items():
+  if key=='grounded_execution_proof_sha256':
+   from ml.ltx_lab.grounded_scoring import METHOD
+   endpoints={'camera_compliance':'primary','prompt_adherence':'prompt_adherence','temporal_consistency':'temporal_stability'}
+   if (record['metric_id']not in endpoints or record['method_id']!=METHOD+':'+endpoints[record['metric_id']]
+       or type(value)is not str or not re.fullmatch('[0-9a-f]{64}',value)):
+    raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
+   continue
   if key=='pricing_source_sha256'and record['metric_id']=='operating_cost_usd':
    if type(value)is not str or not re.fullmatch('[0-9a-f]{64}',value):raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
    continue

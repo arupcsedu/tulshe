@@ -120,6 +120,34 @@ def test_metadata_availability_is_readonly_and_filters_reserved_source_across_da
         'group_ids':[],'publisher_groups':1,'reserved_qualification_groups':1,'available_tuning_groups':0}
 
 
+@pytest.mark.parametrize('alias',[True,False])
+def test_prior_parent_training_label_needs_actual_membership_and_cannot_hide_validation(alias,monkeypatch):
+    imported={'dataset_digest':'a'*64,'manifest_digest':'b'*64,'official_split':'validation',
+        'group_ids':['scn09600'],'source_fingerprints':{'scn09600':'c'*64}}
+    row={'id':'synthetic-campaign','workspace_id':'synthetic-workspace','dataset_id':'kubric5d-tiny-v1'}
+    cfg={'dataset':{'digest':'a'*64},'production':{'evaluation_sample':{
+        'sample_id':('scn09600' if alias else 'scn00001')+'-cam00','source_manifest_digest':'a'*64}}}
+    calls=[]
+    def training(_conn,_row,namespace):
+        calls.append(namespace)
+        assert not alias,'Known validation alias must fail before metadata lookup'
+        return {'scn00001':'d'*64}
+    monkeypatch.setattr(q,'_training_source_groups',training)
+    class SyntheticSQL:
+        def execute(self,sql,params):
+            assert 'FOR UPDATE' not in sql
+            if 'FROM model_lab_experiments' in sql:
+                return SimpleNamespace(fetchall=lambda:[{'id':'old-parent','config':cfg,'config_sha256':digest(cfg)}])
+            return SimpleNamespace(fetchall=lambda:[])
+    if alias:
+        with pytest.raises(ValueError,match='TRAINING_NAMESPACE_CANNOT_ALIAS_OFFICIAL_VALIDATION_GROUP'):
+            q._prior_source_inventory(SyntheticSQL(),row,imported)
+        assert not calls
+    else:
+        inventory=q._prior_source_inventory(SyntheticSQL(),row,imported)
+        assert inventory['source_fingerprints']==['d'*64] and calls==['a'*64]
+
+
 @pytest.mark.parametrize('source_class',['same_clip_sfm','copied_kubric_coordinates','self_consistent_signed_annotation'])
 def test_even_signed_monocular_or_inherited_geometry_is_not_independent_static_world(source_class,monkeypatch):
     from ml.ltx_lab.test_grounded_scoring import with_camera
@@ -283,6 +311,7 @@ def test_genuine_gate_has_an_executable_positive_route_under_labelled_synthetic_
     x=synthetic_qualification;result=q.qualify(x.conn,x.row,x.payload,x.authority)
     assert result['qualification']['qualified'] is True
     assert result['execution_mode']=='annotation_assisted' and result['automatic_semantic_detector_available'] is False
+    assert result['method_id']==result['endpoint_methods']['primary']
     assert 'observations' not in result and 'public_key' not in result
 
 

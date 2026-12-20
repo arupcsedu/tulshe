@@ -58,7 +58,7 @@ def source_digest():
            'services/api/model_lab_campaign_delivery.py','services/model_lab/github_release.py',
            'services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql',
            'ml/ltx_lab/grounded_scoring.py','ml/ltx_lab/scoring_study.py','tools/ltx_grounded_scoring.py','tools/ltx_grounded_campaign.py',
-           'services/api/model_lab_grounded_qualification.py','services/model_lab/grounded_runner.py',
+           'services/api/model_lab_grounded_qualification.py','services/api/model_lab_metrics.py','services/model_lab/grounded_runner.py',
            'services/model_lab/grounded-evaluation-requirements.txt','services/api/migrations/066_grounded_metric_preregistration.sql']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 

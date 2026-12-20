@@ -66,6 +66,8 @@ def source_pins():
              'services/model_lab/evaluation-requirements.txt','requirements.lock',
              'services/model_lab/evaluation_runner.py','services/api/model_lab_evaluation_inputs.py',
              'services/api/crypto.py',
+             'services/api/model_lab_metrics.py',
+             'ml/ltx_lab/campaign_inputs.py','services/api/model_lab_cohorts.py',
              'services/api/model_lab_grounded_qualification.py',
              'services/api/migrations/066_grounded_metric_preregistration.sql']
     return {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names}

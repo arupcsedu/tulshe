@@ -88,6 +88,7 @@ def test_original_artifact_decode_pts_frame_and_prompt_plan_tampering_is_not_sco
     with pytest.raises(ValueError): runner.execute(x['profile'],capture=x['capture'],plaintext=x['world']['plaintext'])
     assert (x['output']/'failure.json').is_file() and not (x['output']/'execution.json').exists()
     assert [e[0] for e in x['persistence']]==['started','incomplete']
+    assert not list(x['output'].glob('*.mp4')) and not list(x['output'].glob('*.rgb'))
 
 
 def test_original_namespace_cannot_be_replayed_as_a_second_execution(grounded):

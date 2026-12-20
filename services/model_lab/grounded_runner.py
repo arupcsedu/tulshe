@@ -191,11 +191,15 @@ def execute(profile, *, capture=None, plaintext=None):
         return {'execution_receipt':sealed,'execution_id':execution['id'],'execution_receipt_sha256':digest(sealed),'scientific_units_emitted':False,
                 'quality_qualified':False,'release_qualified':False,'gpu_operations':0}
     except BaseException as error:
-        if not terminal:
-            qualification.finish_execution(row,execution,error_class=type(error).__name__)
-        # Do not replay a partial original namespace or claim missing cleanup.
-        decoder._write(operation/'failure.json',{'schema_version':SCHEMA+'-failure','error_class':type(error).__name__,
-            'retained_partial_snapshots':sum(p.exists() for p in partial),'scientific_units_emitted':False})
+        try:
+            if not terminal:qualification.finish_execution(row,execution,error_class=type(error).__name__)
+        finally:
+            # Only files created inside this fresh operation belong to us.
+            # Retain original intent/hashes/status, not orphan plaintext media.
+            for path in partial:path.unlink(missing_ok=True)
+            decoder._sync(operation)
+            decoder._write(operation/'failure.json',{'schema_version':SCHEMA+'-failure','error_class':type(error).__name__,
+                'scratch_cleanup_completed':not any(p.exists() for p in partial),'scientific_units_emitted':False})
         raise
 
 

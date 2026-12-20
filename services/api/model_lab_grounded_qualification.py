@@ -172,10 +172,17 @@ def _prior_source_inventory(conn, row, imported):
         training_digests.add(content['dataset_digest'])
         known = namespaces.setdefault(content['manifest_digest'],content['source_fingerprints'])
         require(known == content['source_fingerprints'], 'PRIOR_IMPORT_NAMESPACE_CHANGED')
-    fingerprints = set(); provenance = []
+    fingerprints = set(); provenance = []; training_sources={}
     def resolve_groups(group_ids, namespace, *, known_exposure):
         if not group_ids: return
-        if namespace in training_digests: return  # authenticated training namespace, separate source split
+        if namespace in training_digests:
+            known_validation_ids=set().union(*(set(v) for v in namespaces.values()))
+            require(not set(group_ids)&known_validation_ids,'TRAINING_NAMESPACE_CANNOT_ALIAS_OFFICIAL_VALIDATION_GROUP')
+            if namespace not in training_sources:training_sources[namespace]=_training_source_groups(conn,row,namespace)
+            source=training_sources[namespace]
+            require(set(group_ids)<=set(source),'PRIOR_TRAINING_SOURCE_GROUP_UNRESOLVED')
+            fingerprints.update(source[g] for g in group_ids)
+            return
         require(namespace in namespaces or not known_exposure, 'PRIOR_SOURCE_NAMESPACE_UNRESOLVED')
         if namespace not in namespaces: return
         source = namespaces[namespace]
@@ -236,6 +243,33 @@ def _prior_source_inventory(conn, row, imported):
         require(digest(item['content']) == item['content_sha256'], 'PRIOR_SCIENCE_CHANGED')
         walk(item['content']); provenance.append({'kind':'science','id':item['id'],'sha256':item['content_sha256']})
     return {'source_fingerprints':sorted(fingerprints),'canonical_metadata':sorted(provenance,key=lambda x:(x['kind'],x['id']))}
+
+
+def _training_source_groups(conn,row,manifest_digest):
+    """Read authenticated training namespace membership from metadata only."""
+    from . import model_lab_campaign_evidence as evidence,model_lab_cohorts as cohorts
+    from ml.ltx_lab.campaign_inputs import metadata_records
+    authority,_=evidence._authority();roots=authority.get('dataset_roots',{})
+    require(roots.get('training')==str(core._dataset_root()),'PRIOR_TRAINING_ROOT_AUTHORITY')
+    receipts=conn.execute('''SELECT r.content,r.content_sha256 FROM model_lab_curriculum_receipts r
+        JOIN model_lab_campaigns c ON c.id=r.campaign_id WHERE c.workspace_id=%s AND c.dataset_id=%s
+        AND r.kind='dataset_import' AND r.source='importer' AND r.content->>'manifest_digest'=%s''',
+        (row['workspace_id'],row['dataset_id'],manifest_digest)).fetchall()
+    require(receipts and len(receipts)<=256 and all(digest(r['content'])==r['content_sha256']
+        and r['content'].get('status')=='verified' for r in receipts),'AUTHENTIC_TRAINING_IMPORT_NAMESPACE_REQUIRED')
+    paths=cohorts._manifest_paths(core._dataset_root())
+    require(manifest_digest in paths,'PRIOR_TRAINING_MANIFEST_UNAVAILABLE')
+    manifest,import_id=paths[manifest_digest]
+    require(manifest['dataset_id']==row['dataset_id'],'PRIOR_TRAINING_DATASET_NAMESPACE')
+    records=metadata_records(core._dataset_root(),import_id,manifest_digest)
+    groups={}
+    for record in records:
+        require(record['split'] in {'train','validation'},'NO_TEST_SOURCE_READ')
+        group=record['group_id'];fingerprint=record['provenance']['metadata_sha256']
+        require(group not in groups or groups[group]==fingerprint,'PRIOR_TRAINING_SOURCE_CHANGED')
+        groups[group]=fingerprint
+    require(groups and all(core.definitions.SHA.fullmatch(str(v)) for v in groups.values()),'PRIOR_TRAINING_SOURCE_FINGERPRINTS')
+    return groups
 
 
 def _canonical_parent_before_work(conn, row, case, manifest_digest):
@@ -651,7 +685,7 @@ def qualify(conn, row, payload, authority):
         and ledger['created_at'] < _timestamp(decision['issued_at']) <= now() < _timestamp(decision['expires_at']), 'INDEPENDENT_ISSUER_APPLICABILITY_REQUIRED')
     _active(conn,row,issuer['issuer_id'])
     require(issuer_profile(row)[1] == issuer_sha, 'ISSUER_CHANGED')
-    return {'schema_version':SCHEMA,'dataset_digest':issuer['dataset_digest'],'method_id':methods.METHOD,
+    return {'schema_version':SCHEMA,'dataset_digest':issuer['dataset_digest'],'method_id':methods.METHOD+':primary',
         'source_sha256':source_digest(),'policy_digest':digest({'method':methods.POLICY,'study':study.POLICY}),
         'endpoint_methods':{e:methods.METHOD+':'+e for e in study.ENDPOINTS},
         'execution_mode':'annotation_assisted','automatic_semantic_detector_available':False,
