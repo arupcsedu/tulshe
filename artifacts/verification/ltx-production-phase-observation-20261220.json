@@ -1,0 +1,115 @@
+{
+  "cpu_controls": {
+    "actual_coordinator_persistent_gate_and_finish_media_control_flow_exercised": true,
+    "actual_native_workflow_success_inferred": false,
+    "author": {
+      "failed": 0,
+      "new_interleaving_cases": 8,
+      "passed": 171,
+      "skipped": 0
+    },
+    "independent": {
+      "additional_old_and_fixed_counterfactual_controls_passed": 4,
+      "failed": 0,
+      "passed": 171,
+      "skipped": 0
+    },
+    "merged": {
+      "elapsed_seconds": 6.11,
+      "failed": 0,
+      "passed": 173,
+      "skipped": 0
+    },
+    "overlapping_suites_must_not_be_summed": true,
+    "storage_authentication_and_cleanup_completion_boundaries_are_labelled_synthetic_doubles": true
+  },
+  "failure_mechanism": {
+    "actual_worker_heartbeat_failure_claimed": false,
+    "controlled_interleaving_reproduced_before_fix": true,
+    "exact_live_thread_schedule_recorded": false,
+    "persistent_status_only_gate_was_correct": true,
+    "processing_snapshot_can_precede_original_job_completion": true,
+    "subsequent_admission_gate_can_observe_completed_job_with_started_phase": true
+  },
+  "fresh_native_workflow_completion_claimed": false,
+  "fresh_v4_terminal_verification": "pending_separate_original_operation_evidence",
+  "limits": [
+    "The completed worker-local interval is not the unavailable full media-phase interval; it cannot fill that null value.",
+    "Virtual credits are application charges, not actual operating cost.",
+    "The source race was reproduced in controlled CPU interleavings; no exact live thread schedule was recorded.",
+    "A fresh original workflow must verify actual native completion, acknowledged cleanup and all nine agent calls after prospective pin refresh.",
+    "No human review, camera qualification, powered cohort, full T0-T9 result or release is established."
+  ],
+  "merged_source_commit": "793c34b0057fd1c7b3a1543c2a5256a1b425d1c5",
+  "original_failed_v3": {
+    "baseline_charge_state": "settled",
+    "baseline_charged_virtual_credits": 225,
+    "baseline_job_status": "completed",
+    "candidate_admitted": false,
+    "held_virtual_credits": 0,
+    "matched_native_pair_completed": false,
+    "nine_call_workflow_completed": false,
+    "old_parent_replayed": false,
+    "ordinary_credit_ceiling": 630,
+    "parent_error": "PHASE_PRIOR_VARIANT_STATUS_ONLY",
+    "parent_media_phase_reason": "PHASE_PARENT_INTERRUPTED",
+    "parent_media_phase_status": "incomplete",
+    "parent_media_phase_wall_seconds": null,
+    "parent_status": "failed",
+    "planning_jobs_completed": 5,
+    "planning_phase_clocks_measured": 5,
+    "total_charged_virtual_credits": 325,
+    "unknown_clock_backfilled": false,
+    "verifier_jobs_admitted": 0,
+    "worker_cleanup_receipt_status": "completed",
+    "worker_local_wall_seconds": 444.38354196
+  },
+  "prospective_repair": {
+    "authority_guard_checked_each_pending_loop": true,
+    "automatic_retry_or_new_slot_added": false,
+    "cleanup_failure_still_blocks_candidate": true,
+    "coordinator_lines_added": 8,
+    "failed_or_cancelled_sample_exits_before_pending_continue": true,
+    "finish_original_cleanup_before_next_variant": true,
+    "missing_or_resumed_ticket_still_status_only": true,
+    "pending_original_local_ticket_blocks_all_new_admission_reads": true,
+    "persistent_phase_or_sql_fence_changed": false,
+    "token_or_credit_limits_changed": false,
+    "worker_heartbeat_changed": false
+  },
+  "public_artifact_contains_raw_media_private_paths_credentials_or_prompts": false,
+  "quality_qualified": false,
+  "release_qualified": false,
+  "retained_proofs_sha256": {
+    "author_source_and_cpu_review": "533c98e46244f9be75c240eda2b6508546a0e214f39c60b48a853bef0d6b2e21",
+    "independent_source_and_cpu_review": "82f749a4f57bc5acdaaa990aa09d9eceaaa2324e80c48b532f570fe3259d62d9",
+    "merged_cpu_log": "82dc14827ace8ef1d7bb5905cfce57ac8380d2ef2043a487a7a8ce2b478ff6f7",
+    "operator_original_worker_and_phase_diagnosis": "e26ab01a72a64918d6b9f8f291dd562c3e17e3169682f0e1a7831b03b487dbb8",
+    "original_terminal_observation": "79602e50676c67924925d4e294ec8652871b2dc93004ef7aa4da8e695923ff74",
+    "original_terminal_observer": "51f00248c9832b63997b9e6d4a388b637e4928104136e5460e25e391e1fbdb67"
+  },
+  "schema_version": "ltx-production-phase-observation-verification-v1",
+  "scientific_campaign_admitted": false,
+  "scope": "Prospective coordinator ordering repair, CPU controls and retained original failed-run metadata; no fresh native workflow qualification.",
+  "source_closures": {
+    "deployed_scientific_source_or_approval_claimed": false,
+    "media_agent_phase_sha256": "a2edb926e0cc1cef471205cc0446b3231a70a2954005e322f0d92ff18407526b",
+    "new_api_authority_and_phase_profile_pins_required": true,
+    "private_api_sha256": "6def25423b359afc0441aadca4d2d3ebcc4bb35098ee55c9bf320ad18ea64a33",
+    "private_video_image_sources": {
+      "files": 82,
+      "source_sha256": "80e12c4bc1fa3da5a513b4bca9428f8b8bd864a72ddbbc78bc3dbc3e05400bdf",
+      "unchanged": true
+    },
+    "training_probe_image_sources": {
+      "files": 34,
+      "source_sha256": "d1c5e62c9967dfe4f88090222ea978486552b4e28a9092b6d5d6dfd9acd7b4f0",
+      "unchanged": true
+    }
+  },
+  "source_commit": "097b2806977e781fa493319a3f7f7cd573a3f31c",
+  "source_sha256": {
+    "services/model_lab/production_orchestrator.py": "05b5955a2ffb767865d24efa8e3d41476b36a888ad47cba6b94e422318090200",
+    "services/model_lab/test_production_phase_observation.py": "b4d06977648fb2bec20e8498590a685b121cbac5fd8f7009dde7009bef855e20"
+  }
+}
