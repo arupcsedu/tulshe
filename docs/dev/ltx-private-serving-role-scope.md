@@ -62,3 +62,19 @@ they must be executed by the operator in an isolated owned database.
 Fresh model/native verification is separate. The earlier v6 blocked outcome,
 both completed videos, nine calls and measured clocks remain original evidence.
 No quality or campaign success is inferred from this instruction-scope repair.
+
+The merged source passed 283 CPU controls, independently repeated with 47
+additional byte/manifest/control checks. Root also ran all six new SQL cases
+and one existing positive legacy case in a nonce-owned PostgreSQL instance:
+seven passed, zero skipped, all exact owned resources removed, no main database
+or native work. Synthetic source/adapter boundaries are explicitly test doubles.
+
+Twelve counterfactual prospective requests passed the exact pinned CPU tokenizer,
+with 2,035–3,168 input tokens under the unchanged 8,000-token limit. Two encoding
+paths produced identical flat integer IDs. The first observer counted mapping
+keys instead of IDs; its result was invalidated and retained, then replaced
+with a new measurement namespace before deployment. No inference or admission
+was performed by either tokenizer check. Source, scope, checks and proof hashes
+are in the [sanitized artifact](../../artifacts/verification/ltx-private-serving-role-scope-20261220.json).
+Fresh v7 native/model acceptance is still pending; this source evidence alone
+does not change the retained blocked v6 outcome.

@@ -1,0 +1,94 @@
+{
+  "agent_manifest_digest": "6ab9f4bacaa45fb1eaca6703e1a5eff199cd85ab0c185ed6c5e6798dfe41b673",
+  "agent_scope": "private-serving-v1",
+  "campaign_and_safety_flows_excluded": true,
+  "checkpoint_date": "2026-12-20",
+  "closures": {
+    "media_agent_phase": {
+      "changed": true,
+      "digest": "31cfcd2fb13a758dffdf1837233d6d6685745bfc2d612c280e165f6940d3e2f9",
+      "files": 27
+    },
+    "private_api": {
+      "changed": true,
+      "digest": "2f8f0bff31dc8f866cc428cd0f0f111118471112808ecfc5a7988dcad502894b",
+      "files": 28
+    },
+    "private_video_image": {
+      "digest": "80e12c4bc1fa3da5a513b4bca9428f8b8bd864a72ddbbc78bc3dbc3e05400bdf",
+      "files": 82,
+      "unchanged": true
+    },
+    "probe_image": {
+      "digest": "d1c5e62c9967dfe4f88090222ea978486552b4e28a9092b6d5d6dfd9acd7b4f0",
+      "files": 34,
+      "unchanged": true
+    },
+    "scientific": {
+      "changed": true,
+      "digest": "80427dff02d967e92ee80289631d4e9e407b7162b6b3fadf79dce7622b47a8c9",
+      "files": 44
+    }
+  },
+  "exact_token_controls": {
+    "all_explicit_counterfactuals": true,
+    "invalid_method_notice_sha256": "03b5dd9bce1e07126ae46ab88a25a0fc55f31067934337051969c5b03424530f",
+    "largest_input_tokens": 3168,
+    "model_calls": 0,
+    "packets": 12,
+    "prior_instrumentation_error": "V1 counted mapping keys, not token IDs; its counts were invalidated and were not used for deployment. Original error result retained.",
+    "prompt_bundle_sha256": "eb8cebfb2bbec99d60edd1da1b9940169895a38718b285c32ff896121b445caf",
+    "proof_sha256": "e0db7ae12803297b3877e7cfc6bf32b5398aff22be26a5c9f5dc55ecc1c39d43",
+    "smallest_input_tokens": 2035,
+    "two_independent_encoding_paths_agree": true,
+    "unchanged_limit": 8000
+  },
+  "fresh_model_native_acceptance_verified": false,
+  "fresh_v7_status": "not_admitted",
+  "independent_cpu": {
+    "additional_controls": 47,
+    "passed": 283,
+    "proof_sha256": "58856059c082fbf5b3ce80f831a904ff93f4365a57c1f367831b40bd876e6a90",
+    "skipped": 0
+  },
+  "legacy_skill_scopes": {
+    "None": {
+      "all_old_skill_bytes_unchanged": true,
+      "files": 7,
+      "manifest_digest": "c8e138a279435afe9d76581405d4c396f609926a6efc2f148ff1569025ca78d7"
+    },
+    "campaign-v1": {
+      "all_old_skill_bytes_unchanged": true,
+      "files": 7,
+      "manifest_digest": "ef99195d9cee64a5bea6382c9dbecf84975cdd194094f6bccc458eb701425ce4"
+    }
+  },
+  "merged_cpu": {
+    "log_sha256": "9a5355831d42e45a21f2769cac3ac731fe32da8e483d84160edaa28f44cda66d",
+    "passed": 283,
+    "skipped": 0
+  },
+  "model_vetoes_and_CPU_guards_preserved": true,
+  "native_images_changed": false,
+  "original_commit": "ab5ed318e97e9aa8de9c35c8d1eb06316883ce0e",
+  "owned_postgresql": {
+    "all_owned_resources_removed": true,
+    "legacy_positive_case": 1,
+    "limits": "Synthetic source/adapter/native fixture boundaries; actual SQL registration/admission/HTTP/manifest guards.",
+    "main_database_touched": false,
+    "native_or_model_calls": 0,
+    "new_cases": 6,
+    "passed": 7,
+    "proof_sha256": "4d98ac9b33a536226cc06a3374601dad854a154a2ab910651b757600b2d25495",
+    "skipped": 0
+  },
+  "prior_v6_outcome": "blocked/model_veto_preserved; actual2videos9calls11clocks retained",
+  "qualification_flags_remain_false": true,
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "ltx-private-serving-role-scope-verification-v1",
+  "scope": "Opt-in private-serving instructions and immutable admission, not campaign/quality/release qualification",
+  "scope_selection": "New server-approved pair supplies both exact scope and current manifest digest; HTTP caller cannot choose them. Legacy pairs are not reinterpreted.",
+  "source_commit": "541076f9f3c2b9b1d7e5f23a53c497985f6df235",
+  "source_freeze_proof_sha256": "072dfaa431d88c38f164245673e84f5f910d78df5b144779f26f233a5385af5f"
+}
