@@ -103,6 +103,16 @@ units for the final-grid budget comparison. Partial runs remain partial even if
 every admitted operation succeeds. No first-budget scientific funding is needed
 to admit engineering, and engineering cannot itself fund or freeze science.
 
+Qualification currently reserves at least110 of the200 official validation
+groups, leaving at most90 fresh tuning/power groups. A default200-group final
+plan cannot receive full-comparison coverage from that smaller validation grid.
+A plan with at most90 final independent groups and multiple views can meet a
+200 matched-pair workload floor only when the actual all-endpoint/joint-power
+analysis independently justifies it. Views and seeds do not create new independent
+groups. The implementation never shrinks power requirements, reuses qualification
+sources or adds repeat proxies to satisfy a calibration count; an infeasible
+design must remain blocked or support a justified no-release report.
+
 ## Server catalog and web contract
 
 Set `TULSHE_MODEL_LAB_COMPARISON_BOOTSTRAP_CATALOG_FILE` to an approved private
