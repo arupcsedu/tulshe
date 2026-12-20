@@ -24,6 +24,7 @@ def constructor(owned,monkeypatch):
   campaign=conn.execute('SELECT * FROM model_lab_campaigns WHERE id=%s',(response.json()['id'],)).fetchone()
   token=conn.execute("SELECT token_hash FROM sessions WHERE user_id='operator'").fetchone()['token_hash']
  source=ordinary()['config']['production'];source.update(workspace_id='workspaceA',campaign_id=campaign['id'],head_epoch=campaign['head_epoch'],
+  source_adapter_campaign_id=campaign['id'],
   runtime={'physical_device':0,'gpu_uuid':'synthetic-gpu-uuid'},pair_digest='a'*64)
  settings={'synthetic_frozen_settings':True};prompt='Original synthetic SQL engineering fixture, no native generation.'
  slot={'sample_id':'scn09600-cam00','seed':42,'prompt':prompt,'prompt_sha256':hashlib.sha256(prompt.encode()).hexdigest(),
