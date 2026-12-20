@@ -137,13 +137,29 @@ def pins(value):
     return value
 
 
-def parameters(prompt, value):
+def campaign_scope(value, *, seed=None,variant=None):
+    fields={'schema_version','run_id','attempt_id','campaign_pair_id','comparison_id','sample_id','seed','matrix_digest','control_kind'}
+    require(type(value)is dict and set(value)==fields
+            and value['schema_version']=='ltx-scientific-pair-scope-v1'
+            and all(type(value.get(key))is str and ID.fullmatch(value[key])for key in
+                    ['run_id','attempt_id','campaign_pair_id','comparison_id','sample_id'])
+            and type(value.get('matrix_digest'))is str and SHA.fullmatch(value['matrix_digest'])
+            and type(value.get('seed'))is int and 0<=value['seed']<=2147483647
+            and type(value.get('control_kind'))is str and value['control_kind']in{'adapter-pair','base-only'},'PRIVATE_LTX_CAMPAIGN_SCOPE')
+    require(seed is None or type(seed)is int and value['seed']==seed,'PRIVATE_LTX_CAMPAIGN_SEED')
+    require(variant is None or variant in{'baseline','candidate'}and
+            (value['control_kind']!='base-only'or variant=='baseline'),'PRIVATE_LTX_CAMPAIGN_VARIANT')
+    return value
+
+
+def parameters(prompt, value, *, scope=None):
     story.require_format(value)
     normalized = story.settings('video-ltx25', prompt, value)
     require(value == normalized and normalized['duration_seconds'] == 5
             and normalized['resolution'] == '480p' and normalized['aspect_ratio'] == '16:9'
-            and normalized['seed'] == 42 and normalized['num_inference_steps'] == 30,
+            and (scope is not None or normalized['seed'] == 42) and normalized['num_inference_steps'] == 30,
             'PRIVATE_LTX_BOUNDED_PROFILE')
+    if scope is not None:campaign_scope(scope,seed=normalized['seed'])
     return normalized
 
 
@@ -188,7 +204,7 @@ def validate_envelope(value, profile, key, *, now=None):
               'source_adapter_campaign_id','adapter_sha256','approval_digest','prompt','prompt_digest',
               'reference_digest','settings_digest','command_digest','parameters','conditioning_refs',
               'assets','issued_at','expires_at'}
-    require(set(body) == fields and body['schema_version'] == SCHEMA, 'PRIVATE_LTX_ENVELOPE')
+    require(set(body) in(fields,fields|{'campaign_scope'}) and body['schema_version'] == SCHEMA, 'PRIVATE_LTX_ENVELOPE')
     require(all(type(body[key_]) is str and ID.fullmatch(body[key_]) for key_ in
                 ['request_id','workspace_id','job_id','source_adapter_campaign_id']), 'PRIVATE_LTX_SCOPE')
     context(body['context']); pins(body['pins'])
@@ -198,7 +214,8 @@ def validate_envelope(value, profile, key, *, now=None):
             and all(type(body[key_])is str and SHA.fullmatch(body[key_]) for key_ in
                 ['adapter_sha256','approval_digest','prompt_digest','settings_digest','command_digest'])
             and hashlib.sha256(body['prompt'].encode()).hexdigest() == body['prompt_digest'], 'PRIVATE_LTX_PAIR_CHANGED')
-    parameters(body['prompt'], body['parameters'])
+    parameters(body['prompt'], body['parameters'],scope=body.get('campaign_scope'))
+    if 'campaign_scope'in body:campaign_scope(body['campaign_scope'],seed=body['parameters']['seed'],variant=body['context']['variant'])
     from .story_video_runtime import validate_refs
     validate_refs(body['conditioning_refs'], workspace_id=body['workspace_id'], duration_seconds=5, master_offset_ms=0)
     roles = {'reference'} if body['reference_digest'] is not None else set()

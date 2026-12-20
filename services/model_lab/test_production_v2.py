@@ -56,6 +56,24 @@ def test_explicit_gpu0_pair_includes_device_and_uuid_in_immutable_identity(nativ
     unsigned=deepcopy(pair);declared=unsigned.pop('digest')
     assert p.digest(unsigned)==declared
 
+
+def test_campaign_base_control_builds_only_one_non_lora_command(native):
+    scope={'schema_version':'ltx-scientific-pair-scope-v1','run_id':'run-one','attempt_id':'attempt-one',
+           'campaign_pair_id':'pair-one','comparison_id':'B-structured-text','sample_id':'scene-one',
+           'seed':43,'matrix_digest':'d'*64,'control_kind':'base-only'}
+    pair=frozen(native,campaign_scope=scope,parameters={'resolution':'480p','aspect_ratio':'16:9','duration_seconds':5,'seed':43})
+    assert set(pair['commands'])==set(pair['outputs'])=={'baseline'}
+    assert '--lora'not in pair['commands']['baseline']
+    argv=pair['commands']['baseline'];assert argv[argv.index('--seed')+1]=='43'
+    assert pair['campaign_scope']==scope and pair['quality_qualified']is False
+
+
+def test_campaign_scope_seed_mismatch_is_rejected_before_command_preparation(native):
+    scope={'schema_version':'ltx-scientific-pair-scope-v1','run_id':'run-one','attempt_id':'attempt-one',
+           'campaign_pair_id':'pair-one','comparison_id':'S02','sample_id':'scene-one',
+           'seed':43,'matrix_digest':'d'*64,'control_kind':'adapter-pair'}
+    with pytest.raises(ValueError):frozen(native,campaign_scope=scope)
+
 def test_known_mount_aliases_have_identical_logical_command(native,tmp_path):
     value=frozen(native);command=list(value['commands']['candidate'])
     root=Path(native['profile']['model_path']);alias=tmp_path/'container-models';shutil.copytree(root,alias)

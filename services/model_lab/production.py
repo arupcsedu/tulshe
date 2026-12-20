@@ -373,7 +373,7 @@ def normalized_command_digest_v2(command, *, variant, model_path, approved_adapt
 def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, prompt, parameters,
                output_root, reference_path=None, reference_sha256=None, command_schema_version=1,
                approved_pair_id=None, head_epoch=None, campaign_dataset_digest=None,
-               source_adapter_campaign_id=None):
+               source_adapter_campaign_id=None,campaign_scope=None):
     """Prepare matched real production argv; does not execute or admit either job.
 
     Optional reference_path is supplied by the trusted asset resolver, never an
@@ -381,6 +381,10 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
     """
     video_spec.require_format(parameters)
     values = video_spec.settings('video-ltx25', prompt, parameters)
+    if campaign_scope is not None:
+        from services.workers.media.native import private_ltx_profile as private_profile
+        _require(command_schema_version==2,'PRODUCTION_COMMAND_SCHEMA')
+        private_profile.campaign_scope(campaign_scope,seed=values['seed'])
     geometry = video_spec.geometry('video-ltx25', values)
     output_root = _directory(output_root)
     _require(profile.get('capability_id') == 'video-ltx25', 'PRODUCTION_PROFILE')
@@ -426,8 +430,10 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
                      and re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',str(profile.get('private_gpu_uuid'))),
                      'PRODUCTION_RUNTIME_DEVICE')
             identity.update(physical_device=selected,gpu_uuid=profile['private_gpu_uuid'])
+        if campaign_scope is not None:identity['campaign_scope']=deepcopy(campaign_scope)
+    variants=('baseline',)if campaign_scope is not None and campaign_scope['control_kind']=='base-only'else('baseline','candidate')
     pair_id = digest(identity); folder = _directory(output_root / pair_id, create=True)
-    _require(not any((folder / (variant + suffix)).exists() for variant in ['baseline','candidate']
+    _require(not any((folder / (variant + suffix)).exists() for variant in variants
                      for suffix in ['.mp4','.native.mp4']), 'PRODUCTION_EXISTING_OUTPUT')
     # Both variants take identical private approval/snapshot/control paths;
     # candidate-only validation overhead must not bias performance comparisons.
@@ -435,8 +441,8 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
         workspace_id=workspace_id, campaign_id=source_campaign, output_root=folder, variant='baseline')
     candidate = PrivateAdapterBinding(profile, store=store, adapter_sha256=adapter_sha256,
         workspace_id=workspace_id, campaign_id=source_campaign, output_root=folder)
-    commands = {'baseline': baseline.command(prompt, values, folder / 'baseline.native.mp4', reference_path=reference_path),
-                'candidate': candidate.command(prompt, values, folder / 'candidate.native.mp4', reference_path=reference_path)}
+    commands = {'baseline': baseline.command(prompt, values, folder / 'baseline.native.mp4', reference_path=reference_path)}
+    if 'candidate'in variants:commands['candidate']=candidate.command(prompt, values, folder / 'candidate.native.mp4', reference_path=reference_path)
     settings = {'pipeline': 'ltx_pipelines.ti2vid_two_stages', 'stage_1_steps': 30,
         'stage_2': 'pinned-distilled-video-refinement-with-stage1-audio-preserved',
         'refine_audio': False, 'precision': 'bfloat16', 'parameters': values, 'geometry': geometry,
@@ -456,7 +462,7 @@ def build_pair(store, adapter_sha256, *, workspace_id, campaign_id, profile, pro
     pair = {'schema_version': SCHEMA + ('-pair-v2' if command_schema_version == 2 else '-pair'), 'pair_id': pair_id, **identity,
         'settings': settings, 'settings_digest': digest(settings), 'commands': commands,
         'command_digests': command_digests,
-        'outputs': {variant: str(folder / (variant + '.mp4')) for variant in ['baseline','candidate']},
+        'outputs': {variant: str(folder / (variant + '.mp4')) for variant in variants},
         'canonical_browser_endpoint': '/v1/model-lab/production-evaluations',
         'native_execution_verified': False, 'browser_verified': False,
         'quality_qualified': False, 'release_qualified': False}
@@ -556,8 +562,10 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
              and digest(pair.get('settings')) == pair.get('settings_digest')
              and type(proof_paths) is dict and set(proof_paths) == {'baseline', 'candidate'},
              'PRODUCTION_PAIR_CHANGED')
+    scope=pair.get('campaign_scope')
+    if scope is not None:native_profile.campaign_scope(scope,variant='candidate')
     _require(pair['settings']['parameters'] == video_spec.settings('video-ltx25', 'Fixed approved prompt.', {
-        'duration_seconds': 5, 'resolution': '480p', 'aspect_ratio': '16:9', 'seed': 42})
+        'duration_seconds': 5, 'resolution': '480p', 'aspect_ratio': '16:9', 'seed': scope['seed'] if scope else 42})
              and pair['settings']['output_frames'] == 120, 'PRODUCTION_PAIR_CHANGED')
     key_path, key_sha, _ = _file(receipt_public_key_file, limit=16384)
     _require(SHA.fullmatch(str(receipt_public_key_sha256)) and key_sha == receipt_public_key_sha256,
@@ -577,6 +585,7 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
     _require(type(parent_id) is str and IDENT.fullmatch(parent_id), 'PRODUCTION_BROWSER_RECEIPT')
     parent = canonical_parent_lookup(pair['workspace_id'], parent_id)
     _require(type(parent)is dict,'PRODUCTION_CANONICAL_PARENT')
+    if scope is not None:_require(parent.get('campaign_scope')==scope,'PRODUCTION_CANONICAL_PARENT')
     selected_device=pair.get('physical_device',4)
     _require(type(selected_device)is int and selected_device in{0,4},'PRODUCTION_RUNTIME_DEVICE')
     if selected_device==0 or 'runtime'in parent:
@@ -615,6 +624,9 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
         signed = result.get('metadata')
         _require(result.get('state') == 'completed', 'PRODUCTION_EXECUTION_RECEIPT')
         proof = native_profile.verify(signed, key)
+        if scope is not None:
+            native_profile.campaign_scope(scope,seed=pair['settings']['parameters']['seed'],variant=variant)
+            _require(proof.get('campaign_scope')==scope,'PRODUCTION_NATIVE_CUSTODY')
         job_id = proof.get('canonical_job_id')
         _require(type(job_id) is str and IDENT.fullmatch(job_id) and job_id not in seen_jobs,
                  'PRODUCTION_CANONICAL_JOB')
@@ -637,6 +649,7 @@ def validate_completed_pair_v2(pair_path, proof_paths, *, canonical_job_lookup,
         if selected_device==0:
             _require(matches(canonical,{'physical_device':0,'physical_uuid':pair['gpu_uuid']}),
                      'PRODUCTION_CANONICAL_JOB')
+        if scope is not None:_require(canonical.get('campaign_scope')==scope,'PRODUCTION_CANONICAL_JOB')
         context = proof.get('context')
         native_profile.context(context)
         _require(matches(context, {'experiment_id': parent_id, 'config_sha256': parent['config_sha256'],

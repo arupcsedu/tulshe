@@ -45,3 +45,15 @@ GPU serving qualification is recipe/image/profile-specific and must retain its
 native MP4 and custody receipts. Structural support does not qualify every
 combination or establish improved video quality, a scientific technique result,
 distribution rights or a release.
+
+Scientific dispatch additionally uses a signed, versioned `campaign_scope` with
+the canonical run, training attempt, pair, comparison and sample IDs, the frozen
+matrix digest, seed and control kind. It accepts only the corresponding bounded
+generation seed and requires `base-only` to use the baseline variant. A baseline
+control may retain a real approved engineering adapter solely as its access
+handle; it must never apply that LoRA or claim candidate training. Baseline-only
+pair preparation emits no candidate command or output. The ordinary private
+pilot remains fixed to seed42. HTTP clients cannot supply a scientific scope;
+the trusted coordinator must bind it to current canonical matrix/rights/cohort
+and review records before signing a native request. Scope transport does not
+grant scientific admission or qualification.

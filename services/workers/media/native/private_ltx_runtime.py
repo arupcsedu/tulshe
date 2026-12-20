@@ -175,4 +175,5 @@ class PrivateLTXGenerator:
                 'qualified':False,'quality_qualified':False,'release_qualified':False,
                 'synthetic':False,'original_sources_unchanged':True,
                 'envelope_sha256':profile.digest(envelope)}
+            if 'campaign_scope'in body:metadata['campaign_scope']=body['campaign_scope']
             return profile.signed(metadata, self.receipt_key)

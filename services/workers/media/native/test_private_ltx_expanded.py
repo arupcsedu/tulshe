@@ -158,3 +158,35 @@ def test_gpu0_private_execution_refuses_to_evict_any_resident_profile(tmp_path):
     del deployed['cells']['research0']
     assert client._previous(gpu,docker,deployed,device=0)is None
     assert calls==[]
+
+
+def _campaign_scope(seed=43,kind='adapter-pair'):
+    return {'schema_version':'ltx-scientific-pair-scope-v1','run_id':'run-one','attempt_id':'attempt-one',
+            'campaign_pair_id':'pair-one','comparison_id':'S02','sample_id':'validation-scene-one',
+            'seed':seed,'matrix_digest':'d'*64,'control_kind':kind}
+
+
+def test_only_signed_campaign_scope_extends_legacy_seed_profile(protocol):
+    body=deepcopy(protocol.body);body['parameters']['seed']=43
+    with pytest.raises(p.MediaError,match='BOUNDED_PROFILE'):
+        p.validate_envelope(p.signed(body,protocol.key),protocol.launch,protocol.key.public_key(),now=protocol.at)
+    body['campaign_scope']=_campaign_scope()
+    assert p.validate_envelope(p.signed(body,protocol.key),protocol.launch,protocol.key.public_key(),now=protocol.at)['parameters']['seed']==43
+    signed=p.signed(body,protocol.key);signed['campaign_scope']['sample_id']='a-different-scene'
+    with pytest.raises(p.MediaError,match='SIGNATURE'):
+        p.validate_envelope(signed,protocol.launch,protocol.key.public_key(),now=protocol.at)
+
+
+@pytest.mark.parametrize('change',[{'seed':True},{'seed':-1},{'seed':2147483648},
+                                 {'seed':44},{'matrix_digest':'unbound'},{'run_id':''},
+                                 {'extra':'untrusted'},{'control_kind':'base-only'}])
+def test_scientific_scope_never_changes_its_frozen_seed_or_admits_a_candidate_to_base_only(protocol,change):
+    body=deepcopy(protocol.body);body['parameters']['seed']=43;body['campaign_scope']={**_campaign_scope(),**change}
+    with pytest.raises(p.MediaError):
+        p.validate_envelope(p.signed(body,protocol.key),protocol.launch,protocol.key.public_key(),now=protocol.at)
+
+
+def test_base_only_scope_can_only_admit_an_unmodified_baseline_variant(protocol):
+    body=deepcopy(protocol.body);body['parameters']['seed']=0;body['context']['variant']='baseline'
+    body['campaign_scope']=_campaign_scope(0,'base-only')
+    assert p.validate_envelope(p.signed(body,protocol.key),protocol.launch,protocol.key.public_key(),now=protocol.at)['context']['variant']=='baseline'

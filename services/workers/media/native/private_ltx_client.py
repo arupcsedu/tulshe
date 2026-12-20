@@ -277,7 +277,7 @@ def _run(job,cancelled,*,recover_only):
                   and p.device(pair['runtime'])==device
                   and (device==4 or pair['runtime'].get('gpu_uuid')==launch['physical_uuid']),
                   'PRIVATE_LTX_RUNTIME_CHANGED')
-        parameters=p.story.settings('video-ltx25',pair['prompt'],pair['parameters']); p.parameters(pair['prompt'],parameters)
+        parameters=p.story.settings('video-ltx25',pair['prompt'],pair['parameters']); p.parameters(pair['prompt'],parameters,scope=pair.get('campaign_scope'))
         with bridge.local_sources(job) as sources:
             from .story_video_client import _sources
             assets=_sources(job['payload']['conditioning_refs'],job['workspace_id'],parameters,0,sources.get('reference'),None)
@@ -290,6 +290,9 @@ def _run(job,cancelled,*,recover_only):
               'command_digest':pair['command_digests'][ctx['variant']],'parameters':parameters,
               'conditioning_refs':job['payload']['conditioning_refs'],'assets':assets,
               'issued_at':at.isoformat(),'expires_at':(at+timedelta(seconds=p.MAX_SECONDS+60)).isoformat()}
+        if 'campaign_scope'in pair:
+            p.campaign_scope(pair['campaign_scope'],seed=parameters['seed'],variant=ctx['variant'])
+            body['campaign_scope']=pair['campaign_scope']
         key=serialization.load_pem_private_key(p.private_read(config['signing_private_key_file']),password=None)
         p.require(isinstance(key,Ed25519PrivateKey),'PRIVATE_LTX_SIGNING_KEY')
         first_body=p.signed(body,key)
@@ -300,6 +303,7 @@ def _run(job,cancelled,*,recover_only):
                   'adapter_sha256':pair['adapter_sha256']if ctx['variant']=='candidate'else None,
                   'approved_adapter_sha256':pair['adapter_sha256'],'envelope_sha256':p.digest(first_body),
                   'physical_device':device}
+        if 'campaign_scope'in body:expected['campaign_scope']=body['campaign_scope']
         intent={'schema_version':p.SCHEMA,'job_id':job['id'],'workspace_id':job['workspace_id'],
                 'request_id':body['request_id'],'context':ctx,'expected_metadata':expected,'parameters':parameters,
                 'runtime_image_digest':launch['runtime_image_digest'],'created_at':at.isoformat()}
