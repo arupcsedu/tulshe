@@ -5,6 +5,7 @@ import session from '../../../../contracts/fixtures/session.json' with {type:'js
 import {labSchema,labExperiment} from '../modelLabFixture';
 import {curriculumFixture} from '../curriculumFixture';
 import {campaignExecutionFixture} from '../campaignExecutionFixture';
+import {campaignPipelineFixture} from '../campaignPipelineFixture';
 import type {CampaignRun} from '../../src/modelLab/campaignExecution';
 import type {CurriculumCampaign} from '../../src/modelLab/curriculum';
 import type {ProductionSchema} from '../../src/modelLab/productionEvaluation';
@@ -427,4 +428,22 @@ test('version discovery keeps an uncertain admission receipt and never retries i
 for(const role of ['editor','viewer','owner','admin','billing_manager'] as const)test(`Account keeps ${role} identity verification separate from billing permissions`,async({page})=>{
  const f=await studio(page,{role});await page.getByRole('button',{name:'Account',exact:true}).click();await expect(page.getByRole('button',{name:'Verify local test identity',exact:true})).toBeVisible();await page.getByRole('button',{name:'Verify local test identity',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Local test identity verification expires'})).toBeVisible();expect(f.reads.stepups).toBe(1);await expect(page.getByRole('alert').filter({hasText:'Billing access is required'})).toHaveCount(0);
  if(['owner','admin','billing_manager'].includes(role)){expect(f.reads.billing).toBeGreaterThan(0);expect(f.reads.purchases).toBeGreaterThan(0);}else{expect(f.reads.billing).toBe(0);expect(f.reads.purchases).toBe(0);}expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+
+test('campaign prerequisite stages show exact blockers without submitting work',async({page})=>{
+ const f=await studio(page,{reviewPacket:true}),panel=page.getByRole('region',{name:'Full campaign execution'}),pipeline=campaignPipelineFixture();
+ pipeline.stages[0].blockers[0].action={kind:'view',label:'View current source review assignments',route:'/v1/model-lab/curriculum/campaigns/campaign_synthetic/source-reviews'};
+ pipeline.next_actions=[{stage_id:'source',...pipeline.stages[0].blockers[0]}];
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/execution',route=>route.fulfill({json:{...campaignExecutionFixture(),pipeline}}));
+ await panel.getByRole('button',{name:'Refresh execution'}).click();
+ const prerequisites=panel.getByRole('region',{name:'Campaign prerequisites and release status'});
+ await expect(prerequisites).toContainText('0 of 30 comparisons complete');await expect(prerequisites).toContainText('Independent reviewer');await expect(prerequisites).toContainText('Publication recorded: no');await expect(prerequisites.getByRole('link',{name:'View current source review assignments'}).first()).toHaveAttribute('href',pipeline.stages[0].blockers[0].action.route!);
+ await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toBeDisabled();await expect(panel.getByRole('button',{name:'Start frozen held-out evaluation'})).toBeDisabled();expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.campaignCounts.sourceWrites).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('campaign prerequisite report refuses a cross-head response and unsafe action link',async({page})=>{
+ const f=await studio(page,{reviewPacket:true}),panel=page.getByRole('region',{name:'Full campaign execution'}),pipeline=campaignPipelineFixture();pipeline.head_epoch=2;
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/execution',route=>route.fulfill({json:{...campaignExecutionFixture(),pipeline}}));
+ await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');
+ pipeline.head_epoch=1;pipeline.stages[0].blockers[0].action={kind:'view',label:'Unsafe link',route:'https://example.com/claim'};
+ await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');await expect(panel.getByRole('link',{name:'Unsafe link'})).toHaveCount(0);expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });

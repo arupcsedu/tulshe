@@ -6,6 +6,7 @@ import {blocksCampaignAdmission,canResumeCampaign,campaignBudgetError,campaignEx
 import type {CampaignBudget,CampaignExecution as Execution,CampaignExecutionPending,CampaignFinalPending,CampaignResumePending,CampaignRun,CampaignSafetyProgress,EngineeringProgress as Engineering} from './campaignExecution';
 import {readable} from './helpers';
 import EngineeringProgress from './EngineeringProgress';
+import CampaignPipeline from './CampaignPipeline';
 
 export default function CampaignExecution({campaignID,userID,workspaceID,onError}:{campaignID:string;userID:string;workspaceID:string;onError:(error:unknown)=>void}){
  const [data,setData]=useState<Execution|null>(null),[run,setRun]=useState<CampaignRun|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState<CampaignExecutionPending|null>(null);
@@ -56,7 +57,7 @@ export default function CampaignExecution({campaignID,userID,workspaceID,onError
   {pending&&<p role="status">The original execution request is unconfirmed. Refresh execution to check it. Another submission remains blocked.</p>}
   {finalPending&&<p role="status">The original final evaluation request is unconfirmed. Refresh execution to check it without repeating generation.</p>}
   {resumePending&&<p role="status">The original continuation request is unconfirmed. Refresh execution checks its status; completed native work will not be replayed.</p>}
-  {data&&<><p>{data.ready?'Registered prerequisites are ready.':'Training waits for the following verified prerequisites.'}</p>{!!data.blockers.length&&<ul>{data.blockers.map(code=><li key={code}>{labels[code]??readable(code)}</li>)}</ul>}
+  {data&&<>{data.pipeline&&<CampaignPipeline value={data.pipeline}/>}<p>{data.ready?'Registered prerequisites are ready.':'Training waits for the following verified prerequisites.'}</p>{!!data.blockers.length&&<ul>{data.blockers.map(code=><li key={code}>{labels[code]??readable(code)}</li>)}</ul>}
    <p>Independent source reviews: {data.source_review_counts.approve} approved · {data.source_review_counts.needs_correction} need correction · {data.source_review_counts.reject} rejected.</p>
    {data.engineering&&<EngineeringProgress value={data.engineering}/>}
    <details><summary>Seven coordinating agents</summary><ul>{data.agents.map(agent=><li key={agent.id}><strong>{agent.label}</strong>: {readable(run?.events?.filter(e=>e.role===agent.id).at(-1)?.kind??'waiting')}<p>{agent.responsibility}</p></li>)}</ul></details>
