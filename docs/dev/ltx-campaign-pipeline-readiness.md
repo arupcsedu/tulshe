@@ -17,8 +17,8 @@ using SELECTs without updating the entitlement cache.
 `stages[].status=complete` means matching current-head/current-validator
 records with intact content digests and the stage's metadata links. It is not
 a fresh external proof validation. Stale authority/head evidence is counted
-separately. The inventory is bounded to 2,048 relevant scientific records and
-budget units; a truncated inventory blocks the preview. Measurement payloads,
+separately. Scientific records, attempts and budget units each have a 2,048-row
+inventory ceiling; a truncated inventory blocks the preview. Measurement payloads,
 private paths, credentials and raw proofs are never returned.
 
 `matrix` reports the four T0 controls, 24 screening configurations, R01/R02,

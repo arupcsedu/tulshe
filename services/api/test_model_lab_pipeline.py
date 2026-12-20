@@ -329,6 +329,22 @@ def test_inventory_accepts_only_explicit_backend_f01_schemas_and_current_content
     assert len(value.records)==0 and value.invalid_records==value.stale_records==1
 
 
+def test_attempt_inventory_is_explicitly_bounded_and_overflow_blocks_report(monkeypatch):
+    s=snapshot()
+    from . import model_lab_campaign_evidence as evidence
+    monkeypatch.setattr(evidence,'_authority',lambda:({'allowed_kinds':[]},'a'*64))
+    class Attempts(InventoryConnection):
+        def execute(self,query,args=()):
+            if query.startswith('SELECT a.*'):
+                assert query.endswith('LIMIT %s')and args==(s.row['id'],p.MAX_RECORDS+1)
+                assert "CASE WHEN a.comparison_id='F01' THEN r.config ELSE NULL END"in query
+                return Rows([{}]*(p.MAX_RECORDS+1))
+            return super().execute(query,args)
+    value=p.collect(Attempts([]),s.row,[],s.state,s.reviews)
+    assert value.truncated is True and len(value.attempts)==p.MAX_RECORDS
+    assert any(b['code']=='canonical_metadata_invalid_or_incomplete'for stage in p.report(value,{'ready':False})['stages']for b in stage['blockers'])
+
+
 def test_training_preview_calls_current_and_signed_activation_without_admission_locks(monkeypatch):
     s=snapshot();matrix={'content':{'dataset_digest':'b'*64,'comparisons':[{'id':'S00','recipe_digest':'d'*64,'native_config':{}}]}}
     calls=[]

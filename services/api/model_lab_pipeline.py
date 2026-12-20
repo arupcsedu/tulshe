@@ -141,14 +141,15 @@ def collect(conn, row, receipts, state, reviews):
     groups = [g.get('source_group_id') for g in (cohort or {}).get('group_records', [])]
     exposures = conn.execute('SELECT count(*) n FROM model_lab_heldout_exposures WHERE workspace_id=%s AND dataset_id=%s AND source_group_id=ANY(%s)',
         (row['workspace_id'], row['dataset_id'], groups)).fetchone()['n'] if groups else 0
-    attempts = conn.execute('SELECT a.*,r.config AS run_config,r.config_sha256 AS run_config_sha256,r.status AS run_status FROM model_lab_campaign_attempts a JOIN model_lab_campaign_runs r ON r.id=a.run_id WHERE a.campaign_id=%s ORDER BY a.created_at,a.id',
-        (row['id'],)).fetchall()
+    attempts = conn.execute("SELECT a.*,CASE WHEN a.comparison_id='F01' THEN r.config ELSE NULL END AS run_config,r.config_sha256 AS run_config_sha256,r.status AS run_status FROM model_lab_campaign_attempts a JOIN model_lab_campaign_runs r ON r.id=a.run_id WHERE a.campaign_id=%s ORDER BY a.created_at,a.id LIMIT %s",
+        (row['id'],MAX_RECORDS+1)).fetchall()
     units = conn.execute("SELECT u.content,u.content_sha256,u.head_epoch,u.source_receipt_id,s.kind AS source_kind,s.authority_sha256 FROM model_lab_measurement_units u JOIN model_lab_scientific_records s ON s.id=u.source_receipt_id WHERE u.campaign_id=%s AND u.workspace_id=%s AND u.content->>'schema_version'='ltx-canonical-budget-unit-v1' ORDER BY u.created_at,u.id LIMIT %s",
         (row['id'], row['workspace_id'], MAX_RECORDS+1)).fetchall()
     assessments = conn.execute("SELECT a.kind,count(DISTINCT a.reviewer_id) n FROM model_lab_campaign_assessments a JOIN users u ON u.id=a.reviewer_id JOIN memberships m ON m.user_id=u.id AND m.workspace_id=a.workspace_id WHERE a.campaign_id=%s AND a.workspace_id=%s AND a.head_epoch=%s AND a.reviewer_id<>%s AND u.deleted_at IS NULL AND m.role IN('owner','admin','editor') GROUP BY a.kind",
         (row['id'], row['workspace_id'], row['head_epoch'], row['operator_id'])).fetchall()
     return Snapshot(row, receipts, state, reviews, authority, authority_sha, records, invalid, stale,
-        len(values)>MAX_RECORDS or len(units)>MAX_RECORDS, cohort, exposures, attempts, units[:MAX_RECORDS],
+        len(values)>MAX_RECORDS or len(units)>MAX_RECORDS or len(attempts)>MAX_RECORDS,
+        cohort, exposures, attempts[:MAX_RECORDS], units[:MAX_RECORDS],
         {a['kind']: a['n'] for a in assessments})
 
 
