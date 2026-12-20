@@ -5,13 +5,19 @@ supersede the older queue snapshots below. Signed GPU 0 training measurements,
 dashboard resource registration and actual native video delivery have completed
 bounded engineering checks. They grant no scientific or release qualification.
 
-1. Complete prospective seven-role native workflow verification with the bounded
-   production-agent packets; preserve the original failed parent and unknown clocks.
+1. Separate private-serving instructions from campaign acceptance, then qualify a
+   fresh workflow. V6 completed both videos, nine calls/seven tasks and eleven
+   measured clocks, but model verifiers blocked on campaign quality/release criteria.
+   Preserve that veto and all earlier failures; no decision or clock backfill.
 2. Qualify camera-command scoring: independent background identification, verified
    archive axes, world/subject anchors and fresh unknown-intrinsics generation tests.
+   The new decoded-frame producer passes actual v6 CPU observations and retains
+   unknown camera/semantic/temporal-quality endpoints; it grants no qualification.
 3. Obtain genuine independent source/caption/timing and statistical reviews, qualify
    the evaluation endpoints, then freeze a powered cohort and funded complete budget.
    Two-update timings cover only their exact configurations and input scopes.
+   The offline sensitivity tool now derives exact phase counts and preserves
+   missing duration/rate inputs; its drafts cannot approve funding or freezing.
 4. Complete all T0–T9 comparisons, selected final seeds, held-out measurements,
    blinded human quality reviews and release/distribution checks. Scientific execution
    remains disabled until its prerequisites pass. Evaluator/coordinator/scanner

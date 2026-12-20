@@ -9,15 +9,23 @@ its selected training/validation clips on the GPU; it is not a full epoch or a
 powered evaluation. Reservation time includes CPU/idle work and is not kernel
 busy time or USD operating cost. Older probes retain unmeasured intervals.
 
-The original web comparison completed both five-second native videos, browser
-playback, authenticated downloads and full CPU decoding, then its parent failed
-before verifier admission. Exact tokenizer reconstruction identified the 8,000
-input-token overflow. [Bounded agent packets](ltx-production-agent-packets.md)
-retain full deterministic checks and immutable evidence references; the three
-failed requests now fit at 2,753–2,780 tokens. The ordinary token limit is unchanged.
-The report records prospective workflow verification separately from this retained
-failure. Source integration passed 165 targeted CPU checks, seven owned PostgreSQL
-cases, eight web units, one intercepted browser case and the web build.
+V6 completed both five-second native videos, nine canonical model calls, seven
+role tasks and eleven original measured phase clocks. Actual browser playback,
+download checksums, timing UI and strict full CPU decoding pass. Its parent is
+blocked: data/evaluation model verifiers applied campaign quality/release criteria
+to private serving, despite all deterministic serving checks passing. The master
+correctly honored their veto. A separate private-serving instruction scope is
+being implemented for a new prospective comparison; old decisions stay unchanged.
+Earlier token overflow, observation race and cleanup timeout results remain in the
+report. The ordinary token limit and 60-second cleanup acknowledgement bound
+remain enforced. No missing historical timer was backfilled.
+
+The decoded-frame observation producer passed 47 merged CPU controls and ran on
+both native outputs with exact frame/PTS checks; camera, prompt and temporal-quality
+endpoints remain null/unqualified. The new offline power/resource sensitivity tool
+passed 134 merged controls and keeps missing phase totals unknown. Both received
+independent review and change no admission authority. Earlier test snapshots
+retain their source attribution; overlapping suites are not summed.
 
 Primary camera qualification, independent reviews, a powered/funded frozen cohort,
 complete T0–T9 scientific runs and release evaluation remain open. Qualified
