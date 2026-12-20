@@ -1,0 +1,101 @@
+{
+  "archive_conversion_qualified": false,
+  "consumer_convention": {
+    "positive_focal_length_assumption": true,
+    "published_lowdim_loader_applies_axis_flip": false,
+    "ray_axis_order": [
+      "right",
+      "down",
+      "forward"
+    ],
+    "verified_scope": "inspected pinned consumer implementation, not historical archive production",
+    "world2cam_is_inverse_of_cam2world": true
+  },
+  "existing_benchmark_changed": false,
+  "gpu_calls": 0,
+  "media_or_archives_read": 0,
+  "model_calls": 0,
+  "model_quality_qualified": false,
+  "primary_camera_qualified": false,
+  "private_review_sha256": "de14611992fc0d9bd67e60fa41fbdc29154d602a4d8716cc722d218a6c8544bf",
+  "raw_generator_convention": {
+    "conditional_optical_basis_change_diagonal": [
+      1,
+      -1,
+      -1
+    ],
+    "downloaded_source_executed": false,
+    "inspected_perspective_matrix_negative_y_and_z": true,
+    "own_algebra_checks_failed": 0,
+    "own_algebra_checks_passed": 15
+  },
+  "recorded_at_utc": "2026-12-20T07:00:37.123955+00:00",
+  "release_qualified": false,
+  "schema_version": "ltx-camera-source-contract-audit-v1",
+  "scope": "source-contract investigation only; no archive or domain qualification",
+  "sealed_test_exposure": false,
+  "source_files_executed": 0,
+  "sources": [
+    {
+      "repository": "Kubric-5D",
+      "revision": "9272f3620382908d294516f24114dafb7dbeff7d",
+      "sha256": "70a2b857b3cd472baa42f0fe92bed60ce8589c82fecd4db2e090342403e4234d",
+      "size_bytes": 10696,
+      "source_path": "README.md",
+      "url": "https://raw.githubusercontent.com/TRI-ML/Kubric-5D/9272f3620382908d294516f24114dafb7dbeff7d/README.md"
+    },
+    {
+      "repository": "Kubric-5D",
+      "revision": "9272f3620382908d294516f24114dafb7dbeff7d",
+      "sha256": "c093c25bce00a98b4a2f23274e1e4181332de40aa03f123f9f353ed592f1d7dc",
+      "size_bytes": 35685,
+      "source_path": "data-gen/export_kub_mv.py",
+      "url": "https://raw.githubusercontent.com/TRI-ML/Kubric-5D/9272f3620382908d294516f24114dafb7dbeff7d/data-gen/export_kub_mv.py"
+    },
+    {
+      "repository": "Kubric-5D",
+      "revision": "9272f3620382908d294516f24114dafb7dbeff7d",
+      "sha256": "fe4f64fd47f9d17f520ef179dd425267e61e0b4f000847ea383f25988f62cc3f",
+      "size_bytes": 41606,
+      "source_path": "data-gen/kubric_sim.py",
+      "url": "https://raw.githubusercontent.com/TRI-ML/Kubric-5D/9272f3620382908d294516f24114dafb7dbeff7d/data-gen/kubric_sim.py"
+    },
+    {
+      "repository": "Kubric-5D",
+      "revision": "9272f3620382908d294516f24114dafb7dbeff7d",
+      "sha256": "b08bdc7db097bccbe7cd9527f4c1d53c5265aebfdb828782fb7b2314d32afcfc",
+      "size_bytes": 6400,
+      "source_path": "data-gen/kubric_custom/kubric/core/cameras.py",
+      "url": "https://raw.githubusercontent.com/TRI-ML/Kubric-5D/9272f3620382908d294516f24114dafb7dbeff7d/data-gen/kubric_custom/kubric/core/cameras.py"
+    },
+    {
+      "repository": "AnyView-DVS",
+      "revision": "11b7189e81087017265a72777a409896ea9f4098",
+      "sha256": "648d5bfcb145dedd69bd21b61e42b9cc5e7f5290f6031cd1e91538d2fc8a86c6",
+      "size_bytes": 2960,
+      "source_path": "anyview/kubric_dataset.py",
+      "url": "https://raw.githubusercontent.com/TRI-ML/AnyView-DVS/11b7189e81087017265a72777a409896ea9f4098/anyview/kubric_dataset.py"
+    },
+    {
+      "repository": "AnyView-DVS",
+      "revision": "11b7189e81087017265a72777a409896ea9f4098",
+      "sha256": "2e943d82e7d79df2027afb4cbb0281d8f35e9ecd64391a9033cfdb62e0e50869",
+      "size_bytes": 10659,
+      "source_path": "anyview/cameras.py",
+      "url": "https://raw.githubusercontent.com/TRI-ML/AnyView-DVS/11b7189e81087017265a72777a409896ea9f4098/anyview/cameras.py"
+    },
+    {
+      "repository": "AnyView-DVS",
+      "revision": "11b7189e81087017265a72777a409896ea9f4098",
+      "sha256": "571d062bcef598c03cda8820d693e482114be6f9951620ec92d07194535c6b76",
+      "size_bytes": 6864,
+      "source_path": "anyview/unified.py",
+      "url": "https://raw.githubusercontent.com/TRI-ML/AnyView-DVS/11b7189e81087017265a72777a409896ea9f4098/anyview/unified.py"
+    }
+  ],
+  "unresolved": [
+    "Historical raw-to-published converter and its application to the authenticated archives have not been verified.",
+    "Independent static-background identification, world/subject anchors and generated-video unknown-intrinsics assessment remain absent."
+  ],
+  "v4_axis_hypothesis_selected": null
+}
