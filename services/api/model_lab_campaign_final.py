@@ -274,6 +274,9 @@ def _create(conn,request,campaign_id,body):
         'cohort_digest':plan['cohort']['cohort_digest'],'inventory_reference':protocol['inventory'],
         'admitted_at':admitted.isoformat(),'execution_expires_at':(admitted+timedelta(seconds=budget['max_wall_seconds'])).isoformat(),
         'quality_qualified':False,'release_qualified':False}
+    if 'endpoint_protocol'in matrix:
+        config.update(endpoint_protocol=deepcopy(matrix['endpoint_protocol']),
+            statistical_protocol_sha256=matrix['statistical_protocol_sha256'])
     ident=uid('campaign_run');run=conn.execute('INSERT INTO model_lab_campaign_runs(id,campaign_id,workspace_id,operator_id,session_hash,head_epoch,request_id,idempotency_key,request_hash,config,config_sha256)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)RETURNING *',
         (ident,campaign_id,workspace['id'],user['user_id'],user['token_hash'],row['head_epoch'],body['request_id'],key,request_hash,jsonb(config),digest(config))).fetchone()
     native_ops=2*len(protocol['schedule'])+len(protocol['safety_case_ids'])

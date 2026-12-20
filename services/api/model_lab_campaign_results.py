@@ -6,7 +6,7 @@ cannot select paths, measured values, qualification flags or experiment outcomes
 from copy import deepcopy
 import hashlib,math,statistics,re
 from .db import digest,jsonb,uid,now
-from . import model_lab_curriculum as core
+from . import model_lab_curriculum as core,model_lab_endpoint_protocol as ep
 
 ENDPOINTS={'primary':'camera_compliance','prompt_adherence':'prompt_adherence',
  'temporal_stability':'temporal_consistency','visual_quality':'human_consensus','blinded_preference':'human_consensus'}
@@ -34,6 +34,79 @@ def _score(value):
  return value
 
 
+def _protocol_binding(metric,*records):
+ require(ep.qualified(metric),'SCIENTIFIC_CURRENT_QUALIFIED_METRIC')
+ selected=ep.selection(metric)
+ for value in records:
+  if selected is None:
+   require('endpoint_protocol'not in value,'SCIENTIFIC_LEGACY_ENDPOINT_RESELECTION')
+  else:
+   require(value.get('endpoint_protocol')==selected
+    and value.get('statistical_protocol_sha256')==selected['statistical_protocol_sha256'],
+    'SCIENTIFIC_PROSPECTIVE_ENDPOINT_PROTOCOL')
+ return selected
+
+
+def _unit_request(metric):
+ selected=ep.selection(metric)
+ return {'schema_version':ep.POWER_REQUEST,'endpoint_protocol':selected}if selected is not None else {}
+
+
+def _current_perceived_certificate(conn,row,metric):
+ from . import model_lab_perceived_qualification as qualification,model_lab_grounded_qualification as shared
+ issuer,pin=qualification.issuer_profile(row)
+ require(metric.get('issuer_profile_sha256')==pin and metric.get('source_sha256')==qualification.source_digest()
+  and metric.get('dataset_digest')==issuer['dataset_digest']
+  and metric.get('statistical_protocol_sha256')==issuer['statistical_protocol_sha256']
+  and shared._timestamp(metric['expires_at'])>now(),'SCIENTIFIC_CURRENT_PERCEIVED_ISSUER')
+ shared._active(conn,row,issuer['issuer_id'])
+
+
+def canonical_perceived_design(conn,row,metric,settings,matrix,power_record,authority):
+ """Reopen current design/review custody without replaying pre-exposure gates.
+
+ A completed final run has legitimately spent its heldout exposure admission;
+ rerunning the initial no-exposure power admission would make final reporting
+ impossible. Revalidate original current typed records and their exact human
+ statistical approval instead, without creating a new power/cohort admission.
+ """
+ from . import model_lab_campaign_evidence as evidence,model_lab_power_registration as power
+ from tools import ltx_cohort_proposal as planner
+ selected=_protocol_binding(metric['content'],settings['content'],matrix,power_record['content'])
+ require(selected is not None,'SCIENTIFIC_PERCEIVED_DESIGN_REQUIRED')
+ _current_perceived_certificate(conn,row,metric['content'])
+ actual_authority,authority_sha=evidence._authority()
+ require(digest(actual_authority)==digest(authority),'SCIENTIFIC_CURRENT_DESIGN_AUTHORITY')
+ for value,kind in [(metric,'metric_qualification'),(settings,'inference_settings'),(power_record,'power_design')]:
+  require(value['campaign_id']==row['id']and value['workspace_id']==row['workspace_id']
+   and value['head_epoch']==row['head_epoch']and value['kind']==kind and value['authority_sha256']==authority_sha
+   and digest(value['content'])==value['content_sha256'],'SCIENTIFIC_CURRENT_DESIGN_RECORD')
+ dataset=metric['content']['dataset_digest']
+ require(settings['content'].get('dataset_digest')==power_record['content'].get('dataset_digest')==dataset
+  and matrix.get('dataset_digest',dataset)==dataset,'SCIENTIFIC_CURRENT_DESIGN_DATASET')
+ require(matrix['scientific_dependencies']['metric_qualification']==metric['content_sha256']
+  and matrix['scientific_dependencies']['power_design']==power_record['content_sha256'],
+  'SCIENTIFIC_CURRENT_DESIGN_DEPENDENCIES')
+ request=power._bound_request(authority,power_record['content']['request_sha256'])
+ require(ep.request_selection(request)==selected and request['canonical_references']['qualified_metric_receipt']==
+  {'evidence_id':metric['id'],'digest':metric['content_sha256']}
+  and request['canonical_references']['inference_settings_record']=={'evidence_id':settings['id'],'digest':settings['content_sha256']},
+  'SCIENTIFIC_CURRENT_DESIGN_REFERENCES')
+ require(request['training']['manifest_digest']==dataset,'SCIENTIFIC_CURRENT_DESIGN_DATASET')
+ protocol=planner.statistical_protocol(request)
+ require(power_record['content'].get('statistical_protocol')==metric['content'].get('statistical_protocol')==protocol,
+  'SCIENTIFIC_CURRENT_STATISTICAL_DOCUMENT')
+ scoped=dict(row,_dataset_digest=metric['content']['dataset_digest'],_authority_sha256=authority_sha)
+ record=power._typed_ref(conn,scoped,request['canonical_references']['statistical_design_review'],'statistical_design_review')
+ content=record['content'];binding=power._scope(request)
+ power._endpoint_binding(request,metric['content'],settings['content'],content)
+ require(content.get('statistical_protocol')==protocol and content.get('scope_digest')==binding
+  and content.get('design_method')==request['design_method']and content.get('power')==request['power']
+  and content.get('confidence')==protocol['confidence'],'SCIENTIFIC_CURRENT_STATISTICAL_APPROVAL')
+ power._assessments(conn,scoped,content.get('assessment_ids'),kind='statistical_design',binding=binding)
+ return request,protocol
+
+
 def _sample(parent,cfg):
  sample=parent.get('evaluation_sample')or parent.get('campaign_scope')
  require(type(sample)is dict and type(sample.get('sample_id'))is str
@@ -54,6 +127,7 @@ def _protocol(conn,row,run):
   and digest(metric['content'])==checksum and metric['content'].get('qualification',{}).get('qualified')is True
   and not metric['content']['qualification'].get('blockers'),'SCIENTIFIC_CURRENT_QUALIFIED_METRIC')
  settings=evidence._ref(conn,row,run['config']['inference_settings'],kinds={'inference_settings'})
+ _protocol_binding(metric['content'],settings['content'],matrix,run['config'])
  return metric,settings
 
 
@@ -85,17 +159,20 @@ def measurement_report(conn,row,payload,authority):
  require(set(payload)=={'report_sha256','metric_reference','settings_reference'},'SCIENTIFIC_MEASUREMENT_SCHEMA')
  metric=evidence._ref(conn,row,payload['metric_reference'],kinds={'metric_qualification'})
  settings=evidence._ref(conn,row,payload['settings_reference'],kinds={'inference_settings'})
- require(metric['content'].get('qualification',{}).get('qualified')is True
-  and metric['content']['qualification'].get('scope')=='primary-camera-command'
-  and not metric['content']['qualification'].get('blockers'),'SCIENTIFIC_MEASUREMENT_UNQUALIFIED_REPORTER')
+ require(ep.qualified(metric['content']),'SCIENTIFIC_MEASUREMENT_UNQUALIFIED_REPORTER')
+ selected=_protocol_binding(metric['content'],settings['content'])
  report=evidence._proof(authority,payload['report_sha256'])
- require(type(report)is dict and set(report)=={'schema_version','campaign_id','head_epoch','dataset_digest','method_source_sha256','cases'}
-  and report['schema_version']=='ltx-campaign-paired-measurements-v1'and report['campaign_id']==row['id']
+ fields={'schema_version','campaign_id','head_epoch','dataset_digest','method_source_sha256','cases'}
+ if selected is not None:fields.add('endpoint_protocol')
+ require(type(report)is dict and set(report)==fields
+  and report['schema_version']==ep.report_schema(metric['content'])and report['campaign_id']==row['id']
+  and (selected is None or report['endpoint_protocol']==selected)
   and report['head_epoch']==row['head_epoch']and report['dataset_digest']==metric['content']['dataset_digest']
   and report['method_source_sha256']==metric['content']['source_sha256']
   and type(report['cases'])is list and 1<=len(report['cases'])<=10000,'SCIENTIFIC_MEASUREMENT_SOURCE')
  if metric['content'].get('execution_mode')=='annotation_assisted':
-  from .model_lab_grounded_qualification import validate_measurement_report
+  if selected is None:from .model_lab_grounded_qualification import validate_measurement_report
+  else:from .model_lab_perceived_qualification import validate_measurement_report
   validate_measurement_report(conn,row,report,metric,authority)
  documents=[];measurements=[];seen=set();parents=set();splits=set()
  for case in report['cases']:
@@ -111,25 +188,31 @@ def measurement_report(conn,row,payload,authority):
   require(baseline['experiment_id']==parent['id']and baseline['variant']=='baseline'
    and baseline['pair_digest']==parent['pair_digest']
    and (control or candidate['experiment_id']==parent['id']and candidate['variant']=='candidate'and candidate['pair_digest']==parent['pair_digest'])
-   and parent['settings_digest']==_case_settings(settings,case['seed'])
-   and case['official_evaluation_manifest_digest']in metric['content'].get('supported_evaluation_manifests',[]),
+   and parent['settings_digest']==_case_settings(settings,case['seed']),
    'SCIENTIFIC_MEASUREMENT_ACTUAL_PAIR')
   cfg=conn.execute('SELECT config FROM model_lab_experiments WHERE id=%s',(parent['id'],)).fetchone()['config']
   sample=_sample(parent,cfg)
   require(sample['sample_id']==case['source_sample_id']and sample['seed']==case['seed'],'SCIENTIFIC_MEASUREMENT_SOURCE_SAMPLE')
+  if selected is not None and sample.get('comparison_id')=='F01':
+   from .model_lab_campaign_final import _bound_record
+   actual=_bound_record(conn,row,'actual_final_source_audit',sample['run_id'])['content']
+   require(case['official_evaluation_manifest_digest']==actual['official_evaluation_manifest_digest'],
+    'SCIENTIFIC_MEASUREMENT_ACTUAL_FINAL_MANIFEST')
+  else:require(case['official_evaluation_manifest_digest']in metric['content'].get('supported_evaluation_manifests',[]),
+   'SCIENTIFIC_MEASUREMENT_QUALIFIED_VALIDATION_DOMAIN')
   split='test'if sample.get('comparison_id')=='F01'else'validation';splits.add(split)
   require(type(case['endpoints'])is dict and set(case['endpoints'])=={'primary','prompt_adherence','temporal_stability'},'SCIENTIFIC_AUTOMATIC_ENDPOINTS')
   for endpoint,values in case['endpoints'].items():
    variants=('baseline',)if control else('baseline','candidate')
    require(type(values)is dict and set(values)==set(variants)|{'method_id','raw'},'SCIENTIFIC_AUTOMATIC_OBSERVATION')
-   method=metric['content'].get('endpoint_methods',{}).get(endpoint,metric['content']['method_id']if endpoint=='primary'else None)
+   method=ep.method_id(metric['content'],endpoint);metric_id=ep.metric_id(metric['content'],endpoint)
    require(method and values['method_id']==method,'SCIENTIFIC_MEASUREMENT_QUALIFIED_METHOD')
    for variant in variants:
     score=_score(values[variant])
-    key=(parent['id'],case['source_sample_id'],variant,ENDPOINTS[endpoint]);require(key not in seen,'SCIENTIFIC_DUPLICATE_MEASUREMENT');seen.add(key)
+    key=(parent['id'],case['source_sample_id'],variant,metric_id);require(key not in seen,'SCIENTIFIC_DUPLICATE_MEASUREMENT');seen.add(key)
     sample_cfg=next((value for value in cfg['evaluation']['samples']if value['id']==case['source_sample_id']),None)
     require(sample_cfg and sample_cfg['seed']==case['seed'],'SCIENTIFIC_MEASUREMENT_FROZEN_SAMPLE')
-    record={'sample_id':case['source_sample_id'],'variant':variant,'metric_id':ENDPOINTS[endpoint],
+    record={'sample_id':case['source_sample_id'],'variant':variant,'metric_id':metric_id,
      'cohort_digest':cfg['evaluation']['cohort_digest'],'prompt_digest':sample_cfg['prompt_digest'],
      'seed':case['seed'],'settings_digest':cfg['evaluation']['settings_digest'],
      'version_id':cfg['baseline_version_id']if variant=='baseline'else None,'status':'measured','qualified':True,
@@ -137,26 +220,29 @@ def measurement_report(conn,row,payload,authority):
      'value':score,'raw':values['raw']}
     # The authoritative verifier certificate is current. This validation view
     # does not rewrite an older production parent's immutable configuration.
-    view=deepcopy(cfg);view['evaluation']['qualified_methods']={ENDPOINTS[endpoint]:method}
+    view=deepcopy(cfg);view['evaluation']['qualified_methods']={metric_id:method}
     checked=metrics.validate(record,view,None)
     old=conn.execute('SELECT measurement_sha256 FROM model_lab_measurements WHERE experiment_id=%s AND sample_id=%s AND variant=%s AND metric_id=%s',key).fetchone()
     require(not old or old['measurement_sha256']==digest(checked),'SCIENTIFIC_MEASUREMENT_IMMUTABLE')
     measurements.append({'experiment_id':parent['id'],'measurement':checked,'measurement_sha256':digest(checked)})
-   unit={'schema_version':'ltx-canonical-baseline-control-unit-v1'if control else'ltx-canonical-validation-unit-v1',
+   unit={'schema_version':ep.unit_schema(metric['content'],control=control),
     'evaluation_split':split,'campaign_id':row['id'],'workspace_id':row['workspace_id'],
     'head_epoch':row['head_epoch'],'training_manifest_digest':metric['content']['dataset_digest'],
     'official_evaluation_manifest_digest':case['official_evaluation_manifest_digest'],'sample_id':case['source_sample_id'],
     'group_id':case['group_id'],'seed':case['seed'],'endpoint':endpoint,'inference_settings_digest':settings['content']['settings_digest'],
-    'qualified_metric_receipt_digest':metric['content_sha256'],'metric_id':ENDPOINTS[endpoint],'method_id':method,
+    'qualified_metric_receipt_digest':metric['content_sha256'],'metric_id':metric_id,'method_id':method,
     'baseline_job_id':baseline['id'],'candidate_job_id':candidate['id']if candidate else None,'baseline_artifact_sha256':baseline['output_sha256'],
     'candidate_artifact_sha256':candidate['output_sha256']if candidate else None,'baseline':values['baseline'],'candidate':values.get('candidate'),
     'status':'measured','human_assessment_ids':[]}
+   if selected is not None:unit['endpoint_protocol']=deepcopy(selected)
    documents.append(unit)
  require(len(splits)==1,'SCIENTIFIC_MEASUREMENT_SPLITS_MIXED')
- return {'dataset_digest':metric['content']['dataset_digest'],'report_sha256':payload['report_sha256'],'evaluation_split':next(iter(splits)),
+ result={'dataset_digest':metric['content']['dataset_digest'],'report_sha256':payload['report_sha256'],'evaluation_split':next(iter(splits)),
   'unit_digests':sorted(digest(value)for value in documents),'canonical_parent_ids':sorted(parents),
   'metric_reference':payload['metric_reference'],'settings_reference':payload['settings_reference'],
   'blind_assignments':{},'_unit_documents':documents,'_measurement_documents':measurements}
+ if selected is not None:result.update(endpoint_protocol=selected,statistical_protocol_sha256=selected['statistical_protocol_sha256'])
+ return result
 
 
 def human_units(conn,row,payload):
@@ -184,8 +270,14 @@ def human_units(conn,row,payload):
   unit={**target['scope'],'baseline':baseline,'candidate':candidate,'status':'measured','human_assessment_ids':[value['id']for value in reviews]}
   documents.append(unit);assignments[target['target_digest']]=target['blinding_digest'];splits.add(unit['evaluation_split'])
  require(len(splits)==1 and len({value['training_manifest_digest']for value in documents})==1,'SCIENTIFIC_HUMAN_SPLITS_MIXED')
- return {'dataset_digest':documents[0]['training_manifest_digest'],'unit_digests':sorted(digest(value)for value in documents),
+ result={'dataset_digest':documents[0]['training_manifest_digest'],'unit_digests':sorted(digest(value)for value in documents),
   'target_ids':payload['target_ids'],'blind_assignments':assignments,'evaluation_split':next(iter(splits)),'_unit_documents':documents}
+ selections=[v.get('endpoint_protocol')for v in documents]
+ require(all(v==selections[0]for v in selections),'SCIENTIFIC_HUMAN_ENDPOINTS_MIXED')
+ if selections[0]is not None:
+  selected=ep.validate_selection(selections[0]);result.update(endpoint_protocol=selected,
+   statistical_protocol_sha256=selected['statistical_protocol_sha256'])
+ return result
 
 
 def comparison_result(conn,row,payload,*,allow_completed=False,expected_receipt_id=None):
@@ -246,7 +338,7 @@ def comparison_result(conn,row,payload,*,allow_completed=False,expected_receipt_
   and len(documents)==len(actual),'SCIENTIFIC_COMPARISON_COMPLETE_ENDPOINTS')
  metric,settings=_protocol(conn,row,run)
  from . import model_lab_power_registration as power
- resolver=power._unit_resolver(conn,dict(row,_dataset_digest=run['config']['dataset_digest']),None,metric,settings)
+ resolver=power._unit_resolver(conn,dict(row,_dataset_digest=run['config']['dataset_digest']),_unit_request(metric['content']),metric,settings)
  parent_ids={value['experiment_id']for value in pairs};groups={}
  for value in documents:
   base=_child(conn,row,value['baseline_job_id']);cand=_child(conn,row,value['candidate_job_id'])if not control else None
@@ -261,12 +353,13 @@ def comparison_result(conn,row,payload,*,allow_completed=False,expected_receipt_
    and value['qualified_metric_receipt_digest']==metric['content_sha256'],'SCIENTIFIC_COMPARISON_FROZEN_UNIT')
   _score(value['baseline'])
   if control:
-   require(value['schema_version']=='ltx-canonical-baseline-control-unit-v1'and value['candidate']is None
+   require(value['schema_version']==ep.unit_schema(metric['content'],control=True)
+    and value.get('endpoint_protocol')==ep.selection(metric['content'])and value['candidate']is None
     and value['candidate_job_id']is None and value['baseline_artifact_sha256']==base['output_sha256']
     and base['variant']=='baseline'and parents[base['experiment_id']]['campaign_scope']['control_kind']=='base-only',
     'SCIENTIFIC_BASELINE_CONTROL_ACTUAL')
-   measured=power._measurement(conn,base['experiment_id'],value['sample_id'],'baseline',ENDPOINTS[value['endpoint']])
-   method=metric['content'].get('method_id')if value['endpoint']=='primary'else metric['content'].get('endpoint_methods',{}).get(value['endpoint'])
+   measured=power._measurement(conn,base['experiment_id'],value['sample_id'],'baseline',ep.metric_id(metric['content'],value['endpoint']))
+   method=ep.method_id(metric['content'],value['endpoint'])
    require(measured.get('value')==value['baseline']and measured.get('qualified')is True and measured.get('status')=='measured'
     and measured.get('method_id')==method and measured.get('seed')==value['seed']
     and measured.get('settings_digest')==power._case_settings(settings,value['seed']),'SCIENTIFIC_BASELINE_CONTROL_MEASUREMENT')
@@ -276,7 +369,7 @@ def comparison_result(conn,row,payload,*,allow_completed=False,expected_receipt_
     'official_evaluation_manifest_digest','inference_settings_digest','qualified_metric_receipt_digest']})
   groups.setdefault(value['endpoint'],{}).setdefault(value['group_id'],[]).append(value['baseline']if control else value['candidate']-value['baseline'])
  primary=[statistics.fmean(values)for values in groups['primary'].values()];gain=None if control else statistics.fmean(primary)
- return {'dataset_digest':run['config']['dataset_digest'],'matrix_digest':run['config']['matrix_digest'],
+ result={'dataset_digest':run['config']['dataset_digest'],'matrix_digest':run['config']['matrix_digest'],
   'comparison_id':attempt['comparison_id'],'attempt_id':attempt['id'],'recipe_digest':attempt['config']['recipe_digest'],
   'executed_recipe_digest':binding['recipe_digest'],'candidate_digest':candidate,'outcome':'positive'if control or gain>0 else'negative',
   'baseline_control_completed':control,'no_optimizer_executed':control,'selection_split':'validation','primary_gain':gain,
@@ -286,6 +379,9 @@ def comparison_result(conn,row,payload,*,allow_completed=False,expected_receipt_
   'endpoint_scene_means':{endpoint:{group:statistics.fmean(values)for group,values in by_group.items()}for endpoint,by_group in groups.items()},
   'quality_qualified':False,'release_qualified':False,
   '_attempt_completion':{'attempt_id':attempt['id'],'run_id':run['id']}}
+ selected=ep.selection(metric['content'])
+ if selected is not None:result.update(endpoint_protocol=selected,statistical_protocol_sha256=selected['statistical_protocol_sha256'])
+ return result
 
 
 def verify_comparison_record(conn,row,record):
@@ -307,7 +403,7 @@ def _final_units(conn,row,run,attempt,checksums,expected,candidate_digest):
  from . import model_lab_power_registration as power
  require(type(checksums)is list and 1<=len(checksums)<=10000 and len(set(checksums))==len(checksums),'SCIENTIFIC_FINAL_UNIT_IDS')
  metric,settings=_protocol(conn,row,run)
- resolver=power._unit_resolver(conn,dict(row,_dataset_digest=run['config']['dataset_digest']),None,metric,settings,
+ resolver=power._unit_resolver(conn,dict(row,_dataset_digest=run['config']['dataset_digest']),_unit_request(metric['content']),metric,settings,
   source_kinds={'final_measurements'})
  pairs=conn.execute('SELECT * FROM model_lab_campaign_pairs WHERE attempt_id=%s ORDER BY sample_id,seed',(attempt['id'],)).fetchall()
  schedule={(case['sample_id'],case['seed'])for case in expected}
@@ -508,11 +604,19 @@ def _final_safety(conn,row,record,run,candidate_digest,authority):
 
 def _final_design(conn,row,authority):
  from . import model_lab_campaign_evidence as evidence,model_lab_campaigns as flow,model_lab_power_registration as power
- checksum=flow._matrix(conn,row)['content']['scientific_dependencies']['power_design']
+ matrix=flow._matrix(conn,row)['content'];checksum=matrix['scientific_dependencies']['power_design']
  record=conn.execute('SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND content_sha256=%s',(row['id'],checksum)).fetchone()
  require(record and record['kind']=='power_design'and record['head_epoch']==row['head_epoch']
   and digest(record['content'])==checksum,'SCIENTIFIC_FINAL_STATISTICAL_PROTOCOL')
- return power._bound_request(authority,record['content']['request_sha256'])
+ request=power._bound_request(authority,record['content']['request_sha256'])
+ selected=ep.request_selection(request)
+ if selected is not None:
+  checksum=matrix['scientific_dependencies']['metric_qualification']
+  metric=conn.execute('SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND content_sha256=%s',(row['id'],checksum)).fetchone()
+  settings=evidence._ref(conn,row,matrix['inference_settings'],kinds={'inference_settings'})
+  request,protocol=canonical_perceived_design(conn,row,metric,settings,matrix,record,authority)
+  request={**request,'_canonical_statistical_protocol':protocol}
+ return request
 
 
 def final_evaluation(conn,row,payload,authority):
@@ -543,11 +647,21 @@ def final_evaluation(conn,row,payload,authority):
  safety=_final_safety(conn,row,safety_record,run,bound['candidate_digest'],authority)
  require(safety['cases']>=300,'SCIENTIFIC_FINAL_CRITICAL_SAFETY_FLOOR')
  economics=_final_economics(conn,row,payload['economics_reference'],pairs,authority)
- thresholds={'primary':.05,'blinded_preference':.5,'prompt_adherence':-.05,'temporal_stability':-.05,'visual_quality':-.05}
+ selected_protocol=ep.request_selection(design)
+ if selected_protocol is None:
+  thresholds={'primary':.05,'blinded_preference':.5,'prompt_adherence':-.05,'temporal_stability':-.05,'visual_quality':-.05}
+  protocol_fields={}
+ else:
+  from tools.ltx_cohort_proposal import validate_statistical_protocol
+  protocol=validate_statistical_protocol(design['_canonical_statistical_protocol'])
+  thresholds={endpoint:protocol['endpoint_designs'][endpoint]['margin']for endpoint in ENDPOINTS}
+  protocol_fields={'endpoint_protocol':selected_protocol,
+   'statistical_protocol_sha256':selected_protocol['statistical_protocol_sha256'],
+   'endpoint_thresholds':thresholds,'thresholds_source':'approved_perceived_statistical_protocol'}
  gates={endpoint:item['ci95']is not None and item['ci95'][0]>thresholds[endpoint]for endpoint,item in summary.items()}
  base_digest=digest({'run_id':run['id'],'candidate_digest':bound['candidate_digest'],
   'cohort_digest':bound['cohort']['cohort_digest'],'source_audit_digest':audit_digest,
-  'unit_digests':sorted(payload['unit_digests']),'endpoint_results':summary,'critical_safety':safety,'economics':economics})
+  'unit_digests':sorted(payload['unit_digests']),'endpoint_results':summary,'critical_safety':safety,'economics':economics,**protocol_fields})
  accepted_exception=None
  if payload.get('exception_reference')is not None:
   record=evidence._ref(conn,row,payload['exception_reference'],kinds={'release_exception'});exception=record['content']
@@ -559,7 +673,7 @@ def final_evaluation(conn,row,payload,authority):
   power._assessments(conn,row,exception['assessment_ids'],kind='campaign_budget',binding=binding)
   accepted_exception=payload['exception_reference']
  improved=all(gates.values())and(economics['within_ten_percent']or accepted_exception is not None)
- outcome='improved'if improved else'no_gain'if summary['primary']['ci95']is not None and summary['primary']['ci95'][1]<=.05 else'inconclusive'
+ outcome='improved'if improved else'no_gain'if summary['primary']['ci95']is not None and summary['primary']['ci95'][1]<=thresholds['primary']else'inconclusive'
  result={'dataset_digest':run['config']['dataset_digest'],'matrix_digest':run['config']['matrix_digest'],
   'run_id':run['id'],'attempt_id':attempt['id'],'candidate_digest':bound['candidate_digest'],
   'selection_digest':bound['selection']['content_sha256'],'cohort_digest':bound['cohort']['cohort_digest'],
@@ -568,7 +682,7 @@ def final_evaluation(conn,row,payload,authority):
   'paired_media_count':len(pairs),'independent_reviewer_ids':reviewers,'reviewer_count':len(reviewers),
   'base_evaluation_digest':base_digest,'accepted_cost_exception':accepted_exception,
   'unit_digests':sorted(payload['unit_digests']),'all_release_gates_passed':improved,
-  'quality_qualified':improved,'release_qualified':False,'thresholds_weakened':False,'heldout_reselection_allowed':False}
+  'quality_qualified':improved,'release_qualified':False,'thresholds_weakened':False,'heldout_reselection_allowed':False,**protocol_fields}
  result['evaluation_digest']=digest(result)
  result['_attempt_completion']={'attempt_id':attempt['id'],'run_id':run['id']}
  return result
@@ -674,6 +788,14 @@ def design_record(conn,row,kind,payload,authority):
  require(content.get('scope_digest')==scope and request['training']['manifest_digest']==dataset,'SCIENTIFIC_DESIGN_REQUEST_SCOPE')
  if kind=='statistical_design_review':
   fields={'scope_digest','design_method','power','confidence','assessment_ids','source_assessment_ids','independence_claim','budget_reference'}
+  selected=ep.request_selection(request)
+  if selected is not None:
+   fields|={'endpoint_protocol','statistical_protocol_sha256','statistical_protocol'}
+   from tools.ltx_cohort_proposal import statistical_protocol
+   actual=statistical_protocol(request)
+   require(content.get('endpoint_protocol')==selected
+    and content.get('statistical_protocol_sha256')==selected['statistical_protocol_sha256']
+    and content.get('statistical_protocol')==actual,'SCIENTIFIC_NEW_STATISTICAL_DOCUMENT')
   require(set(content)==fields and content['design_method']==request['design_method']and content['power']==request['power']
    and content['confidence']==.95 and content['independence_claim']=='scene_group_sampling_only','SCIENTIFIC_STATISTICAL_DESIGN_FIELDS')
   power._assessments(conn,row,content['assessment_ids'],kind='statistical_design',binding=scope)

@@ -159,7 +159,8 @@ def test_final_human_target_uses_actual_final_manifest_without_validation_cohort
  w.conn.config={'production':{'parameters':{'seed':42}},'dataset':{'digest':'a'*64}}
  monkeypatch.setattr(reviews.core,'_operator_campaign',lambda *_:w.campaign)
  monkeypatch.setattr(production,'canonical_parent_receipt',lambda *_:parent)
- monkeypatch.setattr(evidence,'_ref',lambda _c,_r,_ref,*,kinds:settings if'inference_settings'in kinds else{'content_sha256':'2'*64})
+ monkeypatch.setattr(evidence,'_ref',lambda _c,_r,_ref,*,kinds:settings if'inference_settings'in kinds else{
+  'content_sha256':'2'*64,'content':{'qualification':{'qualified':True,'scope':'primary-camera-command','blockers':[]}}})
  observed=[]
  monkeypatch.setattr(final,'_bound_record',lambda _c,_r,kind,run:observed.append((kind,run))or{
   'content':{'official_evaluation_manifest_digest':'3'*64}})

@@ -40,6 +40,9 @@ def prepare_target(conn,campaign_id,*,workspace_id,operator_id,experiment_id,kin
         and parent['state']=='completed'and parent['all_agent_jobs_completed']is True,'CAMPAIGN_HUMAN_CANONICAL_PARENT')
     metric=evidence._ref(conn,campaign,metric_reference,kinds={'metric_qualification'})
     settings=evidence._ref(conn,campaign,settings_reference,kinds={'inference_settings'})
+    from . import model_lab_endpoint_protocol as endpoints
+    from .model_lab_campaign_results import _protocol_binding
+    selected=_protocol_binding(metric['content'],settings['content'])
     cfg=conn.execute('SELECT config FROM model_lab_experiments WHERE id=%s',(experiment_id,)).fetchone()['config']
     sample=parent.get('evaluation_sample')or parent.get('campaign_scope')
     require(type(sample)is dict,'CAMPAIGN_HUMAN_SOURCE_SAMPLE')
@@ -59,7 +62,7 @@ def prepare_target(conn,campaign_id,*,workspace_id,operator_id,experiment_id,kin
         and all(child['experiment_id']==experiment_id and child['pair_digest']==parent['pair_digest']
             and child['settings_digest']==parent['settings_digest']and child['native_process_drained']is True
             and child['prior_profile_restored']is True for child in children.values()),'CAMPAIGN_HUMAN_MATCHED_PAIR')
-    scope={'schema_version':'ltx-canonical-validation-unit-v1','campaign_id':campaign_id,'workspace_id':workspace_id,
+    scope={'schema_version':endpoints.unit_schema(metric['content']),'campaign_id':campaign_id,'workspace_id':workspace_id,
         'evaluation_split':'test'if sample.get('comparison_id')=='F01'else'validation',
         'head_epoch':campaign['head_epoch'],'training_manifest_digest':cfg['dataset']['digest'],
         'official_evaluation_manifest_digest':manifest,'sample_id':sample_id,'group_id':sample_id.split('-')[0],
@@ -67,6 +70,7 @@ def prepare_target(conn,campaign_id,*,workspace_id,operator_id,experiment_id,kin
         'qualified_metric_receipt_digest':metric['content_sha256'],'metric_id':'human_consensus','method_id':'human_consensus_v1',
         'baseline_job_id':children['baseline']['id'],'candidate_job_id':children['candidate']['id'],
         'baseline_artifact_sha256':children['baseline']['output_sha256'],'candidate_artifact_sha256':children['candidate']['output_sha256']}
+    if selected is not None:scope['endpoint_protocol']=selected
     original=digest(scope)
     prior=conn.execute('SELECT * FROM model_lab_campaign_review_targets WHERE campaign_id=%s AND head_epoch=%s AND kind=%s AND scope_sha256=%s',(campaign_id,campaign['head_epoch'],kind,original)).fetchone()
     if prior:return {'target_id':prior['id'],'target_digest':prior['target_digest']}
@@ -177,7 +181,11 @@ def prepare_design_target(conn,campaign_id,*,workspace_id,operator_id,kind,docum
     document=evidence._proof(authority,document_sha256)
     require(type(document)is dict and document.get('dataset_digest')==evidence._imported(conn,campaign)['manifest_digest'],
         'CAMPAIGN_DESIGN_DATASET')
-    if kind in{'statistical_design','operational_design','campaign_budget'}and 'approval_record_sha256'not in document:
+    if kind=='statistical_design'and document.get('schema_version')=='ltx-perceived-camera-statistical-proposal-v1':
+        from .model_lab_perceived_qualification import validate_study_proposal
+        binding=validate_study_proposal(conn,campaign,document,authority=authority)
+        review=deepcopy(document)
+    elif kind in{'statistical_design','operational_design','campaign_budget'}and 'approval_record_sha256'not in document:
         request=power._bound_request(authority,document['request_sha256']);binding=power._scope(request)
         require(document.get('scope_digest')==binding,'CAMPAIGN_DESIGN_SCOPE')
         review={'request_sha256':document['request_sha256'],'scope_digest':binding,

@@ -88,7 +88,7 @@ def scientific_scope(conn, row, *, matrix=None, lock=True):
         fail(409,'model_lab_scientific_dependencies_required','Qualified metric, power design and rights dependencies must remain bound.')
     kinds={'metric_qualification':'metric_qualification','power_design':'power_design','rights':'distribution_rights'}
     from .model_lab_campaign_evidence import _authority
-    authority_sha=_authority()[1]
+    authority,authority_sha=_authority();registered={}
     for name, checksum in dependencies.items():
         record = conn.execute('SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND content_sha256=%s',
                               (row['id'],checksum)).fetchone()
@@ -102,6 +102,17 @@ def scientific_scope(conn, row, *, matrix=None, lock=True):
             except ValueError:
                 fail(409,'model_lab_metric_input_shape_unsupported',
                     'This evaluator supports private pairs only. Full campaign baseline, safety and final input adapters need separate qualification.')
+        registered[name]=record
+    from . import model_lab_endpoint_protocol as endpoints,model_lab_campaign_evidence as evidence
+    from .model_lab_campaign_results import _protocol_binding,canonical_perceived_design
+    metric=registered['metric_qualification']
+    settings=evidence._ref(conn,row,content['inference_settings'],kinds={'inference_settings'})
+    try:
+        selected=_protocol_binding(metric['content'],content,settings['content'],registered['power_design']['content'])
+        if selected is not None:
+            canonical_perceived_design(conn,row,metric,settings,content,registered['power_design'],authority)
+    except (ValueError,KeyError,TypeError,OSError):
+        fail(409,'model_lab_scientific_endpoint_protocol_changed','The current named metric, settings, statistical design and independent approvals must remain bound.')
     return {'source_review_ids':reviews['review_ids'],'packet_digest':row['bound_packet_entry']['packet_digest'],
             'cohort_digest':cohort['cohort_digest'],'groups_digest':cohort['groups_digest'],
             'matrix_receipt_sha256':matrix['content_sha256']}
@@ -244,6 +255,9 @@ def create(conn, request, campaign_id, body):
         'comparisons':[deepcopy(available[value])for value in body['comparison_ids']],
         'admitted_at':admitted.isoformat(),'execution_expires_at':(admitted+timedelta(seconds=body['budget']['max_wall_seconds'])).isoformat(),
         'quality_qualified':False,'release_qualified':False}
+    if 'endpoint_protocol'in content:
+        config.update(endpoint_protocol=deepcopy(content['endpoint_protocol']),
+            statistical_protocol_sha256=content['statistical_protocol_sha256'])
     run=conn.execute('INSERT INTO model_lab_campaign_runs(id,campaign_id,workspace_id,operator_id,session_hash,head_epoch,request_id,idempotency_key,request_hash,config,config_sha256)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)RETURNING *',
         (uid('campaign_run'),campaign_id,workspace['id'],user['user_id'],user['token_hash'],row['head_epoch'],body['request_id'],key,expected,jsonb(config),digest(config))).fetchone()
     conn.execute('INSERT INTO model_lab_campaign_reservations(run_id,campaign_id,head_epoch,matrix_digest,budget,planned_native_operations)VALUES(%s,%s,%s,%s,%s,%s)',(run['id'],campaign_id,row['head_epoch'],content['matrix_digest'],jsonb(body['budget']),planned))

@@ -673,5 +673,6 @@ def validate_power(conn, campaignrow, payload, authority):
             'cross_import_exact_and_perceptual_overlap', 'object_asset_claim_limits', 'no_group_reselection'],
         'release_constraints': recomputed['release_constraints'], 'quality_qualified': False, 'release_qualified': False}
     if selected is not None:result.update(endpoint_protocol=selected,
-        statistical_protocol_sha256=selected['statistical_protocol_sha256'])
+        statistical_protocol_sha256=selected['statistical_protocol_sha256'],
+        statistical_protocol=deepcopy(raw_protocol))
     return result

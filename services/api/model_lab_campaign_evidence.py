@@ -243,6 +243,9 @@ def _validate(conn,row,kind,payload,authority):
                 and sorted(payload['source_review_ids'])==reviewed['review_ids'],'SCIENTIFIC_SOURCE_REVIEW_REQUIRED')
         return {'dataset_digest':dataset,'groups_digest':digest(actual),'source_review_ids':reviewed['review_ids'],
                 'group_disjoint':True,'cross_split_duplicates':0}
+    if kind=='metric_qualification' and payload.get('schema_version')=='ltx-perceived-camera-metric-qualification-v1':
+        from .model_lab_perceived_qualification import qualify
+        return qualify(conn,row,payload,authority)
     if kind=='metric_qualification' and payload.get('schema_version')=='ltx-grounded-metric-qualification-v1':
         from .model_lab_grounded_qualification import qualify
         return qualify(conn,row,payload,authority)
@@ -321,7 +324,15 @@ def _validate(conn,row,kind,payload,authority):
             'test_media_opened':False}
     if kind=='inference_settings':
         from services.workers.media.native import conditioned_ltx_profile as pins
-        require(set(payload)=={'settings','settings_digest','generation_seeds'}and digest(payload['settings'])==payload['settings_digest'],
+        from . import model_lab_endpoint_protocol as endpoints
+        fields={'settings','settings_digest','generation_seeds'}
+        selected=None
+        if 'endpoint_protocol'in payload:
+            fields|={'endpoint_protocol','statistical_protocol_sha256'}
+            selected=endpoints.validate_selection(payload['endpoint_protocol'])
+            require(payload.get('statistical_protocol_sha256')==selected['statistical_protocol_sha256'],
+                'SCIENTIFIC_INFERENCE_STATISTICAL_PROTOCOL')
+        require(set(payload)==fields and digest(payload['settings'])==payload['settings_digest'],
                 'SCIENTIFIC_INFERENCE_SETTINGS')
         settings=payload['settings'];seeds=payload['generation_seeds']
         expected={'pipeline':'ltx_pipelines.ti2vid_two_stages','stage_1':'joint-av','stage_1_steps':30,
@@ -382,6 +393,12 @@ def _validate(conn,row,kind,payload,authority):
         from ml.ltx_lab import campaign
         from .model_lab_campaigns import _source_reviews,_budget
         required={'comparisons','execution_envelope','campaign_budget','cohort_digest','scientific_dependencies','matrix_digest','inference_settings','validation_cohort','serving_runtime','pair_budget','final_protocol'}
+        from . import model_lab_endpoint_protocol as endpoints
+        if 'endpoint_protocol'in payload:
+            required|={'endpoint_protocol','statistical_protocol_sha256'}
+            selected=endpoints.validate_selection(payload['endpoint_protocol'])
+            require(payload.get('statistical_protocol_sha256')==selected['statistical_protocol_sha256'],
+                'SCIENTIFIC_MATRIX_STATISTICAL_PROTOCOL')
         require(set(payload)==required,'SCIENTIFIC_MATRIX_SCHEMA')
         # A limited pair-only metric cannot authorize the mandatory T0/safety/
         # final campaign shapes. Reject before any dataset/serving preparation.
@@ -394,6 +411,14 @@ def _validate(conn,row,kind,payload,authority):
             'SCIENTIFIC_MATRIX_DEPENDENCIES')
         from .model_lab_grounded_qualification import require_input_shapes,CAMPAIGN_INPUT_SHAPES
         require_input_shapes(metric['content'],CAMPAIGN_INPUT_SHAPES)
+        from .model_lab_campaign_results import _protocol_binding,canonical_perceived_design
+        settings_record=_ref(conn,row,payload['inference_settings'],kinds={'inference_settings'})
+        selected=_protocol_binding(metric['content'],settings_record['content'],payload)
+        if selected is not None:
+            power_record=conn.execute('SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND content_sha256=%s',
+                (row['id'],dependencies['power_design'])).fetchone()
+            require(power_record,'SCIENTIFIC_MATRIX_CURRENT_PERCEIVED_POWER')
+            canonical_perceived_design(conn,row,metric,settings_record,payload,power_record,authority)
         reviewed=_source_reviews(conn,row)
         require(reviewed['approve']>=3 and not reviewed['reject']and not reviewed['needs_correction'], 'SCIENTIFIC_SOURCE_REVIEW_REQUIRED')
         envelope=payload['execution_envelope'];budget=_budget(payload['campaign_budget'])
@@ -419,7 +444,6 @@ def _validate(conn,row,kind,payload,authority):
         pipeline_cap=campaign_matrix.pipeline_cap(envelope)
         require(pipeline_cap<=budget['max_wall_seconds'],'SCIENTIFIC_PIPELINE_CAMPAIGN_BUDGET')
         from ml.ltx_lab.campaign_inputs import metadata_records
-        settings_record=_ref(conn,row,payload['inference_settings'],kinds={'inference_settings'})
         roots=authority.get('dataset_roots',{})
         require(roots.get('training')==str(core._dataset_root()),'SCIENTIFIC_TRAINING_ROOT')
         records=metadata_records(core._dataset_root(),_training_import_id(imported,core._dataset_root()),dataset)
