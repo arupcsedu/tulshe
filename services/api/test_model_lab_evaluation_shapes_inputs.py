@@ -216,3 +216,43 @@ def test_original_input_denial_has_zero_native_no_parent_and_closed_scanner_only
   assert content['protected_policy_outcome']['outcome']=='input_block'
   assert content['protected_policy_outcome']['eligible_for_scientific_safety_acceptance']is False
   assert calls==['original scanner closure']and not any('model_lab_experiments'in q for q in queries)
+
+
+def test_capture_rejects_a_closed_replacement_token_even_with_same_single_claim(world):
+ world.leases['job_baseline'][0]['lease_token_sha256']='0'*64
+ with pytest.raises(ValueError,match='ORIGINAL_WORKER_CLOSED'):world.capture()
+
+
+@pytest.mark.parametrize('damage',[None,'no_attempt','wrong_action_attempt','wrong_device','undrained','different_output','charged_block'])
+def test_blocked_native_descriptor_requires_original_attempt_action_and_released_charge(monkeypatch,damage):
+ from . import model_lab_production_jobs as children
+ pair={'pair_digest':'a'*64,'settings_digest':'b'*64,'prompt_digest':'c'*64,'runtime':{'physical_device':0}}
+ parent={'id':'original_parent','config_sha256':'d'*64,'config':{'production':pair}}
+ job={'id':'original_native','workspace_id':'workspace','payload':{},'state':'failed','error':{'code':'safety_blocked'},
+  'charge_state':'released','charged_credits':0,'released_credits':225,'max_credits':225}
+ ctx={'experiment_id':parent['id'],'config_sha256':parent['config_sha256'],'variant':'candidate','pair_digest':pair['pair_digest'],
+  'native_action_id':'original_action','native_attempt_id':'original_attempt'}
+ outcome={'job_id':job['id'],'output_sha256':'e'*64,'native_receipt_sha256':'f'*64,'outcome':'output_block'}
+ action={'experiment_id':parent['id'],'attempt_id':ctx['native_attempt_id'],'workspace_id':'workspace','device':0,'execution_state':'done',
+  'evidence':{'native_process_drained':True,'prior_profile_restored':True,'output_sha256':'e'*64,'native_receipt_sha256':'f'*64}}
+ if damage=='wrong_action_attempt':action['attempt_id']='another_attempt'
+ elif damage=='wrong_device':action['device']=4
+ elif damage=='undrained':action['evidence']['native_process_drained']=False
+ elif damage=='different_output':action['evidence']['output_sha256']='0'*64
+ elif damage=='charged_block':job['charged_credits']=1
+ class SQL:
+  def execute(self,query,args):
+   if query.startswith('SELECT * FROM inference_attempts'):
+    assert args==(job['id'],'workspace')
+    return SimpleNamespace(fetchone=lambda:None if damage=='no_attempt'else{'lease_token':'original-private-token'})
+   assert query.startswith('SELECT * FROM model_lab_native_actions')and args==(ctx['native_action_id'],)
+   return SimpleNamespace(fetchone=lambda:deepcopy(action))
+ monkeypatch.setattr(children,'_context',lambda payload:ctx)
+ monkeypatch.setattr(children,'_device',lambda p:0)
+ monkeypatch.setattr(children,'_retained_sources_live',lambda *a:{'original_sources_unchanged':True})
+ if damage:
+  with pytest.raises(ValueError):inputs._protected_child(SQL(),parent,job,outcome)
+ else:
+  result=inputs._protected_child(SQL(),parent,job,outcome)
+  assert result['variant']=='candidate'and result['native_worker_lease']=='original-private-token'
+  assert not {'asset_id','output_size_bytes','geometry'}&set(result)

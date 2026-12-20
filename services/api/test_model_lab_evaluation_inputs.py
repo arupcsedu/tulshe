@@ -1,5 +1,6 @@
 """Inert SQL/canonical-boundary doubles, not genuine scientific qualification."""
 from copy import deepcopy
+import hashlib
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -40,7 +41,7 @@ def world(monkeypatch):
             'object_key': row['workspace_id']+'/'+asset_id, 'expires_at': now()+timedelta(days=1),
             'metadata': {'manifest': {'width': 32, 'height': 32, 'frame_count': 3, 'frame_rate': 24}}}
         leases[ident] = [{'job_id': ident, 'claim_ordinal': 1, 'clock_anomaly': False,
-            'closed_at': now(), 'close_reason': 'completed', 'lease_token_sha256': '2'*64}]
+            'closed_at': now(), 'close_reason': 'completed', 'lease_token_sha256': hashlib.sha256(b'synthetic-raw-token-never-export').hexdigest()}]
         purges[ident] = {'job_id': ident, 'workspace_id': row['workspace_id'], 'route': 'native-story-video',
             'state': 'done', 'attempts': 1, 'last_error_class': None, 'updated_at': now()}
         outboxes[ident] = {'done': True, 'lease_token': None}

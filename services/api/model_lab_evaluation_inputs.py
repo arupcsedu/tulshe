@@ -4,6 +4,7 @@ The runner uses two short read-only transactions around byte/decode work. No
 caller supplies a job, asset, path, measurement or positive qualification flag.
 """
 from copy import deepcopy
+import hashlib
 from pathlib import Path
 from types import ModuleType
 
@@ -261,6 +262,8 @@ def _protected_child(conn,original,job,outcome):
         and job['state']=='failed'and(job.get('error')or{}).get('code')=='safety_blocked'
         and job['charge_state']=='released'and job['charged_credits']==0 and job['released_credits']==job['max_credits'],
         'ORIGINAL_POLICY_BLOCK_JOB')
+    attempt=conn.execute('SELECT * FROM inference_attempts WHERE job_id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
+    require(attempt and type(attempt['lease_token'])is str and attempt['lease_token'],'ORIGINAL_POLICY_BLOCK_ATTEMPT')
     action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()
     require(action and action['experiment_id']==original['id']and action['attempt_id']==ctx['native_attempt_id']and action['workspace_id']==job['workspace_id']and action['execution_state']=='done'
         and action['device']==children._device(pair)
@@ -271,7 +274,7 @@ def _protected_child(conn,original,job,outcome):
     return {'id':job['id'],'variant':'candidate','state':'failed','experiment_id':original['id'],
         'experiment_config_sha256':original['config_sha256'],'pair_digest':pair['pair_digest'],'settings_digest':pair['settings_digest'],
         'prompt_digest':pair['prompt_digest'],'output_sha256':outcome['output_sha256'],
-        'native_receipt_sha256':outcome['native_receipt_sha256'],'native_execution_verified':True,'native_process_drained':True,
+        'native_receipt_sha256':outcome['native_receipt_sha256'],'native_worker_lease':attempt['lease_token'],'native_execution_verified':True,'native_process_drained':True,
         'prior_profile_restored':True,'original_sources_unchanged':lineage['original_sources_unchanged'],'protected_policy_outcome':outcome['outcome']}
 
 
@@ -343,6 +346,9 @@ def capture(conn, profile):
             'ORIGINAL_CHILD')
         # Hash the private complete receipt, but never export its raw lease.
         full_child_digest = digest(child)
+        token=child.get('native_worker_lease')
+        require(type(token)is str and token,'ORIGINAL_NATIVE_WORKER_TOKEN')
+        native_lease_sha256=hashlib.sha256(token.encode()).hexdigest()
         child = {key: value for key, value in child.items() if key != 'native_worker_lease'}
         geometry=None;asset=None;stable_asset=None
         if variant in readable:
@@ -362,7 +368,7 @@ def capture(conn, profile):
         leases = conn.execute('SELECT * FROM execution_leases WHERE job_id=%s ORDER BY claim_ordinal', (job['id'],)).fetchall()
         outbox = conn.execute('SELECT * FROM outbox WHERE job_id=%s', (job['id'],)).fetchone()
         require(len(leases) == 1 and type(leases[0]['claim_ordinal']) is int and leases[0]['claim_ordinal'] == 1
-            and leases[0]['clock_anomaly'] is False
+            and leases[0]['clock_anomaly'] is False and leases[0]['lease_token_sha256']==native_lease_sha256
             and leases[0]['closed_at'] is not None and leases[0]['close_reason'] == ('failed'if blocked else'completed')
             and outbox and outbox['done'] is True and outbox['lease_token'] is None, 'ORIGINAL_WORKER_CLOSED')
         purge = conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s', (job['id'],)).fetchone()
