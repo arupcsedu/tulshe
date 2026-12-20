@@ -1,0 +1,116 @@
+{
+  "at": "2026-12-19T23:36:28.850403+00:00",
+  "automatic_queue_complete": true,
+  "completed_native_runs": 23,
+  "exact_state_checks_passed": 76,
+  "execution_plan_sha256": "7943de23617f25ac9781434d3767032e01810074b3d33340c484e8d44f7ab360",
+  "expected_failed_interruptions_verified": 5,
+  "frozen_source_commit": "5c00607d94f936de5ac6ce5afe6601fdbf1eafb1",
+  "main_app_resume_qualified": false,
+  "native_operations_verified": 28,
+  "new_updates_verified": 66,
+  "original_operations_replayed": 0,
+  "physical_device": 0,
+  "profiles": [
+    {
+      "checks": 15,
+      "comparison_sha256": "f771753d15c7f4a1d017019d375ad6de7eeb166dcb3afb7220321332bc9f3ca9",
+      "id": "s02-rank8",
+      "passed": true
+    },
+    {
+      "checks": 15,
+      "comparison_sha256": "db7b556efff2bba395b99845d24977420f6089b967b25276f4d5c9309699dea0",
+      "id": "s09-adapter-dropout",
+      "passed": true
+    },
+    {
+      "checks": 15,
+      "comparison_sha256": "4961535cb4d14c7304948de7faa737009c11739228289860f3a04f4d6a7cf542",
+      "id": "s15-first-frame",
+      "passed": true
+    },
+    {
+      "checks": 16,
+      "comparison_sha256": "0fe546842531215492fa91736bf3eebc2dd1cf7c52a4e4eb01de50fa7abcfe04",
+      "id": "s17-caption-dropout-seed43",
+      "passed": true
+    },
+    {
+      "checks": 15,
+      "comparison_sha256": "e1e84eb5315f4d867108d2850dce04f3377cb6ebe85d6a4c944ffc86f67ac606",
+      "id": "s18-combined",
+      "passed": true
+    }
+  ],
+  "release_qualified": false,
+  "resource_cases": [
+    {
+      "operation_name": "s07-2updates-newguard",
+      "receipt_sha256": "b6b3a6878d797deaf13ec094cf680bcec9de071225078f0db672e57bc2a060ab",
+      "trial_id": "S07"
+    },
+    {
+      "operation_name": "s08-2updates-newguard",
+      "receipt_sha256": "45e7d1ff567c3bded9ba339d8f2cc71a49a6c46b8652dc5956e666437d0f943d",
+      "trial_id": "S08"
+    },
+    {
+      "operation_name": "s09-2updates-newguard",
+      "receipt_sha256": "6f2359d86971dad430e0936c01823ea255f0bddd12b4860be0953c8353895d16",
+      "trial_id": "S09"
+    },
+    {
+      "operation_name": "s10-2updates-newguard",
+      "receipt_sha256": "ed25ce03cde113b8849dbd38ec38ebb45d489f8314a163cb87516a544b4c02c7",
+      "trial_id": "S10"
+    },
+    {
+      "operation_name": "s11-2updates-newguard",
+      "receipt_sha256": "e8a39281e0595e87464b19631c0ff9000a0f1f2ca09f48b4362e81b28471d592",
+      "trial_id": "S11"
+    },
+    {
+      "operation_name": "s12-2updates-newguard",
+      "receipt_sha256": "3be72cf3824ad2b21d9a98fd7452d4d16bb76e69318b951a9cafd61d66fb0d23",
+      "trial_id": "S12"
+    },
+    {
+      "operation_name": "s17-2updates-newguard",
+      "receipt_sha256": "67cb44d7ab28236446d16c36e3668e67105f09d7961f0fb7f488f64260ff7d45",
+      "trial_id": "S17"
+    },
+    {
+      "operation_name": "s18-2updates-newguard",
+      "receipt_sha256": "2b539732bc562eeb9a7d46c6b7e0d51f96dd85967e626164c116d1834d08d08c",
+      "trial_id": "S18"
+    },
+    {
+      "operation_name": "s19-2updates-newguard",
+      "receipt_sha256": "fa5cdada163689c416b7ed5571afda6e7268917ea7bff5f59e8991a4cc47339f",
+      "trial_id": "S19"
+    },
+    {
+      "operation_name": "s20-2updates-newguard",
+      "receipt_sha256": "922a0f5461e6056af82c0490490d956255345f6789fd6608cc8a1a1882ed8da2",
+      "trial_id": "S20"
+    },
+    {
+      "operation_name": "s21-2updates-newguard",
+      "receipt_sha256": "cc7f4bfaa61278378d3ec11bc5691ea7177b5e5f4458942414cf6bf8400faa4a",
+      "trial_id": "S21"
+    },
+    {
+      "operation_name": "s22-2updates-newguard",
+      "receipt_sha256": "61dbdc0dc8e9ba8f0ab873a9bde0ef4388dd100416e6153baa800ffc5cad0dc5",
+      "trial_id": "S22"
+    },
+    {
+      "operation_name": "s23-2updates-newguard",
+      "receipt_sha256": "711cdbd7f1bca3560ca70a4e8758115886fbc2c884f81593da96255cc3e8e78c",
+      "trial_id": "S23"
+    }
+  ],
+  "schema_version": "ltx-gpu0-completed-engineering-audit-v1",
+  "scope": "Existing original evidence reverified; no model/GPU start, scientific completion, human review, quality gain or release claim."
+}
