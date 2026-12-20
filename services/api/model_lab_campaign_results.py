@@ -692,13 +692,15 @@ def design_record(conn,row,kind,payload,authority):
   coverage={};estimate=power._budget(conn,dict(row,_authority=authority),{'content':content},request,proposal,scope,coverage)
   # Keep the actual derived resources, without making caller editable totals
   # part of the input schema accepted by the power adapter.
-  return {'dataset_digest':dataset,**deepcopy(content),'verified_resource_estimate':estimate,'engineering_calibration_coverage':coverage}
+  from .model_lab_budget_schedule import schedule
+  return {'dataset_digest':dataset,**deepcopy(content),'verified_resource_estimate':estimate,'engineering_calibration_coverage':coverage,
+   'exact_budget_schedule':schedule(request,critical_safety_cases=proposal['release_schedule']['critical_safety_cases_planned'])}
  elif kind=='budget_calibration':
   require(set(content)=={'scope_digest','units'}and type(content['units'])is list and 1<=len(content['units'])<=10000,
    'SCIENTIFIC_CALIBRATION_UNITS')
   units=[];actions=[];seen=set()
   for case in content['units']:
-   require(type(case)is dict and case.get('phase')in{'media','training','safety','evaluator','agent'}
+   require(type(case)is dict and case.get('phase')in{'media','training','safety','evaluator','agent','comparison_coordinator','case_coordinator'}
     and case.get('resource')in request['declared_ceilings'],'SCIENTIFIC_CALIBRATION_SCOPE')
    unit={'schema_version':'ltx-canonical-budget-unit-v1','campaign_id':row['id'],'workspace_id':row['workspace_id'],
     'head_epoch':row['head_epoch'],'scope_digest':scope,'phase':case['phase'],'resource':case['resource']}
@@ -729,6 +731,12 @@ def design_record(conn,row,kind,payload,authority):
      metric='latency_seconds'if case['resource']=='pipeline_wall_seconds'else'gpu_seconds'
      measurement=power._measurement(conn,case['experiment_id'],case['sample_id'],case['variant'],metric)
      require(measurement.get('qualified')is True and measurement.get('status')=='measured','SCIENTIFIC_CALIBRATION_MEASUREMENT')
+     if case['resource']=='pipeline_wall_seconds':
+      from .model_lab_budget_schedule import wall_unit_scope,schedule
+      require(case['phase']=='media'or job['payload'].get('internal_purpose')!='model_lab_production',
+       'POWER_BUDGET_PHASE_CONTEXT_REQUIRED:'+case['phase'])
+      unit['unit_scope']=wall_unit_scope(case['phase'],measurement,
+       schedule=schedule(request,critical_safety_cases=0))
      measured=measurement['value']
    require(type(measured)in{int,float}and math.isfinite(measured)and measured>=0,'SCIENTIFIC_CALIBRATION_RESOURCE_UNAVAILABLE')
    unit['value']=measured;checksum=digest(unit);require(checksum not in seen,'SCIENTIFIC_CALIBRATION_DUPLICATE');seen.add(checksum);units.append(unit)

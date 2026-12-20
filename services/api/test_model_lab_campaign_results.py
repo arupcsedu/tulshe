@@ -448,6 +448,36 @@ def test_statistical_design_producer_recomputes_scope_and_resolves_real_assessme
   results.validate(conn,row,'statistical_design_review',{'document_sha256':proof(draft)},authority)
 
 
+def test_budget_unit_boundary_is_derived_from_retained_measurement_not_document_label(tmp_path,monkeypatch):
+ from .test_model_lab_power_registration import genuine_export_fixture
+ from . import model_lab_power_registration as power,model_lab_budget_schedule as exact
+ conn,row,authority,request_sha,request,proof=genuine_export_fixture(tmp_path,monkeypatch)
+ scope=power._scope(request);job_id='synthetic-agent-clock';experiment='synthetic-clock-parent'
+ conn.jobs[job_id]={'id':job_id,'state':'completed','payload':{
+  'model_lab_campaign_budget_scope_digest':scope,'model_lab_production_context':{'experiment_id':experiment}}}
+ measurement={'status':'measured','qualified':True,'value':2.,'method_id':exact.PHASE_METHODS['agent'][0]}
+ key=(experiment,'synthetic-clock-sample','baseline','latency_seconds')
+ conn.measurements[key]={'measurement':measurement,'measurement_sha256':digest(measurement)}
+ unit={'phase':'agent','resource':'pipeline_wall_seconds','job_id':job_id,'experiment_id':experiment,
+  'sample_id':'synthetic-clock-sample','variant':'baseline'}
+ doc={'dataset_digest':'b'*64,'request_sha256':request_sha,'scope_digest':scope,'units':[unit]}
+ document_sha=proof(doc)
+ actual=results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+ assert actual['_unit_documents'][0]['unit_scope']==exact.PHASE_METHODS['agent'][1]
+ assert 'unit_scope'not in unit
+ # Putting a correct-looking label into the signed draft is not a producer.
+ forged=deepcopy(doc);forged['units'][0]['unit_scope']=exact.PHASE_METHODS['agent'][1]
+ with pytest.raises(ValueError,match='JOB_CALIBRATION_CASE'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
+ measurement['method_id']='old-unspecified-latency';conn.measurements[key]['measurement_sha256']=digest(measurement)
+ with pytest.raises(ValueError,match='PHASE_SCOPE_REQUIRED:agent'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+ measurement['method_id']=exact.PHASE_METHODS['agent'][0];conn.measurements[key]['measurement_sha256']=digest(measurement)
+ conn.jobs[job_id]['payload']['internal_purpose']='model_lab_production'
+ with pytest.raises(ValueError,match='PHASE_CONTEXT_REQUIRED:agent'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+
+
 def final_safety_fixture(monkeypatch):
  from . import model_lab_campaign_evidence as evidence,model_lab_campaigns as flow,model_lab_power_registration as power
  from . import safety,model_lab_production as production

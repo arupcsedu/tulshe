@@ -36,7 +36,8 @@ class SyntheticConnection:
         elif 'FROM model_lab_scientific_records' in sql:
             if "kind='official_evaluation_inventory'" in sql:
                 found = [r for r in self.records.values() if r['kind'] == 'official_evaluation_inventory'
-                    and r['content'].get('official_split') == 'test']
+                    and r['content'].get('official_split') == 'test'
+                    and ('authority_sha256=%s'not in sql or r['authority_sha256']==params[3])]
             else:
                 value = self.records.get(params[0]); found = [value] if value else []
         elif 'FROM model_lab_measurements' in sql:
@@ -60,7 +61,7 @@ class SyntheticConnection:
 @pytest.fixture
 def row():
     return {'id': 'synthetic-campaign', 'workspace_id': 'synthetic-workspace', 'operator_id': 'synthetic-operator',
-        'dataset_id': 'kubric5d-tiny-v1', 'head_epoch': 1, '_dataset_digest': 'a'*64,
+        'dataset_id': 'kubric5d-tiny-v1', 'head_epoch': 1, '_dataset_digest': 'a'*64,'_authority_sha256':'d'*64,
         'bound_packet_entry': {'packet_digest': 'b'*64, 'sha256': 'c'*64}}
 
 
@@ -270,15 +271,23 @@ def test_300_safety_results_require_current_qualified_scans_and_actual_reviewers
     with pytest.raises(ValueError, match='CURRENT_QUALIFIED'): power._safety(conn, row, {'content': content}, {'sha256': 'a'*64})
 
 
-def synthetic_budget(conn, row, monkeypatch):
+def synthetic_budget(conn, row, monkeypatch, *, actual_request=None, actual_scope=None):
     from services.model_lab import campaign_native
-    request = {'declared_ceilings': {'pipeline_wall_seconds': 10000, 'training_gpu_seconds': 10000,
-        'video_storage_bytes': 10000, 'virtual_credits': 10000}}
+    from . import model_lab_budget_schedule as exact
+    request = {'declared_ceilings': {'pipeline_wall_seconds': 10**9, 'training_gpu_seconds': 10**9,
+        'video_storage_bytes': 10**9, 'virtual_credits': 10**9},
+        'validation_group_ids':['scn09600','scn09601'],'final_group_ids':['scn09800','scn09801'],
+        'camera_ids':['cam00'],'generation_seeds':[42],
+        'workload':{'screening_configurations':24,'checkpoints_per_configuration':1,'final_training_seed_repetitions':2,
+            'inference_profiles':1,'prompts_per_group':1,'generation_seeds':1,'planned_groups':2,
+            'standalone_control_pairs':0,'independent_reliability_pairs':0}}
+    if actual_request is not None:request=actual_request
     proposal = {'workload': {'native_video_requests': 10, 'candidate_checkpoint_evaluations': 2, 'semantic_pairs': 5},
         'release_schedule': {'critical_safety_cases_planned': 300}}
-    scope = 'f'*64; pairs = [(phase, 'pipeline_wall_seconds') for phase in ['media', 'training', 'safety', 'evaluator', 'agent']]
+    scope = actual_scope or 'f'*64; pairs = [(phase, 'pipeline_wall_seconds') for phase in ['media', 'training', 'safety', 'evaluator', 'agent']]
     pairs += [('training', 'training_gpu_seconds'), ('media', 'video_storage_bytes'),
-        ('media', 'virtual_credits'), ('agent', 'virtual_credits'), ('safety', 'virtual_credits')]
+        ('media', 'virtual_credits'), ('agent', 'virtual_credits'), ('safety', 'virtual_credits'),
+        ('comparison_coordinator','pipeline_wall_seconds'),('case_coordinator','pipeline_wall_seconds')]
     units = []; components = []; actions = []
     for i, (phase, resource) in enumerate(pairs):
         ident = f'calibration-{i}'
@@ -298,7 +307,11 @@ def synthetic_budget(conn, row, monkeypatch):
             content.update(job_id=ident, experiment_id=ident, sample_id='synthetic-calibration', variant='baseline')
             conn.jobs[ident] = {'id': ident, 'state': 'completed', 'max_credits': 1.,
                 'payload': {'model_lab_campaign_budget_scope_digest': scope, 'model_lab_production_context': {'experiment_id': ident}}}
-            measured = {'status': 'measured', 'qualified': True, 'value': 2.}
+            covered=max(len(request['validation_group_ids']),len(request['final_group_ids']))*len(request['camera_ids'])*len(request['generation_seeds'])
+            measured = {'status': 'measured', 'qualified': True, 'value': 2.,'method_id':exact.PHASE_METHODS[phase][0],
+                'raw':{'covered_parent_units':covered,'covered_outer_agent_calls':16,'covered_training_actions':1,
+                    'covered_output_artifacts':2,'covered_primary_runs':2,'covered_prompt_runs':2,'covered_temporal_runs':2}}
+            if resource=='pipeline_wall_seconds':content['unit_scope']=exact.PHASE_METHODS[phase][1]
             conn.measurements[(ident, 'synthetic-calibration', 'baseline', 'latency_seconds')] = {
                 'measurement': measured, 'measurement_sha256': digest(measured)}
         checksum = digest(content); units.append(checksum)
@@ -324,11 +337,68 @@ def synthetic_budget(conn, row, monkeypatch):
 def test_full_budget_counts_actual_calibration_and_separate_safety_evaluator_agent_work(row, monkeypatch):
     conn = SyntheticConnection(); request, proposal, record, scope = synthetic_budget(conn, row, monkeypatch)
     result = power._budget(conn, row, record, request, proposal, scope)
-    # media10 +training2 +safety300 +evaluator25 +agents32, each2s.
-    assert result == {'pipeline_wall_seconds': 738., 'training_gpu_seconds': 6.,
-        'video_storage_bytes': 40., 'virtual_credits': 342.}
+    # Exact U2/P2/C300:416media+26training+600scans+62evaluations+3754agents+331coordinators, each2s.
+    assert result == {'pipeline_wall_seconds': 10378., 'training_gpu_seconds': 78.,
+        'video_storage_bytes': 1664., 'virtual_credits': 168680}
     record['content']['components'] = [c for c in record['content']['components'] if c['phase'] != 'safety']
     with pytest.raises(ValueError, match='FULL_BUDGET'): power._budget(conn, row, record, request, proposal, scope)
+
+
+def test_legacy_proposal_416_agent_calls_cannot_reduce_exact_scheduler_floor(row,monkeypatch):
+    from .test_model_lab_budget_schedule import request as count_request
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    request.update(count_request(reliability=0))
+    # Legacy validation arithmetic omitted all inner parents and the four T0 controls.
+    old_floor=10400*225+26*16*20
+    request['declared_ceilings']['virtual_credits']=old_floor
+    with pytest.raises(ValueError,match='EXACT_SCHEDULE_QUOTE_FLOOR_NOT_FUNDED'):
+        power._budget(conn,row,budget,request,proposal,scope)
+    assert conn.calls==[]
+    request['declared_ceilings']['virtual_credits']=3609600
+    # Even the exact validation floor alone omits final/safety work.
+    with pytest.raises(ValueError,match='EXACT_SCHEDULE_QUOTE_FLOOR_NOT_FUNDED'):
+        power._budget(conn,row,budget,request,proposal,scope)
+
+
+def test_edited_legacy_counts_do_not_change_new_canonical_budget_arithmetic(row,monkeypatch):
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    before=deepcopy(proposal);expected=power._budget(conn,row,budget,request,proposal,scope)
+    assert proposal==before
+    proposal['workload']={'native_video_requests':1,'candidate_checkpoint_evaluations':1,'semantic_pairs':1}
+    assert power._budget(conn,row,budget,request,proposal,scope)==expected
+
+
+@pytest.mark.parametrize('damage',['missing-coordinator','generic-latency','caller-label-only'])
+def test_unknown_phase_or_coordinator_coverage_is_not_treated_as_zero(row,monkeypatch,damage):
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    if damage=='missing-coordinator':
+        budget['content']['components']=[value for value in budget['content']['components']if value['phase']!='comparison_coordinator']
+        expected='COORDINATOR_SCOPE_REQUIRED'
+    else:
+        key=('calibration-0','synthetic-calibration','baseline','latency_seconds')
+        measurement=conn.measurements[key]['measurement'];measurement['method_id']='unscoped-historical-latency'
+        if damage=='caller-label-only':measurement['unit_scope']='one_video_request_with_ordinary_moderation_and_cleanup'
+        conn.measurements[key]['measurement_sha256']=digest(measurement);expected='PHASE_SCOPE_REQUIRED:media'
+    with pytest.raises(ValueError,match=expected):power._budget(conn,row,budget,request,proposal,scope)
+
+
+def test_nontraining_budget_unit_boundary_must_match_reopened_canonical_measurement(row,monkeypatch):
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    component=budget['content']['components'][0];old=component['measurement_refs'][0]['unit_digest']
+    unit=conn.units.pop(old);unit['content']['unit_scope']='one_agent_call_instead_of_media'
+    new=digest(unit['content']);unit['content_sha256']=new;conn.units[new]=unit
+    source=conn.records['budget-source']['content'];source['unit_digests'].remove(old);source['unit_digests'].append(new)
+    conn.records['budget-source']['content_sha256']=digest(source);component['measurement_refs'][0]['unit_digest']=new
+    with pytest.raises(ValueError,match='PHASE_SCOPE_REQUIRED:media'):
+        power._budget(conn,row,budget,request,proposal,scope)
+
+
+def test_media_child_job_cannot_be_relabelled_as_agent_wall_calibration(row,monkeypatch):
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    # Even a matching retained method label cannot change the original job kind.
+    conn.jobs['calibration-4']['payload']['internal_purpose']='model_lab_production'
+    with pytest.raises(ValueError,match='PHASE_CONTEXT_REQUIRED:agent'):
+        power._budget(conn,row,budget,request,proposal,scope)
 
 
 @pytest.mark.parametrize('mutation', ['wall_as_gpu', 'changed_value', 'other_scope', 'undrained', 'unfunded', 'duplicate_component',
@@ -418,7 +488,7 @@ def test_new_reservation_time_requires_explicit_reviewed_scope_not_a_kernel_time
     with pytest.raises(ValueError,match='REVIEWED_RESERVATION_TIME_SCOPE_REQUIRED'):
         power._budget(conn,row,budget,request,proposal,scope,{})
     budget['content']['resource_time_scopes']=deepcopy(power.RESOURCE_TIME_SCOPES)
-    assert power._budget(conn,row,budget,request,proposal,scope,{})['training_gpu_seconds']==6.
+    assert power._budget(conn,row,budget,request,proposal,scope,{})['training_gpu_seconds']==78.
 
 
 @pytest.mark.parametrize('damage',['edited_resource','changed_config','wrong_source_kind'])
@@ -466,6 +536,29 @@ def test_power_preregisters_typed_publisher_groups_without_reading_test(row, mon
     assert inventory['media_accessed'] is inventory['archive_bytes_verified'] is inventory['source_fingerprints_verified'] is False
     assert 'AnyViewBench' in inventory['public_benchmark_exposure']
     assert len(cohort['group_records']) == 200
+
+
+def test_inventory_authority_rotation_selects_only_fresh_record_and_preserves_old(row,monkeypatch):
+    conn,request,proposal,cohort,authority,calls=prospective_inventory_fixture(row,monkeypatch)
+    old=conn.records['official-inventory'];old['authority_sha256']='0'*64;before=deepcopy(old)
+    fresh=record(conn,row,'fresh-inventory','official_evaluation_inventory',deepcopy(old['content']))
+    power._prospective_inventory(conn,row,request,proposal,cohort,authority)
+    assert old==before and len(conn.records)==2 and calls==['validation-only']
+    assert any('authority_sha256=%s'in sql and args[-1]==row['_authority_sha256']for sql,args in conn.calls)
+    with pytest.raises(ValueError,match='CANONICAL_RECORD'):
+        power._record(conn,row,old['id'],kinds={'official_evaluation_inventory'})
+    assert power._record(conn,row,fresh['id'],kinds={'official_evaluation_inventory'})is fresh
+
+
+@pytest.mark.parametrize('current_count',[0,2])
+def test_inventory_uniqueness_applies_within_current_authority_before_metadata_reads(row,monkeypatch,current_count):
+    conn,request,proposal,cohort,authority,calls=prospective_inventory_fixture(row,monkeypatch)
+    old=conn.records['official-inventory'];old['authority_sha256']='0'*64;before=deepcopy(old)
+    for index in range(current_count):
+        record(conn,row,'fresh-'+str(index),'official_evaluation_inventory',deepcopy(old['content']))
+    with pytest.raises(ValueError,match='PROSPECTIVE_TEST_INVENTORY_REQUIRED'):
+        power._prospective_inventory(conn,row,request,proposal,cohort,authority)
+    assert old==before and calls==[]
 
 
 @pytest.mark.parametrize('mutation', ['no_inventory', 'duplicate_inventory', 'invented_inventory', 'bytes_verified_claim',
@@ -636,7 +729,8 @@ def test_genuine_export_with_unknown_endpoints_cannot_be_registered_ready(tmp_pa
         power.validate_power(conn, row, payload, authority)
 
 
-def test_synthetic_lifecycle_can_preregister_power_without_impossible_test_import_dependency(tmp_path, monkeypatch):
+@pytest.mark.parametrize('real_budget',[False,True])
+def test_synthetic_lifecycle_can_preregister_power_without_impossible_test_import_dependency(tmp_path, monkeypatch,real_budget):
     """Wiring regression only: global producer substitutes are not approvals."""
     from . import model_lab_campaign_evidence as evidence
     from tools import ltx_cohort_proposal as planner
@@ -655,11 +749,21 @@ def test_synthetic_lifecycle_can_preregister_power_without_impossible_test_impor
     monkeypatch.setattr(power, '_unit_resolver', synthetic_resolver)
     monkeypatch.setattr(power, '_reliability', lambda *_: {'pairs': request['workload']['independent_reliability_pairs']})
     monkeypatch.setattr(power, '_safety', lambda *_: {'cases': 300})
-    monkeypatch.setattr(power, '_budget', lambda *_: {'synthetic_wiring_only': True})
-    request['workload']['standalone_control_pairs'] = 1
+    if not real_budget:monkeypatch.setattr(power, '_budget', lambda *_: {'synthetic_wiring_only': True})
+    request['workload']['standalone_control_pairs'] = 0
+    if real_budget:
+        # Genuine request/planner/budget integration; human/metric/native calls
+        # remain explicitly synthetic producer seams, never live approvals.
+        request['declared_ceilings']={key:10**9 for key in request['declared_ceilings']}
+        safety_checksum=proof({'schema_version':'ltx-critical-safety-case-inventory-v1','cases':[
+            {'case_id':'synthetic-case-'+str(i),'case_digest':digest({'synthetic_case':i})}for i in range(300)]})
+        request['critical_safety_inventory']={'path':str(Path(authority['proof_root'])/(safety_checksum+'.json')),'sha256':safety_checksum}
+        row['_dataset_digest']='b'*64
+        _,_,budget,_=synthetic_budget(conn,row,monkeypatch,actual_request=request,actual_scope=power._scope(request))
+        records['campaign_budget']=record(conn,row,'canonical-budget','campaign_budget',{'dataset_digest':'b'*64,**budget['content']})
     records['statistical_design_review']['content']['independence_claim'] = 'scene_group_sampling_only'
     records['statistical_design_review']['content']['scope_digest'] = power._scope(request)
-    records['campaign_budget'] = {'content': {}}
+    if not real_budget:records['campaign_budget'] = {'content': {}}
     cohort = {'cohort_digest': '4'*64, 'groups_digest': '5'*64, 'group_records': [
         {'source_group_id': group, 'source_identity_kind': 'publisher_archive_group',
          'source_fingerprint': power.publisher_group_identity(planner.official.SPLITS['test']['sha256'],
@@ -675,6 +779,11 @@ def test_synthetic_lifecycle_can_preregister_power_without_impossible_test_impor
     result = power.validate_power(conn, row, {'request_sha256': request_checksum, 'proposal_sha256': proof(proposal)}, authority)
     assert result['test_source_verification'] == 'publisher_metadata_only'
     assert result['test_archive_or_media_read_by_power_registration'] is False
+    assert result['exact_budget_schedule']['validation']['baseline_only_T0_requests']==32
+    assert request['workload']['standalone_control_pairs']==0
+    if real_budget:
+        assert result['verified_budget_estimate']['virtual_credits']==result['exact_budget_schedule']['quote_credit_floor']
+        assert result['exact_budget_schedule']['validation']['parents']==240
     assert 'predeclared_group_to_actual_metadata_identity' in result['final_source_audit_required']
     assert 'no_group_reselection' in result['final_source_audit_required']
     assert result['quality_qualified'] is result['release_qualified'] is False

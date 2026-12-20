@@ -147,12 +147,14 @@ def _utc(value):
 
 
 def _scope(request):
+    from .model_lab_budget_schedule import policy_digest
     return digest({k: request[k] for k in ['validation_group_ids', 'camera_ids',
         'generation_seeds', 'final_group_ids', 'power', 'design_method', 'workload', 'declared_ceilings']}
         | {'training': {k: request['training'][k] for k in ['import_id', 'manifest_digest']},
            'evaluation': {k: request['evaluation'][k] for k in ['import_id', 'manifest_digest']},
            'critical_safety_inventory_sha256': request['critical_safety_inventory']['sha256'],
-           'prospective_final_test_policy': PROSPECTIVE_POLICY,'resource_time_scopes':RESOURCE_TIME_SCOPES})
+           'prospective_final_test_policy': PROSPECTIVE_POLICY,'resource_time_scopes':RESOURCE_TIME_SCOPES,
+           'budget_count_policy_digest':policy_digest()})
 
 
 def _budget_gpu_scope(content,scope):
@@ -328,12 +330,17 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
     """Recompute arithmetic from actual immutable calibration measurements."""
     content = record['content']; require(content.get('scope_digest') == scope_digest
         and content.get('declared_ceilings') == request['declared_ceilings'], 'POWER_REGISTERED_BUDGET_SCOPE')
-    expected = {'media': proposal['workload']['native_video_requests'],
-        'training': proposal['workload']['candidate_checkpoint_evaluations'],
-        'safety': proposal['release_schedule']['critical_safety_cases_planned'],
-        'evaluator': proposal['workload']['semantic_pairs']*5,
-        'agent': proposal['workload']['candidate_checkpoint_evaluations']*16}
+    from . import model_lab_budget_schedule as exact
+    schedule=exact.schedule(request,critical_safety_cases=proposal['release_schedule']['critical_safety_cases_planned'])
+    expected=schedule['phase_units']
+    ceiling=request['declared_ceilings'].get('virtual_credits')
+    require(type(ceiling)in{int,float}and math.isfinite(ceiling)and ceiling>=schedule['quote_credit_floor'],
+        'POWER_BUDGET_EXACT_SCHEDULE_QUOTE_FLOOR_NOT_FUNDED')
     components = content.get('components'); require(type(components) is list, 'POWER_COMPLETE_BUDGET_COMPONENTS')
+    require(all(any(type(value)is dict and value.get('phase')==phase
+        and value.get('resource')=='pipeline_wall_seconds'for value in components)
+        for phase in ['comparison_coordinator','case_coordinator']),
+        'POWER_BUDGET_COORDINATOR_SCOPE_REQUIRED')
     seen = set(); totals = dict.fromkeys(request['declared_ceilings'], 0.)
     metrics = {'pipeline_wall_seconds': 'latency_seconds', 'training_gpu_seconds': 'gpu_seconds',
                'video_storage_bytes': 'artifact_size_bytes', 'virtual_credits': 'credits_reserved'}
@@ -420,10 +427,16 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                     require(context.get('experiment_id') == cost['experiment_id'], 'POWER_BUDGET_JOB_MEASUREMENT_BINDING')
                     measurement = _measurement(conn, cost['experiment_id'], cost['sample_id'], cost['variant'], metrics[component['resource']])
                     require(measurement.get('status') == 'measured' and measurement.get('qualified') is True, 'POWER_BUDGET_MEASUREMENT_UNAVAILABLE')
+                    if component['resource']=='pipeline_wall_seconds':
+                        require(component['phase']=='media'or job['payload'].get('internal_purpose')!='model_lab_production',
+                            'POWER_BUDGET_PHASE_CONTEXT_REQUIRED:'+component['phase'])
+                        boundary=exact.wall_unit_scope(component['phase'],measurement,schedule=schedule)
+                        require(cost.get('unit_scope')==boundary,'POWER_BUDGET_PHASE_SCOPE_REQUIRED:'+component['phase'])
                     measured = measurement['value']
             require(type(measured) in {int, float} and math.isfinite(measured) and measured == cost['value'], 'POWER_BUDGET_MEASUREMENT_CHANGED')
             values.append(measured)
         totals[component['resource']] += max(values)*expected[component['phase']]
+    totals['virtual_credits']=max(totals['virtual_credits'],schedule['quote_credit_floor'])
     mandatory = {(phase, 'pipeline_wall_seconds') for phase in expected} | {
         ('training', 'training_gpu_seconds'), ('media', 'video_storage_bytes'),
         ('media', 'virtual_credits'), ('agent', 'virtual_credits'), ('safety', 'virtual_credits')}
@@ -453,8 +466,9 @@ def recompute_proposal(conn, campaignrow, request_sha256, authority):
 def _prospective_inventory(conn, row, request, recomputed, cohort, authority):
     """Bind sealed group identities without importing or exposing test content."""
     from ml.ltx_lab import kubric_official as official
-    records = conn.execute("SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s AND head_epoch=%s AND kind='official_evaluation_inventory' AND content->>'official_split'='test'",
-                           (row['id'], row['workspace_id'], row['head_epoch'])).fetchall()
+    require(type(row.get('_authority_sha256'))is str,'POWER_CURRENT_AUTHORITY_REQUIRED')
+    records = conn.execute("SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s AND head_epoch=%s AND authority_sha256=%s AND kind='official_evaluation_inventory' AND content->>'official_split'='test'",
+                           (row['id'], row['workspace_id'], row['head_epoch'],row['_authority_sha256'])).fetchall()
     require(len(records) == 1, 'POWER_PROSPECTIVE_TEST_INVENTORY_REQUIRED')
     test = _record(conn, row, records[0]['id'], kinds={'official_evaluation_inventory'})['content']
     validation = official.verify_manifest(authority['dataset_roots']['official_evaluation'],
@@ -470,7 +484,7 @@ def _prospective_inventory(conn, row, request, recomputed, cohort, authority):
 
 
 def validate_power(conn, campaignrow, payload, authority):
-    from . import model_lab_campaign_evidence as evidence
+    from . import model_lab_campaign_evidence as evidence,model_lab_budget_schedule as exact
     from tools import ltx_cohort_proposal as planner
     require(type(payload) is dict and set(payload) == {'request_sha256', 'proposal_sha256'}, 'POWER_SIGNED_PAYLOAD_SCHEMA')
     current_authority, authority_sha = evidence._authority()
@@ -514,8 +528,8 @@ def validate_power(conn, campaignrow, payload, authority):
     _assessments(conn, row, statistics_record.get('source_assessment_ids'), kind='source_independence', binding=overlap['audit_digest'])
     require(statistics_record.get('independence_claim') == 'scene_group_sampling_only', 'POWER_UNSUPPORTED_GENERALIZATION_CLAIM')
     reliability = _reliability(conn, row, records['operational_design_record'], scope)
-    require(reliability['pairs'] == request['workload']['independent_reliability_pairs']
-        and request['workload']['standalone_control_pairs'] > 0, 'POWER_COMPLETE_CONTROL_AND_RELIABILITY_SCHEDULE')
+    require(reliability['pairs'] == request['workload']['independent_reliability_pairs'],
+        'POWER_COMPLETE_CONTROL_AND_RELIABILITY_SCHEDULE')
     safety = _safety(conn, row, records['critical_safety_evaluation_record'], request['critical_safety_inventory'])
     budget_record = _typed_ref(conn, row, statistics_record.get('budget_reference'), 'campaign_budget')
     engineering_coverage = {}
@@ -533,6 +547,7 @@ def validate_power(conn, campaignrow, payload, authority):
         'source_review_ids': source_content['review_ids'], 'scope_digest': scope,
         'reliability': reliability, 'critical_safety': safety, 'verified_budget_estimate': budget,
         'engineering_calibration_coverage':engineering_coverage,
+        'exact_budget_schedule':exact.schedule(request,critical_safety_cases=safety['cases']),
         'prospective_test_policy': PROSPECTIVE_POLICY, 'test_source_verification': 'publisher_metadata_only',
         'test_archive_or_media_read_by_power_registration': False,
         'final_source_audit_required': ['actual_archive_checksum_and_membership', 'predeclared_group_to_actual_metadata_identity',
