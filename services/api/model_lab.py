@@ -64,7 +64,7 @@ def role_manifest(*,required=False,scope=None):
   return [{**r,'skill_available':False}for r in deepcopy(ROLES)]
 
 def candidate_id(row):
- if row.get('operation')=='production_evaluation':return None
+ if row.get('operation')in {'production_evaluation','engineering_bootstrap'}:return None
  return 'ltx25-candidate-'+row['id']
 
 def scope(conn,request,*,write=False):
@@ -245,6 +245,13 @@ def delegation_valid(value,current_stepup_expiry,*,at=None,max_seconds=3600):
   return bool(type(max_seconds)is int and 1<=max_seconds<=7200 and all(x.tzinfo is not None for x in(admitted,original,deadline,current_stepup_expiry,at))and current_stepup_expiry==original and original>admitted and admitted<=at<deadline and 0<(deadline-admitted).total_seconds()<=max_seconds)
  except (ValueError,TypeError,KeyError,AttributeError):return False
 
+def execution_delegation_valid(conn,row,current_stepup_expiry,*,max_seconds=3600):
+ # The separately approved engineering service grant never renews step-up.
+ if row.get('config',{}).get('engineering_comparison'):
+  from . import model_lab_comparison_bootstrap as bootstrap
+  return bootstrap.child_delegation(conn,row,current_stepup_expiry)
+ return delegation_valid(row['config'].get('authorization'),current_stepup_expiry,max_seconds=max_seconds)
+
 def authority(conn,row,*,allow_cancel=False):
  # Match identity.scoped(write=True) and canonical job admission lock ordering.
  conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(row['workspace_id'],)).fetchone()
@@ -253,15 +260,18 @@ def authority(conn,row,*,allow_cancel=False):
  JOIN memberships m ON m.workspace_id=e.workspace_id AND m.user_id=u.id
  WHERE e.id=%s AND e.lease_token=%s AND e.worker_id=%s AND e.lease_until>clock_timestamp()
  AND e.status IN ('running','cancel_requested') AND u.is_staff=true AND u.deleted_at IS NULL
- AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
+ AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison')
  AND m.role IN ('owner','admin','editor') FOR UPDATE OF e""",(row['id'],row['lease_token'],row['worker_id'])).fetchone()
  if not current:fail(409,'model_lab_lease_lost','This experiment no longer has current execution authority.')
- if not delegation_valid(current['config'].get('authorization'),current.pop('delegation_stepup_expires_at'),max_seconds=7200 if current.get('operation')=='production_evaluation'else 3600):fail(409,'model_lab_delegation_changed','The bounded execution delegation expired or its original strong-authentication record changed.')
+ if not execution_delegation_valid(conn,current,current.pop('delegation_stepup_expires_at'),max_seconds=7200 if current.get('operation')=='production_evaluation'else 3600):fail(409,'model_lab_delegation_changed','The bounded execution delegation expired or its original strong-authentication record changed.')
  if current['cancel_requested']and not allow_cancel:fail(409,'model_lab_cancelled','Cancellation was requested; only status recovery and cleanup are allowed.')
  if digest(current['config'])!=current['config_sha256']:fail(409,'model_lab_config_changed','The immutable experiment identity is invalid.')
  from .admin import private_workspace_owner
  if private_workspace_owner(conn,current['workspace_id'])!=current['owner_id']:fail(409,'model_lab_owner_changed','The experiment workspace owner changed.')
- if current.get('operation')=='production_evaluation':
+ if current.get('operation')=='engineering_bootstrap':
+  from . import model_lab_comparison_bootstrap
+  model_lab_comparison_bootstrap.authority(conn,current)
+ elif current.get('operation')=='production_evaluation':
   from . import model_lab_production
   model_lab_production.authority(conn,current)
  else:
@@ -274,10 +284,10 @@ def authority(conn,row,*,allow_cancel=False):
 def claim(worker_id,lease_seconds=120):
  if not isinstance(worker_id,str)or not ID.fullmatch(worker_id)or type(lease_seconds)is not int or not 30<=lease_seconds<=300:raise ValueError('MODEL_LAB_WORKER_LEASE')
  with transaction()as conn:
-  row=conn.execute("SELECT * FROM model_lab_experiments WHERE status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) ORDER BY created_at,id LIMIT 1").fetchone()
+  row=conn.execute("SELECT * FROM model_lab_experiments WHERE operation!='engineering_bootstrap' AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) ORDER BY created_at,id LIMIT 1").fetchone()
   if not row:return None
   conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(row['workspace_id'],)).fetchone()
-  row=conn.execute("SELECT * FROM model_lab_experiments WHERE id=%s AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) FOR UPDATE SKIP LOCKED",(row['id'],)).fetchone()
+  row=conn.execute("SELECT * FROM model_lab_experiments WHERE id=%s AND operation!='engineering_bootstrap' AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) FOR UPDATE SKIP LOCKED",(row['id'],)).fetchone()
   if not row:return None
   recovering=row['status']!='queued'
   token=uid('ll')
@@ -384,7 +394,7 @@ def agent_call_intent(conn,row,slot,role,round,body_hash):
 
 def agent_capability(row):
  value=row['config'].get('agent_capability_id','text-qwen38-27b-64k-bf16')
- if value!='text-qwen38-27b-64k-bf16'and not(row.get('operation')=='production_evaluation'and value=='text-qwen35-9b'):
+ if value!='text-qwen38-27b-64k-bf16'and not(row.get('operation')in {'production_evaluation','engineering_bootstrap'}and value=='text-qwen35-9b'):
   raise ValueError('MODEL_LAB_AGENT_CAPABILITY')
  return value
 
@@ -441,7 +451,7 @@ def child_live(conn,job_id,payload):
  JOIN workspaces w ON w.id=e.workspace_id
  WHERE c.job_id=%s AND c.experiment_id=%s AND e.status='running' AND e.cancel_requested=false
  AND e.cleanup_only=false AND e.lease_token IS NOT NULL AND e.lease_until>clock_timestamp()
- AND u.is_staff=true AND u.deleted_at IS NULL AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
+ AND u.is_staff=true AND u.deleted_at IS NULL AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison')
  AND m.role IN ('owner','admin','editor')""",(job_id,context['experiment_id'])).fetchone()
  if not row:return False
  expected={'experiment_id':row['id'],'slot':row['child_slot'],'role':row['child_role'],'round':row['child_round'],'config_sha256':row['config_sha256']}
@@ -449,12 +459,15 @@ def child_live(conn,job_id,payload):
  if context!=expected or actual.get('model_lab_context')!=expected or actual.get('internal_purpose')!='model_lab'or row['child_workspace']!=row['workspace_id']or row['child_operator']!=row['operator_id']or row['child_max_credits']!=row['child_credits']:return False
  if any(actual.get(key)!=payload.get(key)for key in ('capability_id','mode','route','parameters'))or not agent_route_valid(row,actual):return False
  if type(actual.get('parameters',{}).get('max_output_tokens'))is not int or not 1<=actual['parameters']['max_output_tokens']<=512:return False
- if digest(row['config'])!=row['config_sha256']or not delegation_valid(row['config'].get('authorization'),row['child_stepup_expiry'],max_seconds=7200 if row.get('operation')=='production_evaluation'else 3600):return False
+ if digest(row['config'])!=row['config_sha256']or not execution_delegation_valid(conn,row,row['child_stepup_expiry'],max_seconds=7200 if row.get('operation')=='production_evaluation'else 3600):return False
  if row['workspace_plan']not in config.PLANS or row['workspace_retention_days']is not None and row['workspace_retention_days']<1:return False
  owners=conn.execute("SELECT u.id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.role='owner' AND u.deleted_at IS NULL ORDER BY u.id",(row['workspace_id'],)).fetchall()
  if len(owners)!=1 or owners[0]['id']!=row['owner_id']or conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account' AND subject_id=%s",(row['owner_id'],)).fetchone():return False
  try:
-  if row.get('operation')=='production_evaluation':
+  if row.get('operation')=='engineering_bootstrap':
+   from . import model_lab_comparison_bootstrap
+   if not model_lab_comparison_bootstrap.authority(conn,row,lock=False):return False
+  elif row.get('operation')=='production_evaluation':
    from . import model_lab_production
    if not model_lab_production.authority_readonly(conn,row):return False
   else:

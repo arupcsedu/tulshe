@@ -118,7 +118,7 @@ def _cap(row, pair, variant):
         'adapter_digest':pair['runtime']['executor_digest'],
         'conditioning_adapter_digest':pair['runtime']['executor_digest'],
         'resource_pool_id':'gpu-image'if _device(pair)==0 else'gpu-media','environment_profile':'gpu-staging','provider':None,
-        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')or row['config'].get('campaign_safety')else 1,
+        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')or row['config'].get('campaign_safety')or row['config'].get('engineering_comparison')else 1,
         'limits':{'max_input_characters':2000,'max_execution_seconds':spec.MAX_EXECUTION_SECONDS,
                   'max_output_bytes':min(spec.MAX_BYTES,row['config']['parameters']['max_storage_bytes']//2)},
         'conditioning':{'target':profile['target'],'reference_image':'optional','master_audio':'unavailable',
@@ -198,13 +198,13 @@ def _parent_readonly(conn, payload, *, allow_cancel=False):
       JOIN memberships m ON m.workspace_id=e.workspace_id AND m.user_id=u.id
       WHERE e.id=%s AND e.lease_token IS NOT NULL AND e.lease_until>clock_timestamp()
       AND e.status IN ('running','cancel_requested') AND u.is_staff=true AND u.deleted_at IS NULL
-      AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
+      AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison')
       AND m.role IN ('owner','admin','editor')""",(ctx['experiment_id'],)).fetchone()
     from . import model_lab as lab, model_lab_production as production
     if (not row or row['cleanup_only'] or (not allow_cancel and (row['cancel_requested'] or row['status'] != 'running'))
         or row['config_sha256'] != ctx['config_sha256'] or row['workspace_id'] != payload.get('workspace_id')
         or digest(row['config']) != row['config_sha256']
-        or not lab.delegation_valid(row['config'].get('authorization'),row['child_stepup_expiry'],max_seconds=7200)
+        or not lab.execution_delegation_valid(conn,row,row['child_stepup_expiry'],max_seconds=7200)
         or not production.authority_readonly(conn,row)):
         fail(409,'model_lab_production_parent_changed','The private evaluation parent is unavailable or superseded.')
     owners=conn.execute("SELECT u.id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.role='owner' AND u.deleted_at IS NULL ORDER BY u.id",(row['workspace_id'],)).fetchall()

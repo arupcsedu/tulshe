@@ -64,6 +64,8 @@ def source_digest():
  names += ['services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql']
  names += ['services/api/model_lab_critical_bootstrap.py','services/model_lab/critical_bootstrap.py',
   'services/api/migrations/065_critical_engineering_bootstrap.sql','services/api/model_lab_bootstrap_authority.py']
+ names += ['services/api/model_lab_comparison_bootstrap.py','services/model_lab/comparison_bootstrap.py',
+  'services/api/migrations/064_comparison_engineering_bootstrap.sql']
  names += ['agents/model_lab_engineering_calibration_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 

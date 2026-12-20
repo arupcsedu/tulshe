@@ -55,7 +55,11 @@ class Client:
    member=conn.execute('SELECT role FROM memberships WHERE workspace_id=%s AND user_id=%s',(row['workspace_id'],row['operator_id'])).fetchone()
    workspace={**workspace,'role':member['role']}
    conn.execute('INSERT INTO projects(id,workspace_id,name) VALUES(%s,%s,%s) ON CONFLICT(id) DO NOTHING',(project_id,row['workspace_id'],'Model lab internal agents'))
-   quote=jobs.quote(conn,workspace,{'user_id':row['operator_id']},body,retention_ceiling=1,lab_context=context)
+   # A separately approved engineering clock may span several days. Preserve
+   # actual evidence through its explicit horizon, within ordinary plan and
+   # capability retention limits; ordinary experiments retain the old ceiling.
+   retention=row['config'].get('retention_days',1)if row['config'].get('engineering_comparison')else 1
+   quote=jobs.quote(conn,workspace,{'user_id':row['operator_id']},body,retention_ceiling=retention,lab_context=context)
    if quote['capability_id']!=capability or quote['max_credits']>20:raise AgentFailure('MODEL_LAB_AGENT_ROUTE')
    job=jobs.admit(conn,workspace,{'user_id':row['operator_id']},quote['id'],'model-lab:'+row['id']+':'+slot)
    lab.agent_call_bind(conn,row,slot,quote['id'],job['id'],quote['max_credits'])

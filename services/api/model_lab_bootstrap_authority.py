@@ -30,7 +30,7 @@ def private_profile(path, pin, *, maximum=16*1024**2):
     return value
 
 
-def current_operator(conn, scope, *, session_hash=None, lock=False):
+def current_operator(conn, scope, *, session_hash=None, lock=False, allow_expired_session=False):
     """Current real account/head/ownership; no invented session or reviewer."""
     row = core._find(conn, scope['campaign_id'], scope['workspace_id'], lock=lock)
     core.require_current(conn, row, lock=lock)
@@ -44,7 +44,7 @@ def current_operator(conn, scope, *, session_hash=None, lock=False):
         session = conn.execute("""SELECT s.token_hash,s.expires_at,p.expires_at AS stepup_expires_at
           FROM sessions s JOIN session_stepups p ON p.token_hash=s.token_hash
           WHERE s.token_hash=%s AND s.user_id=%s AND s.revoked_at IS NULL
-          AND s.expires_at>clock_timestamp()""", (session_hash, scope['operator_id'])).fetchone()
+          AND(s.expires_at>clock_timestamp() OR %s)""", (session_hash, scope['operator_id'],allow_expired_session)).fetchone()
         require(session, 'CURRENT_SESSION')
         return row, session
     return row

@@ -24,6 +24,15 @@ PRIVATE_RESPONSIBILITIES={
  'evaluation_verifier':'Independently verify fixed serving checks and delivered artifacts; preserve unavailable quality metrics.',
  'master':'Coordinate the bounded private-serving check; honor all developer/verifier vetoes and canonical guards.'}
 
+ENGINEERING_RESPONSIBILITIES={
+ 'data_developer':'Audit exact approved engineering training/source/caption/validation identities without importing or viewing sealed data.',
+ 'training_developer':'Audit the separately approved fixed engineering recipe and native limits; select no scientific treatment.',
+ 'evaluation_developer':'Audit engineering grid/coverage/clock bindings; do not score model quality.',
+ 'data_verifier':'Independently check immutable engineering source, captions, split isolation and reserved-group exclusions.',
+ 'training_verifier':'Independently check actual gradients, signed host adapter, original resource accounting and cleanup.',
+ 'evaluation_verifier':'Independently audit original job/call/grid/clock evidence, real failures and scientific/human limits.',
+ 'master':'Coordinate one finite engineering grant and a distinct audit wave; preserve genuine vetoes and no scientific/release authority.'}
+
 def skill_path(role,scope=None):
  if role not in ROLE_IDS:raise ValueError('Unknown model-lab role')
  if scope not in{None,'campaign-v1',PRIVATE_SERVING_SCOPE,ENGINEERING_SCOPE}:raise ValueError('Unknown model-lab role scope')
@@ -38,7 +47,7 @@ def instructions(role,scope=None):
  return text.split('---',2)[2].strip()
 
 def manifest(scope=None):
- return [{'id':role,'label':label,'kind':kind,'responsibility':PRIVATE_RESPONSIBILITIES[role]if scope==PRIVATE_SERVING_SCOPE else summary,
+ return [{'id':role,'label':label,'kind':kind,'responsibility':ENGINEERING_RESPONSIBILITIES[role]if scope==ENGINEERING_SCOPE else PRIVATE_RESPONSIBILITIES[role]if scope==PRIVATE_SERVING_SCOPE else summary,
           'skill_file':str(skill_path(role,scope).relative_to(ROOT)),
           'skill_sha256':hashlib.sha256(skill_path(role,scope).read_bytes()).hexdigest()}
          for role,label,kind,summary in ROLE_SPECS]
