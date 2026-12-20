@@ -21,7 +21,7 @@ def require(value,code):
 def validate_selection(value):
     require(type(value)is dict and set(value)=={'schema_version','primary_endpoint','statistical_protocol_sha256'}
         and value['schema_version']==SELECTION and value['primary_endpoint']==PERCEIVED
-        and SHA.fullmatch(str(value['statistical_protocol_sha256'])),'EXPLICIT_PERCEIVED_SELECTION')
+        and type(value['statistical_protocol_sha256'])is str and SHA.fullmatch(value['statistical_protocol_sha256']),'EXPLICIT_PERCEIVED_SELECTION')
     return deepcopy(value)
 
 
@@ -30,7 +30,8 @@ def primary(certificate):
     if certificate.get('schema_version')==PERCEIVED_CERT:
         require(certificate.get('primary_endpoint')==PERCEIVED
             and certificate.get('qualification',{}).get('scope')=='perceived-camera-adherence'
-            and SHA.fullmatch(str(certificate.get('statistical_protocol_sha256'))),'PERCEIVED_CERTIFICATE_SEMANTICS')
+            and type(certificate.get('statistical_protocol_sha256'))is str
+            and SHA.fullmatch(certificate['statistical_protocol_sha256']),'PERCEIVED_CERTIFICATE_SEMANTICS')
         return PERCEIVED
     require(certificate.get('primary_endpoint') in {None,PHYSICAL}
         and certificate.get('qualification',{}).get('scope')=='primary-camera-command','PHYSICAL_CERTIFICATE_SEMANTICS')
@@ -59,6 +60,12 @@ def require_selection(certificate,value):
 def metric_id(certificate,endpoint):
     return primary(certificate) if endpoint=='primary' else {'prompt_adherence':'prompt_adherence',
         'temporal_stability':'temporal_consistency','visual_quality':'human_consensus','blinded_preference':'human_consensus'}[endpoint]
+
+
+def method_id(certificate,endpoint):
+    if primary(certificate)==PERCEIVED:
+        return certificate['endpoint_methods'][PERCEIVED if endpoint=='primary' else endpoint]
+    return certificate.get('endpoint_methods',{}).get(endpoint,certificate.get('method_id') if endpoint=='primary' else None)
 
 
 def request_selection(request):
