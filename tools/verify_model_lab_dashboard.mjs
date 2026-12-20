@@ -123,6 +123,31 @@ export function requestPolicy(origin, method, address, resourceType='other') {
   return {allow:true,fatal:false,reason:null};
 }
 
+/** Never follow a redirect, including redirects hidden inside route.continue. */
+export async function relayReadOnlyRoute(route,origin,network,violations,remaining,closing=()=>false) {
+  const request=route.request(),policy=requestPolicy(origin,request.method(),request.url(),request.resourceType());
+  if(!policy.allow) {
+    if(policy.fatal){violations.push(policy.reason);if(policy.reason==='WRITE_ATTEMPT')network.write_attempts++;
+      if(policy.reason==='FOREIGN_ORIGIN')network.foreign_origin_attempts++;}
+    else network.protected_media_requests_cancelled++;
+    await route.abort('blockedbyclient').catch(()=>{});return;
+  }
+  network.allowed_get_head++;
+  try {
+    // Relay the genuine original response verbatim. No fixture/modified body.
+    const response=await route.fetch({maxRedirects:0,maxRetries:0,timeout:remaining()});
+    if(response.status()>=300 && response.status()<400 && response.status()!==304) {
+      violations.push('REDIRECT_ATTEMPT');network.redirects_blocked++;
+      await route.abort('blockedbyclient').catch(()=>{});return;
+    }
+    await route.fulfill({response});
+  } catch {
+    // Closing our context may cancel an otherwise allowed in-flight GET.
+    if(!closing())violations.push('NETWORK_RELAY_FAILED');
+    await route.abort('blockedbyclient').catch(()=>{});
+  }
+}
+
 export function phaseSummary(value) {
   requireThat(object(value) && value.schema_version==='tulshe-model-lab-phase-summary-v1'
     && ['recorded','unrecorded'].includes(value.status) && Array.isArray(value.records) && value.records.length<=11
@@ -219,8 +244,8 @@ export async function verify(options) {
     authentic_identity_qualification_claimed:false,workspace_id:options.workspace,existing_experiment_id:options.experiment,
     web_origin:options.origin,verifier_sha256:hash(fs.readFileSync(HERE)),application_source_commit_verified:false,
     quality_qualified:false,release_qualified:false,network:{allowed_get_head:0,write_attempts:0,foreign_origin_attempts:0,
-      protected_media_requests_cancelled:0,local_websockets_disabled:0},browser_cleanup_confirmed:false};
-  const violations=[];let context,browser,server,stage='launch';const deadline=performance.now()+options.timeoutSeconds*1000;
+    protected_media_requests_cancelled:0,local_websockets_disabled:0,redirects_blocked:0},browser_cleanup_confirmed:false};
+  const violations=[];let context,browser,server,stage='launch',closing=false;const deadline=performance.now()+options.timeoutSeconds*1000;
   const remaining=()=>{requireThat(performance.now()<deadline,'VERIFICATION_DEADLINE');return Math.min(15000,deadline-performance.now());};
   const guard=()=>{requireThat(violations.length===0,'READ_ONLY_NETWORK_GUARD_FAILED');remaining();};
   try {
@@ -229,14 +254,7 @@ export async function verify(options) {
     browser=await chromium.connect(server.wsEndpoint(),{timeout:remaining()});
     context=await browser.newContext({viewport:{width:1440,height:1050},serviceWorkers:'block',acceptDownloads:false});
     context.setDefaultTimeout(remaining());context.setDefaultNavigationTimeout(remaining());
-    await context.route('**/*',async route=>{
-      const request=route.request(),policy=requestPolicy(options.origin,request.method(),request.url(),request.resourceType());
-      if(policy.allow){result.network.allowed_get_head++;return route.continue();}
-      if(policy.fatal){violations.push(policy.reason);if(policy.reason==='WRITE_ATTEMPT')result.network.write_attempts++;
-        if(policy.reason==='FOREIGN_ORIGIN')result.network.foreign_origin_attempts++;}
-      else result.network.protected_media_requests_cancelled++;
-      await route.abort('blockedbyclient').catch(()=>{});
-    });
+    await context.route('**/*',route=>relayReadOnlyRoute(route,options.origin,result.network,violations,remaining,()=>closing));
     requireThat(typeof context.routeWebSocket==='function','BROWSER_WEBSOCKET_GUARD_REQUIRED');
     await context.routeWebSocket('**/*',async socket=>{
       const url=new URL(socket.url()),protocol=url.protocol==='wss:'?'https:':'http:';
@@ -267,6 +285,7 @@ export async function verify(options) {
     stage='selected_experiment';
     // The container is a labelled div, so select the literal aria label.
     const container=page.locator('[aria-label="Recorded experiments"]');
+    await container.waitFor({state:'visible',timeout:remaining()});
     let button=container.getByRole('button').filter({has:page.getByText(options.experiment,{exact:true})});
     for(let count=1;await button.count()===0 && count<options.maxFeedPages;count++) {
       const more=page.getByRole('button',{name:'Load more experiments',exact:true});requireThat(await more.count()===1,'EXPERIMENT_NOT_IN_BOUNDED_FEED');
@@ -277,8 +296,10 @@ export async function verify(options) {
     await page.getByRole('heading',{name:'Experiment '+options.experiment,exact:true}).waitFor({state:'visible',timeout:remaining()});
     await verifyPhaseUI(page,summary);guard();
     stage='camera_panel';
-    const details=page.locator('details').filter({has:page.locator('summary').getByText('Recorded engineering verification',{exact:true})});
-    requireThat(await details.count()===1,'CAMERA_PANEL_AMBIGUOUS');
+    const cameraSummary=page.locator('summary').filter({hasText:/^Recorded engineering verification$/});
+    await cameraSummary.waitFor({state:'visible',timeout:remaining()});
+    requireThat(await cameraSummary.count()===1,'CAMERA_PANEL_AMBIGUOUS');
+    const details=cameraSummary.locator('..');
     if(!await details.evaluate(node=>node.open))await details.locator('summary').click();
     const list=details.getByRole('heading',{name:'Camera diagnostics',exact:true}).locator('xpath=following-sibling::ul[1]');
     await list.waitFor({state:'visible',timeout:remaining()});
@@ -297,7 +318,7 @@ export async function verify(options) {
       writeOnce(folder,'dashboard.png',png);result.screenshot_sha256=hash(png);}
     guard();result.passed=true;
   } catch(error) {result.error_code=error instanceof VerificationError?error.code:'BROWSER_OBSERVATION_FAILED';result.failure_stage=stage;}
-  finally {result.browser_cleanup_confirmed=await cleanupBrowser(context,browser,server);
+  finally {closing=true;result.browser_cleanup_confirmed=await cleanupBrowser(context,browser,server);
     if(!result.browser_cleanup_confirmed){result.passed=false;result.error_code='BROWSER_CLEANUP_UNCONFIRMED';}
     if(violations.length){result.passed=false;result.error_code='READ_ONLY_NETWORK_GUARD_FAILED';}
     result.blocked_violations=[...new Set(violations)];result.completed_at_utc=new Date().toISOString();

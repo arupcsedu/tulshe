@@ -8,7 +8,7 @@ import {EventEmitter} from 'node:events';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {parseArguments,webOrigin,readSession,createOutput,writeOnce,requestPolicy,
-  phaseSummary,phaseCells,cameraDiagnostics,diagnosticText,V4_REPORTS,cleanupBrowser} from './verify_model_lab_dashboard.mjs';
+  phaseSummary,phaseCells,cameraDiagnostics,diagnosticText,V4_REPORTS,cleanupBrowser,relayReadOnlyRoute} from './verify_model_lab_dashboard.mjs';
 
 const ORIGIN='http://127.0.0.1:5173';
 const argumentsFor = () => ['--session-profile','/private/session.json','--workspace','workspace_alpha',
@@ -60,6 +60,39 @@ for(const route of ['/v1/assets/private/download-content','/v1/model-lab/experim
 }
 test('media resource requests are disabled independently of their extension',()=>{
   assert.equal(requestPolicy(ORIGIN,'GET',ORIGIN+'/opaque','media').reason,'PROTECTED_MEDIA_DISABLED');
+});
+const routed = status => {
+  const calls=[],response={status:()=>status},violations=[];
+  const network={allowed_get_head:0,write_attempts:0,foreign_origin_attempts:0,protected_media_requests_cancelled:0,redirects_blocked:0};
+  const route={request:()=>({method:()=> 'GET',url:()=>ORIGIN+'/src/App.tsx',resourceType:()=> 'script'}),
+    fetch:async options=>{calls.push(['fetch',options]);return response;},
+    fulfill:async options=>calls.push(['fulfill',options]),abort:async reason=>calls.push(['abort',reason]),
+    continue:()=>assert.fail('Redirect-unsafe route.continue must never be used')};
+  return {route,calls,response,violations,network};
+};
+for(const status of [301,302,303,307,308])test('redirect '+status+' is blocked before any second hop',async()=>{
+  const value=routed(status);await relayReadOnlyRoute(value.route,ORIGIN,value.network,value.violations,()=>1000);
+  assert.deepEqual(value.calls,[['fetch',{maxRedirects:0,maxRetries:0,timeout:1000}],['abort','blockedbyclient']]);
+  assert.deepEqual(value.violations,['REDIRECT_ATTEMPT']);assert.equal(value.network.redirects_blocked,1);
+});
+test('allowed transport relays only the genuine original response without replacement',async()=>{
+  const value=routed(200);await relayReadOnlyRoute(value.route,ORIGIN,value.network,value.violations,()=>1000);
+  assert.equal(value.calls[1][0],'fulfill');assert.deepEqual(Object.keys(value.calls[1][1]),['response']);
+  assert.equal(value.calls[1][1].response,value.response);assert.deepEqual(value.violations,[]);
+});
+test('forbidden write/foreign/media requests never invoke HTTP transport',async()=>{
+  for(const [method,address,type]of [['POST',ORIGIN+'/v1/jobs','fetch'],['GET','https://example.com/','document'],['GET',ORIGIN+'/v1/assets/private','fetch']]){
+    const value=routed(200);value.route.request=()=>({method:()=>method,url:()=>address,resourceType:()=>type});
+    await relayReadOnlyRoute(value.route,ORIGIN,value.network,value.violations,()=>1000);
+    assert.equal(value.calls.length,1);assert.equal(value.calls[0][0],'abort');
+  }
+});
+test('network relay errors fail except allowed GET cancellation during owned cleanup',async()=>{
+  for(const closing of [false,true]){
+    const value=routed(200);value.route.fetch=async()=>{throw Error('synthetic cancellation');};
+    await relayReadOnlyRoute(value.route,ORIGIN,value.network,value.violations,()=>1000,()=>closing);
+    assert.deepEqual(value.violations,closing?[]:['NETWORK_RELAY_FAILED']);
+  }
 });
 
 test('private owned regular single-link profile returns only necessary credentials in memory',()=>fixture(folder=>{

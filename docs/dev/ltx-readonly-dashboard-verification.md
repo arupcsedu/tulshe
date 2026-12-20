@@ -43,6 +43,9 @@ The observer enforces these boundaries:
 * All page HTTP requests must be GET or HEAD at the exact supplied loopback
   origin. Attempted writes or foreign-origin requests fail the verification
   before they reach the network. Service workers and downloads are disabled.
+  Genuine responses are relayed unchanged with redirects disabled at transport;
+  a redirect response fails before a second hop. No HTTP fixture or replacement
+  response body is generated.
 * Protected asset, artifact, review-packet, download and media requests are
   cancelled before network access. Such cancellation is recorded separately;
   no placeholder HTTP response is injected. Local WebSockets, including Vite
