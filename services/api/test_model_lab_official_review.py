@@ -144,6 +144,7 @@ def test_blank_official_design_target_contains_verified_context_without_assessme
     monkeypatch.setattr(assessments.core, '_operator_campaign', lambda *_: row)
     monkeypatch.setattr(evidence, '_proof', lambda *_: {'dataset_digest': 'b' * 64, 'evidence_reference': reference})
     monkeypatch.setattr(evidence, '_imported', lambda *_: {'manifest_digest': 'b' * 64, 'import_id': 'a' * 64})
+    monkeypatch.setattr(evidence, '_training_import_id', lambda *_: 'a' * 64)
     monkeypatch.setattr(evidence, '_ref', lambda *_args, **_kwargs: {
         'kind': 'official_evaluation_import', 'content': metadata['record'], 'content_sha256': 'd' * 64})
     monkeypatch.setattr(review.official, 'audit_cross_import_overlap', lambda *_: {

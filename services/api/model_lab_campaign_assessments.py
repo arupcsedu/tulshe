@@ -217,7 +217,7 @@ def prepare_design_target(conn,campaign_id,*,workspace_id,operator_id,kind,docum
         if kind=='source_independence'and record['kind']=='official_evaluation_import':
             from ml.ltx_lab import kubric_official as official
             imported=evidence._imported(conn,campaign);roots=authority['dataset_roots']
-            overlap=official.audit_cross_import_overlap(roots['training'],imported['import_id'],imported['manifest_digest'],
+            overlap=official.audit_cross_import_overlap(roots['training'],evidence._training_import_id(imported,roots['training']),imported['manifest_digest'],
                 roots['official_evaluation'],content['import_id'],content['manifest_digest'])
             binding=overlap['audit_digest'];content={**content,'overlap_audit':overlap}
         require(type(binding)is str and core.definitions.SHA.fullmatch(binding),'CAMPAIGN_DESIGN_SOURCE_BINDING')

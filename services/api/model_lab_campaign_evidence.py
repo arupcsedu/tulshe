@@ -84,6 +84,34 @@ def _imported(conn,row):
     return values[0]
 
 
+def _training_import_id(imported, root):
+    """Resolve the canonical digest without changing legacy public receipts.
+
+    The importer intentionally omits its private directory identity from the
+    receipt.  Only a hash-verified retained manifest may supply that identity;
+    this lookup reads manifest JSON only, never Tiny.verify_import or pixels.
+    """
+    from ml.ltx_lab import kubric
+    from .model_lab_cohorts import _manifest_paths
+    require(type(imported)is dict and imported.get('status')=='verified'
+        and imported.get('dataset_id')==kubric.DATASET_ID
+        and curriculum.SHA.fullmatch(str(imported.get('manifest_digest')))
+        and imported.get('archive_sha256')==kubric.ARCHIVE_SHA256,
+        'SCIENTIFIC_TRAINING_IMPORT_RECEIPT')
+    paths=_manifest_paths(Path(root))
+    require(imported['manifest_digest']in paths,'SCIENTIFIC_TRAINING_MANIFEST_UNAVAILABLE')
+    manifest,ident=paths[imported['manifest_digest']]
+    require(manifest.get('dataset_id')==imported['dataset_id']
+        and manifest.get('source',{}).get('sha256')==imported['archive_sha256']
+        and manifest['source'].get('license')==imported.get('license')=='CC-BY-4.0'
+        and ('import_id'not in imported or imported['import_id']==ident),
+        'SCIENTIFIC_TRAINING_MANIFEST_BINDING')
+    require(type(imported.get('splits'))is dict and set(imported['splits'])=={'train','validation','test'}
+        and all({key:manifest['splits'][split][key]for key in('groups','records','sha256')}==imported['splits'][split]
+            for split in imported['splits']),'SCIENTIFIC_TRAINING_SPLIT_BINDING')
+    return ident
+
+
 def _native_parents(conn,row,ids):
     from . import model_lab_production
     require(type(ids)is list and 1<=len(ids)<=10000 and len(set(ids))==len(ids),'SCIENTIFIC_BASELINE_CASES')
@@ -282,7 +310,7 @@ def _validate(conn,row,kind,payload,authority):
         settings_record=_ref(conn,row,payload['inference_settings'],kinds={'inference_settings'})
         roots=authority.get('dataset_roots',{})
         require(roots.get('training')==str(core._dataset_root()),'SCIENTIFIC_TRAINING_ROOT')
-        records=metadata_records(core._dataset_root(),imported['import_id'],dataset)
+        records=metadata_records(core._dataset_root(),_training_import_id(imported,core._dataset_root()),dataset)
         validation=payload['validation_cohort']
         require(type(validation)is dict and set(validation)=={'official_import','sample_ids','group_ids','cohort_digest'},'SCIENTIFIC_VALIDATION_COHORT')
         official_record=_ref(conn,row,validation['official_import'],kinds={'official_evaluation_import'})
