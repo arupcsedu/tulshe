@@ -40,6 +40,7 @@ def source_digest():
            'services/api/model_lab_campaign_safety.py','services/model_lab/campaign_safety.py',
            'services/model_lab/campaign_native.py','services/model_lab/campaign_native_v1.py',
            'services/model_lab/campaign_native_v2.py','services/model_lab/campaign_calibration.py',
+           'services/model_lab/campaign_history.py',
            'tools/ltx_calibration_plan.py',
            'services/api/model_lab_camera_diagnostics.py','ml/ltx_lab/kubric_track_evaluation.py',
            'tools/ltx_camera_v4.py',

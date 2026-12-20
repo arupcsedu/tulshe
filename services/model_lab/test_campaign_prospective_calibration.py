@@ -151,30 +151,11 @@ def test_byte_exact_v2_verifier_and_telemetry_survive_current_host_upgrade(prosp
     archived_profile = json_file(w.path.parent / 'historical-v2-profile.json', p)
     selected = host.verification_host(archived_profile)
     assert Path(selected.__file__) == archived
-    # Explicitly synthetic legacy proof, using the exact archived bridge and
-    # real file-lock metering while its CUDA/Docker transport remains mocked.
-    monkeypatch.setattr(selected, '_inputs', lambda *a, **k: pytest.fail('not an execution test'))
-    assert selected.load_profile(archived_profile)['value']['host_source_sha256'] == host.TELEMETRY_V2_HOST_SHA256
+    assert not hasattr(selected,'execute_engineering')and not hasattr(selected,'_inputs')
+    # A synthetic arbitrary closure cannot be laundered through a known host.
+    with pytest.raises(ValueError,match='HISTORICAL_CLOSURE'):selected.load_profile(archived_profile)
     invalid = json_file(w.path.parent / 'unknown-host-profile.json', {'host_source_sha256': '0' * 64, 'module': 'caller.py'})
     with pytest.raises(ValueError, match='UNSUPPORTED'): host.verification_host(invalid)
-
-
-def test_archived_v2_signed_cpu_fixture_keeps_real_metered_fields_without_full_input_scope(world, monkeypatch):
-    """Exact archived bridge with synthetic native transport, not GPU evidence."""
-    w=world
-    profile=deepcopy(w.p);profile['host_source_sha256']=host.TELEMETRY_V2_HOST_SHA256
-    filename=json_file(w.path.parent/'archive-v2-profile.json',profile)
-    archived=host.verification_host(filename)
-    monkeypatch.setattr(archived,'_inputs',host._inputs)
-    result=archived.execute_engineering(filename,w.config,native_action_id='synthetic_archived_v2')
-    assert result['host_receipt_version']==2 and 'prospective_calibration'not in result
-    measured=host.verified_resource_measurements(result,profile_path=filename)
-    assert measured['pipeline_wall_seconds']>=measured['allocated_gpu_seconds']>=result['elapsed_seconds']>0
-    verified=verify_engineering_result(result,profile_path=filename)
-    assert verified['coverage']['max_pipeline_wall_seconds']==w.p['max_pipeline_wall_seconds']
-    assert verified['measured_resources']['pipeline_wall_seconds']==measured['pipeline_wall_seconds']
-    assert verified['measured_resources']['allocated_gpu_seconds']==measured['allocated_gpu_seconds']
-    assert verified['scientific_training_admitted']is False
 
 
 @pytest.mark.parametrize('target', ['helper', 'planner', 'metadata'])

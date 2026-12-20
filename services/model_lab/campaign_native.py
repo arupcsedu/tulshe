@@ -39,6 +39,7 @@ PROFILE_FIELDS = {'schema_version','deployment_root','operation_root','dataset_r
     'max_pipeline_wall_seconds','telemetry_source_sha256'}
 LEGACY_HOST_SHA256='bddb2d870632396213d36df522c6dc64ddfe90e9553370a4a9274d6b64e546e4'
 TELEMETRY_V2_HOST_SHA256='de44e0b4d19db7a4eba65a18543726d338cfc3b405412b3d78589f7c436cfdde'
+HISTORICAL_VERIFIER_SHA256='54cbdcd6ec5c6abfaa17042f8d424f88ca82c0ab8eda1c0fbc986377b8e0da89'
 PROSPECTIVE_SOURCES={'services/model_lab/campaign_calibration.py':'627161dd443f1de0efbbffe333a93502a0a329284504964cf5926cc295a1a5e6',
     'tools/ltx_calibration_plan.py':'2a8963fb3d3f4241f9fd5a9f19c4c9eedf16dc21f6c9aec0b70706c0971d6768'}
 VERIFY_PROFILES_ENV='TULSHE_MODEL_LAB_CAMPAIGN_VERIFY_PROFILES_FILE'
@@ -149,14 +150,29 @@ def verification_host(profile_path):
     value=_json(profile_path);source=value.get('host_source_sha256')
     if source==LEGACY_HOST_SHA256:
         from . import campaign_native_v1
+        require(type(campaign_native_v1)is ModuleType
+            and Path(campaign_native_v1.__file__).resolve()==spec.ROOT/'services/model_lab/campaign_native_v1.py',
+            'CAMPAIGN_ARCHIVED_HOST_ORIGIN')
         require(spec.file_sha(campaign_native_v1.__file__)==LEGACY_HOST_SHA256,'CAMPAIGN_ARCHIVED_HOST_CHANGED')
-        return campaign_native_v1
+        return _historical_verifier(campaign_native_v1)
     if source==TELEMETRY_V2_HOST_SHA256:
         from . import campaign_native_v2
+        require(type(campaign_native_v2)is ModuleType
+            and Path(campaign_native_v2.__file__).resolve()==spec.ROOT/'services/model_lab/campaign_native_v2.py',
+            'CAMPAIGN_ARCHIVED_HOST_ORIGIN')
         require(spec.file_sha(campaign_native_v2.__file__)==TELEMETRY_V2_HOST_SHA256,'CAMPAIGN_ARCHIVED_HOST_CHANGED')
-        return campaign_native_v2
+        return _historical_verifier(campaign_native_v2)
     require(source==spec.file_sha(__file__),'CAMPAIGN_VERIFICATION_HOST_UNSUPPORTED')
     return sys.modules[__name__]
+
+
+def _historical_verifier(archive):
+    path=spec.ROOT/'services/model_lab/campaign_history.py'
+    require(spec.file_sha(path)==HISTORICAL_VERIFIER_SHA256,'CAMPAIGN_HISTORICAL_VERIFIER_SOURCE')
+    from . import campaign_history
+    require(type(campaign_history)is ModuleType and Path(campaign_history.__file__).resolve()==path,
+        'CAMPAIGN_HISTORICAL_VERIFIER_ORIGIN')
+    return campaign_history.Verifier(archive,sys.modules[__name__])
 
 
 def verification_profile(result, profile_path=None):

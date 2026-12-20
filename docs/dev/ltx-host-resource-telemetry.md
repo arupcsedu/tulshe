@@ -137,3 +137,21 @@ budget scopes and the actual retained historical `ac55…` proof when present.
 They do not qualify native execution or model quality. A fresh bounded GPU0 run
 with the new pinned profile is still required; a foreign allocation blocks that
 run without stopping or signalling its processes.
+
+## Historical source-glob growth
+
+The exact v1 and v2 host archives remain unchanged. Their old source closure
+predates the later CPU camera module, which today's ML image glob includes.
+`campaign_history.Verifier` supports read-only verification of only the known
+33-file historical map (`11ba6da7…`), ML executor (`9c0e51d5…`), engine
+(`20a3ce85…`), image (`3c5c7d9b…`) and image recipe (`e47a5be3…`). It checks
+every old source file still exists with its exact hash. Newly added files do
+not expand the old closure; changed or missing old files fail closed. The
+historical helper and both archives have fixed source hashes and module origins.
+
+The façade exposes only verification helpers and public-key material. It has
+no native execution, snapshot, Docker or signing interface. It does not open
+or require the archived signing private key; the original profile still binds
+that unused path. Current execution continues to require today's complete
+closure and a new current profile. This compatibility path cannot turn an old
+profile into current native admission or upgrade v1's missing telemetry.
