@@ -48,7 +48,8 @@ snapshots before publishing its original report. Training records/media,
 sealed-test records/media, references and the source archive are excluded.
 
 ```bash
-python -m tools.ltx_camera_v4 \
+OPENCV_FFMPEG_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+python -c 'import cv2; cv2.setNumThreads(1); from tools.ltx_camera_v4 import main; main()' \
   --freeze /private/source-freeze.json \
   --expected-freeze-sha256 EXTERNALLY_VERIFIED_SHA256 \
   --output /private/new-original-report.json
@@ -64,3 +65,51 @@ primary qualification. Positive caller flags cannot override it. Independently
 established background, archive optical-axis conversion, world/subject-anchor
 coverage and fresh generated unknown-intrinsics assessment remain missing.
 Conditional rotation gains cannot qualify camera-command quality or a release.
+
+## Frozen development result, December 20, 2026
+
+Source commit `789afa511d95575ee4f2901f8bef42097dd80626` passed 155 CPU
+controls: 43 new controls and 112 inherited controls. An independent agent
+repeated all 155 with zero failures or skips. The independent source review
+found no material threshold, leakage or qualification issue. These are software
+controls, with no substitution for human or scientific qualification.
+
+The designated resource-corrected run completed all 960 observations in
+507.08 wall seconds. All 240 captures reported one FFmpeg decoder thread and
+CPU decoding, with no mismatches or decode failures. Verified snapshots were
+cleaned up. The original 499.67-second run and its four decode-failure
+observations remain retained. The source, 240-record cohort, folds, seeds,
+geometry gates, thresholds and both axis hypotheses stayed fixed.
+
+| Known-K result, 480 observations | v3 baseline | v4 designated result |
+| --- | ---: | ---: |
+| Accepted conditional geometry | 55 | 116 |
+| Rotation within 5°, published-c2w hypothesis | 55 | 116 |
+| Accepted rotation precision, published-c2w | 100% | 100% |
+| Rotation within 5°, Blender-to-optical hypothesis | 48 | 78 |
+| Accepted rotation precision, Blender-to-optical | 87.27% | 67.24% |
+
+Under the preregistered published-axis engineering criterion, all-window
+rotation success increased from 11.46% to 24.17%, a 12.71 percentage point
+gain. Both previously exposed scene folds passed the fixed five-point gain and
+95% accepted-precision engineering goal. The alternate axis results are
+retained separately; no convention is selected from the better score.
+Assumed-intrinsics inputs still produce zero accepted camera estimates out of
+480. Primary camera-command qualification remains false, with zero primary
+coverage. These results do not establish an improvement in generated videos.
+
+The resource correction was preregistered before the corrected reads. The
+initial launch added a four GiB virtual-address-space limit beyond the original
+snapshot cap; initial worker-allocation and H264 decoder errors affected one
+clip. The corrected launch kept that limit and explicitly set both OpenCV
+workers and `OPENCV_FFMPEG_THREADS` to one before decoding. A synthetic-only
+probe verified the installed decoder's reported thread settings. A runtime
+guard checked `CAP_PROP_N_THREADS == 1` and CPU acceleration before each actual
+capture read, returning the unchanged capture to the frozen decoder. The
+corrected report was designated before its results; the unused intermediate
+resource plan and original output remain preserved.
+
+The sanitized result and immutable report/control/resource pins are in
+[`artifacts/verification/ltx-camera-v4-20261220.json`](../../artifacts/verification/ltx-camera-v4-20261220.json).
+Full per-record reports, private paths and video/pose snapshots are excluded
+from Git. The old v1/v2/v3 sources and reports remain unchanged.
