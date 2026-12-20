@@ -1,0 +1,29 @@
+{
+  "camera_diagnostics": 1,
+  "camera_primary_qualified": false,
+  "head_epoch": 1,
+  "native_operations_replayed": 0,
+  "per_device": [
+    {
+      "completed_resource_actions": 23,
+      "expected_failed_interruptions": 5,
+      "native_operations": 28,
+      "new_optimizer_updates": 66,
+      "physical_device": 0
+    },
+    {
+      "completed_resource_actions": 11,
+      "expected_failed_interruptions": 0,
+      "native_operations": 11,
+      "new_optimizer_updates": 22,
+      "physical_device": 4
+    }
+  ],
+  "queue_index_sha256": "7fea256bcffcc027c1f5137c77a47f2a03279731a6fc9425a863f69ff9ed765a",
+  "release_qualified": false,
+  "resume_scopes": 5,
+  "schema_version": "ltx-main-app-engineering-registration-v1",
+  "scientific_training_admitted": false,
+  "source_reviews": 0,
+  "techniques_completed": 0
+}

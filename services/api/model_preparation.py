@@ -309,7 +309,7 @@ def inventory(conn):
     if set(value['profiles'])!=configured_profiles():raise ValueError('closed_preparation_inventory')
     for ident,profile in value['profiles'].items():
         if type(profile)is dict and 'available'in profile:
-            if ident not in OPTIONAL_FLAGS or profile!=unavailable_optional(ident):raise ValueError('unavailable_preparation_profile_changed')
+            if ident not in OPTIONAL_FLAGS or type(profile.get('available'))is not bool or profile['available']is not False or profile!=unavailable_optional(ident):raise ValueError('unavailable_preparation_profile_changed')
     return value,hashlib.sha256(raw).hexdigest()
 
 def assert_installed(profile):

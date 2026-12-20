@@ -66,11 +66,12 @@ def test_installed_controller_drift_cannot_be_suppressed(source,monkeypatch):
     assert not path.exists()
 
 
-def test_unavailable_marker_is_scoped_and_cannot_claim_readiness(source,monkeypatch):
+@pytest.mark.parametrize('untrusted_value',[True,0,1])
+def test_unavailable_marker_is_scoped_and_cannot_claim_readiness(source,monkeypatch,untrusted_value):
     path,_,_=source;worker.write_inventory(path,allow_unavailable_optional=True)
     monkeypatch.setattr(prep,'inventory_path',lambda:path)
     value,_=prep.inventory(object());assert value['profiles']['video-ltx25']['available']is False
-    value['profiles']['video-ltx25']['available']=True;path.write_text(json.dumps(value))
+    value['profiles']['video-ltx25']['available']=untrusted_value;path.write_text(json.dumps(value))
     with pytest.raises(ValueError,match='unavailable_preparation_profile_changed'):prep.inventory(object())
 
 

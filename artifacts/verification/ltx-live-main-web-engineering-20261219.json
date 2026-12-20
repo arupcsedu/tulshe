@@ -1,0 +1,15 @@
+{
+  "schema_version": "ltx-live-main-web-engineering-verification-v1",
+  "actual_http_backend": true,
+  "http_fixtures": false,
+  "local_dev_session": true,
+  "authentic_identity_qualification_claimed": false,
+  "gpu0_operations": 28,
+  "gpu0_new_updates": 66,
+  "gpu0_expected_interruptions": 5,
+  "resume_scopes_visible": 5,
+  "failed_camera_visible": true,
+  "scientific_dispatch_enabled": false,
+  "page_writes": 0,
+  "model_starts": 0
+}
