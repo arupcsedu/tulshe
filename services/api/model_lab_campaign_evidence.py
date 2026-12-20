@@ -41,6 +41,8 @@ def source_digest():
            'services/model_lab/campaign_native.py','services/model_lab/campaign_native_v1.py',
            'services/model_lab/campaign_native_v2.py','services/model_lab/campaign_calibration.py',
            'tools/ltx_calibration_plan.py',
+           'services/api/model_lab_camera_diagnostics.py','ml/ltx_lab/kubric_track_evaluation.py',
+           'tools/ltx_camera_v4.py',
            'services/model_lab/campaign_telemetry.py',
            'services/model_lab/campaign_matrix.py','services/model_lab/campaign_pairs.py',
            'ml/ltx_lab/kubric_command_evaluation.py','ml/ltx_lab/kubric_official.py',
@@ -150,8 +152,8 @@ def _validate(conn,row,kind,payload,authority):
     if kind in{'metric_qualification','metric_diagnostic'}:
         require(set(payload)=={'report_sha256','method_id','policy_digest','source_sha256'},'SCIENTIFIC_METRIC_SCHEMA')
         report=_proof(authority,payload['report_sha256'])
-        from ml.ltx_lab.kubric_command_evaluation import qualification_for_registration
-        qualified=qualification_for_registration(report)
+        from .model_lab_camera_diagnostics import qualification
+        qualified=qualification(report)
         require(qualified.get('scope')=='primary-camera-command'and qualified.get('dataset_manifest_digest')==dataset
                 and(kind=='metric_diagnostic'or qualified.get('qualified')is True and not qualified.get('blockers')),
                 'SCIENTIFIC_PRIMARY_METRIC_NOT_QUALIFIED')

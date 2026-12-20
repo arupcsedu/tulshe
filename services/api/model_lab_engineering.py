@@ -133,8 +133,8 @@ def register_camera_diagnostic_from_file(conn,campaign_id,path,*,workspace_id,op
     """Keep actual failed evaluator evidence visible without qualifying it."""
     row=core._operator_campaign(conn,campaign_id,workspace_id,operator_id)
     report,checksum=core._private_record(path,maximum=8*1024**2);require(checksum==expected_sha256,'CAMERA_DIAGNOSTIC_HASH')
-    from ml.ltx_lab.kubric_command_evaluation import qualification_for_registration
-    qualification=qualification_for_registration(report)
+    from .model_lab_camera_diagnostics import qualification as read_qualification
+    qualification=read_qualification(report)
     imported=next(value['content']for value in core._receipts(conn,campaign_id)if value['kind']=='dataset_import')
     require(qualification['dataset_manifest_digest']==imported['manifest_digest'],'CAMERA_DIAGNOSTIC_DATASET')
     content={'status':'verified','dataset_digest':imported['manifest_digest'],'report_sha256':checksum,

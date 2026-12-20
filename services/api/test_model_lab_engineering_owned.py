@@ -54,3 +54,28 @@ def test_queue_index_does_not_accept_forged_pass_flags_or_public_files(campaign)
  path.chmod(0o644)
  with pytest.raises(ValueError),db.transaction()as conn:
   engineering.register_queue_from_file(conn,ident,path,workspace_id='workspaceA',operator_id='operator',expected_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def test_track_diagnostic_is_visible_idempotent_and_cannot_advance_science(campaign):
+ from .test_model_lab_camera_diagnostics import report as diagnostic_fixture
+ env,ident=campaign;report=diagnostic_fixture.__wrapped__()
+ report['dataset_manifest_digest']='b'*64;report['input_scope']['dataset_manifest_digest']='b'*64
+ path=env['tmp']/'track-diagnostic.json';raw=json.dumps(report,sort_keys=True,separators=(',',':')).encode()
+ path.write_bytes(raw);path.chmod(0o600);checksum=hashlib.sha256(raw).hexdigest()
+ def register(conn):
+  return engineering.register_camera_diagnostic_from_file(conn,ident,path,workspace_id='workspaceA',
+   operator_id='operator',expected_sha256=checksum)
+ with db.transaction()as conn:
+  first=register(conn);second=register(conn)
+  assert first==second and first['qualified']is False and first['primary_admission_granted']is False
+ response=env['client'].get('/v1/model-lab/curriculum/campaigns/'+ident+'/engineering',headers=env['headers']('operator'))
+ assert response.status_code==200,response.text
+ result=response.json();assert len(result['metric_diagnostics'])==1
+ value=result['metric_diagnostics'][0]
+ assert value['method_id']==report['method_id']and value['qualified']is False
+ assert 'world_orbit_subject_anchor_support'in value['blockers']
+ assert str(path)not in response.text and 'source_sha256'not in response.text
+ with db.transaction()as conn:
+  assert conn.execute("SELECT count(*)n FROM model_lab_scientific_records WHERE campaign_id=%s AND kind='metric_qualification'",(ident,)).fetchone()['n']==0
+  assert conn.execute('SELECT count(*)n FROM model_lab_campaign_runs WHERE campaign_id=%s',(ident,)).fetchone()['n']==0
+  assert conn.execute('SELECT count(*)n FROM model_lab_experiments').fetchone()['n']==0
