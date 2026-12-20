@@ -117,11 +117,26 @@ A draft receipt cannot register as actual publication. The final
 `release_publication` gate additionally requires `published=True` and
 `all_remote_bytes_verified=True`.
 
+Apply the additive API migration `059_campaign_release_delivery.sql` before
+registering a delivery. It extends the scientific-record constraint while
+preserving every kind admitted by migration057. A `release_delivery` does not
+create an intermediate curriculum receipt or close a dataset stage. Only the
+separately validated `release_publication` projects the final release into the
+curriculum. The owned PostgreSQL controls exercise signed registration and its
+exact replay, rejection of an unconfirmed transport receipt, all preserved
+scientific kinds, and the absence of an intermediate curriculum closure.
+
 Run the CPU controls without external requests:
 
 ```bash
 python -B -m pytest -q services/model_lab/test_github_release.py services/api/test_model_lab_campaign_delivery.py
 ```
+
+Run `services/api/test_model_lab_campaign_delivery_owned.py` only through the
+existing disposable `tests/verification/owned_postgres.py` custody wrapper with
+its private DSN supplied to the test child. It must never target the application
+database. Those controls use local synthetic authority and mocked HTTP; they do
+not constitute an actual release or scientific approval.
 
 Scientific metric qualification, independent human decisions, authentic final
 safety and operating costs, licensed redistribution approval, approved GitHub

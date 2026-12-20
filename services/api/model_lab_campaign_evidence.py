@@ -19,7 +19,7 @@ SCHEMA='ltx-campaign-scientific-record-v1'
 KINDS={'release_delivery','split_audit','baseline','metric_qualification','power_design','inference_settings','official_evaluation_import',
        'matrix_freeze','technique_result','final_evaluation','distribution_rights','release_publication','no_release_report',
        'resume_qualification','engineering_interruption','statistical_design_review','operational_design_record','critical_safety_evaluation_record','campaign_budget','validation_measurements','native_execution','budget_calibration','official_evaluation_inventory','final_cohort','metric_diagnostic','engineering_calibration','human_measurements','actual_final_source_audit','final_measurements','operating_cost_qualification','operating_cost_measurements','independent_review','release_rights','release_exception'}
-SOURCES={'release_delivery':'release_controller','split_audit':'verifier','baseline':'native_controller','metric_qualification':'verifier','matrix_freeze':'verifier',
+SOURCES={'split_audit':'verifier','baseline':'native_controller','metric_qualification':'verifier','matrix_freeze':'verifier',
          'technique_result':'native_controller','final_evaluation':'verifier','distribution_rights':'release_controller',
          'release_publication':'release_controller','release_rights':'release_controller','no_release_report':'verifier'}
 
