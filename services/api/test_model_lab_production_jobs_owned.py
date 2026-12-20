@@ -54,7 +54,7 @@ def world(environment,monkeypatch,request):
             _,key,meta=assets.persist_validated(source,path)
             conn.execute("INSERT INTO assets(id,workspace_id,project_id,status,filename,mime_type,size_bytes,checksum,object_key,metadata,expires_at)VALUES(%s,%s,%s,'ready','original.png','image/png',%s,%s,%s,%s,now()+interval '1 day')",
                 (source['id'],source['workspace_id'],source['project_id'],source['size_bytes'],source['checksum'],key,db.jsonb(meta)))
-        admitted=db.now();cfg={'operation':'production_evaluation','project_id':'synthetic-production-project','production':pair,
+        admitted=db.now();cfg={'operation':'production_evaluation','runtime':deepcopy(pair['runtime']),'project_id':'synthetic-production-project','production':pair,
             'parameters':{'max_credits':options if type(options)is int else options.get('budget',2000),'max_storage_bytes':32*1024**2,'max_execution_seconds':3600},
             'agents':{'digest':db.digest(roles)},'authorization':{'admitted_at':admitted.isoformat(),
             'admitted_stepup_expires_at':stepup.isoformat(),'execution_expires_at':(admitted+timedelta(hours=1)).isoformat()}}
