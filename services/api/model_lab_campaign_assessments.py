@@ -203,6 +203,9 @@ def prepare_design_target(conn,campaign_id,*,workspace_id,operator_id,kind,docum
         record=evidence._ref(conn,campaign,document['evidence_reference'],kinds=allowed)
         content=record['content'];binding=(content.get('audit_digest',record['content_sha256'])if kind=='source_independence'else
             content.get('evaluation_digest')if kind=='release'else record['content_sha256'])
+        if kind in{'source_timing','source_independence'}and record['kind']=='official_evaluation_import':
+            from .model_lab_official_review import build_context
+            content={**content,'official_review_context':build_context(authority['dataset_roots']['official_evaluation'],content)}
         if kind=='source_independence'and record['kind']=='official_evaluation_import':
             from ml.ltx_lab import kubric_official as official
             imported=evidence._imported(conn,campaign);roots=authority['dataset_roots']
