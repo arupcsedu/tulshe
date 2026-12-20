@@ -10,7 +10,8 @@ def preflight(configuration):
  pair=configuration.get('production',{});policy=configuration.get('policy',{})
  from services.workers.media.native import story_video_spec
  try:
-  expected=story_video_spec.settings('video-ltx25',pair['prompt'],{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':42})
+  seed=pair['parameters'].get('seed')if configuration.get('campaign_pair')else 42
+  expected=story_video_spec.settings('video-ltx25',pair['prompt'],{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':seed})
   fixed=story_video_spec.settings('video-ltx25',pair['prompt'],pair['parameters'])==expected
  except(ValueError,KeyError,TypeError):fixed=False
  checks={'explicit_operation':configuration.get('operation')=='production_evaluation',
@@ -51,8 +52,12 @@ def verifier(role,packet):
 
 
 class ProductionOrchestrator(Orchestrator):
- def __init__(self,row,guard,*,client=None,children=None,pause=None):
+ def __init__(self,row,guard,*,client=None,children=None,pause=None,lane=None):
   super().__init__(row,guard,client=client);self.children=children or media;self.pause=pause or time.sleep
+  self.lane=None
+  if row['config'].get('agent_capability_id')=='text-qwen35-9b':
+   from .planning import ProductionPlanningLane
+   self.lane=lane or ProductionPlanningLane(row)
  def call(self,role,slot,round,packet):
   if role in VERIFIERS:
    tests=verifier(role,packet);decision=self.client.call(role,slot,round,{**packet,'role_tests':tests})
@@ -74,6 +79,11 @@ class ProductionOrchestrator(Orchestrator):
    with transaction()as conn:self.children.cancel_for_experiment(conn,self.row['id'])
    raise
  def run(self):
+  if self.lane is None:return self._run()
+  self.lane.acquire('prepare')
+  try:return self._run()
+  finally:self.lane.cleanup()
+ def _run(self):
   self.guard();row=self.row
   packet={'experiment_id':row['id'],'config':row['config'],'config_sha256':row['config_sha256'],
    'preflight':preflight(row['config']),'training_executed':False,'sealed_test_accessed':False,'primary_metric_qualified':False,
@@ -85,7 +95,10 @@ class ProductionOrchestrator(Orchestrator):
    'operation':'Approve only the frozen production_evaluation pair of existing adapter and base. This performs no training. Verifier agents run only after canonical native media receipts exist.'})
   if ready['verdict']!='accept'or ready['next_task']!='execute'or any(x['verdict']=='block'for x in developers.values()):
    self.decision('block',ready['summary'],ready);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
-  self.decision('proceed',ready['summary'],ready);observed=self.observe()
+  self.decision('proceed',ready['summary'],ready)
+  if self.lane:self.lane.release()
+  observed=self.observe()
+  if self.lane:self.lane.acquire('verify')
   evidence={**packet,'developers':developers,'production_receipt':observed['evidence'],'production_jobs':observed['jobs'],
    'operation':'Review actual paired serving receipts. Check source, adapter, exact controls, original canonical jobs, output integrity and drained GPU custody. Do not infer model quality or training from completed videos.'}
   verifiers=self.wave(VERIFIERS,'verify',1,evidence)

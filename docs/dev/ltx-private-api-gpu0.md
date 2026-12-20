@@ -31,3 +31,13 @@ research. A private serving coordinator must explicitly acquire and release its
 owned text planning lane around native work, using the separate lifecycle hook.
 Eight pure route/device controls and an additional disposable-PostgreSQL
 admission control passed for this binding.
+
+The nine-agent-call private evaluator now acquires its own 9B planning cycle
+before planning, releases that exact owned profile after the execution decision,
+and reacquires a separate cycle for verifier calls after native media completes.
+Both normal and failure exits release only the owned planning lane after its
+canonical agent jobs become terminal. An unresolved lane remains status-only;
+this does not resume research or evict unrelated profiles. Cleanup of recorded
+GPU0 production actions binds their approved selected device; pilot cleanup
+retains its original GPU4 restriction. The focused orchestration/route suite
+passed 41 CPU controls, including lane ordering and early master rejection.

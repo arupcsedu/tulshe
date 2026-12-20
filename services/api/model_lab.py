@@ -316,7 +316,11 @@ def cleanup_authority(conn,row,action_id=None):
  current=conn.execute("SELECT * FROM model_lab_experiments WHERE id=%s AND workspace_id=%s AND worker_id=%s AND lease_token=%s AND lease_until>clock_timestamp() AND status='cancel_requested' AND cancel_requested=true AND cleanup_only=true FOR UPDATE",(row['id'],row['workspace_id'],row['worker_id'],row['lease_token'])).fetchone()
  if not current or current['config_sha256']!=row['config_sha256']or digest(current['config'])!=current['config_sha256']:fail(409,'model_lab_cleanup_lease_lost','Only the current fenced cleanup worker may recover this existing operation.')
  actions=conn.execute('SELECT * FROM model_lab_native_actions WHERE experiment_id=%s AND workspace_id=%s'+(' AND action_id=%s'if action_id else''),(row['id'],row['workspace_id'],action_id)if action_id else(row['id'],row['workspace_id'])).fetchall()
- if not actions or any(action['device']!=4 for action in actions):fail(409,'model_lab_cleanup_scope','Cleanup is restricted to the original recorded native operation.')
+ selected_device=4
+ if current.get('operation')=='production_evaluation':
+  from .model_lab_production import runtime_device
+  selected_device=runtime_device(current['config']['runtime'])
+ if not actions or any(action['device']!=selected_device for action in actions):fail(409,'model_lab_cleanup_scope','Cleanup is restricted to the original recorded native operation.')
  return current
 
 def finish_cleanup(row):
