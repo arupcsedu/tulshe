@@ -1,0 +1,660 @@
+{
+  "assessment_scope": {
+    "all_failures_in_denominator": true,
+    "axis_hypotheses_preregistered": [
+      "published_c2w",
+      "blender_to_optical_hypothesis"
+    ],
+    "clips": 240,
+    "cluster_unit": "scene",
+    "conditional_precision_is_general_quality_evidence": false,
+    "exposed_development_only": true,
+    "fold_scene_counts": {
+      "exposed_development": 7,
+      "exposed_regression": 8
+    },
+    "fresh_independent_scene_groups": 0,
+    "intrinsics_conditions": [
+      "known_intrinsics",
+      "assumed_intrinsics"
+    ],
+    "observations_per_run": 960,
+    "recovery_inputs": "pixels and declared K only; no ground-truth poses, subject anchors or world labels",
+    "scene_clusters": 15,
+    "selected_axis_hypothesis": null,
+    "timing": "Tiny historical metadata24Hz/container10Hz; frame-index-only comparison; no speed claim",
+    "translation_contract": "endpoint unit direction only; no summed metric trajectory",
+    "views_per_scene": 16,
+    "windows": [
+      17,
+      49
+    ]
+  },
+  "baseline_report_sha256": "68355d6bf65e9c0ddc0d29d155b742c60259817c8b2f1138e6f3284639150420",
+  "conclusion": "The fixed published-axis engineering rotation goal passes on both exposed folds. Primary camera-command qualification remains false; the alternate axis has materially worse accepted precision. This does not qualify generated-video quality or a release.",
+  "controls": {
+    "controls_sha256": "fcfa4bcf8c54719833683d1e99b1db72c145b01e50344fc88eed406084142432",
+    "failed": 0,
+    "human_or_scientific_qualification_substitution": false,
+    "independent_repeat_failed": 0,
+    "independent_repeat_passed": 155,
+    "independent_repeat_proof_sha256": "82468666aa0d13e39e824acb09c2daac690353e0eba211c522cf7d208dd8ce07",
+    "independent_repeat_skipped": 0,
+    "legacy_cases_passed": 112,
+    "new_cases_passed": 43,
+    "skipped": 0
+  },
+  "dataset_manifest_digest": "1f2d07052cb9c00a66426c63aaa49ba3112a32bc63b660fb5ee4a1bd047d2b3a",
+  "designated_resource_corrected_run": {
+    "all_observation_outcomes": {
+      "assumed_intrinsics": {
+        "foreground_or_multibody_conflict": 11,
+        "insufficient_balanced_matches": 98,
+        "insufficient_two_region_geometry": 267,
+        "unknown_intrinsics_camera_focal_ambiguity": 104
+      },
+      "known_intrinsics": {
+        "accepted_conditional_geometry": 116,
+        "foreground_or_multibody_conflict": 8,
+        "insufficient_balanced_matches": 98,
+        "insufficient_two_region_geometry": 258
+      }
+    },
+    "decode_failure_observations": 0,
+    "engineering_goal": {
+      "all_exposed": {
+        "accepted_precision_minimum": 0.95,
+        "gain": 0.12708333333333333,
+        "gain_minimum": 0.05,
+        "passed": true
+      },
+      "exposed_development": {
+        "accepted_precision_minimum": 0.95,
+        "gain": 0.15625,
+        "gain_minimum": 0.05,
+        "passed": true
+      },
+      "exposed_regression": {
+        "accepted_precision_minimum": 0.95,
+        "gain": 0.1015625,
+        "gain_minimum": 0.05,
+        "passed": true
+      }
+    },
+    "evaluation_wall_seconds": 507.0842688009143,
+    "input_scope": {
+      "archive_opened": false,
+      "reference_images_opened": 0,
+      "sealed_test_media_accessed": false,
+      "selected_pose_files_hashed": 240,
+      "selected_source_metadata_files_hashed": 240,
+      "selected_validation_records": 240,
+      "selected_video_files_hashed": 240,
+      "snapshot_bytes": 307173316,
+      "snapshot_cleanup_completed": true,
+      "test_records_opened": false,
+      "train_media_opened": false,
+      "train_records_opened": false
+    },
+    "metrics": {
+      "all_exposed:assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        }
+      },
+      "all_exposed:known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": 0.8727272727272727,
+            "all_window_rotation_success": 0.1,
+            "observations": 480,
+            "recovered": 55,
+            "rotation_within_5_degrees": 48
+          },
+          "v4": {
+            "accepted_rotation_precision": 0.6724137931034483,
+            "all_window_rotation_success": 0.1625,
+            "observations": 480,
+            "recovered": 116,
+            "rotation_within_5_degrees": 78
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.11458333333333333,
+            "observations": 480,
+            "recovered": 55,
+            "rotation_within_5_degrees": 55
+          },
+          "v4": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.24166666666666667,
+            "observations": 480,
+            "recovered": 116,
+            "rotation_within_5_degrees": 116
+          }
+        }
+      },
+      "exposed_development:assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        }
+      },
+      "exposed_development:known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": 0.8823529411764706,
+            "all_window_rotation_success": 0.06696428571428571,
+            "observations": 224,
+            "recovered": 17,
+            "rotation_within_5_degrees": 15
+          },
+          "v4": {
+            "accepted_rotation_precision": 0.6346153846153846,
+            "all_window_rotation_success": 0.14732142857142858,
+            "observations": 224,
+            "recovered": 52,
+            "rotation_within_5_degrees": 33
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.07589285714285714,
+            "observations": 224,
+            "recovered": 17,
+            "rotation_within_5_degrees": 17
+          },
+          "v4": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.23214285714285715,
+            "observations": 224,
+            "recovered": 52,
+            "rotation_within_5_degrees": 52
+          }
+        }
+      },
+      "exposed_regression:assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        }
+      },
+      "exposed_regression:known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": 0.868421052631579,
+            "all_window_rotation_success": 0.12890625,
+            "observations": 256,
+            "recovered": 38,
+            "rotation_within_5_degrees": 33
+          },
+          "v4": {
+            "accepted_rotation_precision": 0.703125,
+            "all_window_rotation_success": 0.17578125,
+            "observations": 256,
+            "recovered": 64,
+            "rotation_within_5_degrees": 45
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.1484375,
+            "observations": 256,
+            "recovered": 38,
+            "rotation_within_5_degrees": 38
+          },
+          "v4": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.25,
+            "observations": 256,
+            "recovered": 64,
+            "rotation_within_5_degrees": 64
+          }
+        }
+      }
+    },
+    "observations": 960,
+    "qualification": {
+      "blockers": [
+        "independently_identified_background",
+        "verified_archive_optical_axis_contract",
+        "world_orbit_subject_anchor_support",
+        "fresh_generated_unknown_intrinsics_assessment"
+      ],
+      "conditional_optical_diagnostic_is_primary_metric": false,
+      "method_id": "kubric-cycle-lk-sift-optical-diagnostic-v4",
+      "policy_digest": "727cce9957a9550eef47b36d0127985b66859b97e60edaff2f212391b5294258",
+      "primary_accuracy": 0.0,
+      "primary_coverage": 0.0,
+      "qualified": false,
+      "scope": "primary-camera-command",
+      "window_observations": 960
+    },
+    "report_sha256": "8dd827503b1d86a16ddc7ce922d57c4ea5fda91d27ba7fc6f655502ea7f7d1a9",
+    "report_size_bytes": 6066769,
+    "status": "completed"
+  },
+  "gpu_calls": 0,
+  "method_id": "kubric-cycle-lk-sift-optical-diagnostic-v4",
+  "method_source_sha256": "70e2ea14aad6d95e2579d9fa3f130018184feb59641cdf887adfe551c0180809",
+  "missing_primary_evidence": [
+    "independently_identified_background",
+    "verified_archive_optical_axis_contract",
+    "world_orbit_subject_anchor_support",
+    "fresh_generated_unknown_intrinsics_assessment"
+  ],
+  "model_starts": 0,
+  "original_resource_constrained_run": {
+    "all_observation_outcomes": {
+      "assumed_intrinsics": {
+        "foreground_or_multibody_conflict": 11,
+        "insufficient_balanced_matches": 98,
+        "insufficient_two_region_geometry": 265,
+        "unknown_intrinsics_camera_focal_ambiguity": 104,
+        "video_decode_failed": 2
+      },
+      "known_intrinsics": {
+        "accepted_conditional_geometry": 116,
+        "foreground_or_multibody_conflict": 8,
+        "insufficient_balanced_matches": 98,
+        "insufficient_two_region_geometry": 256,
+        "video_decode_failed": 2
+      }
+    },
+    "decode_failure_observations": 4,
+    "engineering_goal": {
+      "all_exposed": {
+        "accepted_precision_minimum": 0.95,
+        "gain": 0.12708333333333333,
+        "gain_minimum": 0.05,
+        "passed": true
+      },
+      "exposed_development": {
+        "accepted_precision_minimum": 0.95,
+        "gain": 0.15625,
+        "gain_minimum": 0.05,
+        "passed": true
+      },
+      "exposed_regression": {
+        "accepted_precision_minimum": 0.95,
+        "gain": 0.1015625,
+        "gain_minimum": 0.05,
+        "passed": true
+      }
+    },
+    "evaluation_wall_seconds": 499.67431074008346,
+    "input_scope": {
+      "archive_opened": false,
+      "reference_images_opened": 0,
+      "sealed_test_media_accessed": false,
+      "selected_pose_files_hashed": 240,
+      "selected_source_metadata_files_hashed": 240,
+      "selected_validation_records": 240,
+      "selected_video_files_hashed": 240,
+      "snapshot_bytes": 307173316,
+      "snapshot_cleanup_completed": true,
+      "test_records_opened": false,
+      "train_media_opened": false,
+      "train_records_opened": false
+    },
+    "metrics": {
+      "all_exposed:assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 480,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        }
+      },
+      "all_exposed:known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": 0.8727272727272727,
+            "all_window_rotation_success": 0.1,
+            "observations": 480,
+            "recovered": 55,
+            "rotation_within_5_degrees": 48
+          },
+          "v4": {
+            "accepted_rotation_precision": 0.6724137931034483,
+            "all_window_rotation_success": 0.1625,
+            "observations": 480,
+            "recovered": 116,
+            "rotation_within_5_degrees": 78
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.11458333333333333,
+            "observations": 480,
+            "recovered": 55,
+            "rotation_within_5_degrees": 55
+          },
+          "v4": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.24166666666666667,
+            "observations": 480,
+            "recovered": 116,
+            "rotation_within_5_degrees": 116
+          }
+        }
+      },
+      "exposed_development:assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 224,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        }
+      },
+      "exposed_development:known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": 0.8823529411764706,
+            "all_window_rotation_success": 0.06696428571428571,
+            "observations": 224,
+            "recovered": 17,
+            "rotation_within_5_degrees": 15
+          },
+          "v4": {
+            "accepted_rotation_precision": 0.6346153846153846,
+            "all_window_rotation_success": 0.14732142857142858,
+            "observations": 224,
+            "recovered": 52,
+            "rotation_within_5_degrees": 33
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.07589285714285714,
+            "observations": 224,
+            "recovered": 17,
+            "rotation_within_5_degrees": 17
+          },
+          "v4": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.23214285714285715,
+            "observations": 224,
+            "recovered": 52,
+            "rotation_within_5_degrees": 52
+          }
+        }
+      },
+      "exposed_regression:assumed_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          },
+          "v4": {
+            "accepted_rotation_precision": null,
+            "all_window_rotation_success": 0.0,
+            "observations": 256,
+            "recovered": 0,
+            "rotation_within_5_degrees": 0
+          }
+        }
+      },
+      "exposed_regression:known_intrinsics": {
+        "blender_to_optical_hypothesis": {
+          "v3": {
+            "accepted_rotation_precision": 0.868421052631579,
+            "all_window_rotation_success": 0.12890625,
+            "observations": 256,
+            "recovered": 38,
+            "rotation_within_5_degrees": 33
+          },
+          "v4": {
+            "accepted_rotation_precision": 0.703125,
+            "all_window_rotation_success": 0.17578125,
+            "observations": 256,
+            "recovered": 64,
+            "rotation_within_5_degrees": 45
+          }
+        },
+        "published_c2w": {
+          "v3": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.1484375,
+            "observations": 256,
+            "recovered": 38,
+            "rotation_within_5_degrees": 38
+          },
+          "v4": {
+            "accepted_rotation_precision": 1.0,
+            "all_window_rotation_success": 0.25,
+            "observations": 256,
+            "recovered": 64,
+            "rotation_within_5_degrees": 64
+          }
+        }
+      }
+    },
+    "observations": 960,
+    "qualification": {
+      "blockers": [
+        "independently_identified_background",
+        "verified_archive_optical_axis_contract",
+        "world_orbit_subject_anchor_support",
+        "fresh_generated_unknown_intrinsics_assessment"
+      ],
+      "conditional_optical_diagnostic_is_primary_metric": false,
+      "method_id": "kubric-cycle-lk-sift-optical-diagnostic-v4",
+      "policy_digest": "727cce9957a9550eef47b36d0127985b66859b97e60edaff2f212391b5294258",
+      "primary_accuracy": 0.0,
+      "primary_coverage": 0.0,
+      "qualified": false,
+      "scope": "primary-camera-command",
+      "window_observations": 960
+    },
+    "report_sha256": "5946f22ac5dc19a2183cb3a7bf7a62dd8c72c11579780bc43038977ce7de5d8b",
+    "report_size_bytes": 6049234,
+    "status": "completed"
+  },
+  "policy_digest": "727cce9957a9550eef47b36d0127985b66859b97e60edaff2f212391b5294258",
+  "preregistration_sha256": "ba46eb37d8d3777b985c74aaf40832b856992d496af3bc6fb2cf922cfcecd455",
+  "quality_qualified": false,
+  "release_qualified": false,
+  "resource_correction": {
+    "additional_virtual_address_space_limit_bytes": 4294967296,
+    "capture_attempts": 240,
+    "choose_best_report": false,
+    "corrected_report_designated_before_corrected_results": true,
+    "correction_plan_sha256": "6440c6df32cea78c19a2fc60ebed8b7dc1af0173dcbe9ffb3cda70fbc64c7623",
+    "correction_preregistered_before_corrected_media_reads": true,
+    "cpu_workers": 2,
+    "decoder_attestation_sha256": "59770335089db0787d548ce5010a3467cfb5f6fd0739f75b8eabcb798f5667dc",
+    "decoder_control_synthetic_proof_sha256": "f93f195a9cfabff7e377d111805c639d25d2a7cba0e1b1309816faa1cadcda47",
+    "ffmpeg_decoder_threads": 1,
+    "hardware_acceleration": 0,
+    "maximum_snapshot_bytes": 4294967296,
+    "maximum_wall_seconds_per_run": 2400,
+    "opencv_threads_before_decode": 1,
+    "opened_captures": 240,
+    "original_issue": "Initial worker-thread allocation and H264 decoder errors under an extra address-space limit affected one clip (four observations).",
+    "original_report_preserved": true,
+    "same_source_cohort_folds_seeds_geometry_thresholds": true,
+    "same_verified_selected_input_digest": true,
+    "thread_or_acceleration_mismatches": 0,
+    "unused_v2_plan_retained": true
+  },
+  "schema_version": "tulshe-kubric-camera-v4-development-result-v1",
+  "source_commit": "789afa511d95575ee4f2901f8bef42097dd80626",
+  "source_freeze_sha256": "65be9871ac2ace47da740b60791781849a3e7e090cbb259fa9477766a266603b",
+  "source_sha256": {
+    "ml/ltx_lab/kubric.py": "25440a7a078cf2b5dc946230a63f27775982b6de7adedcf7fb958a7ab7862a0c",
+    "ml/ltx_lab/kubric_camera.py": "cf7e412b8d9306d0bc5edf85962fd0c04e36b9b66a57173b46497026010c7779",
+    "ml/ltx_lab/kubric_command_evaluation.py": "e38a46fec00afef4a75390be04b505aa34c700d3cfc4ccb240a75689004246ae",
+    "ml/ltx_lab/kubric_evaluation.py": "57ce604ebc960193f71dda923427078929e54916f176c55fed4315ce52aea079",
+    "ml/ltx_lab/kubric_temporal_evaluation.py": "efff24b1861e863301821ed01b502b0c46cb5cab3b1178cd872b1b53941ac303",
+    "ml/ltx_lab/kubric_track_evaluation.py": "70e2ea14aad6d95e2579d9fa3f130018184feb59641cdf887adfe551c0180809",
+    "ml/ltx_lab/kubric_validation_scope.py": "c953c5f97d6401da08747fd4605d56ce8ef5aaf03309954f27741a2589408630",
+    "ml/ltx_lab/test_kubric_command_evaluation.py": "383de5f687eacb0d9d0d852590e5407c822009976e19c4f6242eb96a5d26917f",
+    "ml/ltx_lab/test_kubric_track_evaluation.py": "e193ac11166e5937f53cd31ae1fb0a8a07f30b98356a22db87a1b6afde8839e5",
+    "tools/ltx_camera_development.py": "f3b935a2e4597e19825e092f948ed2dd9fe0ee3840f55999a912450dffb89dca",
+    "tools/ltx_camera_v3.py": "bfe19cc8a04bf728e7993cde7a47ee729a04f2ab476801b38b4325eebf95393c",
+    "tools/ltx_camera_v4.py": "a99a07f5a28b3e0692dc368b048701485edebd0493cd076e867f0562c4583214"
+  }
+}
