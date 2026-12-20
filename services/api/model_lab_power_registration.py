@@ -42,6 +42,11 @@ def require(value, code):
     if not value: raise ValueError(code)
 
 
+def _reject_legacy_phase_wall(phase):
+    """A signed scalar/method/coverage label is not a prospective execution."""
+    raise ValueError('POWER_BUDGET_PROSPECTIVE_PHASE_PRODUCER_REQUIRED:'+phase)
+
+
 def _record(conn, row, ident, *, kinds):
     value = conn.execute('SELECT * FROM model_lab_scientific_records WHERE id=%s AND campaign_id=%s AND workspace_id=%s',
                          (ident, row['id'], row['workspace_id'])).fetchone()
@@ -412,6 +417,19 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                 measured = resources.get(field)if field in{'pipeline_wall_seconds','allocated_gpu_seconds'}else signed.get(field)
                 if field == 'allocated_gpu_seconds':
                     _budget_gpu_scope(content,resources.get('gpu_measurement_scope'))
+            elif cost.get('scanner_receipt_id') is not None:
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest')==scope_digest
+                    and component['phase']=='safety'and component['resource']=='pipeline_wall_seconds',
+                    'POWER_BUDGET_SCANNER_PHASE_SOURCE')
+                from .model_lab_scanner_timing import resolve
+                actual=resolve(conn,{'receipt_id':cost['scanner_receipt_id'],'receipt_sha256':cost['scanner_receipt_sha256']},
+                    row=row,scope_digest=scope_digest)
+                require(cost['scanner_profile_sha256']==actual['profile_sha256']
+                    and cost['canonical_scan_scope']==actual['scope']and cost['scan_phase']==actual['phase']
+                    and cost['case_intent_id']==actual['case_intent_id']and cost['unit_scope']==actual['unit_scope'],
+                    'POWER_BUDGET_SCANNER_PHASE_BINDING')
+                measured=actual['value']
             elif cost.get('phase_receipt_id') is not None:
                 require(ref['unit_digest'] in source['content'].get('unit_digests', [])
                     and source['content'].get('scope_digest') == scope_digest
@@ -437,8 +455,8 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                 if component['resource'] == 'virtual_credits': measured = job['max_credits']
                 elif component['resource'] == 'video_storage_bytes': measured = _child(conn, row, job['id'])['output_size_bytes']
                 else:
-                    require(not(component['resource']=='pipeline_wall_seconds'and component['phase']in{'media','agent'}),
-                        'POWER_BUDGET_PHASE_RECEIPT_REQUIRED:'+component['phase'])
+                    if component['resource']=='pipeline_wall_seconds'and component['phase']!='training':
+                        _reject_legacy_phase_wall(component['phase'])
                     context = job['payload'].get('model_lab_production_context', {})
                     require(context.get('experiment_id') == cost['experiment_id'], 'POWER_BUDGET_JOB_MEASUREMENT_BINDING')
                     measurement = _measurement(conn, cost['experiment_id'], cost['sample_id'], cost['variant'], metrics[component['resource']])

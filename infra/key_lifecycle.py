@@ -21,6 +21,8 @@ ENCRYPTED_DB_FIELDS=(
     ('model_lab_phase_collections','attestation',None),
     ('model_lab_phase_intents','receipt',None),
     ('model_lab_phase_worker_receipts','receipt',None),
+    ('model_lab_scanner_phase_collections','attestation',None),
+    ('model_lab_scanner_phase_intents','receipt',None),
 )
 
 def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):

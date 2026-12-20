@@ -29,7 +29,7 @@ SOURCE_FILES = ('services/api/model_lab_phase_timing.py', 'services/api/worker.p
     'services/api/jobs.py','services/api/model_lab.py','services/api/model_lab_campaigns.py',
     'services/api/model_lab_budget_schedule.py',
     'services/api/model_lab_production_jobs.py', 'services/api/execution_accounting.py',
-    'services/api/runtime_cleanup.py', 'services/api/assets.py', 'services/api/crypto.py',
+    'services/api/runtime_cleanup.py', 'services/api/assets.py', 'services/api/crypto.py','services/api/safety.py',
     'services/model_lab/agent_jobs.py',
     'services/model_lab/campaign_agents.py', 'services/model_lab/production_orchestrator.py')
 

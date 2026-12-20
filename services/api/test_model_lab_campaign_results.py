@@ -463,7 +463,7 @@ def test_budget_unit_boundary_is_derived_from_retained_measurement_not_document_
  doc={'dataset_digest':'b'*64,'request_sha256':request_sha,'scope_digest':scope,'units':[unit]}
  document_sha=proof(doc)
  # The old retained label is insufficient even when it is correct-looking.
- with pytest.raises(ValueError,match='PHASE_RECEIPT_REQUIRED:agent'):
+ with pytest.raises(ValueError,match='PROSPECTIVE_PHASE_PRODUCER_REQUIRED:agent'):
   results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
  from . import model_lab_phase_timing as clock
  # Labelled CPU canonical-resolver stub; real encrypted producer is owned-PG tested.
@@ -487,6 +487,27 @@ def test_budget_unit_boundary_is_derived_from_retained_measurement_not_document_
   results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
 
 
+def test_scanner_calibration_uses_canonical_scan_reference_without_fake_job_coordinates(tmp_path,monkeypatch):
+ from .test_model_lab_power_registration import genuine_export_fixture
+ from . import model_lab_power_registration as power,model_lab_scanner_timing as clock
+ conn,row,authority,request_sha,request,proof=genuine_export_fixture(tmp_path,monkeypatch)
+ scope=power._scope(request);seen=[]
+ actual={'receipt_id':'original-scanner','receipt_sha256':'5'*64,'profile_sha256':'6'*64,
+  'scope':{'run_id':'original-f01','case_id':'original-critical-case','budget_scope_digest':scope},
+  'case_intent_id':'original-case-intent','phase':'input','unit_scope':'one_qualified_critical_case_scanner_call','value':2.}
+ def resolve(conn,reference,**kwargs):seen.append((reference,kwargs));return deepcopy(actual)
+ monkeypatch.setattr(clock,'resolve',resolve)
+ case={'phase':'safety','resource':'pipeline_wall_seconds',
+  'scanner_reference':{'receipt_id':'original-scanner','receipt_sha256':'5'*64}}
+ document={'dataset_digest':'b'*64,'request_sha256':request_sha,'scope_digest':scope,'units':[case]}
+ value=results.validate(conn,row,'budget_calibration',{'document_sha256':proof(document)},authority)
+ unit=value['_unit_documents'][0]
+ assert unit['case_intent_id']=='original-case-intent'and unit['scan_phase']=='input'
+ assert unit['scanner_receipt_id']=='original-scanner'and not {'job_id','experiment_id','sample_id','variant'}&set(unit)
+ assert seen[0][0]==case['scanner_reference']and seen[0][1]['scope_digest']==scope
+ forged=deepcopy(document);forged['units'][0]['qualified']=True
+ with pytest.raises(ValueError,match='SCANNER_CALIBRATION_CASE'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
 def final_safety_fixture(monkeypatch):
  from . import model_lab_campaign_evidence as evidence,model_lab_campaigns as flow,model_lab_power_registration as power
  from . import safety,model_lab_production as production

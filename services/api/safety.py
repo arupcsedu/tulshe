@@ -221,6 +221,9 @@ def check_output(conn,job,*,artifact_path=None,metadata=None,text=None):
     subject=(metadata or {}).get('sha256') if artifact_path is not None else hashlib.sha256((text or '').encode()).hexdigest()
     if not isinstance(subject,str) or not re.fullmatch('[0-9a-f]{64}',subject):raise ValueError('Output safety must bind a validated content digest')
     decision=scan(subject,workspace_id=job['workspace_id'],phase='output',text=text,artifact_path=artifact_path,metadata=metadata)
+    if job.get('_scoped_scanner_clock')is not None:
+        from .model_lab_scanner_timing import observe_return
+        observe_return(job['_scoped_scanner_clock'],decision)
     return record(conn,decision,workspace_id=job['workspace_id'],phase='output',subject_digest=subject,job_id=job['id'])
 
 def bind_artifact(conn,decision,asset_id):

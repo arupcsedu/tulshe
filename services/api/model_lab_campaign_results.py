@@ -716,6 +716,15 @@ def design_record(conn,row,kind,payload,authority):
      require(actual['gpu_measurement_scope']in{'allocated_gpu_lease',power.RESERVATION_SCOPE},'SCIENTIFIC_UNMEASURED_GPU_CALIBRATION')
     measured=actual['measured_resources'].get(field)
     unit.update(calibration_evidence_id=source['id'],calibration_content_sha256=source['content_sha256'],coverage_digest=actual['coverage_digest'])
+   elif 'scanner_reference'in case:
+    require(set(case)=={'phase','resource','scanner_reference'}and case['phase']=='safety'
+     and case['resource']=='pipeline_wall_seconds','SCIENTIFIC_SCANNER_CALIBRATION_CASE')
+    from .model_lab_scanner_timing import resolve
+    actual=resolve(conn,case['scanner_reference'],row=row,scope_digest=scope)
+    unit.update(scanner_receipt_id=actual['receipt_id'],scanner_receipt_sha256=actual['receipt_sha256'],
+     scanner_profile_sha256=actual['profile_sha256'],canonical_scan_scope=actual['scope'],
+     case_intent_id=actual['case_intent_id'],scan_phase=actual['phase'],unit_scope=actual['unit_scope'])
+    measured=actual['value']
    elif 'phase_receipt_id'in case:
     require(set(case)=={'phase','resource','job_id','phase_receipt_id','phase_receipt_sha256'}
      and case['phase']in{'media','agent'}and case['resource']=='pipeline_wall_seconds','SCIENTIFIC_PHASE_CALIBRATION_CASE')
@@ -737,8 +746,7 @@ def design_record(conn,row,kind,payload,authority):
     if case['resource']=='virtual_credits':measured=job['max_credits']
     elif case['resource']=='video_storage_bytes':measured=_child(conn,row,job['id'])['output_size_bytes']
     else:
-     require(not(case['resource']=='pipeline_wall_seconds'and case['phase']in{'media','agent'}),
-      'POWER_BUDGET_PHASE_RECEIPT_REQUIRED:'+case['phase'])
+     if case['resource']=='pipeline_wall_seconds'and case['phase']!='training':power._reject_legacy_phase_wall(case['phase'])
      require(job['payload'].get('model_lab_production_context',{}).get('experiment_id')==case['experiment_id'],
       'SCIENTIFIC_CALIBRATION_MEASUREMENT_JOB')
      metric='latency_seconds'if case['resource']=='pipeline_wall_seconds'else'gpu_seconds'

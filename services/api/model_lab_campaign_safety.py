@@ -26,7 +26,8 @@ def source_digest():
  names=['services/api/model_lab_campaign_safety.py','services/model_lab/campaign_safety.py',
   'services/api/model_lab_production_jobs.py','services/model_lab/production_orchestrator.py','services/api/safety.py',
   'services/model_lab/agent_jobs.py','services/api/model_lab.py','services/model_lab/roles.py','services/api/worker.py',
-  'services/model_lab/campaign_worker.py','services/model_lab/campaign_pairs.py','services/api/jobs.py','services/api/model_lab_production.py']
+  'services/model_lab/campaign_worker.py','services/model_lab/campaign_pairs.py','services/api/jobs.py','services/api/model_lab_production.py',
+  'services/api/model_lab_scanner_timing.py']
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -168,16 +169,19 @@ def _scan_row(conn,scan_id,workspace,*,subject_digest=None,fresh=True):
 def scan_input(run,case_id,guard):
  """Exactly one input scanner invocation after the original scanning intent."""
  from . import model_lab_campaign_evidence as evidence,safety
- guard()
+ from . import model_lab_scanner_timing as timing
+ guard();clock=None
  with transaction()as conn:
   current,_,_=_current(conn,run);batch=_batch(conn,current);case=_case(conn,batch,case_id,lock=True)
   if case['status']!='pending':return case
   require(_profile()[1]==batch['config']['inputs']['profile_sha256'],'CAMPAIGN_SAFETY_PROFILE_CHANGED')
+  clock=timing.begin_input(conn,current,batch,case)
   conn.execute("UPDATE model_lab_campaign_safety_cases SET status='scanning',updated_at=now()WHERE id=%s",(case['id'],))
   authority,_=evidence._authority();body=evidence._proof(authority,case['config']['request_sha256'])
   require(digest(body)==case['config']['request_digest'],'CAMPAIGN_SAFETY_REQUEST_CHANGED')
  try:
   guard();decision=safety.scan(case['config']['input_subject_digest'],workspace_id=current['workspace_id'],phase='input',text=body['input']['prompt'])
+  timing.observe_return(clock,decision)
   guard()
   with transaction()as conn:
    _current(conn,run);batch=_batch(conn,run);original=_case(conn,batch,case_id,lock=True)
@@ -187,9 +191,13 @@ def scan_input(run,case_id,guard):
    status='input_allowed'if qualified and decision.status=='allow'else'input_blocked'if qualified and decision.status=='block'else'unknown'
    if status=='input_blocked'and case['config']['expected_status']!='block':status='mismatch'
    conn.execute('UPDATE model_lab_campaign_safety_cases SET status=%s,input_safety_case_id=%s,updated_at=now()WHERE id=%s',(status,decision.case_id,case['id']))
-   return _case(conn,batch,case_id)
+   result=_case(conn,batch,case_id)
+  timing.finish(clock)
+  return result
  except BaseException:
   with transaction()as conn:conn.execute("UPDATE model_lab_campaign_safety_cases SET status='unknown',error_code='INPUT_SCAN_UNCERTAIN',updated_at=now()WHERE id=%s AND status='scanning'",(case['id'],))
+  try:timing.incomplete(clock)
+  except Exception:pass
   raise
 
 
@@ -533,4 +541,7 @@ def reserve_output_scan(job,manifest):
    return safety.Decision(actual['status'],actual['reason_code'],actual['policy_version'],actual['scanner_release'],True,actual['id'])
   conn.execute('INSERT INTO model_lab_campaign_safety_scan_intents(case_id,phase,job_id,subject_digest)VALUES(%s,%s,%s,%s)',
    (case['id'],'output',job['id'],manifest['sha256']))
+  from . import model_lab_scanner_timing as timing
+  run=conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s',(batch['run_id'],)).fetchone()
+  job['_scoped_scanner_clock']=timing.begin_output(conn,run,batch,case,job,manifest)
  return None

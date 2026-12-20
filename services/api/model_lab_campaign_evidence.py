@@ -35,6 +35,7 @@ def source_digest():
            'services/api/model_lab_source_reviews.py','services/model_lab/curriculum.py',
            'services/api/model_lab_power_registration.py','services/api/model_lab_engineering_calibration.py',
            'services/api/model_lab_budget_schedule.py','services/api/model_lab_phase_timing.py',
+           'services/api/model_lab_scanner_timing.py','services/api/migrations/061_scoped_scanner_phase.sql','services/api/safety.py',
            'services/api/worker.py','services/api/execution_accounting.py','services/api/runtime_cleanup.py',
            'services/model_lab/agent_jobs.py','services/model_lab/campaign_agents.py',
            'services/model_lab/production_orchestrator.py',

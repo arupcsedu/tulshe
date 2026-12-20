@@ -8,6 +8,7 @@ import pytest
 
 from . import model_lab_power_registration as power
 from .db import digest
+_REAL_LEGACY_WALL_GUARD=power._reject_legacy_phase_wall
 
 
 class Result:
@@ -272,6 +273,11 @@ def test_300_safety_results_require_current_qualified_scans_and_actual_reviewers
 
 
 def synthetic_budget(conn, row, monkeypatch, *, actual_request=None, actual_scope=None):
+    # Arithmetic-only fixtures explicitly stand in for future closed evaluator,
+    # scanner and coordinator producers. Real legacy signed scalar admission is
+    # separately tested below and never bypassed in application code.
+    monkeypatch.setattr(power,'_reject_legacy_phase_wall',lambda phase:
+        _REAL_LEGACY_WALL_GUARD(phase)if phase in{'media','agent'}else None)
     from services.model_lab import campaign_native
     from . import model_lab_budget_schedule as exact
     request = {'declared_ceilings': {'pipeline_wall_seconds': 10**9, 'training_gpu_seconds': 10**9,
@@ -403,7 +409,7 @@ def test_unknown_phase_or_coordinator_coverage_is_not_treated_as_zero(row,monkey
         new=digest(unit['content']);unit['content_sha256']=new;conn.units[new]=unit
         source=conn.records['budget-source']['content'];source['unit_digests'].remove(old);source['unit_digests'].append(new)
         conn.records['budget-source']['content_sha256']=digest(source);component['measurement_refs'][0]['unit_digest']=new
-        expected='PHASE_RECEIPT_REQUIRED:media'
+        expected='PROSPECTIVE_PHASE_PRODUCER_REQUIRED:media'
     with pytest.raises(ValueError,match=expected):power._budget(conn,row,budget,request,proposal,scope)
 
 
@@ -424,6 +430,46 @@ def test_media_child_job_cannot_be_relabelled_as_agent_wall_calibration(row,monk
     conn.jobs['calibration-4']['payload']['internal_purpose']='model_lab_production'
     with pytest.raises(ValueError,match='PHASE_CONTEXT_REQUIRED:agent'):
         power._budget(conn,row,budget,request,proposal,scope)
+
+
+@pytest.mark.parametrize('phase',['safety','evaluator','comparison_coordinator','case_coordinator'])
+def test_real_legacy_wall_guard_rejects_even_signed_values_and_full_coverage(row,monkeypatch,phase):
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    # Isolate each real missing producer; other future-producer stand-ins are
+    # explicitly synthetic arithmetic fixtures, never application flags.
+    monkeypatch.setattr(power,'_reject_legacy_phase_wall',lambda current:
+        _REAL_LEGACY_WALL_GUARD(current)if current==phase else None)
+    with pytest.raises(ValueError,match='PROSPECTIVE_PHASE_PRODUCER_REQUIRED:'+phase):
+        power._budget(conn,row,budget,request,proposal,scope)
+
+
+@pytest.mark.parametrize('damage',[None,'profile','case','phase','value'])
+def test_scanner_budget_reopens_typed_case_receipt_and_never_invents_job_coordinates(row,monkeypatch,damage):
+    from . import model_lab_scanner_timing as scanner
+    conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    component=next(c for c in budget['content']['components']if c['phase']=='safety'and c['resource']=='pipeline_wall_seconds')
+    old=component['measurement_refs'][0]['unit_digest'];unit=conn.units.pop(old)
+    content={k:unit['content'][k]for k in ['schema_version','scope_digest','phase','resource','value']}
+    scan_scope={'run_id':'original-f01','case_id':'original-critical-case','budget_scope_digest':scope}
+    content.update(scanner_receipt_id='original-clock',scanner_receipt_sha256='5'*64,scanner_profile_sha256='6'*64,
+        canonical_scan_scope=scan_scope,scan_phase='input',case_intent_id='case-intent',unit_scope='one_qualified_critical_case_scanner_call')
+    actual={'receipt_id':'original-clock','receipt_sha256':'5'*64,'profile_sha256':'6'*64,'scope':deepcopy(scan_scope),
+        'phase':'input','case_intent_id':'case-intent','unit_scope':'one_qualified_critical_case_scanner_call','value':2.}
+    if damage=='profile':actual['profile_sha256']='0'*64
+    elif damage=='case':actual['case_intent_id']='other-case'
+    elif damage=='phase':actual['phase']='output'
+    elif damage=='value':actual['value']=1.
+    def resolve(_conn,ref,**kwargs):
+        assert ref=={'receipt_id':'original-clock','receipt_sha256':'5'*64}and kwargs['scope_digest']==scope
+        return actual
+    monkeypatch.setattr(scanner,'resolve',resolve)
+    new=digest(content);unit.update(content=content,content_sha256=new);conn.units[new]=unit
+    source=conn.records['budget-source']['content'];source['unit_digests'].remove(old);source['unit_digests'].append(new)
+    conn.records['budget-source']['content_sha256']=digest(source);component['measurement_refs'][0]['unit_digest']=new
+    if damage:
+        with pytest.raises(ValueError):power._budget(conn,row,budget,request,proposal,scope)
+    else:
+        assert power._budget(conn,row,budget,request,proposal,scope)['pipeline_wall_seconds']==10378.
 
 
 @pytest.mark.parametrize('mutation', ['wall_as_gpu', 'changed_value', 'other_scope', 'undrained', 'unfunded', 'duplicate_component',

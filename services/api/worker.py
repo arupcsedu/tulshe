@@ -765,10 +765,18 @@ def _publish(job,result,path,mime,metadata):
             else:_finish(conn,job,result,safety_decision=decision)
         published=True
     finally:
-        if not published:
-            if target:target.unlink(missing_ok=True)
-            if target and object_store.enabled():object_store.S3Store().delete(object_key)
-        shutil.rmtree(attempt_folder(job),ignore_errors=True)
+        cleanup_ok=False
+        try:
+            if not published:
+                if target:target.unlink(missing_ok=True)
+                if target and object_store.enabled():object_store.S3Store().delete(object_key)
+            shutil.rmtree(attempt_folder(job),ignore_errors=True)
+            cleanup_ok=True
+        finally:
+            try:
+                from .model_lab_scanner_timing import finish_output
+                finish_output(job,cleanup_failed=not cleanup_ok)
+            except Exception:pass # No clock can replace or mask the original policy/job outcome.
 
 def _cancel_chat_result(conn,job,result):
     if not _owns(conn,job):raise LeaseLost('A stale worker cannot refund a conversation result')
