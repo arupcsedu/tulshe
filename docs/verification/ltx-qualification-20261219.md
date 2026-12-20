@@ -1,5 +1,11 @@
 # Kubric qualification work, 2026-12-19
 
+This is a historical batch snapshot. The later
+[campaign implementation and verification report](ltx-campaign-completion-20261219.md)
+records the completed GPU0 queue, actual database registration and subsequent
+application work. Preserve the failures and original qualification boundaries
+below when comparing the two reports.
+
 Work continued on the [sequential dataset plan](../dev/ltx25-dataset-curriculum-plan.md).
 This batch adds a temporal camera diagnostic, cohort/workload planner, isolated
 resource inputs, physical GPU ownership checks, durable checkpoint interruption

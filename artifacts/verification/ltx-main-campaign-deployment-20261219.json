@@ -1,0 +1,48 @@
+{
+  "actual_source_timing_discrepancy": {
+    "metadata_and_container_fps": 10,
+    "pinned_readme_fps": 24
+  },
+  "actual_web": {
+    "actual_http_backend": true,
+    "actual_immutable_review_assignments": 2,
+    "authentic_identity_qualification_claimed": false,
+    "final_evaluation_disabled_without_prerequisites": true,
+    "gpu0_registered_new_updates": 66,
+    "http_fixtures": false,
+    "local_dev_session": true,
+    "model_starts": 0,
+    "operator_self_review_disabled": true,
+    "page_errors": 0,
+    "page_writes": 0,
+    "physical_gpu0_registered_operations": 28,
+    "schema_version": "ltx-live-deployed-campaign-dashboard-v2",
+    "source_reviews_submitted": 0
+  },
+  "api_health": "ok",
+  "blank_review_assignments": 2,
+  "cpu_decode_diagnosis_sha256": "83df0e0dbe4131f17092e2ecf4cab5dafe56a9bf94ae81a46fbad73e53977a01",
+  "gpu4_fault_unchanged": true,
+  "gpu4_mutations": 0,
+  "independent_combined_pg_report_sha256": "22401b1790b1970cf3f79fc22c7890f6e5853a1d06e3ea3a4c7f0a99e35f3f4c",
+  "managed_services_running": 19,
+  "migrations": [
+    "058_campaign_scoped_safety.sql",
+    "059_campaign_release_delivery.sql"
+  ],
+  "official_validation_records": 3200,
+  "official_validation_scene_groups": 200,
+  "private_metadata_registration_sha256": "1d8fdde38b7e33102daacdbd1658d6b941ed55b8845cd69e028efe9cf7323170",
+  "registered_engineering_records": 11,
+  "registered_official_metadata_records": 2,
+  "release_qualified": false,
+  "research_stopped_and_route_paused": true,
+  "schema_version": "ltx-main-campaign-deployment-verification-v1",
+  "scientific_consumer_enabled": false,
+  "scientific_source_digest": "d92975486cd9c6020dff70d85e488cd6628b490440b7b15fa743a791841db34a",
+  "scientific_training_runs": 0,
+  "submitted_campaign_assessments": 0,
+  "submitted_source_reviews": 0,
+  "technique_families_qualified": 0,
+  "verified_implementation_commit": "149ca254c3703f8083946fe7ab7038997cf893a5"
+}

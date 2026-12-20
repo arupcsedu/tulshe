@@ -1,0 +1,87 @@
+{
+  "additional_native_gpu0_bridge": {
+    "allocated_gpu_seconds": null,
+    "completed": true,
+    "executor_wall_seconds": 22.529646611772478,
+    "new_optimizer_updates": 2,
+    "pipeline_wall_seconds": null,
+    "qualification_only": true,
+    "rank": 8
+  },
+  "automatic_gpu0_queue": {
+    "completed_actions": 23,
+    "exact_state_checks": 76,
+    "expected_cooperative_interruptions": 5,
+    "finished": true,
+    "native_operations": 28,
+    "new_optimizer_updates": 66,
+    "original_operations_replayed": 0,
+    "resource_profiles": 13,
+    "resume_profiles": 5
+  },
+  "camera_v3": {
+    "frozen_observations": 960,
+    "known_intrinsics_accepted": 55,
+    "known_intrinsics_windows": 480,
+    "model_quality_improvement_claimed": false,
+    "primary_metric_qualified": false
+  },
+  "final_native_model_or_release_acceptance_claimed": false,
+  "heldout_evaluations": 0,
+  "human_submissions": 0,
+  "later_datasets_unlocked": false,
+  "model_releases": 0,
+  "native_gpu0_resource_blocker": {
+    "foreign_compute_contexts": 3,
+    "foreign_process_signals": 0,
+    "new_container_renames": 0,
+    "new_rollover_intents": 0,
+    "used_memory_mib": 31289,
+    "utilization_percent": 99
+  },
+  "qualified_technique_families": 0,
+  "remaining": {
+    "actual_safety_moderation_provider_acceptance": true,
+    "all_t0_t9_comparisons_and_final_training_seeds": true,
+    "authentic_operating_cost_acceptance": true,
+    "heldout_evaluation": true,
+    "independent_human_reviews": true,
+    "new_private_image_completed_native_video": true,
+    "new_training_host_native_telemetry": true,
+    "primary_camera_command_qualification": true,
+    "statistically_justified_frozen_cohort_and_complete_compute_budget": true,
+    "verified_release_or_complete_no_release_closure": true
+  },
+  "schema_version": "ltx-campaign-completion-boundaries-v1",
+  "scope": "Current Kubric dataset; later datasets locked",
+  "source_implemented": [
+    "scientific campaign dispatch and typed results",
+    "full matrix/final seed and held-out control",
+    "validated expanded private adapter serving and physical selector fix",
+    "main dashboard final, continuation, independent-review and safety status controls",
+    "signed pipeline and controller-reservation telemetry",
+    "official validation intake, reviewer source context and authenticated import identity",
+    "candidate-bound safety producer with protected scans",
+    "canonical five-artifact GitHub release transport and database registration"
+  ],
+  "verification": {
+    "broader_disposable_pg_passed": 133,
+    "browser_fixture_cases_passed": 59,
+    "explicit_story_activity_pg_passed": 52,
+    "final_backend_cpu": {
+      "failed": 0,
+      "log_sha256": "cef209ad623d7896a18d2dbf65ca602acf213f34b479b8faa415585052416564",
+      "passed": 624,
+      "skipped": 0
+    },
+    "final_combined_disposable_pg": {
+      "main_database_touched": false,
+      "passed": 10,
+      "skipped": 0
+    },
+    "live_browser_has_http_fixtures": false,
+    "production_build_passed": true,
+    "test_scopes_overlap_do_not_sum": true,
+    "web_unit_passed": 1274
+  }
+}

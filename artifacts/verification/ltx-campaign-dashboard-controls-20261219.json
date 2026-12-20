@@ -1,0 +1,40 @@
+{
+  "browser": {
+    "actual_browser": true,
+    "failed": 0,
+    "genuine_human_assessments_created": false,
+    "http_fixtures": true,
+    "native_models_called": false,
+    "passed": 59,
+    "skipped": 0
+  },
+  "human_reviews_submitted": 0,
+  "independent_source_review_sha256": "e09cdd26b6d41f2d8d8053dca104c2dc409a77a02ef17b1e3ad4635b3dd7c6b6",
+  "native_private_v5_video_outputs_verified": false,
+  "new_controls": [
+    "server-bound final evaluation",
+    "pending-only original-run continuation",
+    "independent design assessments",
+    "blinded quality assessments",
+    "canonical acknowledgement recovery",
+    "eligibility removal clears private review content",
+    "read-only candidate-bound safety operation counts"
+  ],
+  "production_build_passed": true,
+  "release_qualified": false,
+  "schema_version": "ltx-campaign-dashboard-controls-verification-v1",
+  "scientific_technique_families_qualified": 0,
+  "source_files": {
+    "apps/web/src/modelLab/CampaignAssessments.tsx": "c6a3477788c5438af6ba206970132a54144a4ff84224fe0a69d6295c17bed4e3",
+    "apps/web/src/modelLab/CampaignExecution.tsx": "fd3f438967ecea7158258fa15d13bb21a32437d0b180dbc7f85a9884545072dd",
+    "apps/web/src/modelLab/campaignAssessments.ts": "cd2aa0cca73af2542bd4d1fdc84e2cfd226263fa2f5552baa6b8a2815ebe6cbe",
+    "apps/web/src/modelLab/campaignExecution.ts": "f5b25a04d95f0f9de02dd311a9ca13d1808d59b044364101402adb1bf001d224",
+    "apps/web/src/modelLab/campaignExecutionAPI.ts": "fd0d3eecea8734cb1ecf7a751211baff9e4269104a8588f562a6d20b5299bda9",
+    "apps/web/tests/browser/model-lab.spec.ts": "817015495310243a09dab37e8ce86114b73b984e15a38089d2b0088f0e9bd88a"
+  },
+  "verified_at_utc": "2026-12-20T02:42:42.721634+00:00",
+  "web_unit": {
+    "files": 55,
+    "passed": 1274
+  }
+}
