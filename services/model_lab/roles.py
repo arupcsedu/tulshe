@@ -14,6 +14,7 @@ ROLE_SPECS=(
 )
 ROLE_IDS=tuple(row[0]for row in ROLE_SPECS)
 PRIVATE_SERVING_SCOPE='private-serving-v1'
+ENGINEERING_SCOPE='engineering-calibration-v1'
 PRIVATE_RESPONSIBILITIES={
  'data_developer':'Check frozen private-serving prompt/reference and existing adapter/source identities; import no dataset.',
  'training_developer':'Check an existing approved adapter and fixed serving controls; perform no training.',
@@ -25,8 +26,8 @@ PRIVATE_RESPONSIBILITIES={
 
 def skill_path(role,scope=None):
  if role not in ROLE_IDS:raise ValueError('Unknown model-lab role')
- if scope not in{None,'campaign-v1',PRIVATE_SERVING_SCOPE}:raise ValueError('Unknown model-lab role scope')
- directory='agents/model_lab_private_serving_v1'if scope==PRIVATE_SERVING_SCOPE else'agents/model_lab_campaign_v1'if scope else'agents/model_lab'
+ if scope not in{None,'campaign-v1',PRIVATE_SERVING_SCOPE,ENGINEERING_SCOPE}:raise ValueError('Unknown model-lab role scope')
+ directory='agents/model_lab_engineering_calibration_v1'if scope==ENGINEERING_SCOPE else'agents/model_lab_private_serving_v1'if scope==PRIVATE_SERVING_SCOPE else'agents/model_lab_campaign_v1'if scope else'agents/model_lab'
  return ROOT/directory/role/'SKILL.md'
 
 def instructions(role,scope=None):
