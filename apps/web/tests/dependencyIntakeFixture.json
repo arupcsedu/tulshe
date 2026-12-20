@@ -1,0 +1,199 @@
+{
+  "schema_version": "ltx-campaign-dependency-intake-v1",
+  "scope": {
+    "workspace_id": "workspace_alpha",
+    "campaign_id": "campaign_synthetic",
+    "head_epoch": 1,
+    "dataset_id": "kubric5d-tiny-v1",
+    "dataset_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "proposed_method_protocol": "physical_v1",
+    "proposed_primary_endpoint": "camera_compliance"
+  },
+  "profiles": {},
+  "source_reviews": {
+    "approve": 0,
+    "reject": 0,
+    "needs_correction": 0
+  },
+  "eligible_other_accounts": 1,
+  "accounts_are_independent_people": false,
+  "assessment_submitter_counts": {},
+  "source_inventory": null,
+  "requirements": [
+    {
+      "id": "source_reviews",
+      "owner": "independent_reviewers",
+      "description": "Three current-packet independent human approvals; unresolved objections require correction.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "source_independence_and_timing",
+      "owner": "independent_reviewers",
+      "description": "Independent source/caption/timing assessments and typed design records.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "qualified_scoring",
+      "owner": "independent_issuer",
+      "description": "Qualify the selected metric using original observations, blind independent judges and the approved protocol.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "native_input_coverage",
+      "owner": "independent_issuer",
+      "description": "Genuine qualification must cover private pairs, baseline-only, protected safety and final-heldout input shapes.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "engineering_calibration",
+      "owner": "operator",
+      "description": "Complete authenticated comparison and critical-case engineering calibration.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "actual_costs",
+      "owner": "finance",
+      "description": "Supply approved actual pricing and authenticated usage; credits and elapsed time are not USD cost.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "powered_cohort",
+      "owner": "independent_statistician",
+      "description": "Approve the endpoint, effect size, uncertainty, multiplicity, independent-group cohort and compute budget.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "funded_budget",
+      "owner": "finance",
+      "description": "Approve the complete bounded campaign budget and its authenticated funding scope.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "safety_evaluation",
+      "owner": "moderation_provider",
+      "description": "Configure qualified required moderation and approve the genuine critical-case inventory.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "campaign_activation",
+      "owner": "operator",
+      "description": "Freeze the approved matrix and obtain current bounded activation after all dependencies validate.",
+      "state": "missing",
+      "evidence": []
+    }
+  ],
+  "unsigned_request": {
+    "schema_version": "ltx-campaign-dependency-intake-v1-unsigned-request",
+    "scope": {
+      "workspace_id": "workspace_alpha",
+      "campaign_id": "campaign_synthetic",
+      "head_epoch": 1,
+      "dataset_id": "kubric5d-tiny-v1",
+      "dataset_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proposed_method_protocol": "physical_v1",
+      "proposed_primary_endpoint": "camera_compliance"
+    },
+    "source_inventory": null,
+    "requirements": [
+      {
+        "id": "source_reviews",
+        "owner": "independent_reviewers",
+        "description": "Three current-packet independent human approvals; unresolved objections require correction.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "source_independence_and_timing",
+        "owner": "independent_reviewers",
+        "description": "Independent source/caption/timing assessments and typed design records.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "qualified_scoring",
+        "owner": "independent_issuer",
+        "description": "Qualify the selected metric using original observations, blind independent judges and the approved protocol.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "native_input_coverage",
+        "owner": "independent_issuer",
+        "description": "Genuine qualification must cover private pairs, baseline-only, protected safety and final-heldout input shapes.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "engineering_calibration",
+        "owner": "operator",
+        "description": "Complete authenticated comparison and critical-case engineering calibration.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "actual_costs",
+        "owner": "finance",
+        "description": "Supply approved actual pricing and authenticated usage; credits and elapsed time are not USD cost.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "powered_cohort",
+        "owner": "independent_statistician",
+        "description": "Approve the endpoint, effect size, uncertainty, multiplicity, independent-group cohort and compute budget.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "funded_budget",
+        "owner": "finance",
+        "description": "Approve the complete bounded campaign budget and its authenticated funding scope.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "safety_evaluation",
+        "owner": "moderation_provider",
+        "description": "Configure qualified required moderation and approve the genuine critical-case inventory.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "campaign_activation",
+        "owner": "operator",
+        "description": "Freeze the approved matrix and obtain current bounded activation after all dependencies validate.",
+        "state": "missing",
+        "evidence": []
+      }
+    ],
+    "unprovided_inputs": {
+      "approved_protocol_records": null,
+      "independent_human_records": null,
+      "issuer_profile_location": null,
+      "moderation_profile_location": null,
+      "actual_pricing_and_usage_location": null,
+      "funding_approval_location": null,
+      "operator_activation_location": null
+    },
+    "approval_granted": false,
+    "registration_payload": false,
+    "instructions": "Provide genuine records through their existing typed registrars. This unsigned request cannot authorize work or register evidence."
+  },
+  "unsigned_request_sha256": "9f75e117408da6ba738d9a0f3f9c96c57531520ceb84fd503d2dce1779d13d2c",
+  "admission_granted": false,
+  "providers_probed": false,
+  "dataset_media_read": false,
+  "resources_observed": false,
+  "notice": "Registered metadata and profile headers do not grant execution. Admission revalidates all original evidence and current resource safety."
+}

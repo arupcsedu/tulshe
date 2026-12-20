@@ -6,6 +6,7 @@ import SourceReview from './SourceReview';
 import CampaignExecution from './CampaignExecution';
 import PlanningPreview from './PlanningPreview';
 import EngineeringBootstrap from './EngineeringBootstrap';
+import DependencyIntake from './DependencyIntake';
 import CampaignAssessments from './CampaignAssessments';
 import ResourceProfiles from './ResourceProfiles';
 import {curriculumPendingKey,restoreCurriculumPending} from './curriculum';
@@ -76,6 +77,7 @@ export default function Curriculum({userID,workspaceID,onError}:{userID:string;w
    {stage.campaign?.review_packet&&<div className="lab-budget"><p>Source review: {stage.campaign.review_packet.examples} examples · {stage.campaign.review_packet.review_windows} clip windows · blank review form.</p><p>{stage.campaign.review_packet.purpose}</p><button className="secondary-button" disabled={busy} onClick={()=>void reviewPacket(stage.campaign!)}>Download source review packet</button><p className="lab-muted">Open index.html in the downloaded ZIP and complete the blank review form. Downloading does not record approval.</p></div>}
    {stage.campaign?.review_packet&&stage.campaign.dataset_manifest_digest&&<SourceReview key={stage.campaign.id+':'+stage.campaign.review_packet.packet_digest} campaignID={stage.campaign.id} packetDigest={stage.campaign.review_packet.packet_digest} datasetDigest={stage.campaign.dataset_manifest_digest} userID={userID} workspaceID={workspaceID}/>}
    {!!stage.campaign?.resource_profiles?.length&&<ResourceProfiles profiles={stage.campaign.resource_profiles}/>}
+   {!stage.locked&&stage.campaign?.is_current&&<DependencyIntake key={stage.campaign.id+':dependencies'} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID} headEpoch={Number(stage.campaign.head_epoch)}/>}
    {!stage.locked&&stage.campaign?.is_current&&<PlanningPreview key={stage.campaign.id+':planning'} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID}/>}
    {!stage.locked&&stage.campaign?.is_current&&<EngineeringBootstrap key={stage.campaign.id+':engineering-bootstrap'} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID}/>}
    {!stage.locked&&stage.campaign?.is_current&&<CampaignExecution key={stage.campaign.id} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID} onError={onError}/>}

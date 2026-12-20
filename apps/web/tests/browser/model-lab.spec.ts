@@ -8,6 +8,7 @@ import {campaignExecutionFixture} from '../campaignExecutionFixture';
 import {campaignPipelineFixture} from '../campaignPipelineFixture';
 import planningFixture from '../planningPreviewFixture.json' with {type:'json'};
 import {engineeringCatalog,engineeringOriginal,engineeringStatus} from '../engineeringBootstrapFixture';
+import dependencyFixture from '../dependencyIntakeFixture.json' with {type:'json'};
 import type {CampaignRun} from '../../src/modelLab/campaignExecution';
 import type {CurriculumCampaign} from '../../src/modelLab/curriculum';
 import type {ProductionSchema} from '../../src/modelLab/productionEvaluation';
@@ -461,6 +462,27 @@ test('planning preview keeps funding, measurements and sealed media unknown whil
  await panel.getByRole('button',{name:'Calculate planning preview'}).click();
  const result=panel.getByLabel('Draft cohort planning result');await expect(result).toContainText('4,089,260 credits');await expect(result).toContainText('cohort and funding remain unapproved');await expect(result).toContainText('unknown; no variance supplied');await expect(result).toContainText('Actual USD cost and complete wall time remain unknown');
  expect(calls).toBe(1);expect(f.counts.create).toBe(0);expect(f.executionCounts.create).toBe(0);expect(f.campaignCounts.sourceWrites).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('dependency intake is lazy, read-only and exports an unsigned request',async({page})=>{
+ const f=await studio(page,{reviewPacket:true});let reads=0;
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/dependencies?*',route=>{
+  expect(route.request().method()).toBe('GET');reads++;const perceived=route.request().url().includes('perceived_camera_v1');
+  const value=structuredClone(dependencyFixture);if(perceived){value.scope.proposed_method_protocol='perceived_camera_v1';value.scope.proposed_primary_endpoint='perceived_camera_adherence';value.unsigned_request.scope={...value.scope};}
+  return route.fulfill({json:value});
+ });
+ expect(reads).toBe(0);await page.getByText('Qualification dependencies',{exact:true}).first().click();
+ const panel=page.getByRole('region',{name:'Qualification dependencies'});await expect(panel).toContainText('0 approvals');await expect(panel).toContainText('input needed');
+ const download=page.waitForEvent('download');await panel.getByRole('button',{name:'Download unsigned dependency request'}).click();expect((await download).suggestedFilename()).toContain('unsigned-dependencies');
+ await panel.getByLabel('Proposed camera measurement protocol').selectOption('perceived_camera_v1');await expect(panel).toContainText('0 approvals');expect(reads).toBe(2);
+ expect(f.counts.create).toBe(0);expect(f.executionCounts.create).toBe(0);expect(f.campaignCounts.sourceWrites).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('dependency intake clears an authority-claiming or stale response',async({page})=>{
+ const f=await studio(page,{reviewPacket:true});let invalid=false;
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/dependencies?*',route=>route.fulfill({json:{...dependencyFixture,...(invalid?{admission_granted:true}:{})}}));
+ await page.getByText('Qualification dependencies',{exact:true}).first().click();const panel=page.getByRole('region',{name:'Qualification dependencies'});
+ await expect(panel.getByRole('button',{name:'Download unsigned dependency request'})).toBeVisible();invalid=true;
+ await panel.getByRole('button',{name:'Refresh qualification dependencies'}).click();await expect(panel.getByRole('alert')).toContainText('Invalid dependency authority');
+ await expect(panel.getByRole('button',{name:'Download unsigned dependency request'})).toHaveCount(0);expect(f.executionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
 test('planning preview checks explicit hypotheses and clears a stale or authority-claiming result',async({page})=>{
  const f=await studio(page,{reviewPacket:true});let mode='valid';

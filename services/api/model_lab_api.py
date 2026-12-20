@@ -122,6 +122,13 @@ def campaign_planning_schema(campaign_id:str,request:Request):
   conn.execute('SET TRANSACTION READ ONLY')
   return model_lab_planning_preview.schema(conn,request,campaign_id)
 
+@router.get('/curriculum/campaigns/{campaign_id}/dependencies')
+def campaign_dependencies(campaign_id:str,request:Request,method_protocol:str='physical_v1'):
+ from . import model_lab_dependency_intake
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return model_lab_dependency_intake.get(conn,request,campaign_id,method_protocol)
+
 @router.post('/curriculum/campaigns/{campaign_id}/planning-preview')
 def campaign_planning_preview(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
  from . import model_lab_planning_preview
