@@ -407,6 +407,10 @@ def qualify(conn,row,payload,authority):
     require(result['numerical_criteria_met']is True,'GENUINE_INDEPENDENT_CRITERION_VALIDITY_REQUIRED')
     transport=adapter_applicability(conn,row,issuer,authority,bundle['adapter_applicability_sha256'])
     adapter_decision=shared._signature(evidence._proof(authority,bundle['adapter_applicability_sha256']),issuer['issuer_public_key'])
+    study_approval=shared._signature(evidence._proof(authority,study_protocol['approval_record_sha256']),issuer['issuer_public_key'])
+    programs=reviews._approved_protocols(row,issuer,authority)
+    valid_until=min(shared._timestamp(value)for value in [issuer['expires_at'],adapter_decision['expires_at'],
+        study_approval['proposal']['expires_at'],*(program['expires_at']for program in programs.values())])
     decision=shared._signature(bundle['issuer_decision'],issuer['issuer_public_key'])
     expected={'schema_version':SCHEMA+'-applicability','issuer_id':issuer['issuer_id'],'primary_endpoint':endpoints.PERCEIVED,
         'method_protocol':METHOD_PROTOCOL,'preregistration_id':ledger['id'],'plan_sha256':digest(plan),'assessment_sha256':digest(result),
@@ -416,7 +420,7 @@ def qualify(conn,row,payload,authority):
         'supported_settings':issuer['supported_settings']}
     require(set(decision)==set(expected)|{'issued_at','expires_at'} and all(decision[k]==v for k,v in expected.items())
         and ledger['created_at']<shared._timestamp(decision['issued_at'])<=now()<shared._timestamp(decision['expires_at'])
-        <=min(shared._timestamp(issuer['expires_at']),shared._timestamp(adapter_decision['expires_at'])), 'INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY')
+        <=valid_until, 'INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY')
     shared._active(conn,row,issuer['issuer_id']);require(issuer_profile(row)[1]==issuer_sha,'CURRENT_ISSUER')
     return {'schema_version':SCHEMA,'dataset_digest':issuer['dataset_digest'],'method_protocol':METHOD_PROTOCOL,'primary_endpoint':endpoints.PERCEIVED,
         'method_id':methods.METHOD+':'+endpoints.PERCEIVED,'endpoint_methods':{e:methods.METHOD+':'+e for e in methods.ENDPOINTS},

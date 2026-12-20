@@ -156,7 +156,10 @@ def test_complete_numerical_qualification_composition_recomputes_originals_under
         'predictions':predictions,'references':references,'observation_signatures':[{}for _ in packets],
         'reference_signatures':[{}for _ in packets],'execution_receipts':list(range(len(packets))),
         'adapter_applicability_sha256':'8'*64,'issuer_decision':decision}
-    monkeypatch.setattr(evidence,'_proof',lambda authority,pin:{'expires_at':issuer['expires_at']}if pin=='8'*64 else bundle)
+    monkeypatch.setattr(evidence,'_proof',lambda authority,pin:{'expires_at':issuer['expires_at']}if pin=='8'*64 else
+        {'proposal':{'expires_at':issuer['expires_at']}}if pin==proto['approval_record_sha256']else bundle)
+    programs={kind:{'expires_at':issuer['expires_at']}for kind in ['reviewer-training','blinding']}
+    monkeypatch.setattr(reviews,'_approved_protocols',lambda *_:programs)
     class SQL:
         def execute(self,sql,params):return SimpleNamespace(fetchone=lambda:{'created_at':job_at}if'FROM jobs WHERE'in sql else{'first':job_at})
     result=q.qualify(SQL(),row,{'schema_version':q.SCHEMA,'report_sha256':'7'*64},
@@ -171,6 +174,11 @@ def test_complete_numerical_qualification_composition_recomputes_originals_under
             {'allowed_kinds':['metric_qualification'],'public_key':'synthetic-distinct-registrar'})
     bundle['predictions'][0]=method.evaluate(packets[0])
     decision['expires_at']=(now()+timedelta(hours=2)).isoformat()
+    with pytest.raises(ValueError,match='INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY'):
+        q.qualify(SQL(),row,{'schema_version':q.SCHEMA,'report_sha256':'7'*64},
+            {'allowed_kinds':['metric_qualification'],'public_key':'synthetic-distinct-registrar'})
+    decision['expires_at']=(now()+timedelta(minutes=30)).isoformat()
+    programs['blinding']['expires_at']=(now()+timedelta(minutes=1)).isoformat()
     with pytest.raises(ValueError,match='INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY'):
         q.qualify(SQL(),row,{'schema_version':q.SCHEMA,'report_sha256':'7'*64},
             {'allowed_kinds':['metric_qualification'],'public_key':'synthetic-distinct-registrar'})
