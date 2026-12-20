@@ -39,6 +39,8 @@ def source_digest():
            'services/api/model_lab_campaign_economics.py','services/api/model_lab_campaign_final.py',
            'services/api/model_lab_campaign_safety.py','services/model_lab/campaign_safety.py',
            'services/model_lab/campaign_native.py','services/model_lab/campaign_native_v1.py',
+           'services/model_lab/campaign_native_v2.py','services/model_lab/campaign_calibration.py',
+           'tools/ltx_calibration_plan.py',
            'services/model_lab/campaign_telemetry.py',
            'services/model_lab/campaign_matrix.py','services/model_lab/campaign_pairs.py',
            'ml/ltx_lab/kubric_command_evaluation.py','ml/ltx_lab/kubric_official.py',

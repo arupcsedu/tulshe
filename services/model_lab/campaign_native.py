@@ -20,6 +20,7 @@ import shutil
 import stat
 import time
 import sys
+from types import ModuleType
 
 from ml.ltx_lab import campaign, campaign_inputs, spec
 from infra.gpu import ltx_campaign_probe as probe, ltx_probe_inputs
@@ -37,6 +38,9 @@ PROFILE_FIELDS = {'schema_version','deployment_root','operation_root','dataset_r
     'max_steps','max_wall_seconds','max_output_bytes','max_snapshot_bytes','max_agent_calls',
     'max_pipeline_wall_seconds','telemetry_source_sha256'}
 LEGACY_HOST_SHA256='bddb2d870632396213d36df522c6dc64ddfe90e9553370a4a9274d6b64e546e4'
+TELEMETRY_V2_HOST_SHA256='de44e0b4d19db7a4eba65a18543726d338cfc3b405412b3d78589f7c436cfdde'
+PROSPECTIVE_SOURCES={'services/model_lab/campaign_calibration.py':'627161dd443f1de0efbbffe333a93502a0a329284504964cf5926cc295a1a5e6',
+    'tools/ltx_calibration_plan.py':'2a8963fb3d3f4241f9fd5a9f19c4c9eedf16dc21f6c9aec0b70706c0971d6768'}
 VERIFY_PROFILES_ENV='TULSHE_MODEL_LAB_CAMPAIGN_VERIFY_PROFILES_FILE'
 
 
@@ -147,6 +151,10 @@ def verification_host(profile_path):
         from . import campaign_native_v1
         require(spec.file_sha(campaign_native_v1.__file__)==LEGACY_HOST_SHA256,'CAMPAIGN_ARCHIVED_HOST_CHANGED')
         return campaign_native_v1
+    if source==TELEMETRY_V2_HOST_SHA256:
+        from . import campaign_native_v2
+        require(spec.file_sha(campaign_native_v2.__file__)==TELEMETRY_V2_HOST_SHA256,'CAMPAIGN_ARCHIVED_HOST_CHANGED')
+        return campaign_native_v2
     require(source==spec.file_sha(__file__),'CAMPAIGN_VERIFICATION_HOST_UNSUPPORTED')
     return sys.modules[__name__]
 
@@ -220,7 +228,8 @@ def verified_resource_measurements(result, *, profile_path=None):
         and all(receipt.get('custody',{}).get(key)is True for key in
             ['drain_confirmed','mutex_held_through_cuda_drain','prior_profile_restored']),
         'CAMPAIGN_RESOURCE_RECEIPT_STATE')
-    if host is sys.modules[__name__]:return authenticated_telemetry(receipt,loaded,directory)
+    if host is sys.modules[__name__]or spec.file_sha(host.__file__)==TELEMETRY_V2_HOST_SHA256:
+        return host.authenticated_telemetry(receipt,loaded,directory)
     require('resource_telemetry'not in receipt and 'host_receipt_version'not in receipt,'CAMPAIGN_LEGACY_TELEMETRY_FORBIDDEN')
     return {'pipeline_wall_seconds':None,'allocated_gpu_seconds':None,
         'gpu_measurement_scope':'unmeasured_no_allocated_gpu_lease_telemetry','kernel_busy_seconds':None}
@@ -229,6 +238,48 @@ def verified_resource_measurements(result, *, profile_path=None):
 def _signed(value, key):
     return {'algorithm':'Ed25519','claims':value,
             'signature':base64.b64encode(key.sign(spec.packed(value))).decode()}
+
+
+def _calibration_module():
+    # Fixed reviewed modules are checked before import; profiles cannot select
+    # arbitrary executable paths or declare their own validator implementation.
+    require(all(spec.file_sha(spec.ROOT/name)==checksum for name,checksum in PROSPECTIVE_SOURCES.items()),
+        'CAMPAIGN_PROSPECTIVE_SOURCE_CHANGED')
+    from . import campaign_calibration
+    def origin(module,name):
+        require(type(module)is ModuleType and type(module.__dict__.get('__file__'))is str
+            and Path(module.__file__).resolve()==spec.ROOT/name,'CAMPAIGN_PROSPECTIVE_MODULE_ORIGIN')
+    origin(campaign_calibration,'services/model_lab/campaign_calibration.py')
+    origin(campaign_calibration.planner,'tools/ltx_calibration_plan.py')
+    origin(campaign_calibration.campaign_inputs,'ml/ltx_lab/campaign_inputs.py')
+    return campaign_calibration
+
+
+def _prospective(loaded, descriptor):
+    require(type(descriptor)is dict and set(descriptor)=={'plan_path','plan_sha256','profile_sha256','case_id'}
+        and type(descriptor['profile_sha256'])is str and SHA.fullmatch(descriptor['profile_sha256'])
+        and descriptor['profile_sha256']==loaded['raw_sha256'],'CAMPAIGN_PROSPECTIVE_PROFILE_PIN')
+    _canonical(descriptor['plan_path'],private=True)
+    return _calibration_module().load_plan(loaded['value'],loaded['raw_sha256'],descriptor['plan_path'],
+        expected_plan_sha256=descriptor['plan_sha256'],case_id=descriptor['case_id'])
+
+
+def verify_prospective_receipt(receipt,intent,config,records,scope,loaded,directory):
+    """Authenticate full-input engineering provenance without science gates."""
+    binding=intent.get('prospective_calibration')
+    require(type(binding)is dict and receipt.get('prospective_calibration')==binding
+        and intent.get('qualification_only')is True and receipt.get('qualification_only')is True,
+        'CAMPAIGN_PROSPECTIVE_ENGINEERING_ONLY')
+    selected=_calibration_module().verify_retained(_raw(Path(directory)/'inputs/prospective-calibration-plan.json'),
+        records,loaded['value'],loaded['raw_sha256'],binding)
+    require(selected['config']==config and scope.get('videos')=={r['video']:r['provenance']['video_sha256']for r in records}
+        and scope.get('test_media_opened')is False and scope.get('reference_images_opened')==0
+        and scope.get('pose_files_opened')==0,'CAMPAIGN_PROSPECTIVE_FULL_INPUT_SCOPE')
+    admission=_verified_signature(_json(Path(directory)/'prospective-admission.json'),loaded['public_key'])
+    require(admission=={'schema_version':SCHEMA+'-prospective-admission','native_action_id':intent['native_action_id'],
+        'prospective_calibration':binding,'max_snapshot_bytes':loaded['value']['max_snapshot_bytes'],
+        'max_storage_bytes':intent['max_storage_bytes'],'qualification_only':True},'CAMPAIGN_PROSPECTIVE_ADMISSION')
+    return deepcopy(binding)
 
 
 def _cancel(output):
@@ -253,8 +304,9 @@ def _bytes(root):
 
 
 @contextmanager
-def _inputs(p, config, directory, state, guard, *, engineering, approved_record_ids):
-    if not engineering:
+def _inputs(p, config, directory, state, guard, *, engineering, approved_record_ids, prospective=None):
+    if not engineering or prospective is not None:
+        require(prospective is None or engineering and approved_record_ids is None,'CAMPAIGN_PROSPECTIVE_INPUT_MODE')
         with campaign_inputs.prepare(Path(p['dataset_root']),p['import_id'],
                 dataset_digest=p['dataset_digest'],records_digest=config['records_digest'],
                 private_parent=directory,max_bytes=p['max_snapshot_bytes'],guard=guard) as selected:
@@ -385,9 +437,16 @@ class _GuardedDocker:
     def stop(self,*args,**kwargs):self.guard();return self.docker.stop(*args,**kwargs)
 
 
-def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_record_ids=None,resume_from=None,_meter=None):
+def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_record_ids=None,resume_from=None,_meter=None,prospective=None):
     meter=_meter or telemetry.Meter()
     guard();loaded=load_profile(profile_path);p=loaded['value'];image=loaded['image']
+    selected_plan=None
+    if prospective is not None:
+        require(engineering is True and approved_record_ids is None and resume_from is None,
+            'CAMPAIGN_PROSPECTIVE_FRESH_ENGINEERING_ONLY')
+        selected_plan=_prospective(loaded,prospective)
+        require(config==selected_plan['config']and scope.get('prospective_calibration')==selected_plan['binding'],
+            'CAMPAIGN_PROSPECTIVE_CONFIG_CHANGED')
     require(type(config)is dict and config.get('physical_device')==p['device']
             and type(config.get('physical_device'))is int
             and config.get('dataset_digest')==p['dataset_digest']
@@ -410,14 +469,27 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
         guard()
         meter.check_deadline(p['max_pipeline_wall_seconds'])
         require(load_profile(profile_path)['raw_sha256']==loaded['raw_sha256'],'CAMPAIGN_HOST_PROFILE_CHANGED')
+        if prospective is not None:
+            _calibration_module()
+            require(_sha(prospective['plan_path'])==prospective['plan_sha256'],'CAMPAIGN_PROSPECTIVE_PLAN_CHANGED')
     checked();_mkdir(directory)
     inputs=directory/'inputs';output=directory/'output'
     checked();_mkdir(inputs);checked();_mkdir(output)
     state={'native_action_id':action,'device':p['device'],'start_sent':False,'drained':False,'restored':False}
     def persist(path,value):checked();probe.write(path,value)
+    if selected_plan is not None:
+        # This original, signed single-operation admission precedes base reads,
+        # full input copying, controller custody and every native effect.
+        persist(inputs/'prospective-calibration-plan.json',selected_plan['plan'])
+        persist(directory/'prospective-admission.json',_signed({'schema_version':SCHEMA+'-prospective-admission',
+            'native_action_id':action,'prospective_calibration':selected_plan['binding'],
+            'max_snapshot_bytes':p['max_snapshot_bytes'],'max_storage_bytes':scope['max_storage_bytes'],
+            'qualification_only':True},loaded['key']))
     # Full base identity is verified before any model admission.
     checked();spec.verify_base(p['weights'])
-    with _inputs(p,config,directory,state,checked,engineering=engineering,approved_record_ids=approved_record_ids)as selected:
+    input_options={'engineering':engineering,'approved_record_ids':approved_record_ids}
+    if prospective is not None:input_options['prospective']=selected_plan['binding']
+    with _inputs(p,config,directory,state,checked,**input_options)as selected:
         records=selected['records'];campaign.validate_run(config,records)
         require(_bytes(directory)+config['max_output_bytes']+1024**2<=scope['max_storage_bytes'],
                 'CAMPAIGN_HOST_STORAGE_RESERVATION')
@@ -508,6 +580,9 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
                     if revoked is not None:raise revoked
                     checked();result=_json(output/'training/result.json')
                     training=_verify_result(result,child,native,intent,config,output,intent_sha)
+                    if selected_plan is not None:
+                        require(training['peak_vram_bytes']<=selected_plan['binding']['max_peak_vram_bytes'],
+                            'CAMPAIGN_PROSPECTIVE_MEMORY_ENVELOPE')
                     receipt={'schema_version':SCHEMA+'-host','state':'completed',**scope,
                         **{k:intent[k]for k in ['dataset_digest','config_digest','matrix_digest','recipe_digest',
                             'image_digest','executor_digest','image_executor_digest','engine_digest','device','gpu_uuid']},
@@ -665,12 +740,12 @@ def verify_host_receipt(result,run,attempt):
             and all(custody.get(k)is True for k in ['drain_confirmed','mutex_held_through_cuda_drain','prior_profile_restored'])
             and (p['device']==4 or custody.get('prior_profile')is None and custody.get('prior_record')is None),
             'CAMPAIGN_RECEIPT_CUSTODY')
-    if host is sys.modules[__name__]:
+    if host is sys.modules[__name__]or spec.file_sha(host.__file__)==TELEMETRY_V2_HOST_SHA256:
         from .campaign_matrix import pipeline_cap
         require(receipt.get('max_pipeline_wall_seconds')==p['max_pipeline_wall_seconds']
             and pipeline_cap(run['config']['execution_envelope'])==p['max_pipeline_wall_seconds'],
             'CAMPAIGN_RESOURCE_RUN_ENVELOPE')
-        authenticated_telemetry(receipt,loaded,directory)
+        host.authenticated_telemetry(receipt,loaded,directory)
     else:require('resource_telemetry'not in receipt and 'host_receipt_version'not in receipt,'CAMPAIGN_LEGACY_TELEMETRY_FORBIDDEN')
     return deepcopy(receipt)
 
@@ -690,3 +765,23 @@ def execute_engineering(profile_path, config, approved_record_ids=None, *, nativ
         'max_storage_bytes':config['max_output_bytes']+load_profile(profile_path)['value']['max_snapshot_bytes']+2*1024**2}
     return _execute(profile_path,config,scope,lambda:None,progress,engineering=True,
                     approved_record_ids=approved_record_ids,resume_from=resume_from,_meter=meter)
+
+
+def execute_prospective_calibration(profile_path,plan_path,*,expected_profile_sha256,expected_plan_sha256,
+        case_id,native_action_id,progress=None):
+    """One explicitly pinned full-input engineering action, never a batch.
+
+    Uses authenticated complete train/validation inputs, the original custody,
+    drain and metering path. It grants no scientific or quality admission.
+    """
+    meter=telemetry.Meter();loaded=load_profile(profile_path)
+    descriptor={'plan_path':str(plan_path),'plan_sha256':expected_plan_sha256,
+        'profile_sha256':expected_profile_sha256,'case_id':case_id}
+    selected=_prospective(loaded,descriptor);config=selected['config'];p=loaded['value']
+    require(type(native_action_id)is str and ID.fullmatch(native_action_id),'CAMPAIGN_HOST_ACTION')
+    scope={'run_id':None,'attempt_id':None,'campaign_id':None,'head_epoch':None,'workspace_id':None,
+        'run_config_sha256':None,'attempt_config_sha256':None,'native_action_id':native_action_id,
+        'campaign_matrix_digest':None,'runtime':None,'prospective_calibration':selected['binding'],
+        'max_storage_bytes':config['max_output_bytes']+p['max_snapshot_bytes']+2*1024**2}
+    return _execute(profile_path,config,scope,lambda:None,progress,engineering=True,
+        _meter=meter,prospective=descriptor)

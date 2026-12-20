@@ -95,7 +95,7 @@ def build_plan(records, dataset_digest, *, training_validation_ids, execution_en
         'training_validation_record_count': sum(row['split'] == 'validation' for row in records),
         'training_validation_sample_ids': deepcopy(training_validation_ids),
         'execution_envelope': envelope, **{key: value for key, value in info.items() if key != 'requirements'},
-        'requirements': requirements, 'schedule': schedule_counts(**counts),
+        'requirements': requirements, 'count_inputs': deepcopy(counts), 'schedule': schedule_counts(**counts),
         'status': 'prospective_requirements_only', 'freeze_allowed': False, 'dispatch_allowed': False,
         'quality_qualified': False, 'release_qualified': False, 'sealed_test_media_read': False,
         'missing': ['Exact independently authenticated calibration for each required configuration/envelope/runtime/device.',

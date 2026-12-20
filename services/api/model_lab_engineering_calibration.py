@@ -79,6 +79,15 @@ def verify_engineering_result(result, *, profile_path=None):
         and scope.get('scope_digest') == spec.digest({key:value for key,value in scope.items() if key != 'scope_digest'})
         and scope.get('records_digest') == config['records_digest'] and scope.get('dataset_digest') == config['dataset_digest']
         and scope.get('test_media_opened') is False, 'CALIBRATION_INPUT_ISOLATION')
+    prospective=intent.get('prospective_calibration')
+    if prospective is not None:
+        require(host is current_host,'CALIBRATION_PROSPECTIVE_HOST_VERSION')
+        current_host.verify_prospective_receipt(receipt,intent,config,records,scope,loaded,directory)
+        for name in ['inputs/prospective-calibration-plan.json','prospective-admission.json']:
+            originals[name]=directory/name;original_hashes[name]=host._sha(originals[name])
+        require(receipt['execution']['peak_vram_bytes']<=prospective['max_peak_vram_bytes'],
+            'CALIBRATION_PROSPECTIVE_MEMORY_ENVELOPE')
+    else:require('prospective_calibration'not in receipt,'CALIBRATION_PROSPECTIVE_INTENT_REQUIRED')
     files = {'container_receipt_sha256': output/'container-receipt.json',
         'child_receipt_sha256': output/'child-receipt.json', 'result_sha256': output/'training/result.json',
         'custody_receipt_sha256': directory/'campaign-custody.json',
@@ -117,10 +126,11 @@ def verify_engineering_result(result, *, profile_path=None):
         'physical_device':profile['device'], 'gpu_uuid':profile['gpu_uuid'], 'steps':config['steps'],
         'max_wall_seconds':config['max_wall_seconds'], 'max_output_bytes':config['max_output_bytes']}
     resources=current_host.verified_resource_measurements(result,profile_path=profile_path)
-    if host is current_host:
+    if receipt.get('host_receipt_version')==2:
         coverage.update(max_pipeline_wall_seconds=profile['max_pipeline_wall_seconds'],
             measurement_contract={'pipeline_wall_seconds':current_host.telemetry.PIPELINE_SCOPE,
                 'training_gpu_seconds':resources['gpu_measurement_scope'],'kernel_busy_time_measured':False})
+    if prospective is not None:coverage['prospective_calibration']=deepcopy(prospective)
     require(host.load_profile(profile_path)['raw_sha256'] == loaded['raw_sha256']
         and all(host._sha(path) == original_hashes[name] for name,path in originals.items()),
         'CALIBRATION_ORIGINALS_CHANGED_DURING_VERIFICATION')
