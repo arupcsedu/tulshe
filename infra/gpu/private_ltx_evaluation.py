@@ -77,7 +77,7 @@ def build(area):
             '--security-opt','no-new-privileges','--user',f'{os.getuid()}:{os.getgid()}',
             '--cpus','4','--memory','12g','--pids-limit','256','--env','CUDA_VISIBLE_DEVICES=',
             '--env','NVIDIA_VISIBLE_DEVICES=void','--env','PYTHONDONTWRITEBYTECODE=1',
-            '--tmpfs','/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777',image['Id']],capture_output=True,timeout=120)
+            '--tmpfs','/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777',image['Id']],capture_output=True,timeout=300)
         with (area/'cpu-import.log').open('xb')as stream:stream.write(probe.stdout+probe.stderr)
         (area/'cpu-import.log').chmod(0o600)
         profile.require(probe.returncode==0 and b'PRIVATE_LTX_CPU_IMPORT_READY_NO_GPU_OR_MODEL_LOAD'in probe.stdout

@@ -1,4 +1,4 @@
-"""Prepare a reproducible private S00 approval and one frozen browser pair.
+"""Prepare a reproducible private adapter approval and one frozen browser pair.
 
 This operator CLI writes only a new private approval/artifact directory. It
 uses read-only database transactions, never sets application configuration,
@@ -21,7 +21,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from services.workers.media.native import private_ltx_profile as native
-from services.workers.media.native.private_ltx_adapter import TARGETS,header
+from services.workers.media.native.private_ltx_adapter import header,binding_policy
 from services.model_lab import production
 
 SCHEMA='ltx-private-production-operator-approval-v1'
@@ -66,10 +66,14 @@ def runtime_metadata(client_file):
     # registry mount; a CLI argument cannot redirect approval to an old store.
     journal_path=Path(config['runtime_profile_file']).parent/'stage.json'
     journal=native.load(journal_path)
-    body=journal['intents'][native.CELL]['body'];record=journal['records'][native.CELL]
-    require(journal['phase']=='published'and journal['profile']==native.CELL
+    device=native.device(launch);cell=native.cell(device)
+    body=journal['intents'][cell]['body'];record=journal['records'][cell]
+    require(journal['phase']=='published'and journal['profile']==cell
             and record['id']==stage['container_id']and record['image']==launch['runtime_image_digest']
             and body['Image']==launch['runtime_image_digest'],'APPROVAL_STAGED_CELL')
+    requests=body['HostConfig'].get('DeviceRequests')
+    require(type(requests)is list and len(requests)==1 and requests[0].get('DeviceIDs')==[str(device)],
+            'APPROVAL_STAGED_DEVICE')
     mounts=[mount for mount in body['HostConfig']['Mounts']if mount['Target']=='/registry']
     require(len(mounts)==1 and mounts[0]['Type']=='bind'and mounts[0]['ReadOnly']is True,
             'APPROVAL_STAGED_ADAPTER_MOUNT')
@@ -197,13 +201,14 @@ def manifests(root,digests):
 def training(path):
     path=directory(path);manifest=native.load(path/'adapter.json')
     inspected=production.inspect_adapter(path/'adapter_model.safetensors',manifest)
-    expected={target.removesuffix('.weight')for target in TARGETS}
-    require(inspected['rank']==4 and inspected['tensor_count']==32 and set(manifest['targets'])==expected
-            and manifest['recipe']['modules']=='outer_qv','APPROVAL_S00_PROFILE')
+    rank,targets,_=binding_policy(manifest)
+    expected={target.removesuffix('.weight')for target in targets}
+    require(inspected['rank']==rank and inspected['tensor_count']==2*len(targets)
+            and set(manifest['targets'])==expected,'APPROVAL_TRAINED_PROFILE')
     tensors,_,_=header(path/'adapter_model.safetensors')
     for name,item in tensors.items():
         if name=='__metadata__':continue
-        require(item['shape']==([4,4096]if name.endswith('.lora_A.weight')else[4096,4]),'APPROVAL_S00_FACTOR_SHAPE')
+        require(item['shape']==([rank,4096]if name.endswith('.lora_A.weight')else[4096,rank]),'APPROVAL_TRAINED_FACTOR_SHAPE')
     return manifest
 
 
@@ -255,7 +260,7 @@ def prepare(args,*,reader=read_connection):
             head_epoch=scope['head_epoch'],campaign_dataset_digest=scope['dataset_digest'])
         budgets={'max_credits':args.max_credits,'max_execution_seconds':args.max_execution_seconds,
                  'max_storage_bytes':args.max_storage_bytes}
-        approved={'id':args.approved_pair_id,'label':'Private LTX 2.5 S00 serving engineering pair',
+        approved={'id':args.approved_pair_id,'label':'Private LTX 2.5 rank '+str(trained['recipe']['rank'])+' serving engineering pair',
             'workspace_id':args.workspace_id,'campaign_id':args.campaign_id,'head_epoch':scope['head_epoch'],
             'dataset_digest':scope['dataset_digest'],'source_adapter_campaign_id':args.source_adapter_campaign_id,
             'source_adapter_dataset_digest':scope['source_dataset_digest'],'adapter_sha256':trained['adapter_sha256'],
@@ -265,9 +270,17 @@ def prepare(args,*,reader=read_connection):
             'budgets':budgets,'command_schema_version':2,'command_digests':pair['command_digests']}
         authority._pair_shape(approved)
         pins={key:runtime['readiness'][key]for key in authority.RUNTIME_FIELDS}
+        if native.device(runtime['launch'])==0:pins.update(physical_device=0,gpu_uuid=runtime['launch']['physical_uuid'])
         document={'schema_version':authority.SCHEMA,'enabled':True,'adapter_store':str(store),
             'license_attestation':str(license_path),'runtime':pins,'approved_pairs':[approved],
             'authority_source_digest':before_authority}
+        agent_capability=getattr(args,'agent_capability_id',None)
+        if agent_capability is None and native.device(runtime['launch'])==0:agent_capability='text-qwen35-9b'
+        if agent_capability is not None:
+            require(agent_capability in{'text-qwen35-9b','text-qwen38-27b-64k-bf16'},'APPROVAL_AGENT_CAPABILITY')
+            require(native.device(runtime['launch'])!=0 or agent_capability=='text-qwen35-9b',
+                    'APPROVAL_GPU0_AGENT_CAPABILITY')
+            document['agent_capability_id']=agent_capability
         # A fresh read-only snapshot detects revisions during the full snapshot
         # hash gate. Obsolete files never become an enabled application config.
         with reader()as conn:
@@ -317,6 +330,7 @@ def parser():
     result.add_argument('--max-credits',type=int,default=630)
     result.add_argument('--max-execution-seconds',type=int,default=7200)
     result.add_argument('--max-storage-bytes',type=int,default=268435456)
+    result.add_argument('--agent-capability-id',choices=['text-qwen35-9b','text-qwen38-27b-64k-bf16'])
     return result
 
 

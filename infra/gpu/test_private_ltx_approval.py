@@ -163,7 +163,8 @@ def staged_metadata(tmp_path,monkeypatch):
     image='sha256:'+'a'*64;source='b'*64
     launch={'runtime_image_digest':image,'executor_digest':source}
     stage={'runtime_image_digest':image,'executor_digest':source,'container_id':'private-container'}
-    body={'Image':image,'HostConfig':{'Mounts':[{'Type':'bind','Source':str(store),'Target':'/registry','ReadOnly':True}]}}
+    body={'Image':image,'HostConfig':{'DeviceRequests':[{'DeviceIDs':['4']}],
+        'Mounts':[{'Type':'bind','Source':str(store),'Target':'/registry','ReadOnly':True}]}}
     journal={'phase':'published','profile':cli.native.CELL,
         'records':{cli.native.CELL:{'id':'private-container','image':image}},
         'intents':{cli.native.CELL:{'body':body}}}
@@ -192,6 +193,36 @@ def test_runtime_metadata_uses_frozen_readiness_without_mutating_parent_environm
     assert command[:3]==[cli.sys.executable,'-B','-c']
     assert kwargs['env'][cli.native.CONFIG_ENV]==str(staged_metadata.client)
     assert 'docker'not in command
+
+
+def test_runtime_metadata_binds_the_explicit_gpu0_stopped_cell(staged_metadata):
+    s=staged_metadata;config=cli.native.load(s.client)
+    launch=cli.native.load(config['runtime_profile_file']);launch['physical_device']=0
+    write(Path(config['runtime_profile_file']),launch)
+    cell=cli.native.cell(0);s.journal['profile']=cell
+    for key in ['intents','records']:s.journal[key][cell]=s.journal[key].pop(cli.native.CELL)
+    s.journal['intents'][cell]['body']['HostConfig']['DeviceRequests'][0]['DeviceIDs']=['0']
+    write(s.journal_file,s.journal)
+    assert cli.runtime_metadata(s.client)['launch']['physical_device']==0
+    s.journal['intents'][cell]['body']['HostConfig']['DeviceRequests'][0]['DeviceIDs']=['4']
+    write(s.journal_file,s.journal)
+    with pytest.raises(ValueError,match='APPROVAL_STAGED_DEVICE'):cli.runtime_metadata(s.client)
+
+
+def test_gpu0_approval_freezes_its_uuid_and_owned_planning_capability(prepared):
+    p=prepared;uuid='GPU-12345678-1234-1234-1234-123456789abc'
+    p.runtime['launch'].update(physical_device=0,physical_uuid=uuid)
+    p.runtime['launch']['story_profile'].update(private_physical_device=0,private_gpu_uuid=uuid)
+    intent=cli.native.load(p.native['intent']);intent.update(device=0,gpu_uuid=uuid)
+    intent_sha=write(p.native['intent'],intent)
+    p.native['result'].update(physical_device=0,physical_uuid=uuid)
+    result_sha=write(p.native['training']/'result.json',p.native['result'])
+    receipt=p.native['receipt_value'];receipt.update(device=0,gpu_uuid=uuid,intent_sha256=intent_sha,result_sha256=result_sha)
+    write(p.native['receipt'],receipt)
+    value=cli.prepare(p.args,reader=p.reader);authority=cli.native.load(value['authority_file'])
+    assert authority['runtime']['physical_device']==0 and authority['runtime']['gpu_uuid']==uuid
+    assert set(authority['runtime'])=={'runtime_image_digest','executor_digest','source_digest','physical_device','gpu_uuid'}
+    assert authority['agent_capability_id']=='text-qwen35-9b'
 
 
 @pytest.mark.parametrize('change',['writable','duplicate','wrong_image','readiness'])
