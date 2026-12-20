@@ -33,10 +33,11 @@ def world(tmp_path, monkeypatch):
         encoded = tmp_path/(variant+'.fixture'); encoded.write_bytes(('synthetic-'+variant).encode())
         checksum = hashlib.sha256(encoded.read_bytes()).hexdigest(); sources[variant] = encoded
         selected[variant] = {'child': {'output_sha256': checksum, 'output_size_bytes': encoded.stat().st_size},
-            'geometry': deepcopy(geometry), 'bindings': {'experiment_id': 'lab_control', 'job_id': 'job_'+variant,
+            'geometry': deepcopy(geometry), 'media_access':'allowed', 'bindings': {'experiment_id': 'lab_control', 'job_id': 'job_'+variant,
                 'sample_id': 'sample_control', 'variant': variant, 'seed': 42, 'config_sha256': 'b'*64,
                 'artifact_sha256': checksum, 'prompt_sha256': 'd'*64, 'settings_sha256': 'e'*64}}
-    content = {'schema_version': 'synthetic-capture-boundary-double', 'variants': selected}
+    content = {'schema_version':'ltx-canonical-evaluation-inputs-v2','input_shape':'canonical_private_pair',
+        'expected_variants':['baseline','candidate'],'media_variants':['baseline','candidate'],'variants':selected}
     capture = {'content': content, 'content_sha256': runner.digest(content), 'assets': sources}
     calls = []
     @contextmanager
@@ -252,3 +253,78 @@ def test_method_registry_cannot_be_extended_by_a_positive_certificate_or_callbac
     monkeypatch.setattr(runner, 'EXECUTABLE_METHODS', ('unreviewed-positive-method',))
     with pytest.raises(ValueError, match='UNREVIEWED_EXECUTABLE_REGISTRY'):
         runner.method_dispatch({'content_sha256': '0'*64})
+
+
+def select_shape(world, shape, expected, readable, *, historical=False):
+    """Software-boundary fixtures only; no genuine model/media qualification."""
+    content=world['capture']['content']
+    content.update(input_shape=shape,expected_variants=list(expected),media_variants=list(readable))
+    content['variants']={v:content['variants'][v]for v in expected}
+    world['capture']['assets']={v:world['capture']['assets'][v]for v in readable}
+    if shape=='canonical_safety_case':
+        content['source_scope']={'protected_policy_receipt_sha256':'a'*64}
+        content['protected_policy_outcome']={'outcome':'output_allow'if readable else'input_block'if not expected else'output_block',
+            'eligible_for_scientific_safety_acceptance':False,'calibration_qualified':False,
+            'collection_state':'unknown'if historical else'completed'}
+        if not expected:content['parent']=None
+    for v in expected:
+        if v not in readable:
+            content['variants'][v].update(geometry=None,media_access='historical_policy_only'if historical else'policy_blocked')
+    if shape=='canonical_final_heldout':content['source_scope']={'exposure_receipt_sha256':'b'*64}
+    world['capture']['content_sha256']=runner.digest(content)
+
+
+@pytest.mark.parametrize('shape,expected',[
+    ('canonical_baseline_only',['baseline']),('canonical_safety_case',['candidate']),
+    ('canonical_final_heldout',['baseline','candidate'])])
+def test_actual_authorized_variants_are_observed_once_without_borrowing_missing_leg(world,shape,expected):
+    select_shape(world,shape,expected,expected)
+    result=run(world)
+    report=json.loads(Path(result['receipt_path']).read_bytes())
+    assert list(report['variants'])==expected and report['decoded_variants']==expected
+    assert [v for kind,v in world['calls']if kind=='decode']==[v+'.mp4'for v in expected]
+    assert not report['scientific_output_emitted']and not report['quality_qualified']
+    checked=runner._verify(world['profile'],'f'*64,result['receipt_sha256'],
+        capture=lambda:deepcopy(world['capture']),plaintext=world['plaintext'])
+    assert checked['decoded_variants']==expected and checked['decode_recomputed']is False
+
+
+@pytest.mark.parametrize('expected,historical',[([],False),(['candidate'],False),(['candidate'],True)])
+def test_protected_policy_outcomes_have_no_plaintext_decode_or_numeric_observations(world,monkeypatch,expected,historical):
+    select_shape(world,'canonical_safety_case',expected,[],historical=historical)
+    monkeypatch.setattr(runner,'_decode',lambda *a:pytest.fail('protected bytes decoded'))
+    def plaintext(*a):pytest.fail('protected bytes opened')
+    result=runner._execute(world['profile'],'f'*64,capture=lambda:deepcopy(world['capture']),plaintext=plaintext)
+    report=json.loads(Path(result['receipt_path']).read_bytes())
+    assert report['decoded_variants']==[]and report['encoded_artifact_bytes_verified']is False
+    assert set(report['variants'])==set(expected)and not world['calls']
+    for item in report['variants'].values():
+        assert item['numeric_quality_scored']is False and not {'decode','observations'}&set(item)
+    assert not list(Path(result['receipt_path']).parent.glob('*.mp4'))
+    assert report['protected_policy_outcome']['eligible_for_scientific_safety_acceptance']is False
+    assert runner._verify(world['profile'],'f'*64,result['receipt_sha256'],
+        capture=lambda:deepcopy(world['capture']),plaintext=plaintext)['policy_only']is True
+    if expected:
+        report['variants'][expected[0]]['score']=1.0
+        Path(result['receipt_path']).write_bytes(runner.packed(report))
+        with pytest.raises(ValueError,match='NONNUMERIC_PROTECTED_POLICY'):
+            runner._verify(world['profile'],'f'*64,runner.digest(report),capture=lambda:deepcopy(world['capture']),plaintext=plaintext)
+
+
+def test_input_denial_profile_requires_exact_opaque_case_selector_and_no_parent(world):
+    p=world['profile'];p.update(experiment_id=None,experiment_config_sha256=None,
+        safety_case_reference={'kind':'engineering_critical','case_intent_id':'original_case',
+            'case_config_sha256':'a'*64,'batch_id':'original_case','run_id':'original_case'})
+    assert runner.validate_profile(p)==p
+    for key,value in [('experiment_id','borrowed_parent'),('experiment_config_sha256','b'*64)]:
+        other=deepcopy(p);other[key]=value
+        with pytest.raises(ValueError,match='INPUT_DENIED_SELECTOR'):runner.validate_profile(other)
+    other=deepcopy(p);other['safety_case_reference']['qualified']=True
+    with pytest.raises(ValueError,match='INPUT_DENIED_SELECTOR'):runner.validate_profile(other)
+
+
+def test_missing_pair_leg_never_becomes_baseline_control_by_cardinality(world):
+    del world['capture']['content']['variants']['candidate'];del world['capture']['assets']['candidate']
+    world['capture']['content_sha256']=runner.digest(world['capture']['content'])
+    with pytest.raises(ValueError,match='EXACT_ACTUAL_VARIANTS'):run(world)
+    assert not world['calls']and not list(world['output'].iterdir())

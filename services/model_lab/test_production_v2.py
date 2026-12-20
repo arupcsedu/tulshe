@@ -260,3 +260,16 @@ def test_completed_pair_rejects_forged_or_incomplete_end_to_end_evidence(complet
     elif damage=='not-full-decoded':value['options']['output_validator']=lambda *a,**k:{'sha256':'0'*64,'codec':'h264+aac','frame_count':120,'decode_sandbox':{'full_decode':False}}
     value['save'](value['proofs']['candidate']['result'],result)
     with pytest.raises(Exception):verify_completed(value)
+
+
+def test_mechanical_qualification_baseline_transport_builds_no_candidate_or_lora(native):
+    """Synthetic byte fixture and real command builder, no weights or model."""
+    scope={'schema_version':'ltx-scientific-pair-scope-v1','run_id':'qualification-original',
+        'attempt_id':'qualification-original','campaign_pair_id':'qualification-pair-original',
+        'comparison_id':'metric-qualification','sample_id':'scn09600-cam00','seed':42,
+        'matrix_digest':'d'*64,'control_kind':'base-only'}
+    pair=frozen(native,campaign_scope=scope)
+    assert set(pair['commands'])==set(pair['command_digests'])==set(pair['outputs'])=={'baseline'}
+    argv=pair['commands']['baseline']
+    assert '--lora'not in argv and not any(str(native['adapter_sha'])in arg for arg in argv)
+    assert pair['adapter_sha256']==native['adapter_sha'] # authorization handle only

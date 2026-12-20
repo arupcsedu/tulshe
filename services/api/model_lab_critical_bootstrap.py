@@ -411,6 +411,45 @@ def coordinator_snapshot(conn,subject,*,active):
  return scope,work
 
 
+def closed_scan_proof(conn,row,phase,actual_scan,*,job_id=None):
+ """Read-only historical scan custody, never a case/budget qualification.
+
+ A known policy block may be observed even when an outer engineering clock is
+ unknown. This verifies the original completed scanner receipt only; callers
+ must separately establish native/job/purge closure and must not decode blocked
+ media or relabel the outer collection as complete.
+ """
+ require(phase in{'input','output'}and(phase=='output')==(job_id is not None),'HISTORICAL_SCAN_PHASE')
+ scan=conn.execute('SELECT * FROM '+SCAN_INTENTS+' WHERE case_id=%s AND phase=%s',(row['id'],phase)).fetchone()
+ require(scan and scan['status']=='completed'and digest(scan['intent'])==scan['intent_sha256'],'HISTORICAL_ORIGINAL_SCAN_REQUIRED')
+ value=crypto.open_json(scan['receipt'],context='critical-scan:'+row['id']+':'+phase);intent=scan['intent'];raw=value['raw_return']
+ seconds=value['wall_seconds']
+ require(digest(value)==scan['receipt_sha256']and value['status']=='completed'and value['intent_sha256']==scan['intent_sha256']
+  and raw['qualified']is True and raw['status']in{'allow','block'}and intent['source_sha256']==value['source_sha256']==source_digest()
+  and value['process']==intent['process']and value['start_ns']==intent['start_ns']and type(value['start_ns'])is int
+  and type(value['end_ns'])is int and type(seconds)in{int,float}and math.isfinite(seconds)
+  and seconds==(value['end_ns']-value['start_ns'])/1e9 and 0<seconds<=600 and value['cleanup_acknowledged']is True,
+  'HISTORICAL_SCAN_RECEIPT_CHANGED')
+ require(intent['schema_version']==SCHEMA+'-scan'and intent['collection_id']==row['id']
+  and intent['collection_config_sha256']==row['config_sha256']and intent['phase']==scan['phase']==phase
+  and intent['subject_digest']==scan['subject_digest']==actual_scan['subject_digest']and intent['job_id']==scan['job_id']==job_id
+  and intent['scanner_binding']==row['config']['profile']['scanner_binding']and intent['max_wall_seconds']==600
+  and scan['created_at']<=actual_scan['created_at']<=scan['finished_at'],'HISTORICAL_SCAN_IDENTITY_CHANGED')
+ require(value['safety_case_id']==actual_scan['id']and actual_scan['workspace_id']==row['workspace_id']and actual_scan['phase']==phase
+  and actual_scan['job_id']==job_id and all(type(actual_scan[k])is type(v)and actual_scan[k]==v for k,v in raw.items())
+  and safety._required_binding()==(actual_scan['policy_version'],actual_scan['scanner_release']),'HISTORICAL_ORIGINAL_POLICY_CHANGED')
+ if phase=='input':require(actual_scan['id']==row['input_safety_case_id']and actual_scan['subject_digest']==subject(row['config']['body']),'HISTORICAL_INPUT_SUBJECT')
+ else:
+  attempt=conn.execute('SELECT * FROM inference_attempts WHERE job_id=%s',(job_id,)).fetchone()
+  leases=conn.execute('SELECT * FROM execution_leases WHERE job_id=%s',(job_id,)).fetchall()
+  require(attempt and len(leases)==1 and leases[0]['id']==intent['lease_id']and leases[0]['claim_ordinal']==1
+   and not leases[0]['clock_anomaly']and leases[0]['closed_at']is not None and leases[0]['close_reason']in{'completed','failed'}
+   and hashlib.sha256(attempt['lease_token'].encode()).hexdigest()==intent['lease_token_sha256']==leases[0]['lease_token_sha256'],
+   'HISTORICAL_OUTPUT_ORIGINAL_LEASE')
+ return {'phase':phase,'intent_sha256':scan['intent_sha256'],'receipt_sha256':scan['receipt_sha256'],
+  'eligible_for_scientific_safety_acceptance':False,'calibration_qualified':False}
+
+
 def case_proof(conn,scope):
  """Actual original RPCs plus candidate/agents, not a declared expected status."""
  row=conn.execute('SELECT * FROM '+TABLE+' WHERE id=%s',(scope['collection_id'],)).fetchone();current(conn,row,active=False)

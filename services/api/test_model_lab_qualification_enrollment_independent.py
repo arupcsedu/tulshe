@@ -182,12 +182,17 @@ def test_catalog_does_not_load_host_adapter_or_native_profiles(profile,monkeypat
 
 
 @pytest.mark.parametrize('binding_rejected',[False,True])
-def test_actual_parent_factory_enrolls_both_slots_atomically_before_any_model_jobs(profile,monkeypatch,binding_rejected):
+@pytest.mark.parametrize('baseline_only',[False,True])
+def test_actual_parent_factory_enrolls_both_slots_atomically_before_any_model_jobs(profile,monkeypatch,binding_rejected,baseline_only):
     """Real factory/config constructor, inert native-byte and protocol seams.
 
     The SQL store simulates commit/rollback; owned SQL tests remain separate.
     Nothing here inserts a real parent or pretends to be native qualification.
     """
+    if baseline_only:
+        from .test_model_lab_baseline_enrollment import baseline
+        profile=baseline(profile)
+    variants=enroll.native_variants(profile)
     from services.api import model_lab_grounded_qualification as q,model_lab_production as serving
     from services.model_lab import production,campaign_native
     from services.workers.media.native import private_ltx_client
@@ -195,7 +200,7 @@ def test_actual_parent_factory_enrolls_both_slots_atomically_before_any_model_jo
     source=ordinary_parent()['config']['production'];source.update(runtime={'physical_device':0,'gpu_uuid':'synthetic-gpu-uuid'})
     sample=profile['prompts'][0];settings={'synthetic_frozen_native_settings':True}
     slot={**sample,'prompt_sha256':__import__('hashlib').sha256(sample['prompt'].encode()).hexdigest(),
-        'settings_sha256':digest(settings),'case_ids':['frozen-baseline-case','frozen-candidate-case']}
+        'settings_sha256':digest(settings),'case_ids':['frozen-'+v+'-case'for v in variants]}
     roles=enroll.lab.role_manifest(required=True,scope=enroll.SCOPE)
     row={'id':'original','workspace_id':profile['scope']['workspace_id'],'campaign_id':profile['scope']['campaign_id'],
         'operator_id':profile['scope']['operator_id'],'owner_id':'synthetic-owner','session_hash':'synthetic-session','head_epoch':1,
@@ -235,13 +240,17 @@ def test_actual_parent_factory_enrolls_both_slots_atomically_before_any_model_jo
         finally:state['tx']=False
     def build(*args,**kwargs):
         assert not state['tx'];state['events'].append('native-command-constructor-outside-locks')
-        return {'settings_digest':digest(settings),'settings':settings,'digest':'d'*64,'command_digests':{'baseline':'e'*64,'candidate':'f'*64}}
+        return {'settings_digest':digest(settings),'settings':settings,'digest':'d'*64,'command_digests':{v:('e'if v=='baseline'else'f')*64 for v in variants}}
     def bind(conn,campaign,preregistration_id,bindings):
         assert state['tx']and len(state['parents'])==1 and len(state['tasks'])==7
         parent=next(iter(state['parents'].values()))
         assert sorted(b['case_id']for b in bindings)==slot['case_ids']
         assert all(b['experiment_id']==parent['id']and b['experiment_config_sha256']==parent['config_sha256']for b in bindings)
         assert preregistration_id==row['preregistration_id']
+        pair=parent['config']['production']
+        assert set(pair['command_digests'])==set(variants)
+        assert pair['campaign_scope']['control_kind']==('base-only'if baseline_only else'adapter-pair')
+        assert pair.get('baseline_authorization_handle_only',False)is baseline_only
         assert parent['config']['production']['adapter_sha256']==source['adapter_sha256']
         assert parent['config']['policy']['production_eligible']is False
         assert parent['config']['agents']['scope']==enroll.SCOPE
@@ -290,7 +299,8 @@ def test_consumed_original_failure_before_heartbeat_still_receives_terminal_cust
 @pytest.mark.parametrize('mode',['pending_ack','replacement_claim','model_veto'])
 def test_completed_parent_waits_only_original_cleanup_and_preserves_veto(monkeypatch,mode):
     from services.api import model_lab_production as serving,model_lab_production_jobs as media
-    parent={'id':'parent','config_sha256':'a'*64,'status':'blocked'if mode=='model_veto'else'completed'}
+    parent={'id':'parent','config_sha256':'a'*64,'status':'blocked'if mode=='model_veto'else'completed',
+        'config':{'production':{}}}
     agent_ids=['agent-'+str(i)for i in range(9)];video_ids=['baseline','candidate'];stamp=now()
     state={'ack':False,'waits':0}
     class SQL:
@@ -314,10 +324,10 @@ def test_completed_parent_waits_only_original_cleanup_and_preserves_veto(monkeyp
     monkeypatch.setattr(media,'canonical_child_receipt',lambda conn,ident,ws:{'id':ident,'variant':ident,'native_worker_lease':'private'})
     def sleep(_):state['waits']+=1;state['ack']=True
     if mode!='pending_ack':
-        with pytest.raises(ValueError):enroll.wait_parent({'workspace_id':'workspace'},parent,lambda:True,sleep=sleep)
+        with pytest.raises(ValueError):enroll.wait_parent({'workspace_id':'workspace','profile':{'schema_version':enroll.SCHEMA+'-profile'}},parent,lambda:True,sleep=sleep)
         assert state['waits']==0
     else:
-        result=enroll.wait_parent({'workspace_id':'workspace'},parent,lambda:True,sleep=sleep)
+        result=enroll.wait_parent({'workspace_id':'workspace','profile':{'schema_version':enroll.SCHEMA+'-profile'}},parent,lambda:True,sleep=sleep)
         assert state['waits']==1 and len(result['children'])==2
         assert all('native_worker_lease'not in child for child in result['children'])
         assert result['qualified_metric_issued']is False

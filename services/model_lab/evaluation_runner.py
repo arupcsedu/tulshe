@@ -32,7 +32,11 @@ CODEC_ADDRESS_SPACE_BYTES = 2*1024**3
 # independently qualified generated-domain scope and explicit dispatch code.
 # A profile/caller/certificate boolean cannot install executable methods.
 EXECUTABLE_METHODS = ()
-SOURCE_FILES = ['services/model_lab/evaluation_runner.py', 'services/api/model_lab_evaluation_inputs.py',
+SOURCE_FILES = ['services/model_lab/evaluation_runner.py', 'services/model_lab/evaluation_shapes.py',
+    'services/api/model_lab_campaign_final.py', 'services/api/model_lab_campaign_safety.py',
+    'services/api/model_lab_critical_bootstrap.py', 'services/api/model_lab_qualification_enrollment.py',
+    'services/api/model_lab_campaign_evidence.py', 'services/api/model_lab_power_registration.py',
+    'services/api/model_lab_evaluation_inputs.py',
     'tools/ltx_video_observations.py', 'ml/ltx_lab/kubric_track_evaluation.py',
     'ml/ltx_lab/kubric_command_evaluation.py', 'ml/ltx_lab/kubric_temporal_evaluation.py',
     'ml/ltx_lab/kubric_evaluation.py', 'services/api/model_lab_production.py',
@@ -130,11 +134,21 @@ def validate_profile(value):
     fields = {'schema_version', 'action_id', 'workspace_id', 'operator_id', 'campaign_id', 'head_epoch',
         'campaign_config_sha256', 'experiment_id', 'experiment_config_sha256', 'dataset_digest',
         'output_root', 'source_sha256', 'codecs', 'limits', 'requested_endpoints', 'numerical_runtime'}
-    require(type(value) is dict and set(value) == fields and value['schema_version'] == PROFILE_SCHEMA, 'PROFILE_SCHEMA')
-    for field in ['action_id', 'workspace_id', 'operator_id', 'campaign_id', 'experiment_id']:
+    require(type(value) is dict and set(value) == fields|({'safety_case_reference'}if 'safety_case_reference'in value else set())
+        and value['schema_version'] == PROFILE_SCHEMA, 'PROFILE_SCHEMA')
+    denial='safety_case_reference'in value
+    if denial:
+        ref=value['safety_case_reference']
+        require(type(ref)is dict and set(ref)=={'kind','case_intent_id','case_config_sha256','batch_id','run_id'}
+            and ref['kind']in{'campaign_safety','engineering_critical'}
+            and all(type(ref[k])is str and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,119}',ref[k])
+                for k in ['case_intent_id','batch_id','run_id'])
+            and type(ref['case_config_sha256'])is str and re.fullmatch('[0-9a-f]{64}',ref['case_config_sha256'])
+            and value['experiment_id']is None and value['experiment_config_sha256']is None,'INPUT_DENIED_SELECTOR')
+    for field in ['action_id', 'workspace_id', 'operator_id', 'campaign_id']+([]if denial else['experiment_id']):
         require(type(value[field]) is str and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,119}', value[field]), 'PROFILE_ID')
     require(type(value['head_epoch']) is int and value['head_epoch'] > 0, 'PROFILE_HEAD')
-    for field in ['campaign_config_sha256', 'experiment_config_sha256', 'dataset_digest']:
+    for field in ['campaign_config_sha256', 'dataset_digest']+([]if denial else['experiment_config_sha256']):
         require(type(value[field]) is str and re.fullmatch('[0-9a-f]{64}', value[field]), 'PROFILE_DIGEST')
     require(value['source_sha256'] == source_pins(), 'SOURCE_CHANGED')
     require(value['requested_endpoints'] == list(ENDPOINTS), 'CLOSED_METHOD_REQUEST')
@@ -326,6 +340,18 @@ def scientific_report(receipt):
     raise ValueError('ARTIFACT_EVALUATION_QUALIFIED_METHOD_IMPLEMENTATIONS_REQUIRED')
 
 
+def _selection(capture):
+    from services.model_lab import evaluation_shapes as shapes
+    _origin(shapes,'services/model_lab/evaluation_shapes.py')
+    require(capture['content_sha256']==digest(capture['content']),'CAPTURE_DIGEST')
+    return shapes.validate_capture(capture)
+
+
+def _policy_entry(content,variant):
+    return {'media_access':content['variants'][variant]['media_access'],
+        'policy_outcome':deepcopy(content['protected_policy_outcome']),'numeric_quality_scored':False}
+
+
 def _execute(profile, expected_profile_sha256, *, capture, plaintext):
     """Execute once from trusted server adapters (the CLI supplies fixed ones).
 
@@ -337,7 +363,7 @@ def _execute(profile, expected_profile_sha256, *, capture, plaintext):
     require(np.__version__ == profile['numerical_runtime']['numpy_version']
         and '.'.join(str(part) for part in sys.version_info[:2]) == profile['numerical_runtime']['python_major_minor'],
         'NUMERICAL_RUNTIME')
-    initial = capture(); root = _private_directory(profile['output_root']); operation = root/profile['action_id']
+    initial = capture(); expected,readable=_selection(initial); root = _private_directory(profile['output_root']); operation = root/profile['action_id']
     require(not operation.exists() and not operation.is_symlink(), 'ORIGINAL_NAMESPACE_STATUS_ONLY')
     require(not any(root.iterdir()), 'DEDICATED_OUTPUT_ROOT_NOT_EMPTY')
     operation.mkdir(mode=0o700); _sync(root)
@@ -353,10 +379,13 @@ def _execute(profile, expected_profile_sha256, *, capture, plaintext):
         current = capture()
         require(current['content_sha256'] == initial['content_sha256'] and current['content'] == initial['content'],
             'CANONICAL_AUTHORITY_CHANGED')
+        require(_selection(current)==(expected,readable),'CANONICAL_VARIANTS_CHANGED')
     try:
         from tools import ltx_video_observations as observations
         _origin(observations, 'tools/ltx_video_observations.py')
-        for variant in ['baseline', 'candidate']:
+        for variant in expected:
+            if variant not in readable:
+                guard();variants[variant]=_policy_entry(initial['content'],variant);continue
             guard(); selected = initial['content']['variants'][variant]
             snapshot = operation/(variant+'.mp4'); raw_path = operation/(variant+'.rgb')
             snapshots += [snapshot, raw_path]
@@ -388,7 +417,8 @@ def _execute(profile, expected_profile_sha256, *, capture, plaintext):
             'inputs': initial['content'], 'input_sha256': initial['content_sha256'],
             'source_sha256': profile['source_sha256'], 'codecs': deepcopy(profile['codecs']),
             'variants': variants, 'method_dispatch': method_dispatch(initial),
-            'canonical_binding_authenticated': True, 'encoded_artifact_bytes_verified': True,
+            'canonical_binding_authenticated': True, 'encoded_artifact_bytes_verified': bool(readable),
+            'decoded_variants':list(readable),'protected_policy_outcome':deepcopy(initial['content'].get('protected_policy_outcome')),
             'current_authority_rechecked_after_decode': True, 'snapshot_cleanup_completed': True,
             'scientific_output_emitted': False, 'quality_qualified': False, 'release_qualified': False,
             'performance_or_budget_calibrated': False, 'gpu_operations': 0}
@@ -437,18 +467,24 @@ def _verify(profile, profile_sha256, receipt_sha256, *, capture, plaintext):
         and report['source_sha256'] == profile['source_sha256'] == source_pins()
         and report['codecs'] == profile['codecs'] and intent['profile_sha256'] == profile_sha256
         and intent['source_sha256'] == profile['source_sha256'], 'RECEIPT_LINEAGE')
-    require(all(report[key] is True for key in ['canonical_binding_authenticated', 'encoded_artifact_bytes_verified',
+    require(all(report[key] is True for key in ['canonical_binding_authenticated',
         'current_authority_rechecked_after_decode', 'snapshot_cleanup_completed'])
         and all(report[key] is False for key in ['scientific_output_emitted', 'quality_qualified', 'release_qualified',
             'performance_or_budget_calibrated']) and type(report['gpu_operations']) is int and report['gpu_operations'] == 0,
         'RECEIPT_SCOPE')
-    current = capture()
+    current = capture();expected,readable=_selection(current)
+    require(report['decoded_variants']==list(readable)and report['encoded_artifact_bytes_verified']is bool(readable)
+        and report['protected_policy_outcome']==current['content'].get('protected_policy_outcome'),'RECEIPT_ACTUAL_MEDIA_SCOPE')
     require(report['inputs'] == current['content'] and report['input_sha256'] == current['content_sha256']
         == intent['input_sha256'] and report['method_dispatch'] == method_dispatch(current)
-        and set(report['variants']) == {'baseline', 'candidate'}, 'RECEIPT_CURRENT_INPUTS')
+        and set(report['variants']) == set(expected), 'RECEIPT_CURRENT_INPUTS')
     from tools import ltx_video_observations as observations
     _origin(observations, 'tools/ltx_video_observations.py')
-    for variant in ['baseline', 'candidate']:
+    for variant in expected:
+        if variant not in readable:
+            require(report['variants'][variant]==_policy_entry(current['content'],variant),'NONNUMERIC_PROTECTED_POLICY_OUTCOME')
+            require(not any((operation/(variant+ext)).exists()or(operation/(variant+ext)).is_symlink()for ext in ['.rgb','.mp4']),'NO_PROTECTED_SNAPSHOT')
+            continue
         selected = current['content']['variants'][variant]; observed = report['variants'][variant]['observations']
         decoded = report['variants'][variant]['decode']; _validate_decoded(decoded, selected['geometry'])
         observations.validate_report(observed)
@@ -465,7 +501,8 @@ def _verify(profile, profile_sha256, receipt_sha256, *, capture, plaintext):
     require(again['content_sha256'] == current['content_sha256'] and again['content'] == current['content'],
         'CANONICAL_AUTHORITY_CHANGED')
     return {'receipt_sha256': receipt_sha256, 'current_canonical_inputs_rechecked': True,
-        'retained_encoded_bytes_rechecked': True, 'decode_recomputed': False,
+        'retained_encoded_bytes_rechecked': bool(readable), 'decode_recomputed': False,
+        'decoded_variants':list(readable),'policy_only':not bool(readable),
         'evidence_trust': 'externally pinned original private local-operator execution receipt',
         'scientific_output_emitted': False, 'quality_qualified': False, 'release_qualified': False}
 

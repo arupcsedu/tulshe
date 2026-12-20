@@ -40,7 +40,7 @@ def agent_packet(role,slot,packet):
   or (role,slot)not in AGENT_SLOTS):
   raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
  safety=bool(cfg.get('campaign_safety'))
- base_only=bool(cfg.get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only')
+ base_only=bool((cfg.get('campaign_pair')or cfg.get('engineering_qualification'))and pair.get('campaign_scope',{}).get('control_kind')=='base-only')
  variants=['candidate']if safety else['baseline']if base_only else['baseline','candidate']
  projected={'schema_version':AGENT_PACKET_SCHEMA,'slot':slot,'operation':cfg['operation'],
   **_take(packet,('goal',)),
@@ -116,7 +116,7 @@ def preflight(configuration):
   'same_base_snapshot':pair.get('base')==configuration.get('base')==lab.base_pins(),
   'approved_fixed_controls':fixed,
   'both_command_controls':pair.get('command_schema_version')==2 and set(pair.get('command_digests',{}))==
-    ({'baseline'}if configuration.get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}),
+    ({'baseline'}if (configuration.get('campaign_pair')or configuration.get('engineering_qualification'))and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}),
   'private_noncommercial_scope':policy.get('purpose')==('noncommercial_engineering_calibration'if explicit else'noncommercial_research')and policy.get('production_eligible')is False,
   'only_two_physical_devices':policy.get('devices')==([pair.get('runtime',{}).get('physical_device')]if explicit else[0,4])and(not explicit or pair.get('runtime',{}).get('physical_device')in{0,4}),
   'fixed_nine_agent_calls':policy.get('agent_call_limit')==9,
@@ -130,7 +130,7 @@ def verifier(role,packet):
   from .campaign_safety import verifier as safety_verifier
   return safety_verifier(role,packet)
  pair=packet['config']['production'];evidence=packet.get('production_receipt',{});jobs=packet.get('production_jobs',{})
- variants={'baseline'}if packet['config'].get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}
+ variants={'baseline'}if (packet['config'].get('campaign_pair')or packet['config'].get('engineering_qualification'))and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}
  done=evidence.get('baseline_control_completed')is True if len(variants)==1 else evidence.get('paired_native_completed')is True
  common={'explicit_no_training':packet.get('training_executed')is False,
   'quality_still_unqualified':evidence.get('quality_qualified')is False,

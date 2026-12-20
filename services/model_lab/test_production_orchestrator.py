@@ -182,3 +182,23 @@ def test_nine_b_master_block_still_releases_only_owned_planning_lane(api):
   def cleanup(self):events.append(('cleanup',None))
  flow.ProductionOrchestrator(value,lambda:None,client=Calls(block=True),children=Children(),lane=Lane()).run()
  assert events==[('acquire','prepare'),('cleanup',None)]
+
+
+def test_explicit_engineering_baseline_uses_nine_real_role_calls_and_one_original_native(api):
+ value=row();cfg=value['config'];pair=cfg['production'];manifest=lab.role_manifest(required=True,scope='engineering-calibration-v1')
+ cfg.update(engineering_qualification={'collection_id':'synthetic-original'},agents={
+  'scope':'engineering-calibration-v1','manifest':manifest,'digest':digest(manifest)})
+ cfg['policy'].update(purpose='noncommercial_engineering_calibration',devices=[0])
+ pair.update(runtime={'physical_device':0},command_digests={'baseline':'1'*64},
+  campaign_scope={'control_kind':'base-only'},baseline_authorization_handle_only=True)
+ value['config_sha256']=digest(cfg)
+ class Baseline(Children):
+  def observe(self,conn,parent):
+   self.observations+=1
+   return {'state':'completed','jobs':{'baseline':{'id':'original-base','state':'completed','asset_id':'base-asset','output_sha256':'3'*64}},
+    'evidence':{'baseline_control_completed':True,'quality_qualified':False,'release_qualified':False}}
+ children=Baseline();client=Calls()
+ flow.ProductionOrchestrator(value,lambda:None,client=client,children=children,pause=lambda _:None).run()
+ assert len(client.log)==9 and {v[0]for v in client.log}==lab.ROLE_IDS
+ assert children.create_calls==children.observations==1 and not children.cancelled
+ assert api[-1][1][1]=='completed'

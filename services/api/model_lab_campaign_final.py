@@ -485,9 +485,9 @@ def resolve_sample(conn,run,sample_id):
     return {**found[0],'_source_root':str(root),'_final_source_audit_digest':audit_record['content_sha256']}
 
 
-def resolve_final_evaluation(conn,row,run_id):
+def resolve_final_evaluation(conn,row,run_id,*,lock=True):
     """Historical final evidence lookup; final-run work need no longer be active."""
-    core.require_current(conn,row)
+    core.require_current(conn,row,lock=lock)
     run=conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s AND campaign_id=%s AND workspace_id=%s',
         (run_id,row['id'],row['workspace_id'])).fetchone()
     require(run and run['head_epoch']==row['head_epoch']and digest(run['config'])==run['config_sha256']
@@ -505,7 +505,7 @@ def resolve_final_evaluation(conn,row,run_id):
         and admission['content']['selection_digest']==selection['content_sha256'],'FINAL_SOURCE_CUSTODY_CHANGED')
     _source_training(conn,run,row,selection)
     return {'run':run,'attempt':attempt,'selection':selection,'cohort':cohort,
-        'actual_source_audit':source,'expected_schedule':deepcopy(run['config']['final_protocol']['schedule']),
+        'actual_source_audit':source,'read_admission':admission,'expected_schedule':deepcopy(run['config']['final_protocol']['schedule']),
         'candidate_digest':selection['content']['candidate_digest']}
 
 

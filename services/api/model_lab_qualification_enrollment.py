@@ -16,6 +16,7 @@ from .db import digest,jsonb,now,transaction,uid
 
 ROOT=Path(__file__).resolve().parents[2]
 SCHEMA='ltx-qualification-native-enrollment-v1'
+BASELINE_PROFILE_SCHEMA='ltx-qualification-baseline-only-profile-v2'
 CATALOG_ENV='TULSHE_MODEL_LAB_QUALIFICATION_ENROLLMENT_CATALOG_FILE'
 TABLE='model_lab_qualification_collections'
 PAIRS='model_lab_qualification_pairs'
@@ -30,6 +31,17 @@ def writer(conn):
  assert_writer(conn)
 
 
+def native_variants(profile):
+ """The new explicit baseline profile never changes the default pair."""
+ if profile.get('schema_version')==BASELINE_PROFILE_SCHEMA:
+  control=profile.get('native_control')
+  require(type(control)is dict and set(control)=={'kind','optimizer_executed'}and control['kind']=='baseline-only'
+   and control['optimizer_executed']is False,'BASELINE_CONTROL_PROFILE')
+  return ('baseline',)
+ require(profile.get('schema_version')==SCHEMA+'-profile'and'native_control'not in profile,'PROFILE_CONTROL')
+ return ('baseline','candidate')
+
+
 def source_digest():
  from .model_lab_comparison_bootstrap import SOURCES
  names=set(SOURCES)|{'services/api/model_lab_qualification_enrollment.py','services/model_lab/qualification_enrollment.py',
@@ -40,8 +52,10 @@ def source_digest():
 
 
 def validate_profile(p,*,active=True):
- require(type(p)is dict and set(p)=={'schema_version','action_id','source_sha256','scope','preregistration','source_pair_id','host_profile','prompts','pair_budget','limits','expires_at'},'PROFILE')
- require(p['schema_version']==SCHEMA+'-profile'and core.ID.fullmatch(str(p['action_id']))and p['source_sha256']==source_digest(),'SOURCE')
+ fields={'schema_version','action_id','source_sha256','scope','preregistration','source_pair_id','host_profile','prompts','pair_budget','limits','expires_at'}
+ require(type(p)is dict and set(p)==fields|({'native_control'}if p.get('schema_version')==BASELINE_PROFILE_SCHEMA else set()),'PROFILE')
+ variants=native_variants(p);credits=225*len(variants)+9*20
+ require(core.ID.fullmatch(str(p['action_id']))and p['source_sha256']==source_digest(),'SOURCE')
  shared.grant(p,active=active)
  fields={'workspace_id','campaign_id','operator_id','head_epoch','campaign_config_sha256','dataset_digest','serving_authority_sha256','serving_runtime_sha256'}
  s=p['scope'];require(type(s)is dict and set(s)==fields and type(s['head_epoch'])is int and s['head_epoch']>0,'SCOPE')
@@ -59,10 +73,10 @@ def validate_profile(p,*,active=True):
   item['prompt'].encode('utf-8',errors='strict');keys.append((item['sample_id'],item['seed']))
  require(keys==sorted(set(keys)),'PROMPT_ORDER')
  b=p['pair_budget'];require(type(b)is dict and set(b)=={'max_credits','max_execution_seconds','max_storage_bytes','retention_days'},'PAIR_BUDGET')
- for key,lo,hi in [('max_credits',630,630),('max_execution_seconds',300,7200),('max_storage_bytes',1024**2,256*1024**2),('retention_days',1,30)]:shared.finite_cap(b[key],lo,hi,'QUALIFICATION_PAIR_'+key)
+ for key,lo,hi in [('max_credits',credits,credits),('max_execution_seconds',300,7200),('max_storage_bytes',1024**2,256*1024**2),('retention_days',1,30)]:shared.finite_cap(b[key],lo,hi,'QUALIFICATION_PAIR_'+key)
  limits=p['limits'];require(type(limits)is dict and set(limits)=={'max_wall_seconds','max_credits','max_storage_bytes','max_native_operations','max_active_parents'},'LIMITS')
- for key,lo,hi in [('max_wall_seconds',60,604800),('max_credits',1,10000000),('max_storage_bytes',1024**2,2*1024**4),('max_native_operations',2,4000),('max_active_parents',1,1)]:shared.finite_cap(limits[key],lo,hi,'QUALIFICATION_'+key)
- n=len(keys);require(limits['max_credits']>=630*n and limits['max_native_operations']>=2*n
+ for key,lo,hi in [('max_wall_seconds',60,604800),('max_credits',1,10000000),('max_storage_bytes',1024**2,2*1024**4),('max_native_operations',len(variants),4000),('max_active_parents',1,1)]:shared.finite_cap(limits[key],lo,hi,'QUALIFICATION_'+key)
+ n=len(keys);require(limits['max_credits']>=credits*n and limits['max_native_operations']>=len(variants)*n
   and limits['max_wall_seconds']>=n*(b['max_execution_seconds']+60)+120
   and limits['max_storage_bytes']>=n*(4*b['max_storage_bytes']+2*1024**2)
   and b['retention_days']*86400>=limits['max_wall_seconds'],'WHOLE_WORKLOAD_CAPS')
@@ -71,8 +85,8 @@ def validate_profile(p,*,active=True):
 
 def _inputs(conn,p):
  from . import model_lab_grounded_qualification as q,model_lab_campaign_evidence as evidence,model_lab_production as serving
- campaign=shared.current_operator(conn,p['scope']);issuer,issuer_sha=q.issuer_profile(campaign)
- ledger=q._ledger(conn,campaign,p['preregistration']['id'],issuer_sha)
+ campaign=shared.current_operator(conn,p['scope'])
+ ledger,issuer,issuer_sha=q.profile_for_preregistration(conn,campaign,p['preregistration']['id'])
  require(ledger['content_sha256']==p['preregistration']['content_sha256']and ledger['operator_id']==p['scope']['operator_id'],'ORIGINAL_PREREGISTRATION')
  protocol=ledger['content']['protocol'];require(q._timestamp(protocol['expires_at'])>now(),'PREREGISTRATION_EXPIRED')
  imported=evidence._ref(conn,campaign,ledger['content']['official_import'],kinds={'official_evaluation_import'})['content']
@@ -93,7 +107,7 @@ def _inputs(conn,p):
  slots=[]
  for item in p['prompts']:
   cases=[c for c in protocol['cases']if c['sample_id']==item['sample_id']and c['seed']==item['seed']]
-  require(len(cases)==2 and {c['variant']for c in cases}=={'baseline','candidate'},'COMPLETE_PAIRED_SLOTS')
+  require(len(cases)==len(native_variants(p))and {c['variant']for c in cases}==set(native_variants(p)),'COMPLETE_FROZEN_NATIVE_SLOTS')
   expected=deepcopy(original['settings']);expected['parameters']['seed']=item['seed'];settings_sha=digest(expected)
   prompt_sha=hashlib.sha256(item['prompt'].encode()).hexdigest()
   require(all(c['dataset_sha256']==p['scope']['dataset_digest']and c['prompt_sha256']==prompt_sha and c['settings_sha256']==settings_sha
@@ -103,6 +117,7 @@ def _inputs(conn,p):
  return {'schema_version':SCHEMA+'-inputs','issuer_profile_sha256':issuer_sha,'preregistration_sha256':ledger['content_sha256'],
   'validation_import':ledger['content']['official_import'],'validation_manifest_digest':imported['manifest_digest'],'source_fingerprints':source,
   'dataset_digest':p['scope']['dataset_digest'],'source_pair':original,'source_pair_sha256':digest(original),'source_document_pair_sha256':digest(candidates[0]),'runtime':doc['runtime'],
+  'native_variants':list(native_variants(p)),
   'approval_expires_at':min(q._timestamp(protocol['expires_at']),q._timestamp(issuer['expires_at'])).isoformat(),
   'license_sha256':license_sha,'slots':slots,'grid_sha256':digest(slots),'agent_manifest':lab.role_manifest(required=True,scope=SCOPE)}
 
@@ -129,7 +144,7 @@ def current(conn,row,*,lock=False,allow_terminal=False):
  workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s',(stored['workspace_id'],)).fetchone()
  require(workspace and workspace['plan']in config.PLANS and len(owners)==1 and owners[0]['id']==stored['owner_id']and not conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account'AND subject_id=%s",(stored['owner_id'],)).fetchone(),'CURRENT_OWNER')
  require(min(config.PLANS[workspace['plan']]['retention_days'],workspace.get('retention_days')or config.PLANS[workspace['plan']]['retention_days'],p['pair_budget']['retention_days'])*86400>=p['limits']['max_wall_seconds'],'CURRENT_RETENTION')
- issuer,issuer_sha=q.issuer_profile(campaign);ledger=q._ledger(conn,campaign,stored['preregistration_id'],issuer_sha)
+ ledger,issuer,issuer_sha=q.profile_for_preregistration(conn,campaign,stored['preregistration_id'])
  require(issuer_sha==stored['config']['inputs']['issuer_profile_sha256']and ledger['content_sha256']==stored['config']['inputs']['preregistration_sha256']
   and ledger['content']['source_fingerprints']==stored['config']['inputs']['source_fingerprints']and(historical or q._timestamp(ledger['content']['protocol']['expires_at'])>now()),'CURRENT_ISSUER_PROTOCOL')
  imported=evidence._ref(conn,campaign,stored['config']['inputs']['validation_import'],kinds={'official_evaluation_import'})['content']
@@ -191,8 +206,8 @@ def _admission_metadata(conn,row,p,inputs):
  from . import model_lab_grounded_qualification as q,model_lab_campaign_evidence as evidence,model_lab_production as serving
  require(_load(row)[0]==p,'CURRENT_ORIGINAL_PROFILE')
  shared.private_profile(p['host_profile']['path'],p['host_profile']['sha256'])
- campaign=shared.current_operator(conn,p['scope']);issuer,issuer_sha=q.issuer_profile(campaign)
- ledger=q._ledger(conn,campaign,row['preregistration_id'],issuer_sha)
+ campaign=shared.current_operator(conn,p['scope'])
+ ledger,issuer,issuer_sha=q.profile_for_preregistration(conn,campaign,row['preregistration_id'])
  require(issuer_sha==inputs['issuer_profile_sha256']and ledger['content_sha256']==inputs['preregistration_sha256']
   and ledger['content']['source_fingerprints']==inputs['source_fingerprints'],'CURRENT_STAGED_PROTOCOL')
  require(not conn.execute('SELECT 1 FROM model_lab_metric_enrollments WHERE preregistration_id=%s LIMIT 1',(ledger['id'],)).fetchone(),'ORIGINAL_ENROLLMENT_STATUS_ONLY')
@@ -260,11 +275,19 @@ def authority(conn,parent,*,lock=True):
  marker=parent['config'].get('engineering_qualification');require(type(marker)is dict and set(marker)=={'collection_id','profile_sha256','config_sha256'},'PARENT_MARKER')
  row=conn.execute('SELECT * FROM '+TABLE+' WHERE id=%s',(marker['collection_id'],)).fetchone();require(row,'PARENT_COLLECTION')
  current(conn,row,lock=lock)
+ return _parent_binding(conn,parent,row)
+
+
+def _parent_binding(conn,parent,row):
+ marker=parent['config']['engineering_qualification']
  require(marker=={'collection_id':row['id'],'profile_sha256':row['profile_sha256'],'config_sha256':row['config_sha256']}
   and parent['workspace_id']==row['workspace_id']and parent['operator_id']==row['operator_id']and parent['owner_id']==row['owner_id']and parent['session_hash']==row['session_hash'],'PARENT_SCOPE')
  phase=conn.execute('SELECT * FROM '+PAIRS+' WHERE collection_id=%s AND experiment_id=%s',(row['id'],parent['id'])).fetchone();pair=parent['config']['production']
  require(phase and phase['status']in{'queued','completed'}and digest(pair)==phase['pair_sha256']and digest(phase['intent'])==phase['intent_sha256'],'ORIGINAL_PAIR')
- source=row['config']['inputs']['source_pair']
+ source=row['config']['inputs']['source_pair'];variants=native_variants(row['profile'])
+ from .model_lab_production_jobs import expected_variants
+ require(tuple(expected_variants(pair))==variants and set(pair['command_digests'])==set(variants)
+  and (pair.get('baseline_authorization_handle_only')is True if variants==('baseline',)else'baseline_authorization_handle_only'not in pair),'EXACT_NATIVE_CONTROL')
  require(all(pair[k]==source[k]for k in ['adapter_sha256','approval_digest','source_adapter_campaign_id','source_adapter_dataset_digest','runtime'])
   and pair['prompt_digest']==phase['intent']['slot']['prompt_sha256']and pair['parameters']['seed']==phase['intent']['slot']['seed'],'EXISTING_ADAPTER_AND_SLOT')
  from . import model_lab_production as serving
@@ -272,6 +295,27 @@ def authority(conn,parent,*,lock=True):
  enrolled=conn.execute('SELECT case_id,experiment_config_sha256 FROM model_lab_metric_enrollments WHERE preregistration_id=%s AND experiment_id=%s',(row['preregistration_id'],parent['id'])).fetchall()
  require(sorted(v['case_id']for v in enrolled)==phase['intent']['slot']['case_ids']and all(v['experiment_config_sha256']==parent['config_sha256']for v in enrolled),'PREWORK_REAL_PARENT_ENROLLMENT')
  return parent
+
+
+def canonical_control_scope(conn,parent):
+ """Read-only proof of a new baseline control; never borrow a paired leg."""
+ require(parent.get('operation')=='production_evaluation'and parent['config'].get('operation')=='production_evaluation'
+  and {'engineering_comparison','engineering_critical','engineering_qualification'}&set(parent['config'])=={'engineering_qualification'}
+  and not({'campaign_pair','campaign_safety'}&set(parent['config'])),'BASELINE_CONTROL_SCOPE')
+ marker=parent['config']['engineering_qualification']
+ row=conn.execute('SELECT * FROM '+TABLE+' WHERE id=%s',(marker['collection_id'],)).fetchone()
+ require(row and row['profile']['schema_version']==BASELINE_PROFILE_SCHEMA,'EXPLICIT_BASELINE_GRANT')
+ current(conn,row,allow_terminal=True)
+ _parent_binding(conn,parent,row)
+ phase=conn.execute('SELECT * FROM '+PAIRS+' WHERE collection_id=%s AND experiment_id=%s',(row['id'],parent['id'])).fetchone()
+ require(parent['status']=='completed'and phase['status']=='completed','COMPLETED_BASELINE_CONTROL')
+ saved=crypto.open_json(phase['receipt'],context='qualification-enrollment-pair:'+phase['id'])
+ require(digest(saved)==phase['receipt_sha256']and saved['parent']['id']==parent['id']
+  and saved['parent']['config_sha256']==parent['config_sha256']and len(saved['children'])==1
+  and saved['children'][0]['variant']=='baseline','ORIGINAL_BASELINE_RECEIPT')
+ return {'evaluation_split':'validation','official_evaluation_manifest_digest':row['config']['inputs']['validation_manifest_digest'],
+  'preregistration_id':row['preregistration_id'],'engineering_collection_id':row['id'],'engineering_phase_id':phase['id'],
+  'native_control':'baseline-only','optimizer_executed':False,'original_receipt_sha256':phase['receipt_sha256']}
 
 
 def start_pair(row,slot):
@@ -310,14 +354,14 @@ def create_parent(row,phase,guard):
  if os.getenv('TULSHE_LTX_SOURCE_ROOT'):profile['source_path']=os.environ['TULSHE_LTX_SOURCE_ROOT']
  pair_id='qualification_pair_'+digest({'collection':row['id'],'slot':phase['slot']})[:32]
  transport={'schema_version':'ltx-scientific-pair-scope-v1','run_id':row['id'],'attempt_id':row['id'],'campaign_pair_id':pair_id,
-  'comparison_id':'metric-qualification','sample_id':slot['sample_id'],'seed':slot['seed'],'matrix_digest':row['config_sha256'],'control_kind':'adapter-pair'}
+  'comparison_id':'metric-qualification','sample_id':slot['sample_id'],'seed':slot['seed'],'matrix_digest':row['config_sha256'],'control_kind':'base-only'if native_variants(p)==('baseline',)else'adapter-pair'}
  parameters={'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':slot['seed']}
  doc,doc_sha,license_sha=serving._document()
  prepared=production.build_pair(doc['adapter_store'],source['adapter_sha256'],workspace_id=row['workspace_id'],campaign_id=row['campaign_id'],
   profile=profile,prompt=slot['prompt'],parameters=parameters,output_root=production._scope(doc['adapter_store'],row['workspace_id'],row['campaign_id']),
   command_schema_version=2,approved_pair_id=pair_id,head_epoch=row['head_epoch'],campaign_dataset_digest=p['scope']['dataset_digest'],
   source_adapter_campaign_id=source['source_adapter_campaign_id'],campaign_scope=transport)
- require(prepared['settings_digest']==slot['settings_sha256'],'FROZEN_NATIVE_SETTINGS')
+ require(prepared['settings_digest']==slot['settings_sha256']and set(prepared['command_digests'])==set(native_variants(p)),'FROZEN_NATIVE_SETTINGS')
  pair={**deepcopy(source),'approved_pair_id':pair_id,'label':'Staged metric qualification '+slot['sample_id'],
   'pair_digest':prepared['digest'],'prompt':slot['prompt'],'prompt_digest':slot['prompt_sha256'],'reference_asset_id':None,'reference_digest':None,
   'parameters':parameters,'settings':prepared['settings'],'settings_digest':prepared['settings_digest'],'command_schema_version':2,
@@ -326,6 +370,8 @@ def create_parent(row,phase,guard):
   'quality_qualified':False,'release_qualified':False,
   'evaluation_sample':{'source_manifest_digest':row['config']['inputs']['validation_manifest_digest'],'sample_id':slot['sample_id'],
    'group_id':slot['sample_id'].split('-')[0],'caption_style':'structured','conditioning':'text','seed':slot['seed']}}
+ if native_variants(p)==('baseline',):pair['baseline_authorization_handle_only']=True
+ else:pair.pop('baseline_authorization_handle_only',None)
  for key in ['agent_scope','agent_manifest_digest','budget_calibration_scope_digest']:pair.pop(key,None)
  guard()
  with transaction()as conn:
@@ -377,7 +423,8 @@ def wait_parent(row,parent,guard,*,sleep=time.sleep):
     require(canonical['all_agent_jobs_completed']is True,'NINE_GENUINE_AGENT_JOBS')
     agent_ids=canonical['canonical_agent_job_ids']
     children=conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND payload->>'internal_purpose'='model_lab_production'AND payload->'model_lab_production_context'->>'experiment_id'=%s ORDER BY id",(row['workspace_id'],parent['id'])).fetchall()
-    require(len(children)==2 and len(set(agent_ids))==9,'EXACT_ORIGINAL_JOB_SET')
+    expected=media.expected_variants(stored['config']['production'])
+    require(tuple(expected)==native_variants(row['profile'])and len(children)==len(expected)and len(set(agent_ids))==9,'EXACT_ORIGINAL_JOB_SET')
     pending=False;proof=[]
     for ident in [*agent_ids,*(c['id']for c in children)]:
      job=conn.execute('SELECT * FROM jobs WHERE id=%s',(ident,)).fetchone()
@@ -393,6 +440,7 @@ def wait_parent(row,parent,guard,*,sleep=time.sleep):
       purge=conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s',(ident,)).fetchone()
       pending=pending or not(purge and purge['state']=='done'and purge['last_error_class']is None and purge['updated_at']>=job['updated_at'])
       proof.append({k:v for k,v in media.canonical_child_receipt(conn,ident,row['workspace_id']).items()if k!='native_worker_lease'})
+    require({v['variant']for v in proof}==set(expected),'EXACT_ORIGINAL_NATIVE_VARIANTS')
     if not pending:return {'parent':canonical,'children':proof,'qualified_metric_issued':False,'quality_qualified':False,'release_qualified':False}
     require(time.monotonic()<cleanup_deadline,'ORIGINAL_CLEANUP_ACK_TIMEOUT')
   sleep(.5)
@@ -418,7 +466,7 @@ def complete(row):
  with transaction()as conn:
   current(conn,row,lock=True)
   phases=conn.execute('SELECT * FROM '+PAIRS+' WHERE collection_id=%s ORDER BY slot',(row['id'],)).fetchall()
-  slots=row['config']['inputs']['slots'];expected=sorted((s['sample_id'],s['seed'],s['prompt_sha256'],s['case_ids'])for s in slots);actual=[];receipts=[]
+  slots=row['config']['inputs']['slots'];native_count=0;agent_count=0;expected=sorted((s['sample_id'],s['seed'],s['prompt_sha256'],s['case_ids'])for s in slots);actual=[];receipts=[]
   require(len(phases)==len(slots)and all(p['status']=='completed'for p in phases),'COMPLETE_FROZEN_COHORT_REQUIRED')
   for phase in phases:
    slot=phase['intent']['slot'];actual.append((slot['sample_id'],slot['seed'],slot['prompt_sha256'],slot['case_ids']))
@@ -427,10 +475,14 @@ def complete(row):
    require(digest(saved)==phase['receipt_sha256'],'ORIGINAL_PAIR_RECEIPT')
    parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(phase['experiment_id'],)).fetchone();authority(conn,parent,lock=False)
    require(parent['status']=='completed'and saved['parent']['id']==parent['id']and saved['parent']['config_sha256']==parent['config_sha256'],'ORIGINAL_COMPLETED_PARENT')
+   variants=native_variants(row['profile'])
+   require(len(saved['children'])==len(variants)and {v['variant']for v in saved['children']}==set(variants)
+    and saved['parent']['all_agent_jobs_completed']is True and len(set(saved['parent']['canonical_agent_job_ids']))==9,'OBSERVED_ORIGINAL_JOB_COUNTS')
+   native_count+=len(saved['children']);agent_count+=len(set(saved['parent']['canonical_agent_job_ids']))
    receipts.append({'sample_id':slot['sample_id'],'seed':slot['seed'],'parent_id':parent['id'],'receipt_sha256':phase['receipt_sha256']})
   require(sorted(actual)==expected,'EXACT_FROZEN_COHORT_BIJECTION')
   result={'schema_version':SCHEMA+'-result','preregistration_id':row['preregistration_id'],'completed_pairs':len(phases),
-   'completed_native_requests':2*len(phases),'completed_agent_calls':9*len(phases),'original_parent_receipts_sha256':digest(receipts),
+   'completed_native_requests':native_count,'completed_agent_calls':agent_count,'original_parent_receipts_sha256':digest(receipts),
    'qualified_metric_issued':False,'scientific_training_admitted':False,'quality_qualified':False,'release_qualified':False,
    'next_required':'Original decode/annotation acquisition, independent reference humans and issuer applicability evaluation.'}
   _terminal(conn,row,'completed',result);return result
