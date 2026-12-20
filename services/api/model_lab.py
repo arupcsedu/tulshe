@@ -284,14 +284,35 @@ def authority(conn,row,*,allow_cancel=False):
  operations.assert_route(conn,{'capability_id':base.CAPABILITY_ID,'model_id':base.MODEL_ID,'provider':'local'},accepted=True)
  return current
 
+PLAN_CLAIM_READY="""(status<>'queued' OR cancel_requested OR config->>'perceived_plan_required' IS DISTINCT FROM 'true'
+ OR EXISTS(SELECT 1 FROM model_lab_metric_executions p WHERE p.workspace_id=model_lab_experiments.workspace_id
+ AND p.status='completed' AND p.intent->>'purpose'='prospective_plan_custody'
+ AND p.intent->>'experiment_id'=model_lab_experiments.id
+ AND p.intent->>'experiment_config_sha256'=model_lab_experiments.config_sha256))"""
+
+
+def require_perceived_plan(conn,row):
+ """Actual new numeric SCI parents need protected prework, never policy cases."""
+ cfg=row.get('config',{})
+ if cfg.get('perceived_plan_required')is not True or not cfg.get('campaign_pair')or any(cfg.get(k)for k in ['engineering_comparison','engineering_critical','engineering_qualification']):return
+ from .model_lab_perceived_plans import require_before_work
+ return require_before_work(conn,row)
+
+
 def claim(worker_id,lease_seconds=120):
  if not isinstance(worker_id,str)or not ID.fullmatch(worker_id)or type(lease_seconds)is not int or not 30<=lease_seconds<=300:raise ValueError('MODEL_LAB_WORKER_LEASE')
  with transaction()as conn:
-  row=conn.execute("SELECT * FROM model_lab_experiments WHERE operation!='engineering_bootstrap' AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) ORDER BY created_at,id LIMIT 1").fetchone()
+  row=conn.execute("SELECT * FROM model_lab_experiments WHERE operation!='engineering_bootstrap' AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) AND "+PLAN_CLAIM_READY+" ORDER BY created_at,id LIMIT 1").fetchone()
   if not row:return None
   conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(row['workspace_id'],)).fetchone()
-  row=conn.execute("SELECT * FROM model_lab_experiments WHERE id=%s AND operation!='engineering_bootstrap' AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) FOR UPDATE SKIP LOCKED",(row['id'],)).fetchone()
+  row=conn.execute("SELECT * FROM model_lab_experiments WHERE id=%s AND operation!='engineering_bootstrap' AND status IN ('queued','running','cancel_requested') AND (lease_until IS NULL OR lease_until<clock_timestamp()) AND "+PLAN_CLAIM_READY+" FOR UPDATE SKIP LOCKED",(row['id'],)).fetchone()
   if not row:return None
+  if row['status']=='queued'and not row['cancel_requested']and row['config'].get('perceived_plan_required')is True:
+   try:require_perceived_plan(conn,row)
+   except (ValueError,OSError,KeyError,TypeError,HTTPException):
+    conn.execute("UPDATE model_lab_experiments SET status='blocked',error_code='model_lab_prospective_plan_invalid',finished_at=now(),updated_at=now()WHERE id=%s",(row['id'],))
+    event(conn,row['id'],'master','prospective_plan_blocked',{'native_started':False,'agent_jobs_started':False})
+    return None
   recovering=row['status']!='queued'
   token=uid('ll')
   row=conn.execute("UPDATE model_lab_experiments SET status=CASE WHEN cancel_requested THEN 'cancel_requested' ELSE 'running' END,worker_id=%s,lease_token=%s,lease_until=clock_timestamp()+%s*interval '1 second',attempt=attempt+1,recovery_required=%s,updated_at=now() WHERE id=%s RETURNING *",(worker_id,token,lease_seconds,recovering,row['id'])).fetchone()
@@ -387,6 +408,7 @@ def agent_call_intent(conn,row,slot,role,round,body_hash):
  """Use in the SAME transaction as canonical quote/admit/bind; never retry POST."""
  if not isinstance(slot,str)or not ID.fullmatch(slot)or role not in ROLE_IDS or type(round)is not int or not 0<=round<=2 or not isinstance(body_hash,str)or not SHA.fullmatch(body_hash):raise ValueError('MODEL_LAB_AGENT_INTENT')
  authority(conn,row)
+ require_perceived_plan(conn,row)
  prior=conn.execute('SELECT * FROM model_lab_agent_calls WHERE experiment_id=%s AND slot=%s FOR UPDATE',(row['id'],slot)).fetchone()
  if prior:
   if prior['body_hash']!=body_hash or prior['role']!=role or prior['round']!=round:fail(409,'model_lab_agent_intent_conflict','This agent slot already has a different immutable request.')
@@ -491,6 +513,7 @@ def reserve_native(row,action_id,attempt_id,device=4):
  if not all(isinstance(item,str)and ID.fullmatch(item)for item in(action_id,attempt_id))or type(device)is not int or device!=4:raise ValueError('MODEL_LAB_NATIVE_SCOPE')
  with transaction()as conn:
   authority(conn,row)
+  require_perceived_plan(conn,row)
   from . import capacity
   capacity.lock(conn)
   prior=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s OR (experiment_id=%s AND attempt_id=%s) FOR UPDATE',(action_id,row['id'],attempt_id)).fetchall()

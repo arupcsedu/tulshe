@@ -288,12 +288,20 @@ def _create_parent(conn,run,attempt,sample_id,seed,pair,authority_sha,license_sh
         'retention_days':retention,'authorization':{'admitted_at':admitted.isoformat(),'admitted_stepup_expires_at':stepup['expires_at'].isoformat(),
             'execution_expires_at':min(admitted+timedelta(seconds=pair['budgets']['max_execution_seconds']),campaigns._timestamp(run['config']['execution_expires_at'])).isoformat()},
         'campaign_pair':{'id':pair_id,'run_id':run['id'],'attempt_id':attempt['id'],'matrix_digest':run['config']['matrix_digest']}}
+    if 'endpoint_protocol'in run['config']:
+        from services.api.model_lab_endpoint_protocol import validate_selection
+        config['endpoint_protocol']=validate_selection(run['config']['endpoint_protocol'])
+        config['perceived_plan_required']=True
     conn.execute('INSERT INTO projects(id,workspace_id,name)VALUES(%s,%s,%s)ON CONFLICT DO NOTHING',(config['project_id'],run['workspace_id'],'Frozen campaign paired evaluation'))
     conn.execute('INSERT INTO model_lab_experiments(id,workspace_id,owner_id,operator_id,session_hash,request_id,idempotency_key,request_hash,config,config_sha256,operation)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
         (ident,run['workspace_id'],private_workspace_owner(conn,run['workspace_id']),run['operator_id'],run['session_hash'],pair_id,pair_id,digest(request),jsonb(config),digest(config),'production_evaluation'))
     conn.execute('INSERT INTO model_lab_production_evaluations(experiment_id,workspace_id,campaign_id,head_epoch,approved_pair_id,pair_digest,request_body_digest,authority_sha256,source_adapter_campaign_id)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
         (ident,run['workspace_id'],run['campaign_id'],run['head_epoch'],pair['approved_pair_id'],pair['pair_digest'],digest(request),authority_sha,pair['source_adapter_campaign_id']))
     for role in lab.ROLES:conn.execute('INSERT INTO model_lab_tasks(experiment_id,role)VALUES(%s,%s)',(ident,role['id']))
+    if config.get('perceived_plan_required')is True:
+        lab.event(conn,ident,'master','prospective_plan_waiting',
+            {'reason':'Original request-plan custody is required before agent or video work.',
+             'native_started':False,'agent_jobs_started':False})
     return conn.execute('INSERT INTO model_lab_campaign_pairs(id,run_id,attempt_id,sample_id,seed,experiment_id,pair,pair_sha256)VALUES(%s,%s,%s,%s,%s,%s,%s,%s)RETURNING *',
         (pair_id,run['id'],attempt['id'],sample_id,seed,ident,jsonb(pair),digest(pair))).fetchone()
 
@@ -306,6 +314,12 @@ def authority(conn,parent,*,lock=True):
             'CAMPAIGN_PAIR_CANONICAL_PARENT')
     run=conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s',(stored['run_id'],)).fetchone()
     campaigns.authority(conn,run,lock=lock)
+    if 'endpoint_protocol'in run['config']:
+        require(parent['config'].get('perceived_plan_required')is True
+            and parent['config'].get('endpoint_protocol')==run['config']['endpoint_protocol'],'CAMPAIGN_PAIR_PROSPECTIVE_PLAN_MARKER')
+    else:
+        require('perceived_plan_required'not in parent['config']and'endpoint_protocol'not in parent['config'],
+            'CAMPAIGN_PAIR_LEGACY_PROTOCOL_CHANGED')
     require(run['head_epoch']==parent['config']['production']['head_epoch']and context['matrix_digest']==run['config']['matrix_digest'],
             'CAMPAIGN_PAIR_HEAD_CHANGED')
     doc,authority_sha,license_sha=api._document()
