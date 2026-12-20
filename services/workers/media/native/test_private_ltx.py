@@ -164,6 +164,7 @@ def _custody_world(tmp_path,*,stop_failure=False):
 @pytest.mark.parametrize('failure',['stop','drain'])
 def test_custody_precedes_any_stop_and_survives_stop_or_drain_failure(tmp_path,monkeypatch,failure):
     gpu,docker,deployed,calls=_custody_world(tmp_path,stop_failure=failure=='stop')
+    monkeypatch.setattr(client,'_physical_context_guard',lambda *_:{'device':4,'synthetic_context_fixture':True})
     if failure=='drain':monkeypatch.setattr(client,'_wait_drained',lambda *_,**__:(_ for _ in ()).throw(RuntimeError('synthetic drain error')))
     intent={'context':{'native_action_id':'actionA'},'job_id':'jobA'};state={}
     with pytest.raises(RuntimeError):client._prepare(gpu,docker,deployed,tmp_path,intent,state)
@@ -174,6 +175,93 @@ def test_custody_precedes_any_stop_and_survives_stop_or_drain_failure(tmp_path,m
     client._host_failure(gpu,tmp_path,intent,state,RuntimeError('failure'))
     assert p.load(tmp_path/'failure.json')['status_only']is True
     assert calls[-1][0]=='fence'
+
+
+@pytest.mark.parametrize('failure',['foreign-first','foreign-second','query-unavailable','malformed-top'])
+def test_foreign_non_docker_context_blocks_before_custody_or_peer_stop(tmp_path,monkeypatch,failure):
+    """Actual strict helper, synthetic host snapshots; never query real NVML."""
+    from infra.gpu import ltx_campaign_probe as probe
+    gpu,docker,deployed,calls=_custody_world(tmp_path)
+    snapshots=iter([{99123} if failure=='foreign-first'else{111},
+                    {99123} if failure=='foreign-second'else{111}])
+    reads=[]
+    def physical(device):
+        reads.append(device)
+        if failure=='query-unavailable':raise ValueError('PROBE_PHYSICAL_CONTEXT_QUERY_UNAVAILABLE')
+        return next(snapshots)
+    def top(method,path,*,params):
+        assert method=='GET'and path=='/containers/prior-id/top'and params=={'ps_args':'-eo pid'}
+        assert not(tmp_path/'custody.json').exists()and calls==[]
+        return {'Titles':['PID'],'Processes':[['unreadable']]if failure=='malformed-top'else[['111']]}
+    monkeypatch.setattr(probe,'_physical_compute_pids',physical);docker.call=top
+    state={};intent={'context':{'native_action_id':'actionA'},'job_id':'jobA'}
+    with pytest.raises(ValueError,match='PROBE_'):
+        client._prepare(gpu,docker,deployed,tmp_path,intent,state)
+    assert reads and all(device==4 for device in reads)
+    assert state=={}and calls==[]and not(tmp_path/'custody.json').exists()
+    assert docker.inspect('prior-id')['State']['Running']is True
+
+
+def test_attested_gpu4_prior_contexts_are_checked_before_durable_peer_eviction(tmp_path,monkeypatch):
+    from infra.gpu import ltx_campaign_probe as probe
+    gpu,docker,deployed,calls=_custody_world(tmp_path)
+    reads=[]
+    def physical(device):
+        assert not(tmp_path/'custody.json').exists()and calls==[]
+        reads.append(device);return {111}
+    monkeypatch.setattr(probe,'_physical_compute_pids',physical)
+    docker.call=lambda *args,**kwargs:{'Titles':['PID'],'Processes':[['111'],['112']]}
+    intent={'context':{'native_action_id':'actionA'},'job_id':'jobA'};state={}
+    client._prepare(gpu,docker,deployed,tmp_path,intent,state)
+    custody=p.load(tmp_path/'custody.json')
+    assert reads==[4,4]and calls==[('stop','prior-id'),('activate',p.CELL)]
+    assert custody['physical_context_guard']['prior_container_id']=='prior-id'
+    assert custody['physical_context_guard']['confirmed_compute_host_pids']==[111]
+    assert custody['physical_context_guard']['local_proc_namespace_used']is False
+
+
+def test_gpu0_cold_path_checks_empty_physical_contexts_without_eviction(tmp_path,monkeypatch):
+    from infra.gpu import ltx_campaign_probe as probe
+    gpu,docker,deployed,calls=_custody_world(tmp_path)
+    gpu.CELLS[p.cell(0)]=SimpleNamespace(device=0,free_mib=73728)
+    deployed['cells'][p.cell(0)]=deployed['cells'].pop(p.CELL)
+    del gpu.CELLS[p.CELL]
+    gpu.activate_owned=lambda _docker,profile,_deployment:calls.append(('activate',profile))
+    reads=[]
+    monkeypatch.setattr(probe,'_physical_compute_pids',lambda device:reads.append(device)or set())
+    docker.call=lambda *_a,**_k:pytest.fail('Cold GPU0 has no previous container to inspect')
+    intent={'context':{'native_action_id':'actionA','physical_device':0},'job_id':'jobA'};state={}
+    client._prepare(gpu,docker,deployed,tmp_path,intent,state)
+    custody=p.load(tmp_path/'custody.json')
+    assert reads==[0,0]and calls==[('activate',p.cell(0))]
+    assert custody['previous_profile']is custody['previous_record']is None
+    assert custody['physical_context_guard']['device']==0
+    assert custody['physical_context_guard']['prior_container_id']is None
+    assert docker.inspect('prior-id')['State']['Running']is True
+
+
+def test_foreign_gpu0_physical_context_cannot_be_treated_as_cold(tmp_path,monkeypatch):
+    from infra.gpu import ltx_campaign_probe as probe
+    gpu,docker,deployed,calls=_custody_world(tmp_path)
+    gpu.CELLS[p.cell(0)]=SimpleNamespace(device=0,free_mib=73728)
+    deployed['cells'][p.cell(0)]=deployed['cells'].pop(p.CELL)
+    del gpu.CELLS[p.CELL]
+    monkeypatch.setattr(probe,'_physical_compute_pids',lambda device:{99123})
+    state={};intent={'context':{'native_action_id':'actionA','physical_device':0},'job_id':'jobA'}
+    with pytest.raises(ValueError,match='FOREIGN_PHYSICAL_CONTEXT_BEFORE_EVICTION'):
+        client._prepare(gpu,docker,deployed,tmp_path,intent,state)
+    assert state=={}and calls==[]and not(tmp_path/'custody.json').exists()
+
+
+def test_gpu0_resident_owned_profile_is_rejected_before_any_context_custody(tmp_path,monkeypatch):
+    gpu,docker,deployed,calls=_custody_world(tmp_path)
+    gpu.CELLS['research0']=SimpleNamespace(device=0)
+    deployed['cells']['research0']=deployed['cells']['story-ltx']
+    monkeypatch.setattr(client,'_physical_context_guard',lambda *_:pytest.fail('GPU0 must be cold before context admission'))
+    intent={'context':{'native_action_id':'actionA','physical_device':0},'job_id':'jobA'};state={}
+    with pytest.raises(MediaError,match='PRIOR_CUSTODY_MISSING'):
+        client._prepare(gpu,docker,deployed,tmp_path,intent,state)
+    assert state=={}and calls==[]and not(tmp_path/'custody.json').exists()
 
 
 def test_restore_requires_original_terminal_evidence_and_exact_prior_identity(tmp_path):
@@ -297,6 +385,7 @@ def test_canonical_client_cpu_transaction_restores_before_returning_any_output(t
     Path(config['service_token_file']).write_text('x'*48);Path(config['service_token_file']).chmod(0o600)
     launch=dict(protocol.launch);stage={'container_id':'private-id'}
     monkeypatch.setattr(client,'_configuration',lambda **_: (config,launch,stage))
+    monkeypatch.setattr(client,'_physical_context_guard',lambda *_:{'device':4,'synthetic_context_fixture':True})
     ctx=protocol.body['context'];job={'id':'jobA','workspace_id':'workspaceA','_lease_token':'childLease',
         'payload':{'model_lab_production_context':ctx,'conditioning_refs':protocol.body['conditioning_refs']}}
     runtime={key:launch[key]for key in ['runtime_image_digest','executor_digest']};runtime['source_digest']=launch['executor_digest']

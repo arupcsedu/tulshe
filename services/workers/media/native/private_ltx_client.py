@@ -134,14 +134,24 @@ def _previous(gpu,docker,deployment,device=4):
     return previous
 
 
+def _physical_context_guard(docker, prior_id, device):
+    # Host-only dependency: the private image imports this client but does not
+    # carry controller/probe infrastructure. Never substitute local /proc for
+    # physical host compute-context ownership.
+    from infra.gpu.ltx_campaign_probe import assert_pre_eviction_contexts
+    return assert_pre_eviction_contexts(docker, prior_id, device=device)
+
+
 def _prepare(gpu,docker,deployment,directory,intent,state):
     """Caller holds canonical controller lock and admission maintenance."""
     device=p.device(intent['context']);cell=p.cell(device)
     previous = _previous(gpu,docker,deployment,device)
+    contexts = _physical_context_guard(docker, deployment['cells'][previous]['id'] if previous else None, device)
     custody = {'schema_version':p.SCHEMA,'context':intent['context'],'job_id':intent['job_id'],
                'intent_sha256':p.digest(intent),'previous_profile':previous,
                'previous_record':deployment['cells'].get(previous),'native_record':deployment['cells'][cell],
-               'peer_stop_sent':False,'start_sent':False,'native_confirmed':False,'restored':False}
+               'peer_stop_sent':False,'start_sent':False,'native_confirmed':False,'restored':False,
+               'physical_context_guard':contexts}
     # This fsynced intent precedes the first peer stop, including failed stops.
     p.atomic(directory/'custody.json',custody,exclusive=True)
     state.update(custody)
