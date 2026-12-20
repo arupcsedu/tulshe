@@ -587,7 +587,7 @@ def report(snapshot, execution):
     actions = []; seen = set()
     for item in stages:
         for issue in item['blockers']:
-            key = (issue['owner'], issue['action']['label'], issue['action'].get('route'))
+            key = (issue['code'], issue['owner'], issue['action']['label'], issue['action'].get('route'))
             if key not in seen:
                 seen.add(key); actions.append({'stage_id': item['id'], **issue})
     return {'schema_version': SCHEMA, 'campaign_id': row['id'], 'head_epoch': row['head_epoch'],

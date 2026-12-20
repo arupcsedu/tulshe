@@ -88,6 +88,15 @@ def test_current_missing_inputs_name_owners_and_bootstrap_cycles():
     assert report['admission_granted']is report['release_qualified']is False
 
 
+def test_distinct_work_codes_survive_identical_action_labels_but_same_code_merges():
+    s=snapshot();s.authority['allowed_kinds']=[]
+    actions=p.report(s,{'ready':False})['next_actions']
+    codes=[issue['code']for issue in actions]
+    assert 'qualified_evaluation_bundle_producer_required'in codes
+    assert 'comparison_calibration_bootstrap_unavailable'in codes
+    assert codes.count('approved_authority_scope_required')==1
+
+
 def test_report_rejects_caller_ready_dict_and_never_exports_private_contents():
     with pytest.raises(ValueError):p.report({'ready':True},{'ready':True})
     s=snapshot();record(s,'distribution_rights',{'expires_at':'2099-01-01T00:00:00Z','private_path':'/private/secret','token':'secret'})
