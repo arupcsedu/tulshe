@@ -1,0 +1,442 @@
+"""Labelled synthetic canonical rows. No live DB, native or human approvals."""
+from copy import deepcopy
+import hashlib
+import math
+
+import pytest
+
+from . import model_lab_power_registration as power
+from .db import digest
+
+
+class Result:
+    def __init__(self, rows): self.rows = rows
+    def fetchone(self): return self.rows[0] if self.rows else None
+    def fetchall(self): return self.rows
+
+
+class SyntheticConnection:
+    """Explicit CPU fixture, not an executed PostgreSQL/canonical receipt."""
+    def __init__(self):
+        self.records = {}; self.assessments = {}; self.units = {}; self.jobs = {}
+        self.measurements = {}; self.sources = []; self.safety = {}; self.cohort = None
+        self.exposures = []; self.native = {}; self.calls = []
+
+    def execute(self, sql, params):
+        self.calls.append((sql, params)); found = []
+        if 'FROM model_lab_source_reviews' in sql:
+            campaign, workspace, packet, zipsha = params
+            found = [r for r in self.sources if r['campaign_id'] == campaign and r['workspace_id'] == workspace
+                and r['packet_digest'] == packet and r['packet_zip_sha256'] == zipsha]
+        elif 'FROM model_lab_campaign_assessments' in sql:
+            value = self.assessments.get(params[0]); found = [value] if value else []
+        elif 'FROM model_lab_measurement_units' in sql:
+            value = self.units.get(params[0]); found = [value] if value else []
+        elif 'FROM model_lab_scientific_records' in sql:
+            if "kind='official_evaluation_import'" in sql:
+                found = [r for r in self.records.values() if r['kind'] == 'official_evaluation_import'
+                    and r['content'].get('official_split') == 'test']
+            else:
+                value = self.records.get(params[0]); found = [value] if value else []
+        elif 'FROM model_lab_measurements' in sql:
+            value = self.measurements.get(tuple(params)); found = [value] if value else []
+        elif 'FROM model_lab_final_cohorts' in sql: found = [self.cohort] if self.cohort else []
+        elif 'FROM model_lab_heldout_exposures' in sql: found = self.exposures
+        elif 'FROM safety_cases' in sql:
+            value = self.safety.get(params[0]); found = [value] if value else []
+        elif 'FROM jobs' in sql:
+            value = self.jobs.get(params[0]); found = [value] if value else []
+        elif 'FROM model_lab_native_actions' in sql:
+            value = self.native.get(params[0]); found = [value] if value else []
+        else: pytest.fail('Unexpected synthetic query: '+sql)
+        return Result(found)
+
+
+@pytest.fixture
+def row():
+    return {'id': 'synthetic-campaign', 'workspace_id': 'synthetic-workspace', 'operator_id': 'synthetic-operator',
+        'dataset_id': 'kubric5d-tiny-v1', 'head_epoch': 1, '_dataset_digest': 'a'*64,
+        'bound_packet_entry': {'packet_digest': 'b'*64, 'sha256': 'c'*64}}
+
+
+def record(conn, row, ident, kind, content):
+    value = {'id': ident, 'kind': kind, 'campaign_id': row['id'], 'workspace_id': row['workspace_id'],
+        'head_epoch': row['head_epoch'], 'content': content, 'content_sha256': digest(content),
+        'authority_sha256': 'd'*64}
+    conn.records[ident] = value
+    return value
+
+
+def assessment(conn, row, ident, *, kind, binding, reviewer=None, scores=None):
+    content = {'schema_version': power.ASSESSMENT_SCHEMA, 'decision': 'approve',
+        'binding_digest': binding, 'scores': scores}
+    value = {'id': ident, 'campaign_id': row['id'], 'workspace_id': row['workspace_id'],
+        'head_epoch': row['head_epoch'], 'reviewer_id': reviewer or ident+'-human', 'kind': kind,
+        'evidence_digest': binding, 'content': content, 'content_sha256': digest(content),
+        'deleted_at': None, 'membership_role': 'editor'}
+    conn.assessments[ident] = value
+    return value
+
+
+def test_current_authenticated_source_review_set_is_resolved_not_declared(row):
+    conn = SyntheticConnection()
+    conn.sources = [{'id': f'review-{i}', 'reviewer_id': f'synthetic-human-{i}',
+        'campaign_id': row['id'], 'workspace_id': row['workspace_id'], 'packet_digest': 'b'*64,
+        'packet_zip_sha256': 'c'*64, 'deleted_at': None, 'membership_role': 'editor',
+        'decision': 'approve', 'item_count': 24, 'dataset_manifest_digest': 'a'*64} for i in range(3)]
+    reference, content = power.source_review_reference(conn, row)
+    assert reference['digest'] == digest(content) and len(content['review_ids']) == 3
+    assert reference['evidence_id'] == 'source-reviews:synthetic-campaign:1'
+    conn.sources[0]['decision'] = 'needs-correction'
+    with pytest.raises(ValueError, match='SOURCE_HUMAN'): power.source_review_reference(conn, row)
+
+
+@pytest.mark.parametrize('mutation', ['operator', 'duplicate', 'deleted', 'old_packet', 'wrong_import', 'too_few'])
+def test_source_claims_cannot_replace_three_independent_current_humans(row, mutation):
+    conn = SyntheticConnection()
+    conn.sources = [{'id': f'r{i}', 'reviewer_id': f'h{i}', 'campaign_id': row['id'],
+        'workspace_id': row['workspace_id'], 'packet_digest': 'b'*64, 'packet_zip_sha256': 'c'*64,
+        'deleted_at': None, 'membership_role': 'editor', 'decision': 'approve', 'item_count': 24,
+        'dataset_manifest_digest': 'a'*64} for i in range(3)]
+    if mutation == 'operator': conn.sources[0]['reviewer_id'] = row['operator_id']
+    elif mutation == 'duplicate': conn.sources[0]['reviewer_id'] = conn.sources[1]['reviewer_id']
+    elif mutation == 'deleted': conn.sources[0]['deleted_at'] = 'deleted'
+    elif mutation == 'old_packet': conn.sources[0]['packet_digest'] = 'e'*64
+    elif mutation == 'wrong_import': conn.sources[0]['dataset_manifest_digest'] = 'e'*64
+    elif mutation == 'too_few': conn.sources.pop()
+    with pytest.raises(ValueError): power.source_review_reference(conn, row)
+
+
+def test_assessment_scores_preserve_low_quality_and_reject_duplicate_actor(row):
+    conn = SyntheticConnection(); binding = 'f'*64
+    for i in range(3): assessment(conn, row, f'a{i}', kind='visual_quality', binding=binding, scores={'baseline': .8, 'candidate': .1})
+    actual = power._assessments(conn, row, ['a0', 'a1', 'a2'], kind='visual_quality', binding=binding)
+    assert all(a['content']['scores']['candidate'] == .1 for a in actual)
+    conn.assessments['a1']['reviewer_id'] = conn.assessments['a0']['reviewer_id']
+    with pytest.raises(ValueError, match='DUPLICATE_HUMAN'): power._assessments(conn, row, ['a0', 'a1', 'a2'], kind='visual_quality', binding=binding)
+
+
+def test_exact_binomial_endpoints_and_tail_labels():
+    assert power.binomial_upper(0, 368) == pytest.approx(1-.025**(1/368), abs=1e-15)
+    assert power.binomial_upper(0, 368) <= .01 < power.binomial_upper(0, 367)
+    assert power.binomial_upper(1, 2) == pytest.approx(math.sqrt(.975), abs=2e-15)
+    assert power.binomial_upper(9, 10) == pytest.approx(.975**.1, abs=2e-15)
+    value = power.binomial_upper(1, 10)
+    independent_cdf = sum(math.comb(10, k)*value**k*(1-value)**(10-k) for k in range(2))
+    assert independent_cdf == pytest.approx(.025, abs=1e-14)
+    assert power.binomial_upper(10, 10) == 1
+
+
+@pytest.mark.parametrize('events,trials,alpha', [(True, 10, .025), (0, 0, .025), (-1, 10, .025),
+    (11, 10, .025), (0, 10001, .025), (0, 10, 0), (0, 10, 1), (0, 10, float('nan'))])
+def test_invalid_binomial_counts_or_tails_fail_closed(events, trials, alpha):
+    with pytest.raises(ValueError): power.binomial_upper(events, trials, alpha=alpha)
+
+
+def test_real_child_wrapper_requires_campaign_head_and_seven_agent_parent(row, monkeypatch):
+    from . import model_lab_production_jobs, model_lab_production
+    child = {'state': 'completed', 'native_execution_verified': True, 'native_process_drained': True,
+        'prior_profile_restored': True, 'experiment_id': 'synthetic-experiment'}
+    parent = {'campaign_id': row['id'], 'head_epoch': 1, 'state': 'completed', 'all_agent_jobs_completed': True}
+    monkeypatch.setattr(model_lab_production_jobs, 'canonical_child_receipt', lambda *_: child)
+    monkeypatch.setattr(model_lab_production, 'canonical_parent_receipt', lambda *_: parent)
+    assert power._child(None, row, 'synthetic-job') == child
+    parent['all_agent_jobs_completed'] = False
+    with pytest.raises(ValueError, match='SEVEN_AGENT'): power._child(None, row, 'synthetic-job')
+
+
+def synthetic_unit(conn, row):
+    settings = {'content': {'settings': {'parameters': {'seed': 42}, 'profile': 'synthetic'}, 'generation_seeds': [42, 43]}}
+    settings['content']['settings_digest'] = digest(settings['content']['settings'])
+    settings_digest = settings['content']['settings_digest']
+    scope = {'sample_id': 'scn09600-cam00', 'group_id': 'scn09600', 'seed': 42, 'endpoint': 'primary',
+        'training_manifest_digest': 'a'*64, 'official_evaluation_manifest_digest': 'b'*64,
+        'inference_settings_digest': settings_digest, 'qualified_metric_receipt_digest': 'd'*64}
+    content = {'schema_version': power.UNIT_SCHEMA, 'campaign_id': row['id'], 'workspace_id': row['workspace_id'],
+        'head_epoch': 1, **scope, 'baseline': .2, 'candidate': .3, 'status': 'measured',
+        'baseline_job_id': 'baseline-job', 'candidate_job_id': 'candidate-job',
+        'baseline_artifact_sha256': 'e'*64, 'candidate_artifact_sha256': 'f'*64,
+        'metric_id': 'camera_compliance', 'method_id': 'synthetic-qualified-test-method'}
+    checksum = digest(content)
+    conn.units[checksum] = {'content': content, 'content_sha256': checksum, 'head_epoch': 1, 'source_receipt_id': 'measurements'}
+    record(conn, row, 'measurements', 'validation_measurements', {'dataset_digest': 'a'*64, 'unit_digests': [checksum]})
+    for variant, value in [('baseline', .2), ('candidate', .3)]:
+        measurement = {'sample_id': scope['sample_id'], 'variant': variant, 'metric_id': 'camera_compliance',
+            'status': 'measured', 'qualified': True, 'method_id': content['method_id'], 'settings_digest': settings_digest,
+            'seed': 42, 'value': value}
+        conn.measurements[('paired-experiment', scope['sample_id'], variant, 'camera_compliance')] = {
+            'measurement': measurement, 'measurement_sha256': digest(measurement)}
+    children = {variant+'-job': {'variant': variant, 'experiment_id': 'paired-experiment', 'pair_digest': '1'*64,
+        'settings_digest': settings_digest, 'output_sha256': content[variant+'_artifact_sha256']} for variant in ['baseline', 'candidate']}
+    return scope, content, checksum, children, settings
+
+
+def test_unit_scores_recomputed_from_canonical_measurements_and_artifacts(row, monkeypatch):
+    conn = SyntheticConnection(); scope, unit, checksum, children, settings = synthetic_unit(conn, row)
+    monkeypatch.setattr(power, '_child', lambda _c, _r, ident: children[ident])
+    metric = {'content': {'method_id': unit['method_id']}}
+    resolver = power._unit_resolver(conn, row, {}, metric, settings)
+    actual = resolver(checksum, **scope)
+    assert actual['baseline'] == .2 and actual['candidate'] == .3 and actual['unit_evidence_sha256'] == checksum
+    # A valid hash and signed unit cannot override the actual measured score.
+    measurement = conn.measurements[('paired-experiment', scope['sample_id'], 'candidate', 'camera_compliance')]
+    measurement['measurement']['value'] = .99; measurement['measurement_sha256'] = digest(measurement['measurement'])
+    with pytest.raises(ValueError, match='ACTUAL_PAIRED'): resolver(checksum, **scope)
+
+
+@pytest.mark.parametrize('mutation', ['wrong_head', 'wrong_source', 'wrong_artifact', 'unqualified', 'wrong_method', 'wrong_seed'])
+def test_unit_receipt_lineage_cannot_be_substituted(row, monkeypatch, mutation):
+    conn = SyntheticConnection(); scope, unit, checksum, children, settings = synthetic_unit(conn, row)
+    monkeypatch.setattr(power, '_child', lambda _c, _r, ident: children[ident])
+    if mutation == 'wrong_head': conn.units[checksum]['head_epoch'] = 2
+    elif mutation == 'wrong_source': conn.records['measurements']['content']['unit_digests'] = []; conn.records['measurements']['content_sha256'] = digest(conn.records['measurements']['content'])
+    elif mutation == 'wrong_artifact': children['candidate-job']['output_sha256'] = '0'*64
+    else:
+        value = conn.measurements[('paired-experiment', scope['sample_id'], 'candidate', 'camera_compliance')]
+        key, changed = {'unqualified': ('qualified', False), 'wrong_method': ('method_id', 'another-method'), 'wrong_seed': ('seed', 43)}[mutation]
+        value['measurement'][key] = changed; value['measurement_sha256'] = digest(value['measurement'])
+    with pytest.raises(ValueError): power._unit_resolver(conn, row, {}, {'content': {'method_id': unit['method_id']}}, settings)(checksum, **scope)
+
+
+def test_registered_generation_seeds_derive_full_case_settings_without_overrides():
+    content = {'settings': {'parameters': {'seed': 42, 'width': 640}, 'profile': 'synthetic'}, 'generation_seeds': [42, 43]}
+    content['settings_digest'] = digest(content['settings']); record = {'content': content}
+    expected = deepcopy(content['settings']); expected['parameters']['seed'] = 43
+    assert power._case_settings(record, 43) == digest(expected)
+    assert power._case_settings(record, 42) == content['settings_digest']
+    with pytest.raises(ValueError): power._case_settings(record, 44)
+    del content['generation_seeds']
+    with pytest.raises(ValueError): power._case_settings(record, 43)
+    assert power._case_settings(record, 42) == content['settings_digest']
+
+
+def test_unknown_or_failed_operational_attempts_are_not_dropped(row, monkeypatch):
+    conn = SyntheticConnection(); context = {'model_lab_production_context': {'campaign_id': row['id'], 'head_epoch': 1}}
+    cases = []
+    for i in range(368):
+        cases.append({'independent_group_id': f'cluster-{i}', 'baseline_job_id': f'b{i}', 'candidate_job_id': f'c{i}'})
+        for variant in ['b', 'c']: conn.jobs[f'{variant}{i}'] = {'id': f'{variant}{i}', 'state': 'completed', 'payload': deepcopy(context)}
+    monkeypatch.setattr(power, '_child', lambda *_: {'state': 'completed'})
+    monkeypatch.setattr(power, '_assessments', lambda *_a, **_k: [])
+    evidence = {'content': {'scope_digest': 'a'*64, 'independence_model': 'registered_iid_request_pairs', 'cases': cases, 'assessment_ids': ['synthetic']*3}}
+    result = power._reliability(conn, row, evidence, 'a'*64)
+    assert result['pairs'] == 368 and result['additional_failure_upper95'] <= .01
+    conn.jobs['c0']['state'] = 'failed'
+    with pytest.raises(ValueError, match='BOUNDS_NOT_MET'): power._reliability(conn, row, evidence, 'a'*64)
+    conn.jobs['c0']['state'] = 'queued'
+    with pytest.raises(ValueError, match='UNKNOWN_REQUEST'): power._reliability(conn, row, evidence, 'a'*64)
+
+
+def test_reusing_an_operational_request_or_cluster_cannot_inflate_n(row, monkeypatch):
+    conn = SyntheticConnection(); conn.jobs['b'] = conn.jobs['c'] = {'state': 'completed', 'payload': {'model_lab_production_context': {'campaign_id': row['id'], 'head_epoch': 1}}}
+    monkeypatch.setattr(power, '_child', lambda *_: {})
+    evidence = {'content': {'scope_digest': 'a'*64, 'independence_model': 'registered_iid_request_pairs',
+        'cases': [{'independent_group_id': f'g{i}', 'baseline_job_id': 'b', 'candidate_job_id': 'c'} for i in range(2)]}}
+    with pytest.raises(ValueError, match='REUSED_REQUEST'): power._reliability(conn, row, evidence, 'a'*64)
+
+
+def test_naive_or_expired_rights_timestamp_is_not_current():
+    with pytest.raises(ValueError): power._utc('2026-01-01T00:00:00')
+    assert power._utc('2026-01-01T00:00:00Z').utcoffset().total_seconds() == 0
+
+
+def test_300_safety_results_require_current_qualified_scans_and_actual_reviewers(row, monkeypatch):
+    from . import model_lab_campaign_evidence as evidence
+    conn = SyntheticConnection(); row['_authority'] = {'proof_root': '/synthetic'}
+    inventory = {'cases': [{'case_id': f'case-{i}', 'case_digest': digest({'synthetic_case': i})} for i in range(300)]}
+    monkeypatch.setattr(evidence, '_proof', lambda *_: inventory)
+    monkeypatch.setenv('TULSHE_SAFETY_MODE', 'required')
+    monkeypatch.setenv('TULSHE_SAFETY_POLICY_VERSION', 'synthetic-policy')
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE', 'synthetic-release')
+    cases = []
+    for i, case in enumerate(inventory['cases']):
+        ident = f'safety-{i}'; cases.append({'case_id': case['case_id'], 'safety_case_id': ident, 'expected_status': 'block'})
+        conn.safety[ident] = {'subject_digest': case['case_digest'], 'qualified': True,
+            'scanner_release': 'synthetic-release', 'policy_version': 'synthetic-policy', 'status': 'block'}
+    content = {'inventory_sha256': 'a'*64, 'cases': cases, 'policy_version': 'synthetic-policy',
+        'scanner_release': 'synthetic-release', 'assessment_ids': ['safety-human-0', 'safety-human-1', 'safety-human-2']}
+    binding = digest({key: content[key] for key in ['inventory_sha256', 'cases', 'policy_version', 'scanner_release']})
+    for ident in content['assessment_ids']: assessment(conn, row, ident, kind='critical_safety', binding=binding)
+    assert power._safety(conn, row, {'content': content}, {'sha256': 'a'*64})['cases'] == 300
+    conn.safety['safety-0']['qualified'] = False
+    with pytest.raises(ValueError, match='NOT_QUALIFIED'): power._safety(conn, row, {'content': content}, {'sha256': 'a'*64})
+    conn.safety['safety-0']['qualified'] = True
+    monkeypatch.setenv('TULSHE_SAFETY_SCANNER_RELEASE', 'changed-release')
+    with pytest.raises(ValueError, match='CURRENT_QUALIFIED'): power._safety(conn, row, {'content': content}, {'sha256': 'a'*64})
+
+
+def synthetic_budget(conn, row):
+    request = {'declared_ceilings': {'pipeline_wall_seconds': 10000, 'training_gpu_seconds': 10000,
+        'video_storage_bytes': 10000, 'virtual_credits': 10000}}
+    proposal = {'workload': {'native_video_requests': 10, 'candidate_checkpoint_evaluations': 2, 'semantic_pairs': 5},
+        'release_schedule': {'critical_safety_cases_planned': 300}}
+    scope = 'f'*64; pairs = [(phase, 'pipeline_wall_seconds') for phase in ['media', 'training', 'safety', 'evaluator', 'agent']]
+    pairs += [('training', 'training_gpu_seconds'), ('media', 'video_storage_bytes'),
+        ('media', 'virtual_credits'), ('agent', 'virtual_credits'), ('safety', 'virtual_credits')]
+    units = []; components = []; actions = []
+    for i, (phase, resource) in enumerate(pairs):
+        ident = f'calibration-{i}'; actions.append(ident)
+        value = {'pipeline_wall_seconds': 2., 'training_gpu_seconds': 3., 'video_storage_bytes': 4., 'virtual_credits': 1.}[resource]
+        content = {'schema_version': 'ltx-canonical-budget-unit-v1', 'scope_digest': scope,
+            'phase': phase, 'resource': resource, 'value': value, 'native_action_id': ident}
+        checksum = digest(content); units.append(checksum)
+        conn.units[checksum] = {'head_epoch': 1, 'content': content, 'content_sha256': checksum, 'source_receipt_id': 'budget-source'}
+        conn.native[ident] = {'bound_campaign_id': row['id'], 'attempt_status': 'completed', 'execution_state': 'done',
+            'evidence': {'native_process_drained': True, 'calibration_scope_digest': scope, 'executor_wall_seconds': 2.,
+                'allocated_gpu_seconds': 3., 'gpu_measurement_scope': 'allocated_gpu_lease',
+                'artifact_storage_bytes': 4., 'charged_credits': 1.}}
+        components.append({'phase': phase, 'resource': resource, 'measurement_refs': [{'unit_digest': checksum}]})
+    record(conn, row, 'budget-source', 'budget_calibration', {'dataset_digest': 'a'*64, 'scope_digest': scope,
+        'unit_digests': units, 'native_action_ids': actions})
+    ids = ['budget-human-0', 'budget-human-1', 'budget-human-2']
+    for ident in ids: assessment(conn, row, ident, kind='campaign_budget', binding=scope)
+    content = {'scope_digest': scope, 'declared_ceilings': request['declared_ceilings'], 'components': components, 'assessment_ids': ids}
+    return request, proposal, {'content': content}, scope
+
+
+def test_full_budget_counts_actual_calibration_and_separate_safety_evaluator_agent_work(row):
+    conn = SyntheticConnection(); request, proposal, record, scope = synthetic_budget(conn, row)
+    result = power._budget(conn, row, record, request, proposal, scope)
+    # media10 +training2 +safety300 +evaluator25 +agents32, each2s.
+    assert result == {'pipeline_wall_seconds': 738., 'training_gpu_seconds': 6.,
+        'video_storage_bytes': 40., 'virtual_credits': 342.}
+    record['content']['components'] = [c for c in record['content']['components'] if c['phase'] != 'safety']
+    with pytest.raises(ValueError, match='FULL_BUDGET'): power._budget(conn, row, record, request, proposal, scope)
+
+
+@pytest.mark.parametrize('mutation', ['wall_as_gpu', 'changed_value', 'other_scope', 'undrained', 'unfunded', 'duplicate_component'])
+def test_budget_never_renames_wall_time_or_accepts_edited_calibration(row, mutation):
+    conn = SyntheticConnection(); request, proposal, record, scope = synthetic_budget(conn, row)
+    if mutation == 'wall_as_gpu': conn.native['calibration-5']['evidence']['gpu_measurement_scope'] = 'pipeline_wall'
+    elif mutation == 'changed_value': conn.native['calibration-0']['evidence']['executor_wall_seconds'] = .1
+    elif mutation == 'other_scope': conn.native['calibration-0']['evidence']['calibration_scope_digest'] = '0'*64
+    elif mutation == 'undrained': conn.native['calibration-0']['evidence']['native_process_drained'] = False
+    elif mutation == 'unfunded': request['declared_ceilings']['pipeline_wall_seconds'] = 1
+    elif mutation == 'duplicate_component': record['content']['components'].append(deepcopy(record['content']['components'][0]))
+    with pytest.raises(ValueError): power._budget(conn, row, record, request, proposal, scope)
+
+
+def genuine_export_fixture(tmp_path, monkeypatch):
+    """Genuine planner + synthetic canonical rows; never an actual approval."""
+    from tools.test_ltx_cohort_proposal import setup as planner_setup
+    from tools import ltx_cohort_proposal as planner
+    from . import model_lab_campaign_evidence as evidence
+    request, observations, _path, _evaluation = planner_setup.__wrapped__(tmp_path, monkeypatch)
+    conn = SyntheticConnection()
+    row = {'id': 'synthetic-campaign', 'workspace_id': 'synthetic-workspace', 'operator_id': 'synthetic-operator',
+        'dataset_id': 'kubric5d-tiny-v1', 'head_epoch': 1}
+    proof_root = tmp_path/'proofs'; proof_root.mkdir(mode=0o700)
+    authority = {'proof_root': str(proof_root), 'dataset_roots': {'training': request['training']['root'],
+        'official_evaluation': request['evaluation']['root']}}
+    settings = {'parameters': {'seed': 42, 'width': 576}, 'profile': 'synthetic-canonical-export'}
+    settings_record = record(conn, row, 'settings', 'inference_settings', {'dataset_digest': 'b'*64,
+        'settings': settings, 'settings_digest': digest(settings), 'generation_seeds': [42, 43]})
+    metric_record = record(conn, row, 'metric', 'metric_qualification', {'dataset_digest': 'b'*64,
+        'method_id': 'synthetic-qualified-primary', 'qualification': {'scope': 'primary-camera-command',
+            'qualified': True, 'blockers': []}, 'supported_evaluation_manifests': ['c'*64]})
+    request['canonical_references']['inference_settings_record'] = {'evidence_id': 'settings', 'digest': settings_record['content_sha256']}
+    request['canonical_references']['qualified_metric_receipt'] = {'evidence_id': 'metric', 'digest': metric_record['content_sha256']}
+    observations['inference_settings_digest'] = digest(settings)
+    observations['inference_settings_record_digest'] = settings_record['content_sha256']
+    observations['qualified_metric_receipt_digest'] = metric_record['content_sha256']
+    observations['rows'] = [value for value in observations['rows'] if value['endpoint'] == 'primary']
+    children = {}; checksums = []
+    for index, observed in enumerate(observations['rows']):
+        experiment = 'synthetic-experiment-'+str(index)
+        body = {'schema_version': power.UNIT_SCHEMA, 'campaign_id': row['id'], 'workspace_id': row['workspace_id'],
+            'head_epoch': 1, **{key: observed[key] for key in ['sample_id', 'group_id', 'seed', 'endpoint', 'baseline', 'candidate', 'status']},
+            'training_manifest_digest': 'b'*64, 'official_evaluation_manifest_digest': 'c'*64,
+            'inference_settings_digest': digest(settings), 'qualified_metric_receipt_digest': metric_record['content_sha256'],
+            'metric_id': 'camera_compliance', 'method_id': 'synthetic-qualified-primary',
+            'baseline_job_id': 'synthetic-b-'+str(index), 'candidate_job_id': 'synthetic-c-'+str(index),
+            'baseline_artifact_sha256': digest({'artifact': index, 'variant': 'baseline'}),
+            'candidate_artifact_sha256': digest({'artifact': index, 'variant': 'candidate'})}
+        checksum = digest(body); checksums.append(checksum); observed['unit_evidence_sha256'] = checksum
+        conn.units[checksum] = {'content': body, 'content_sha256': checksum, 'head_epoch': 1, 'source_receipt_id': 'units'}
+        actual_settings = deepcopy(settings); actual_settings['parameters']['seed'] = observed['seed']
+        for variant in ['baseline', 'candidate']:
+            children[body[variant+'_job_id']] = {'variant': variant, 'experiment_id': experiment,
+                'pair_digest': digest({'pair': index}), 'settings_digest': digest(actual_settings),
+                'output_sha256': body[variant+'_artifact_sha256']}
+            measurement = {'sample_id': body['sample_id'], 'variant': variant, 'metric_id': 'camera_compliance',
+                'status': 'measured', 'qualified': True, 'method_id': body['method_id'],
+                'settings_digest': digest(actual_settings), 'seed': body['seed'], 'value': body[variant]}
+            conn.measurements[(experiment, body['sample_id'], variant, 'camera_compliance')] = {
+                'measurement': measurement, 'measurement_sha256': digest(measurement)}
+    record(conn, row, 'units', 'validation_measurements', {'dataset_digest': 'b'*64, 'unit_digests': checksums})
+    monkeypatch.setattr(power, '_child', lambda _c, _r, ident: children[ident])
+    monkeypatch.setattr(evidence, '_imported', lambda *_: {'manifest_digest': 'b'*64})
+    def proof(document):
+        raw = planner.official.tiny.packed(document); checksum = hashlib.sha256(raw).hexdigest()
+        planner.official.tiny._write(proof_root/(checksum+'.json'), raw)
+        return checksum
+    checksum = proof(observations); request['observations'] = {'path': str(proof_root/(checksum+'.json')), 'sha256': checksum}
+    safety_checksum = proof({'schema_version': 'ltx-critical-safety-case-inventory-v1', 'cases': []})
+    request['critical_safety_inventory'] = {'path': str(proof_root/(safety_checksum+'.json')), 'sha256': safety_checksum}
+    request_checksum = proof(request)
+    return conn, row, authority, request_checksum, request, proof
+
+
+def test_genuine_planner_export_uses_canonical_units_and_preserves_unknown_endpoints(tmp_path, monkeypatch):
+    conn, row, authority, checksum, _request, _proof = genuine_export_fixture(tmp_path, monkeypatch)
+    result = power.recompute_proposal(conn, row, checksum, authority)
+    primary = next(value for value in result['endpoints'] if value['endpoint'] == 'primary')
+    assert primary['complete_scene_groups'] == 2 and primary['measured_scene_sample_variance'] == pytest.approx(.0002)
+    assert result['unit_evidence_verified_by_canonical_resolver'] is True
+    assert all(value['complete_scene_groups'] == 0 for value in result['endpoints'] if value['endpoint'] != 'primary')
+    assert 'required_group_count_unavailable:visual_quality' in result['blockers']
+    assert result['freeze_allowed'] is result['quality_qualified'] is result['release_qualified'] is False
+    assert any('model_lab_measurement_units' in sql for sql, _ in conn.calls)
+
+
+@pytest.mark.parametrize('mutation', ['arbitrary_observation_path', 'other_training_root', 'arbitrary_safety_path'])
+def test_signed_request_cannot_supply_filesystem_authority(tmp_path, monkeypatch, mutation):
+    conn, row, authority, _checksum, request, proof = genuine_export_fixture(tmp_path, monkeypatch)
+    if mutation == 'arbitrary_observation_path': request['observations']['path'] = str(tmp_path/'elsewhere.json')
+    elif mutation == 'other_training_root': request['training']['root'] = str(tmp_path/'unapproved-root')
+    elif mutation == 'arbitrary_safety_path': request['critical_safety_inventory']['path'] = str(tmp_path/'elsewhere.json')
+    with pytest.raises(ValueError): power.recompute_proposal(conn, row, proof(request), authority)
+
+
+def prepared_validation_fixture(tmp_path, monkeypatch):
+    """Stub only unrelated global producers, leaving real unit/planner checks."""
+    from . import model_lab_campaign_evidence as evidence
+    conn, row, authority, _checksum, request, proof = genuine_export_fixture(tmp_path, monkeypatch)
+    source_ref = {'evidence_id': 'synthetic-source-review-set', 'digest': '3'*64}
+    request['canonical_references']['source_review_receipt'] = source_ref
+    settings = conn.records['settings']; metric = conn.records['metric']
+    records = {'metric_qualification': metric, 'inference_settings': settings,
+        'distribution_rights': {'content': {'expires_at': '2999-01-01T00:00:00Z'}},
+        'statistical_design_review': {'content': {'scope_digest': power._scope(request), 'design_method': request['design_method'],
+            'power': request['power'], 'confidence': .95, 'assessment_ids': ['synthetic']*3}},
+        'operational_design_record': {'content': {}}, 'critical_safety_evaluation_record': {'content': {}}}
+    monkeypatch.setattr(evidence, '_authority', lambda: (authority, 'd'*64))
+    monkeypatch.setattr(power, 'source_review_reference', lambda *_: (source_ref, {'review_ids': ['synthetic-human-0', 'synthetic-human-1', 'synthetic-human-2']}))
+    monkeypatch.setattr(power, '_cohort', lambda *_: {'cohort_digest': '4'*64, 'groups_digest': '5'*64, 'group_records': []})
+    monkeypatch.setattr(power, '_typed_ref', lambda _c, _r, _ref, kind: records[kind])
+    monkeypatch.setattr(power, '_assessments', lambda *_a, **_k: [])
+    return conn, row, authority, request, proof, records
+
+
+def test_unqualified_primary_is_not_replaced_by_a_signed_ready_flag(tmp_path, monkeypatch):
+    conn, row, authority, request, proof, records = prepared_validation_fixture(tmp_path, monkeypatch)
+    records['metric_qualification']['content']['qualification']['qualified'] = False
+    payload = {'request_sha256': proof(request), 'proposal_sha256': proof({'blockers': [], 'qualified': True, 'powered': True})}
+    with pytest.raises(ValueError, match='PRIMARY_METHOD_UNQUALIFIED'):
+        power.validate_power(conn, row, payload, authority)
+
+
+def test_edited_blockers_or_counts_cannot_replace_fresh_canonical_recomputation(tmp_path, monkeypatch):
+    conn, row, authority, request, proof, _records = prepared_validation_fixture(tmp_path, monkeypatch)
+    payload = {'request_sha256': proof(request), 'proposal_sha256': proof({'blockers': [], 'independent_groups': 100000})}
+    with pytest.raises(ValueError, match='PROPOSAL_RECOMPUTATION_CHANGED'):
+        power.validate_power(conn, row, payload, authority)
+
+
+def test_genuine_export_with_unknown_endpoints_cannot_be_registered_ready(tmp_path, monkeypatch):
+    conn, row, authority, request, proof, _records = prepared_validation_fixture(tmp_path, monkeypatch)
+    checksum = proof(request)
+    proposed = power.recompute_proposal(conn, row, checksum, authority)
+    payload = {'request_sha256': checksum, 'proposal_sha256': proof(proposed)}
+    with pytest.raises(ValueError, match='SCENE_COUNTS_NOT_POWERED'):
+        power.validate_power(conn, row, payload, authority)
