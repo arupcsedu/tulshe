@@ -1,0 +1,128 @@
+{
+  "coordinator_source_sha256": "e60e914fe9d6eba74c8292365e35e5b52290217088b6bd2c8a3679a4cdf2b55f",
+  "cpu_controls": {
+    "author_failed": 0,
+    "author_passed": 163,
+    "author_skipped": 0,
+    "historical_completed_clock_read_preserved": true,
+    "incomplete_clock_stays_unavailable": true,
+    "independent_actual_client_rendering_controls_passed": 54,
+    "independent_full_suite_passed": 163,
+    "independent_historical_scope_subset_passed": 99,
+    "independent_review_sha256": "8ff2380edf18ec9571e8069bdbeaa0e327c620f697827a1f185f32fae7c337ce",
+    "paired_base_only_protected_safety_scopes": true
+  },
+  "limits": [
+    "Original quote detail was not retained; historical values come from exact pinned CPU reconstruction of retained metadata, not a saved original admission receipt.",
+    "Nine maximal-decision inputs are explicit counterfactual envelope controls, not nine executed jobs.",
+    "Safety and baseline-only projection semantics have CPU controls; the exact 12-input tokenizer corpus consists of three historical paired verifier reconstructions and nine paired maximal-decision envelopes.",
+    "The local byte ceiling does not prove a token count for arbitrary input; normal exact-token/context admission remains mandatory.",
+    "This artifact does not verify a fresh end-to-end nine-agent/native-video workflow, source reviewers, qualified camera metrics, powered science, full T0-T9 or release."
+  ],
+  "offline_tokenizer": {
+    "all12_inputs_below_unchanged8000_limit": true,
+    "counterfactual_nine_slot_envelopes": [
+      {
+        "new_tokens": 2234,
+        "old_tokens": 6726,
+        "role": "master",
+        "slot": "master-plan"
+      },
+      {
+        "new_tokens": 2065,
+        "old_tokens": 7321,
+        "role": "data_developer",
+        "slot": "develop-data_developer"
+      },
+      {
+        "new_tokens": 2060,
+        "old_tokens": 7316,
+        "role": "training_developer",
+        "slot": "develop-training_developer"
+      },
+      {
+        "new_tokens": 2099,
+        "old_tokens": 7354,
+        "role": "evaluation_developer",
+        "slot": "develop-evaluation_developer"
+      },
+      {
+        "new_tokens": 2384,
+        "old_tokens": 9187,
+        "role": "master",
+        "slot": "master-execute"
+      },
+      {
+        "new_tokens": 2691,
+        "old_tokens": 9719,
+        "role": "data_verifier",
+        "slot": "verify-data_verifier"
+      },
+      {
+        "new_tokens": 2669,
+        "old_tokens": 9706,
+        "role": "training_verifier",
+        "slot": "verify-training_verifier"
+      },
+      {
+        "new_tokens": 2701,
+        "old_tokens": 9732,
+        "role": "evaluation_verifier",
+        "slot": "verify-evaluation_verifier"
+      },
+      {
+        "new_tokens": 3352,
+        "old_tokens": 12694,
+        "role": "master",
+        "slot": "master-final"
+      }
+    ],
+    "gpu_exposed": false,
+    "historical_verifier_reconstructions": [
+      {
+        "new_tokens": 2769,
+        "old_tokens": 8031,
+        "role": "data_verifier"
+      },
+      {
+        "new_tokens": 2753,
+        "old_tokens": 8018,
+        "role": "training_verifier"
+      },
+      {
+        "new_tokens": 2780,
+        "old_tokens": 8044,
+        "role": "evaluation_verifier"
+      }
+    ],
+    "inference_calls": 0,
+    "maximum_new_tokens_in_all12_inputs": 3352,
+    "new_admission": false,
+    "private_prompt_bundle_sha256": "84c6310022fb2ed4c56ceb2541409bcdb0c682964616e1658c32e05255a814d4",
+    "report_sha256": "3774ddfaa31e9a5f6842a723e438e09c0244b938064c7d767c1d2917594a8747",
+    "template_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+  },
+  "original_failed_workflow_replayed": false,
+  "original_failure_retained": true,
+  "projection": {
+    "complete_role_tests_retained": true,
+    "fixed_role_calls": 9,
+    "free_text_omissions_explicit_and_hash_bound": true,
+    "full_original_packet_used_by_deterministic_verifiers": true,
+    "generation_prompt_changed": false,
+    "ml_or_native_image_changed": false,
+    "model_input_token_limit": 8000,
+    "ordinary_exact_token_preflight_unchanged": true,
+    "scene_text_never_partially_truncated": true,
+    "selected_profile": "text-qwen35-9b",
+    "whole_prompt_utf8_byte_ceiling": 12000
+  },
+  "quality_qualified": false,
+  "release_qualified": false,
+  "schema_version": "ltx-production-agent-packet-verification-v1",
+  "scientific_training_admitted": false,
+  "scope": "Bounded private production-agent metadata and pinned CPU tokenizer regression; no new workflow or model-quality qualification.",
+  "source_commit": "77083dcea6b11b7b5d52fad48d74fc3bf42fe3c9",
+  "unknown_clock_backfilled": false
+}

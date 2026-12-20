@@ -61,3 +61,15 @@ verification before projection; unchanged canonical identities and source input;
 oversize failure before client admission; other-model compatibility; and
 historical pair/clock reads. The real failed packet is retained only as a private
 regression input, never copied into public repository fixtures.
+
+The sanitized [verification artifact](../../artifacts/verification/ltx-production-agent-packets-20261220.json)
+records the subsequent pinned CPU tokenizer check. The three reconstructed
+verifier requests changed from 8,031 / 8,018 / 8,044 to
+2,769 / 2,753 / 2,780 input tokens. Nine explicitly counterfactual
+maximal-decision envelopes had at most 3,352 projected tokens. All twelve
+checks used the unchanged 8,000-token limit. Independent controls repeated
+163 CPU tests and checked 54 actual client-body renderings across the nine
+slots, three variant modes and two scopes. These results verify the bounded
+prompt change; they do not verify a fresh end-to-end media workflow. The
+artifact pins this coordinator's source commit, rather than claiming a deployed
+scientific authority or a new native-image qualification.
