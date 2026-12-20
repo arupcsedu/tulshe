@@ -1,0 +1,267 @@
+{
+  "capability_limits": {
+    "automatic_semantic_detector": false,
+    "camera_nonstatic_scope": "net_displacement_not_full_trajectory_fidelity",
+    "full_T0_T9_admission_with_this_certificate": false,
+    "geometric_camera_requires_independent_actual_static_world_reference": true,
+    "layout_feasibility_is_native_control_attainability": false,
+    "same_clip_reconstruction_or_inherited_Kubric_geometry_sufficient": false,
+    "supported_scoring_inputs": [
+      "canonical_private_pair"
+    ]
+  },
+  "database": {
+    "all_original_rows_and_financials_preserved": true,
+    "applied_migrations": [
+      64,
+      65,
+      66,
+      67
+    ],
+    "curriculum_receipts": 38,
+    "heldout_exposures": 0,
+    "human_submissions": 0,
+    "native_bootstrap_rows": 0,
+    "new_blank_review_targets": 2,
+    "new_current_metadata_rows": 2,
+    "old_experiments": 13,
+    "prior_review_targets_preserved": 2,
+    "scientific_runs": 0,
+    "typed_records_after": 35,
+    "typed_records_before": 33
+  },
+  "deployment": {
+    "GPU4_fault_preserved": true,
+    "foreign_processes_signaled": false,
+    "healthz_status": 200,
+    "native_calls": 0,
+    "native_profile_and_weights_changed": false,
+    "only_runtime_keys_changed": [
+      "TULSHE_MODEL_LAB_PRODUCTION_CONFIG",
+      "TULSHE_MODEL_LAB_SCIENTIFIC_AUTHORITY_FILE"
+    ],
+    "owned_app_services_running": 20,
+    "paid_provider_calls": 0,
+    "private_api_source_digest": "7bc8e44a4fb2712311191713309209b762db4092f9983aed1eeef6fdc6cebcc9",
+    "research_stopped_and_indefinitely_route_paused": true,
+    "scientific_allowed_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ],
+    "scientific_and_engineering_consumers_disabled": true,
+    "scientific_authority_version": 13,
+    "scientific_source_digest": "665945a5b8294f0da5c3a85262b6076e70f8f5b43f2717b293207229e38f49c5"
+  },
+  "downstream_pending": [
+    "30_T0_T9_comparisons",
+    "selected_final_training_seeds",
+    "heldout_and_blinded_quality_evaluation",
+    "verified_release_or_complete_no_release_report"
+  ],
+  "implementation_source_commit": "4b9dcae11700beb57f81625f1cf6b66e5a2e2204",
+  "implemented": [
+    "annotation_assisted_camera_prompt_temporal_computation",
+    "externally_issued_independent_qualification_validation",
+    "prospective_source_reservations_and_staged_real_parent_enrollment",
+    "protected_execution_receipt_and_recovery",
+    "full_comparison_engineering_bootstrap",
+    "whole_critical_case_engineering_bootstrap",
+    "bounded_qualification_native_enrollment",
+    "opaque_dashboard_controls_and_disabled_optional_worker",
+    "cohort_and_budget_draft_preview",
+    "early_unsupported_scientific_input_shape_denial"
+  ],
+  "later_datasets_locked": true,
+  "live_draft": {
+    "actual_operating_cost_usd": null,
+    "approved_engineering_profiles": 0,
+    "conditional_primary_groups": 283,
+    "engineering_consumer_enabled": false,
+    "quote_credit_floor": 4089260,
+    "scientific_comparisons_complete": 0,
+    "source_counts": {
+      "available_tuning_groups": 200,
+      "publisher_validation_groups": 200,
+      "reserved_qualification_groups": 0
+    },
+    "validation_video_requests": 11200
+  },
+  "proofs": {
+    "API_numeric_runtime": {
+      "receipt": "api-numeric-runtime-v1.json",
+      "sha256": "c1c236c280da3f483f5033fa1618c07062f6bd6becdc5d5cd3b64de4e14e7bc3"
+    },
+    "CPU": {
+      "receipt": "backend-final-v2/verification.json",
+      "sha256": "0ad49e8a3e5604dc184b1f5bc0901566dba5c38e05031458a29851ecaa9a2433"
+    },
+    "app_services": {
+      "receipt": "services-restored-v1.json",
+      "sha256": "3810bd336f5e98643721243cf762abd9e88e16bdc72875dca4198e3981fd3cbb"
+    },
+    "live_web": {
+      "receipt": "live-dashboard-v1/verification.json",
+      "sha256": "149ba63516d8533ab16f0a3e20e6aaaed7f181d5436d5711fed575c3689e2615"
+    },
+    "owned_SQL": {
+      "receipt": "owned-integration-v1/verification.json",
+      "sha256": "b40fc1592e0b03cc8728bbc47b91aa38a214a92a61029b0a6df04f8d71114b72"
+    },
+    "preservation": {
+      "receipt": "preservation-final-v1.json",
+      "sha256": "274ede4904ef4aae5eb8e4c9ae4810d65cdf024affe24a00f528cf0adc9da696"
+    },
+    "production_build": {
+      "receipt": "web-build-final-v1.json",
+      "sha256": "eb27c0642ed7ab8c95f111804208ccceeb8b4dd687239e628669c048f207b63f"
+    },
+    "review_targets": {
+      "receipt": "review-targets-v1/verification.json",
+      "sha256": "ede559a864b2997d0f21a7c80a95c6dee4591cf884cdf58363038858df00950b"
+    },
+    "web_browser": {
+      "receipt": "web-browser-final-v1.json",
+      "sha256": "ace573cd7dcfd18c0c8848970feb448e3cc2df694d5614a231312db24e6bf42c"
+    },
+    "web_unit": {
+      "receipt": "web-unit-final-v1.json",
+      "sha256": "ffa17584a70eb9d41555e35b577c3bf28c485e3df104ca1342b0070d09538d01"
+    },
+    "worker_SQL": {
+      "receipt": "owned-worker-boundaries-v1/verification.json",
+      "sha256": "2f0a683084f6c37ebfd8c95c4049962e8c5463e8b257b3c4d293b2f9f7cc87e3"
+    }
+  },
+  "qualified_scoring_methods": 0,
+  "qualified_technique_families": 0,
+  "quality_qualified": false,
+  "release_qualified": false,
+  "remaining_software": [
+    "qualified_baseline_only_safety_and_final_heldout_input_adapters_before_full_campaign_activation"
+  ],
+  "reproduction": {
+    "CPU_dependency_overlay": "services/model_lab/grounded-evaluation-requirements.txt",
+    "CPU_deselected_moved_to_owned_PostgreSQL": [
+      "services/api/test_worker_errors.py::test_cancellation_before_thread_entry_releases_once_without_dispatch",
+      "services/api/test_worker_errors.py::test_expired_claim_cutoff_preserves_queue_attempts_and_fair_clock"
+    ],
+    "CPU_environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "DATABASE_URL": "postgresql://unreachable@127.0.0.1:1/unreachable",
+      "NVIDIA_VISIBLE_DEVICES": "void"
+    },
+    "CPU_test_files": [
+      "services/api/test_model_lab_coordinator_timing.py",
+      "services/model_lab/test_coordinator_timing_hooks.py",
+      "services/api/test_model_lab_power_registration.py",
+      "services/api/test_model_lab_campaign_results.py",
+      "services/api/test_model_lab_budget_schedule.py",
+      "services/api/test_model_lab_phase_timing.py",
+      "services/api/test_worker_errors.py",
+      "services/model_lab/test_campaign_agents.py",
+      "services/model_lab/test_private_serving_scope.py",
+      "services/model_lab/test_production_phase_observation.py",
+      "services/model_lab/test_production_orchestrator.py",
+      "services/model_lab/test_orchestrator.py",
+      "services/api/test_model_lab_campaign_safety.py",
+      "services/api/test_runtime_cleanup_worker.py",
+      "services/api/test_private_production_cleanup.py",
+      "tools/test_campaign_service.py",
+      "services/api/test_model_lab_scanner_bootstrap.py",
+      "services/api/test_model_lab_scanner_timing.py",
+      "services/api/test_model_lab_evaluation_inputs.py",
+      "services/model_lab/test_evaluation_runner.py",
+      "services/api/test_model_lab_pipeline.py",
+      "services/api/test_model_lab_campaign_readiness.py",
+      "services/api/test_model_lab_bootstrap_dispatch.py",
+      "services/api/test_model_lab_comparison_bootstrap.py",
+      "services/api/test_model_lab_critical_bootstrap.py",
+      "services/model_lab/test_critical_bootstrap_workflow.py",
+      "services/api/test_model_lab_engineering_bootstrap_key_inventory.py",
+      "services/api/test_model_lab_phase_key_inventory.py",
+      "services/api/test_model_lab_planning_preview.py",
+      "tools/test_ltx_campaign_sensitivity.py",
+      "ml/ltx_lab/test_grounded_scoring.py",
+      "ml/ltx_lab/test_scoring_study.py",
+      "services/api/test_model_lab_grounded_qualification.py",
+      "services/api/test_model_lab_grounded_metrics.py",
+      "services/api/test_model_lab_grounded_input_shapes.py",
+      "services/model_lab/test_grounded_runner.py",
+      "tools/test_ltx_grounded_scoring.py",
+      "services/api/test_model_lab_qualification_enrollment_independent.py",
+      "services/model_lab/test_qualification_enrollment.py"
+    ],
+    "owned_PostgreSQL_runner": "tests.verification.owned_postgres.owned_postgres",
+    "owned_PostgreSQL_test_nodes": [
+      "services/api/test_model_lab_comparison_bootstrap_owned.py",
+      "services/api/test_model_lab_critical_bootstrap_owned.py",
+      "services/api/test_model_lab_grounded_qualification_owned.py",
+      "services/api/test_model_lab_planning_preview_owned.py",
+      "services/api/test_model_lab_bootstrap_routes_owned.py",
+      "services/api/test_model_lab_pipeline_owned.py",
+      "services/api/test_model_lab_campaigns_owned.py",
+      "services/api/test_model_lab_qualification_enrollment_independent_owned.py",
+      "services/api/test_model_lab_qualification_finance_owned.py",
+      "services/api/test_worker_errors.py::test_cancellation_before_thread_entry_releases_once_without_dispatch",
+      "services/api/test_worker_errors.py::test_expired_claim_cutoff_preserves_queue_attempts_and_fair_clock"
+    ],
+    "private_credentials_or_weights_included": false,
+    "source_and_setup": "docs/REBUILD.md",
+    "web_commands": [
+      "npx vitest run",
+      "npx playwright test --config tests/model-lab.config.ts",
+      "npm run build"
+    ]
+  },
+  "required_inputs": [
+    "approved_external_issuer_and_authentic_observer_judge_records",
+    "independent_source_caption_timing_and_statistical_reviews",
+    "independent_actual_generated_scene_3D_static_world_evidence_or_separately_qualified_perceptual_method",
+    "genuine_native_control_content_and_applicable_domain_qualification",
+    "approved_required_moderation_endpoint_policy_release_case_inventory",
+    "actual_finance_pricing_invoice_and_usage_inputs",
+    "funded_statistically_justified_all_endpoint_cohort_and_compute_budget",
+    "available_authorized_GPU0_and_preserved_GPU4_fault_fence"
+  ],
+  "review_assignments": {
+    "source_independence": {
+      "target_digest": "932db7743e4c844c91feb579c057d64a7a5af653467723184c8d2eaab5c0ee53",
+      "target_id": "campaign_review_target_dbf243e5666e47d9884f807a851b6ee5"
+    },
+    "source_timing": {
+      "target_digest": "ad594c34756144b433bc04baf9e6087233dce24ff8c4fab26b01f05ae1c2b736",
+      "target_id": "campaign_review_target_91fa75c7aa6d4c7a8445fb1228ef28a8"
+    }
+  },
+  "schema_version": "ltx-qualified-engineering-software-verification-v1",
+  "superseded_checks_retained": [
+    {
+      "cause": "Disposable critical fixture lacked required405credits; serialization fixture expected internalexception instead of typed409. Production fences retained.",
+      "name": "initial_owned_reservations",
+      "result": "15 failed, 39 passed"
+    },
+    {
+      "name": "first_CPU_manifest",
+      "resolution": "Two real SQL worker cases moved to their own nonce-owned PostgreSQL; all1066 CPU cases and bothSQL cases pass.",
+      "result": "1066 passed,2 SQLfixture errors"
+    },
+    {
+      "cause": "Storage assertion included unrelated empty composer draft; narrowed to the engineering receipt key.",
+      "name": "first_engineering_browser_fixture",
+      "result": "1 failed,1 passed"
+    }
+  ],
+  "verification": {
+    "CPU_passed": 1066,
+    "actual_web_errors": 0,
+    "actual_web_native_POSTs": 0,
+    "actual_web_planning_POSTs": 2,
+    "owned_PostgreSQL_passed": 72,
+    "owned_PostgreSQL_removed": true,
+    "production_build_passed": true,
+    "web_browser_flaky": 0,
+    "web_browser_passed": 71,
+    "web_unit_passed": 1317
+  },
+  "verified_at_utc": "2026-12-20T19:51:08.444575+00:00"
+}

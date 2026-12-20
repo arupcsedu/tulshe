@@ -1,41 +1,49 @@
 ## LTX campaign queue — December 20, 2026
 
-The [evaluation and calibration checkpoint](../verification/ltx-evaluation-followup-20261220.md)
-and [native evidence](../verification/ltx-native-resource-evidence-20261220.md)
-supersede the older queue snapshots below. Signed GPU 0 training measurements,
-dashboard resource registration and actual native video delivery have completed
-bounded engineering checks. They grant no scientific or release qualification.
+The [qualification follow-up](../verification/ltx-qualified-work-20261220.md)
+supersedes the earlier active checkpoint. The comparison and whole-critical engineering
+paths, staged qualification enrollment, annotation-assisted paired measurement
+software, original receipt custody/recovery and dashboard planning controls are
+implemented and deployed. Final checks passed 1,066 CPU, 72 owned PostgreSQL,
+1,317 web unit and 71 Chromium cases plus build and actual main-web draft controls.
+The machine record contains the scope, receipt hashes and preserved failures.
 
-The seven-role private-serving check is complete: v7 delivered two original
-videos, all nine accepted model calls and eleven measured clocks, with actual
-browser playback/download, strict CPU decode and original GPU 0 cleanup verified.
-The earlier v6 veto and all older failures remain history. This grants no
-scientific or release qualification.
+1. Obtain genuine independent source/caption/timing/statistical reviews and
+   approved issuer/observer/judge records. The geometric camera method needs
+   independently known actual static-world scene evidence; ordinary 2D video,
+   copied Kubric geometry or same-clip reconstruction is insufficient. Actual
+   generated-domain controls must satisfy the protocol rather than merely carry
+   a control label. Zero human submissions and genuinely qualified methods exist.
+2. Provision approved required moderation/case inputs, actual finance pricing/
+   invoice/usage inputs, finite engineering grants and available GPU 0 resources.
+   The two first-budget bootstrap paths are now implemented; their genuine
+   executions and complete scope-bound calibration receipts remain absent.
+   New engineering and scientific campaign consumers stay disabled.
+3. Complete and independently qualify baseline-only/safety/final-held-out input
+   adapters. The current canonical annotation path supports private pairs only
+   and explicitly cannot freeze or activate a full T0–T9 scientific campaign.
+4. Use measured evidence and independent all-endpoint statistics to freeze a
+   funded complete cohort/budget. The dashboard preview remains draft arithmetic:
+   the 200/200 one-view/one-seed example enumerates 11,200 validation videos and a
+   4,089,260-credit quote floor, with actual USD and full wall time unknown.
+   Qualification source reservations reduce later tuning availability; extra
+   views/seeds never create independent groups.
+5. Only after those gates pass, complete 30 T0–T9 comparisons, selected final seeds,
+   held-out/blinded evaluation and a verified release or complete no-release report.
 
-1. Implement and independently qualify the executable camera/prompt/temporal
-   evaluation bundle. The trusted artifact bridge now authenticates and fully
-   decodes the original v7 pair; all three quality endpoints remain null.
-   Camera work still needs independent background identity, verified archive
-   axes, subject/world anchors and generated unknown-intrinsics applicability.
-2. Collect prospective workload calibration using the implemented coordinator
-   clocks and approved-case two-scan bootstrap. Complete the separate first-budget
-   engineering paths for a full comparison and a whole critical case. The paired
-   case path is implemented; genuine provider/inventory/authority inputs and
-   complete full-configuration/evaluator/reliability/safety coverage are missing.
-3. Obtain genuine independent source/caption/timing and statistical reviews,
-   qualify endpoints and scene-level variance, then freeze a powered cohort and
-   funded complete budget. The offline sensitivity tool preserves missing inputs;
-   its drafts cannot approve funding or freezing. Two-update training timings
-   cover only their exact configurations and input scopes. Actual USD inputs
-   remain unavailable.
-4. Complete all 30 T0–T9 comparisons, selected final seeds, held-out measurements,
-   blinded human quality reviews and release/distribution checks. Scientific
-   execution remains disabled until its prerequisites pass.
+See the [exact input guide](ltx-qualification-inputs.md),
+[method specification](../ltx-grounded-scoring-methods.md) and
+[earlier native evidence](../verification/ltx-native-resource-evidence-20261220.md).
+The earlier v7 delivered two original videos, nine calls and eleven clocks;
+those remain bounded historical engineering evidence rather than new qualification.
+All original rows/financials, 13 experiments, 38 curriculum receipts and phase
+history are preserved. Two metadata records and two blank review assignments
+were added; new bootstrap/cohort/scientific/held-out counts remain zero.
 
 There are zero qualified technique families or releases. Multiface, DL3DV and
-FineVideo stay locked until Kubric has a complete verified release/no-release
-decision. Research64k stays stopped and indefinitely route-paused; this follow-up
-uses physical GPU 0 and preserves GPU 4's existing fault. Skip hosted CI repair.
+FineVideo remain locked until the Kubric decision. Research64k remains stopped
+and indefinitely route-paused. Only A100s 0/4 are authorized; foreign GPU work and
+GPU 4's existing fault marker were untouched. Skip hosted CI repair and waiting.
 
 ## Video reference framing and circular progress — December 14, 2026
 

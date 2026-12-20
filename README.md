@@ -1,5 +1,12 @@
 # Tulshe
 
+The [December 20 qualification follow-up](docs/verification/ltx-qualified-work-20261220.md)
+deploys the cohort/budget preview, bounded engineering bootstrap controls and
+paired annotation-assisted scoring software. The live web controls and local
+tests pass. Genuine scoring qualification, broader native input adapters,
+independent reviews, moderation/cost inputs and a funded powered cohort remain
+required before full T0–T9 activation or release. No new native run is claimed.
+
 The [December 20 LTX engineering report](docs/verification/ltx-native-resource-evidence-20261220.md)
 records actual GPU 0 training/resource measurements and native video delivery,
 with signed results registered in the dashboard. The latest private-serving run
