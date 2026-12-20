@@ -50,16 +50,17 @@ def _load_observations(value, request, training, evaluation, records, blockers, 
     require(official._sha(raw) == value['sha256'], 'COHORT_OBSERVATION_HASH')
     doc = official.document(raw)
     require(set(doc) == {'schema_version', 'dataset_id', 'training_manifest_digest',
-        'official_evaluation_manifest_digest', 'split', 'inference_settings_digest', 'qualified_metric_receipt_digest', 'rows'}
+        'official_evaluation_manifest_digest', 'split', 'inference_settings_digest', 'inference_settings_record_digest', 'qualified_metric_receipt_digest', 'rows'}
         and doc['schema_version'] == OBSERVATIONS and doc['dataset_id'] == official.tiny.DATASET_ID
         and doc['training_manifest_digest'] == training['manifest_digest']
         and doc['official_evaluation_manifest_digest'] == evaluation['manifest_digest']
         and doc['split'] == 'validation' and design.SHA.fullmatch(str(doc['inference_settings_digest']))
+        and design.SHA.fullmatch(str(doc['inference_settings_record_digest']))
         and design.SHA.fullmatch(str(doc['qualified_metric_receipt_digest']))
         and type(doc['rows']) is list and len(doc['rows']) <= 100000, 'COHORT_OBSERVATION_SCOPE')
     setting_ref = request['canonical_references']['inference_settings_record']
     if setting_ref is not None:
-        require(setting_ref['digest'] == doc['inference_settings_digest'], 'COHORT_OBSERVATION_SETTINGS')
+        require(setting_ref['digest'] == doc['inference_settings_record_digest'], 'COHORT_OBSERVATION_SETTINGS_RECORD')
     method_ref = request['canonical_references']['qualified_metric_receipt']
     if method_ref is not None:
         require(method_ref['digest'] == doc['qualified_metric_receipt_digest'], 'COHORT_OBSERVATION_METHOD')

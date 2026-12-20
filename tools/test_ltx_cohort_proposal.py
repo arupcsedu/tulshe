@@ -38,7 +38,8 @@ def setup(tmp_path, monkeypatch):
                     'status':'measured','unit_evidence_sha256':'e'*64})
     doc={'schema_version':p.OBSERVATIONS,'dataset_id':p.official.tiny.DATASET_ID,
         'training_manifest_digest':'b'*64,'official_evaluation_manifest_digest':'c'*64,
-        'split':'validation','inference_settings_digest':'f'*64,'qualified_metric_receipt_digest':'1'*64,'rows':rows}
+        'split':'validation','inference_settings_digest':'f'*64,'inference_settings_record_digest':'2'*64,
+        'qualified_metric_receipt_digest':'1'*64,'rows':rows}
     return request,doc,tmp_path/'observations.json',evaluation
 
 
@@ -98,6 +99,14 @@ def test_arbitrary_declarations_are_not_observation_evidence(setup,mutation):
 def test_changed_observation_bytes_fail_exact_external_hash(setup):
     request=observations(setup);setup[2].write_bytes(b'{}')
     with pytest.raises(ValueError,match='OBSERVATION_HASH'):p.build_proposal(request)
+
+
+def test_settings_content_hash_is_distinct_from_canonical_record_hash(setup):
+    request=observations(setup)
+    request['canonical_references']['inference_settings_record']={'evidence_id':'settings-record','digest':'2'*64}
+    result=p.build_proposal(request)
+    assert result['canonical_references']['inference_settings_record']['digest']=='2'*64
+    assert setup[1]['inference_settings_digest']=='f'*64
 
 
 @pytest.mark.parametrize('mutation',['duplicate','test_scene','wrong_seed','wrong_settings','wrong_method','nonfinite','boolean','extra_flag'])
