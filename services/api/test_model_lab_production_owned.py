@@ -35,6 +35,8 @@ def approved(owned,request):
   'parameters':{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':42},'settings':settings,'settings_digest':db.digest(settings),
   'command_schema_version':2,'command_digests':{'baseline':'1'*64,'candidate':'2'*64},
   'budgets':{'max_credits':options.get('budget',2000),'max_execution_seconds':7200,'max_storage_bytes':128*1024**2}}
+ if options.get('agent_scope'):
+  pair.update(agent_scope=options['agent_scope'],agent_manifest_digest=db.digest(lab.role_manifest(required=True,scope=options['agent_scope'])))
  from services.workers.media.native import story_video_spec
  pair['parameters']=story_video_spec.settings('video-ltx25',prompt,pair['parameters'])
  license=private(env['tmp']/'noncommercial.json',{'purpose':'noncommercial_research','user_attested':True,

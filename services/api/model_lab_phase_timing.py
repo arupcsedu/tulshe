@@ -33,7 +33,15 @@ SOURCE_FILES = ('services/api/model_lab_phase_timing.py', 'services/api/worker.p
     'services/api/cleanup.py', 'tools/dev-services.py',
     'services/api/assets.py', 'services/api/crypto.py','services/api/safety.py',
     'services/model_lab/agent_jobs.py',
-    'services/model_lab/campaign_agents.py', 'services/model_lab/production_orchestrator.py')
+    'services/model_lab/campaign_agents.py', 'services/model_lab/production_orchestrator.py',
+    'services/model_lab/roles.py', 'services/api/model_lab_production.py',
+    'agents/model_lab_private_serving_v1/data_developer/SKILL.md',
+    'agents/model_lab_private_serving_v1/training_developer/SKILL.md',
+    'agents/model_lab_private_serving_v1/evaluation_developer/SKILL.md',
+    'agents/model_lab_private_serving_v1/data_verifier/SKILL.md',
+    'agents/model_lab_private_serving_v1/training_verifier/SKILL.md',
+    'agents/model_lab_private_serving_v1/evaluation_verifier/SKILL.md',
+    'agents/model_lab_private_serving_v1/master/SKILL.md')
 
 
 def require(value, code):

@@ -215,6 +215,8 @@ def training(path):
 def prepare(args,*,reader=read_connection):
     from services.api import model_lab_production as authority
     from services.api.db import digest
+    agent_scope=getattr(args,'agent_scope',None)
+    require(agent_scope in{None,authority.PRIVATE_AGENT_SCOPE},'APPROVAL_AGENT_SCOPE')
     for value in [args.workspace_id,args.campaign_id,args.source_adapter_campaign_id,args.approved_pair_id]:
         require(type(value)is str and production.IDENT.fullmatch(value),'APPROVAL_IDENTIFIER')
     require(type(args.max_credits)is int and 630<=args.max_credits<=100000
@@ -268,6 +270,9 @@ def prepare(args,*,reader=read_connection):
             'prompt_digest':pair['prompt_digest'],'reference_asset_id':None,'reference_digest':None,
             'parameters':pair['parameters'],'settings':pair['settings'],'settings_digest':pair['settings_digest'],
             'budgets':budgets,'command_schema_version':2,'command_digests':pair['command_digests']}
+        if agent_scope is not None:
+            approved.update(agent_scope=agent_scope,
+                agent_manifest_digest=digest(authority.lab.role_manifest(required=True,scope=agent_scope)))
         authority._pair_shape(approved)
         pins={key:runtime['readiness'][key]for key in authority.RUNTIME_FIELDS}
         if native.device(runtime['launch'])==0:pins.update(physical_device=0,gpu_uuid=runtime['launch']['physical_uuid'])
@@ -307,6 +312,8 @@ def prepare(args,*,reader=read_connection):
             'quality_qualified':False,'release_qualified':False}
         record.update(dataset_verification_scope='metadata-only-historical-import-validation-reuse',
                       sealed_test_media_accessed=False,live_media_requalified=False)
+        if agent_scope is not None:
+            record.update(agent_scope=agent_scope,agent_manifest_digest=approved['agent_manifest_digest'])
         native.atomic(area/'operator.json',record,exclusive=True)
         return {'schema_version':SCHEMA,'authority_file':str(area/'authority.json'),'pair_file':str(pair_file),
             'operator_record':str(area/'operator.json'),'approved_pair_id':args.approved_pair_id,
@@ -331,6 +338,7 @@ def parser():
     result.add_argument('--max-execution-seconds',type=int,default=7200)
     result.add_argument('--max-storage-bytes',type=int,default=268435456)
     result.add_argument('--agent-capability-id',choices=['text-qwen35-9b','text-qwen38-27b-64k-bf16'])
+    result.add_argument('--agent-scope',choices=['private-serving-v1'])
     return result
 
 

@@ -103,6 +103,7 @@ def test_preparation_produces_real_private_approval_and_closed_pair_without_acti
     assert approved['source_adapter_campaign_id']=='historicalCampaign'and approved['campaign_id']=='currentCampaign'
     assert approved['head_epoch']==2 and approved['parameters']['duration_seconds']==5
     assert approved['budgets']['max_credits']==630 and approved['reference_asset_id']is None
+    assert 'agent_scope'not in approved and 'agent_manifest_digest'not in approved
     assert approved['prompt']==prepared.args.prompt_file.read_text()
     assert pair['command_schema_version']==2 and pair['commands']['candidate'][2]==cli.native.WORKER_MODULE
     assert '--lora'not in pair['commands']['baseline']and pair['commands']['candidate'].count('--lora')==1
@@ -112,6 +113,24 @@ def test_preparation_produces_real_private_approval_and_closed_pair_without_acti
     assert all(Path(value[key]).stat().st_mode&0o777==0o600 for key in ['authority_file','pair_file','operator_record'])
     assert prepared.args.area.stat().st_mode&0o777==0o700
     assert all(statement.lstrip().startswith('SELECT')for statement,_ in prepared.db.calls)
+
+
+def test_private_serving_role_scope_requires_operator_opt_in_and_computes_manifest_pin(prepared):
+    from services.api import model_lab as lab
+    prepared.args.agent_scope='private-serving-v1'
+    value=cli.prepare(prepared.args,reader=prepared.reader)
+    document=cli.native.load(value['authority_file']);approved=document['approved_pairs'][0]
+    assert approved['agent_scope']=='private-serving-v1'
+    assert approved['agent_manifest_digest']==digest(lab.role_manifest(required=True,scope='private-serving-v1'))
+    assert cli.native.load(value['operator_record'])['agent_manifest_digest']==approved['agent_manifest_digest']
+    assert not value['registration_performed']and value['gpu_calls']==value['jobs_admitted']==0
+
+
+def test_unknown_scope_rejected_before_any_native_or_dataset_input_read(prepared,monkeypatch):
+    prepared.args.agent_scope='campaign-v1'
+    monkeypatch.setattr(cli,'runtime_metadata',lambda *_:pytest.fail('Invalid role scope reached runtime preparation'))
+    with pytest.raises(ValueError,match='APPROVAL_AGENT_SCOPE'):cli.prepare(prepared.args,reader=prepared.reader)
+    assert not prepared.args.area.exists()
 
 
 @pytest.mark.parametrize('change',['superseded','history_manifest','registered','unreviewed_license','wrong_store','budget'])

@@ -13,11 +13,21 @@ ROLE_SPECS=(
  ('master','Master coordinator','master','Coordinate parallel work, route feedback and decide the next bounded task.'),
 )
 ROLE_IDS=tuple(row[0]for row in ROLE_SPECS)
+PRIVATE_SERVING_SCOPE='private-serving-v1'
+PRIVATE_RESPONSIBILITIES={
+ 'data_developer':'Check frozen private-serving prompt/reference and existing adapter/source identities; import no dataset.',
+ 'training_developer':'Check an existing approved adapter and fixed serving controls; perform no training.',
+ 'evaluation_developer':'Plan serving/control/artifact checks only; select no model-quality winner.',
+ 'data_verifier':'Independently verify private-serving source/prompt/reference receipts and scope.',
+ 'training_verifier':'Independently verify original serving jobs, existing adapter identity and GPU custody.',
+ 'evaluation_verifier':'Independently verify fixed serving checks and delivered artifacts; preserve unavailable quality metrics.',
+ 'master':'Coordinate the bounded private-serving check; honor all developer/verifier vetoes and canonical guards.'}
 
 def skill_path(role,scope=None):
  if role not in ROLE_IDS:raise ValueError('Unknown model-lab role')
- if scope not in{None,'campaign-v1'}:raise ValueError('Unknown model-lab role scope')
- return ROOT/('agents/model_lab_campaign_v1'if scope else'agents/model_lab')/role/'SKILL.md'
+ if scope not in{None,'campaign-v1',PRIVATE_SERVING_SCOPE}:raise ValueError('Unknown model-lab role scope')
+ directory='agents/model_lab_private_serving_v1'if scope==PRIVATE_SERVING_SCOPE else'agents/model_lab_campaign_v1'if scope else'agents/model_lab'
+ return ROOT/directory/role/'SKILL.md'
 
 def instructions(role,scope=None):
  path=skill_path(role,scope)
@@ -27,7 +37,7 @@ def instructions(role,scope=None):
  return text.split('---',2)[2].strip()
 
 def manifest(scope=None):
- return [{'id':role,'label':label,'kind':kind,'responsibility':summary,
+ return [{'id':role,'label':label,'kind':kind,'responsibility':PRIVATE_RESPONSIBILITIES[role]if scope==PRIVATE_SERVING_SCOPE else summary,
           'skill_file':str(skill_path(role,scope).relative_to(ROOT)),
           'skill_sha256':hashlib.sha256(skill_path(role,scope).read_bytes()).hexdigest()}
          for role,label,kind,summary in ROLE_SPECS]

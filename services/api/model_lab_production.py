@@ -22,6 +22,22 @@ PAIR_FIELDS={'id','label','workspace_id','campaign_id','head_epoch','dataset_dig
  'source_adapter_campaign_id','source_adapter_dataset_digest','adapter_sha256','approval_digest','pair_digest','prompt','prompt_digest',
  'reference_asset_id','reference_digest','parameters','settings','settings_digest','budgets','command_schema_version','command_digests'}
 RUNTIME_FIELDS={'runtime_image_digest','executor_digest','source_digest'}
+PRIVATE_AGENT_SCOPE='private-serving-v1'
+PRIVATE_AGENT_FIELDS={'agent_scope','agent_manifest_digest'}
+
+
+def agent_configuration(pair):
+ """Only a fresh server-approved ordinary private pair can select this scope."""
+ scoped=bool(PRIVATE_AGENT_FIELDS&set(pair))
+ if scoped:
+  if(not PRIVATE_AGENT_FIELDS<=set(pair)or pair['agent_scope']!=PRIVATE_AGENT_SCOPE
+   or {'evaluation_sample','campaign_scope','campaign_pair','campaign_safety'}&set(pair)
+   or not lab.SHA.fullmatch(str(pair['agent_manifest_digest']))):raise ValueError('PRODUCTION_PRIVATE_AGENT_SCOPE')
+  roles=lab.role_manifest(required=True,scope=PRIVATE_AGENT_SCOPE)
+  if digest(roles)!=pair['agent_manifest_digest']:raise ValueError('PRODUCTION_PRIVATE_AGENT_MANIFEST_CHANGED')
+  return {'scope':PRIVATE_AGENT_SCOPE,'manifest':roles,'digest':digest(roles)}
+ roles=lab.role_manifest(required=True)
+ return {'manifest':roles,'digest':digest(roles)}
 
 
 def runtime_device(runtime):
@@ -44,6 +60,7 @@ def source_digest():
   'services/model_lab/orchestrator.py','services/model_lab/production_orchestrator.py','services/model_lab/worker.py',
   'services/model_lab/agent_jobs.py','services/model_lab/roles.py','services/model_lab/production.py',
   'services/api/model_lab_phase_timing.py','services/api/execution_accounting.py','services/api/crypto.py','services/api/safety.py']
+ names += ['agents/model_lab_private_serving_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -81,7 +98,7 @@ def _document():
 
 
 def _pair_shape(pair):
- if(type(pair)is not dict or not PAIR_FIELDS<=set(pair)<=PAIR_FIELDS|{'evaluation_sample','campaign_scope','budget_calibration_scope_digest'}
+ if(type(pair)is not dict or not PAIR_FIELDS<=set(pair)<=PAIR_FIELDS|{'evaluation_sample','campaign_scope','budget_calibration_scope_digest'}|PRIVATE_AGENT_FIELDS
   or any(type(pair[k])is not str or not curriculum.ID.fullmatch(pair[k])for k in ['id','workspace_id','campaign_id','source_adapter_campaign_id'])
   or type(pair['head_epoch'])is not int or not 1<=pair['head_epoch']<=2**63-1
   or type(pair['label'])is not str or not 1<=len(pair['label'])<=160
@@ -119,6 +136,7 @@ def _pair_shape(pair):
    or sample['group_id']!=sample['sample_id'].split('-')[0]
    or sample['caption_style']not in{'minimal','structured'}or sample['conditioning']not in{'text','first_frame'}
    or type(sample['seed'])is not int or sample['seed']!=pair['parameters']['seed']):raise ValueError('PRODUCTION_EVALUATION_SAMPLE')
+ if PRIVATE_AGENT_FIELDS&set(pair):agent_configuration(pair)
 
 
 def _resolved_pair(conn,pair,document,*,lock):
@@ -232,6 +250,8 @@ def _binding(conn,row,pair):
 
 
 def _matches(conn,row,*,lock):
+ if row['config'].get('agents',{}).get('scope')==PRIVATE_AGENT_SCOPE and{'campaign_safety','campaign_pair'}&set(row['config']):
+  raise ValueError('PRODUCTION_PRIVATE_AGENT_SCOPE')
  if row['config'].get('campaign_safety'):
   from .model_lab_campaign_safety import authority as scoped_authority
   return scoped_authority(conn,row,lock=lock)
@@ -240,6 +260,8 @@ def _matches(conn,row,*,lock):
   return campaign_authority(conn,row,lock=lock)
  pair=get_pair(conn,row);document,authority_sha,license_sha=_document()
  _binding(conn,row,pair)
+ if row['config']['agents'].get('scope')!=pair.get('agent_scope'):raise ValueError('PRODUCTION_PRIVATE_AGENT_SCOPE')
+ if pair.get('agent_scope')==PRIVATE_AGENT_SCOPE and row['config']['agents']!=agent_configuration(pair):raise ValueError('PRODUCTION_PRIVATE_AGENT_MANIFEST_CHANGED')
  if digest(lab.role_manifest(required=True,scope=row['config']['agents'].get('scope')))!=row['config']['agents']['digest']:raise ValueError('PRODUCTION_AGENT_SKILLS_CHANGED')
  if authority_sha!=row['config']['production_authority_sha256']or license_sha!=row['config']['license_attestation_digest']:raise ValueError('PRODUCTION_AUTHORITY_CHANGED')
  matches=[p for p in document['approved_pairs']if p['id']==pair['approved_pair_id']and p['workspace_id']==row['workspace_id']]
@@ -318,7 +340,7 @@ def create(conn,request,body):
  if pair['budgets']['max_credits']<model_lab_production_jobs.estimated_pair_credits(pair)+9*20:
   fail(402,'model_lab_production_budget','The server-approved ceiling must cover both ordinary media prices and all nine bounded agent admissions before execution.')
  _check_affordability(conn,workspace,user,pair)
- owner=private_workspace_owner(conn,workspace['id']);roles=lab.role_manifest(required=True)
+ owner=private_workspace_owner(conn,workspace['id']);agents=agent_configuration(pair)
  settings=pair['settings'];sample={'id':'production-pair-seed-42','source_sample_id':'production-pair','seed':42,'prompt_digest':pair['prompt_digest']}
  if pair.get('evaluation_sample'):sample={'id':pair['evaluation_sample']['sample_id'],'source_sample_id':pair['evaluation_sample']['sample_id'],'seed':pair['parameters']['seed'],'prompt_digest':pair['prompt_digest']}
  budgets=deepcopy(pair['budgets']);admitted=now()
@@ -329,7 +351,7 @@ def create(conn,request,body):
   'parameters':{**budgets,'mode':'production_evaluation','sample_count':1},'production':pair,
   'production_authority_sha256':authority_sha,'license_attestation_digest':license_sha,
   'baseline_version_id':lab.BASE_VERSION,'base':lab.base_pins(),'runtime':pair['runtime'],
-  'agents':{'manifest':roles,'digest':digest(roles)},'dataset':{'id':'kubric5d-tiny-v1','digest':pair['dataset_digest']},
+  'agents':agents,'dataset':{'id':'kubric5d-tiny-v1','digest':pair['dataset_digest']},
   'evaluation':{'samples':[sample],'settings':settings,'settings_digest':pair['settings_digest'],'cohort_digest':digest({'pair_digest':pair['pair_digest'],'sample':sample})},
   'request':{**deepcopy(body),'request_body_digest':digest(body)},
   'policy':{'purpose':'noncommercial_research','production_eligible':False,'agent_call_limit':9,'max_agent_output_tokens':512,'feedback_round_limit':0,
