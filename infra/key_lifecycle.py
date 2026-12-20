@@ -6,6 +6,23 @@ from services.api import config
 from services.api.crypto import Keyring,MAGIC,MAX_HEADER
 from services.api.db import transaction,audit
 
+# Every retained authenticated JSON envelope is a key dependency, including
+# immutable scientific/engineering metadata after ordinary job content erasure.
+# Paths are fixed server identifiers; no caller-selected SQL is accepted.
+ENCRYPTED_DB_FIELDS=(
+    ('assets','metadata','encryption'),
+    ('safety_case_events','reason_ciphertext',None),
+    ('quarantined_results','result_ciphertext',None),
+    ('research_stages','result_ciphertext',None),
+    ('model_lab_reviews','notes_ciphertext',None),
+    ('model_lab_source_reviews','assessment_ciphertext',None),
+    ('model_lab_campaign_assessments','content','attestation_ciphertext'),
+    ('model_lab_campaign_safety_scans','protected_evidence',None),
+    ('model_lab_phase_collections','attestation',None),
+    ('model_lab_phase_intents','receipt',None),
+    ('model_lab_phase_worker_receipts','receipt',None),
+)
+
 def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
     references=Counter();invalid=0;backups=0;seen=set()
     for kind,root in [('objects',Path(object_root or config.DATA_ROOT/'objects')),('backups',Path(backup_root or config.DATA_ROOT/'backups')),('custody',config.DATA_ROOT)]:
@@ -24,12 +41,15 @@ def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
                     if kind in {'backups','custody'}:backups+=1
                 except Exception:invalid+=1
     with transaction() as conn:
-        for table,column,path in [('assets','metadata','encryption'),('safety_case_events','reason_ciphertext',None),('quarantined_results','result_ciphertext',None),('research_stages','result_ciphertext',None)]:
+        for table,column,path in ENCRYPTED_DB_FIELDS:
             if not conn.execute('SELECT to_regclass(%s) name',(table,)).fetchone()['name']:continue
             from psycopg import sql
-            expression=sql.SQL("{}->'encryption'->>'key_id'").format(sql.Identifier(column)) if path else sql.SQL("{}->>'key_id'").format(sql.Identifier(column))
-            rows=conn.execute(sql.SQL('SELECT {} key_id,count(*) n FROM {} GROUP BY 1').format(expression,sql.Identifier(table))).fetchall()
+            envelope=sql.SQL('{}->{}').format(sql.Identifier(column),sql.Literal(path)) if path else sql.Identifier(column)
+            expression=sql.SQL("{}->>'key_id'").format(envelope)
+            malformed=sql.SQL("{} IS NOT NULL AND (jsonb_typeof({} )<>'object' OR jsonb_typeof({}->'key_id') IS DISTINCT FROM 'string' OR {}='')").format(envelope,envelope,envelope,expression)
+            rows=conn.execute(sql.SQL('SELECT {} key_id,count(*) n,count(*) FILTER(WHERE {}) invalid FROM {} GROUP BY 1').format(expression,malformed,sql.Identifier(table))).fetchall()
             for row in rows:
+                invalid+=row['invalid']
                 if row['key_id']:references[row['key_id']]+=row['n']
     root=Path(log_root or config.DATA_ROOT/'logs')
     spools=set(root.glob('*.enc*')) if root.exists() else set()
@@ -59,6 +79,15 @@ def retire(path,key_id,*,object_root=None,backup_root=None):
         active=conn.execute("SELECT count(*) n FROM jobs WHERE state NOT IN ('completed','partial','failed','cancelled')").fetchone()['n']
         uploads=conn.execute("SELECT count(*) n FROM assets WHERE status IN ('uploading','scanning')").fetchone()['n']
         if active or uploads:raise ValueError('Drain jobs and uploads and quiesce all encrypted-record writers before key retirement')
+        # A bounded ModelLab parent can be encrypting its prospective profile
+        # before its first job exists. It is not quiescent merely because the
+        # ordinary job queue is empty.
+        for table,predicate in [('model_lab_experiments',"status IN ('queued','running','cancel_requested') OR cleanup_only OR recovery_required"),
+                                ('model_lab_campaign_runs',"status IN ('queued','running','cancel_requested')")]:
+            if not conn.execute('SELECT to_regclass(%s) name',(table,)).fetchone()['name']:continue
+            from psycopg import sql
+            pending=conn.execute(sql.SQL('SELECT count(*) n FROM {} WHERE ').format(sql.Identifier(table))+sql.SQL(predicate)).fetchone()['n']
+            if pending:raise ValueError('Quiesce ModelLab parents and their encrypted phase writers before key retirement')
     result=Keyring(path).retire(key_id,verified_no_references=True)
     with transaction() as conn:audit(conn,None,None,'operations.encryption_key_retired',key_id,{'verified_current_references':0})
     return result
