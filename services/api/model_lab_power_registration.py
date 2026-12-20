@@ -313,7 +313,7 @@ def _safety(conn, row, record, inventory):
     return {'cases': len(cases), 'policy_version': content['policy_version'], 'scanner_release': content['scanner_release']}
 
 
-def _budget(conn, row, record, request, proposal, scope_digest):
+def _budget(conn, row, record, request, proposal, scope_digest, engineering_coverage=None):
     """Recompute arithmetic from actual immutable calibration measurements."""
     content = record['content']; require(content.get('scope_digest') == scope_digest
         and content.get('declared_ceilings') == request['declared_ceilings'], 'POWER_REGISTERED_BUDGET_SCOPE')
@@ -337,14 +337,33 @@ def _budget(conn, row, record, request, proposal, scope_digest):
             unit = conn.execute('SELECT * FROM model_lab_measurement_units WHERE content_sha256=%s AND campaign_id=%s AND workspace_id=%s',
                                 (ref['unit_digest'], row['id'], row['workspace_id'])).fetchone()
             require(unit and unit['head_epoch'] == row['head_epoch'] and digest(unit['content']) == ref['unit_digest'], 'POWER_BUDGET_CANONICAL_UNIT')
-            cost = unit['content']; source = _record(conn, row, unit['source_receipt_id'], kinds={'budget_calibration'})
-            require(ref['unit_digest'] in source['content'].get('unit_digests', [])
-                and source['content'].get('scope_digest') == scope_digest
-                and cost.get('schema_version') == 'ltx-canonical-budget-unit-v1'
+            cost = unit['content']; source = _record(conn, row, unit['source_receipt_id'], kinds={'budget_calibration','engineering_calibration'})
+            require(cost.get('schema_version') == 'ltx-canonical-budget-unit-v1'
                 and cost.get('scope_digest') == scope_digest and cost.get('phase') == component['phase']
                 and cost.get('resource') == component['resource'] and type(cost.get('value')) in {int, float}
                 and math.isfinite(cost['value']) and cost['value'] >= 0, 'POWER_BUDGET_MEASURED_SOURCE')
-            if cost.get('native_action_id') is not None:
+            if source['kind'] == 'engineering_calibration':
+                from .model_lab_engineering_calibration import validate_calibration
+                verified = validate_calibration(conn, row,
+                    {'host_result_sha256':source['content']['host_result_sha256']}, row['_authority'])
+                require(source['content'] == {'status':'verified', **verified}
+                    and component['phase'] == 'training' and component['resource'] in {'pipeline_wall_seconds','training_gpu_seconds'}
+                    and cost.get('calibration_content_sha256') == source['content_sha256']
+                    and cost.get('coverage_digest') == verified['coverage_digest'], 'POWER_ENGINEERING_CALIBRATION_BINDING')
+                pins = verified['coverage']; envelope = {key:pins[key] for key in ['steps','max_wall_seconds','max_output_bytes']}
+                coverage = {'calibration_evidence_id':source['id'], 'calibration_content_sha256':source['content_sha256'],
+                    'exact_native_config':verified['configuration'], 'envelope':envelope,
+                    **{key:pins[key] for key in ['dataset_digest','records_digest','recipe_digest','runtime','physical_device','gpu_uuid']}}
+                if engineering_coverage is not None:
+                    previous = engineering_coverage.setdefault(pins['config_digest'], coverage)
+                    require(previous == coverage, 'POWER_ENGINEERING_COVERAGE_CONFLICT')
+                field = 'pipeline_wall_seconds' if component['resource'] == 'pipeline_wall_seconds' else 'allocated_gpu_seconds'
+                if field == 'allocated_gpu_seconds':
+                    require(verified.get('gpu_measurement_scope') == 'allocated_gpu_lease', 'POWER_GPU_TIME_SCOPE_UNQUALIFIED')
+                measured = verified['measured_resources'].get(field)
+            elif cost.get('native_action_id') is not None:
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest') == scope_digest, 'POWER_BUDGET_MEASURED_SOURCE')
                 require(component['phase'] == 'training', 'POWER_BUDGET_NATIVE_TRAINING_PHASE')
                 from services.model_lab.campaign_native import verify_host_receipt
                 dispatch = conn.execute('SELECT * FROM model_lab_campaign_dispatches WHERE action_id=%s',
@@ -370,6 +389,8 @@ def _budget(conn, row, record, request, proposal, scope_digest):
                 if field == 'allocated_gpu_seconds':
                     require(signed.get('gpu_measurement_scope') == 'allocated_gpu_lease', 'POWER_GPU_TIME_SCOPE_UNQUALIFIED')
             else:
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest') == scope_digest, 'POWER_BUDGET_MEASURED_SOURCE')
                 job = conn.execute('SELECT * FROM jobs WHERE id=%s AND workspace_id=%s', (cost['job_id'], row['workspace_id'])).fetchone()
                 require(job and job['state'] == 'completed', 'POWER_BUDGET_JOB_REQUIRED')
                 require(job['payload'].get('model_lab_campaign_budget_scope_digest') == scope_digest,
@@ -480,7 +501,8 @@ def validate_power(conn, campaignrow, payload, authority):
         and request['workload']['standalone_control_pairs'] > 0, 'POWER_COMPLETE_CONTROL_AND_RELIABILITY_SCHEDULE')
     safety = _safety(conn, row, records['critical_safety_evaluation_record'], request['critical_safety_inventory'])
     budget_record = _typed_ref(conn, row, statistics_record.get('budget_reference'), 'campaign_budget')
-    budget = _budget(conn, row, budget_record, request, recomputed, scope)
+    engineering_coverage = {}
+    budget = _budget(conn, row, budget_record, request, recomputed, scope, engineering_coverage)
     require(recomputed['release_schedule']['final_media_pairs_planned'] >= 200
         and safety['cases'] >= 300 and recomputed['release_constraints']['independent_reviewers'] >= 3, 'POWER_RELEASE_FLOORS')
     # Power preregisters publisher identities before final test access. Actual
@@ -493,6 +515,7 @@ def validate_power(conn, campaignrow, payload, authority):
         'independent_groups': len(cohort['group_records']), 'planned_groups': len(request['final_group_ids']),
         'source_review_ids': source_content['review_ids'], 'scope_digest': scope,
         'reliability': reliability, 'critical_safety': safety, 'verified_budget_estimate': budget,
+        'engineering_calibration_coverage':engineering_coverage,
         'prospective_test_policy': PROSPECTIVE_POLICY, 'test_source_verification': 'publisher_metadata_only',
         'test_archive_or_media_read_by_power_registration': False,
         'final_source_audit_required': ['actual_archive_checksum_and_membership', 'predeclared_group_to_actual_metadata_identity',

@@ -360,6 +360,59 @@ def test_actual_host_without_allocated_gpu_measurement_cannot_calibrate_gpu_cost
         power._budget(conn, row, record, request, proposal, scope)
 
 
+def engineering_budget_fixture(row, monkeypatch):
+    """Synthetic trusted-verifier seam; actual signature tests are separate."""
+    from . import model_lab_engineering_calibration as calibration
+    conn = SyntheticConnection(); request, proposal, budget, scope = synthetic_budget(conn, row, monkeypatch)
+    row['_authority'] = {'synthetic_test_only': True}
+    config = {'config_digest':'2'*64, 'steps':2, 'recipe_digest':'3'*64, 'records_digest':'4'*64,
+        'dataset_digest':row['_dataset_digest'], 'max_wall_seconds':60, 'max_output_bytes':1024**2}
+    pins = {**config, 'physical_device':0, 'gpu_uuid':'GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+        'runtime':{'runtime_image_digest':'sha256:'+'5'*64,'executor_digest':'6'*64,'engine_digest':'7'*64}}
+    verified = {'source_kind':calibration.SOURCE_KIND, 'host_result_sha256':'8'*64,
+        'configuration':config, 'coverage':pins, 'coverage_digest':digest(pins),
+        'measured_resources':{'pipeline_wall_seconds':2.,'allocated_gpu_seconds':None},
+        'gpu_measurement_scope':calibration.UNKNOWN_GPU_SCOPE, 'quality_qualified':False,'release_qualified':False}
+    source = record(conn, row, 'engineering-calibration', 'engineering_calibration', {'status':'verified',**deepcopy(verified)})
+    for index in [1,5]:
+        component = budget['content']['components'][index]
+        old = component['measurement_refs'][0]['unit_digest']; unit = conn.units.pop(old)
+        cost = unit['content']; cost.pop('native_action_id')
+        cost.update(calibration_content_sha256=source['content_sha256'],coverage_digest=verified['coverage_digest'])
+        checksum = digest(cost); unit.update(content_sha256=checksum,source_receipt_id=source['id'])
+        conn.units[checksum] = unit; component['measurement_refs'][0]['unit_digest'] = checksum
+    def verify(_conn, actual_row, payload, authority):
+        assert actual_row is row and payload == {'host_result_sha256':'8'*64} and authority is row['_authority']
+        return deepcopy(verified)
+    monkeypatch.setattr(calibration,'validate_calibration',verify)
+    return conn,request,proposal,budget,scope,verified
+
+
+def test_first_campaign_engineering_budget_needs_no_scientific_dispatch_and_retains_unknown_gpu(row, monkeypatch):
+    conn, request, proposal, budget, scope, verified = engineering_budget_fixture(row, monkeypatch)
+    coverage = {}
+    with pytest.raises(ValueError,match='GPU_TIME_SCOPE_UNQUALIFIED'):
+        power._budget(conn,row,budget,request,proposal,scope,coverage)
+    assert set(coverage) == {verified['configuration']['config_digest']}
+    actual = next(iter(coverage.values()))
+    assert actual['exact_native_config'] == verified['configuration'] and actual['envelope']['steps'] == 2
+    assert actual['calibration_evidence_id'] == 'engineering-calibration'
+    assert not any('model_lab_campaign_dispatches' in sql or 'model_lab_native_actions' in sql for sql,_ in conn.calls)
+
+
+@pytest.mark.parametrize('damage',['edited_resource','changed_config','wrong_source_kind'])
+def test_engineering_budget_reopens_actual_proofs_instead_of_trusting_canonical_flags(row, monkeypatch, damage):
+    conn, request, proposal, budget, scope, _verified = engineering_budget_fixture(row, monkeypatch)
+    content = conn.records['engineering-calibration']['content']
+    if damage == 'edited_resource':content['measured_resources']['pipeline_wall_seconds'] = .01
+    elif damage == 'changed_config':content['configuration']['steps'] = 200
+    else:content['source_kind'] = 'scientific_campaign'
+    # A coherent database checksum does not substitute for the source verifier.
+    conn.records['engineering-calibration']['content_sha256'] = digest(content)
+    with pytest.raises(ValueError,match='ENGINEERING_CALIBRATION_BINDING'):
+        power._budget(conn,row,budget,request,proposal,scope,{})
+
+
 def prospective_inventory_fixture(row, monkeypatch):
     """Publisher metadata only; no imported test fixture or sealed content."""
     from ml.ltx_lab import kubric_official as official
