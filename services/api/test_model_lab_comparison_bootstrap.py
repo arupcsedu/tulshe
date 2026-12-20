@@ -229,3 +229,17 @@ def test_withdrawn_calibration_authority_stops_before_any_proof_or_dispatch(monk
  monkeypatch.setattr(power,'_bound_request',lambda *a:pytest.fail('withdrawn authority cannot open a proof or dispatch'))
  with pytest.raises(ValueError,match='CURRENT_CALIBRATION_APPROVAL'):
   boot.approved_inputs_current(None,{'config':{'inputs':{'authority_sha256':'a'*64}}},{'scope':{}})
+
+
+def test_older_validation_isolation_cannot_bind_a_changed_training_manifest(monkeypatch):
+ from . import model_lab_campaign_evidence as evidence,model_lab_power_registration as power
+ monkeypatch.setattr(boot.shared,'current_operator',lambda *a:{})
+ monkeypatch.setattr(evidence,'_authority',lambda:({'allowed_kinds':['budget_calibration']},'a'*64))
+ request={'evaluation':{'import_id':'original-validation','manifest_digest':'d'*64}}
+ monkeypatch.setattr(power,'_bound_request',lambda *a:request)
+ monkeypatch.setattr(power,'_scope',lambda *a:'c'*64)
+ monkeypatch.setattr(evidence,'_ref',lambda *a,**k:{'content':{'dataset_digest':'old-training',
+  'official_split':'validation','import_id':'original-validation','manifest_digest':'d'*64}})
+ with pytest.raises(ValueError,match='CURRENT_VALIDATION_IMPORT'):
+  boot.approved_inputs_current(None,{'config':{'inputs':{'authority_sha256':'a'*64,'validation_manifest_digest':'d'*64}}},
+   {'scope':{'dataset_digest':'new-training','budget_scope_digest':'c'*64},'budget_request_sha256':'e'*64,'validation_import':{}})
