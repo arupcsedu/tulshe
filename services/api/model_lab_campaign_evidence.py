@@ -16,10 +16,10 @@ from .errors import fail
 from services.model_lab import curriculum
 
 SCHEMA='ltx-campaign-scientific-record-v1'
-KINDS={'split_audit','baseline','metric_qualification','power_design','inference_settings','official_evaluation_import',
+KINDS={'release_delivery','split_audit','baseline','metric_qualification','power_design','inference_settings','official_evaluation_import',
        'matrix_freeze','technique_result','final_evaluation','distribution_rights','release_publication','no_release_report',
        'resume_qualification','engineering_interruption','statistical_design_review','operational_design_record','critical_safety_evaluation_record','campaign_budget','validation_measurements','native_execution','budget_calibration','official_evaluation_inventory','final_cohort','metric_diagnostic','engineering_calibration','human_measurements','actual_final_source_audit','final_measurements','operating_cost_qualification','operating_cost_measurements','independent_review','release_rights','release_exception'}
-SOURCES={'split_audit':'verifier','baseline':'native_controller','metric_qualification':'verifier','matrix_freeze':'verifier',
+SOURCES={'release_delivery':'release_controller','split_audit':'verifier','baseline':'native_controller','metric_qualification':'verifier','matrix_freeze':'verifier',
          'technique_result':'native_controller','final_evaluation':'verifier','distribution_rights':'release_controller',
          'release_publication':'release_controller','release_rights':'release_controller','no_release_report':'verifier'}
 
@@ -39,7 +39,8 @@ def source_digest():
            'services/model_lab/campaign_native.py','services/model_lab/campaign_native_v1.py',
            'services/model_lab/campaign_telemetry.py',
            'services/model_lab/campaign_matrix.py','services/model_lab/campaign_pairs.py',
-           'ml/ltx_lab/kubric_command_evaluation.py','ml/ltx_lab/kubric_official.py']
+           'ml/ltx_lab/kubric_command_evaluation.py','ml/ltx_lab/kubric_official.py',
+           'services/api/model_lab_campaign_delivery.py','services/model_lab/github_release.py']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -98,6 +99,9 @@ def _validate(conn,row,kind,payload,authority):
     imported=_imported(conn,row);dataset=imported['manifest_digest']
     require(type(payload)is dict and 'status'not in payload and 'qualified'not in payload,
             'SCIENTIFIC_NO_CALLER_COMPLETION_FLAGS')
+    if kind=='release_delivery':
+        from .model_lab_campaign_delivery import validate
+        return validate(conn,row,payload,authority)
     if kind=='split_audit':
         from . import model_lab_cohorts
         require(set(payload)=={'groups_digest','source_review_ids'},'SCIENTIFIC_SPLIT_SCHEMA')

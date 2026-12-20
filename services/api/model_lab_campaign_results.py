@@ -770,6 +770,7 @@ def release_publication(conn,row,payload,authority):
  require(all(value['reviewer_id']in result['independent_reviewer_ids']for value in reviewers),'SCIENTIFIC_RELEASE_BLINDED_REVIEWERS')
  delivery=evidence._ref(conn,row,payload['delivery_reference'],kinds={'release_delivery'})['content']
  require(delivery.get('source_kind')=='authenticated_artifact_delivery'
+  and delivery.get('published')is True and delivery.get('all_remote_bytes_verified')is True
   and delivery.get('candidate_digest')==result['candidate_digest']and delivery.get('final_evaluation_digest')==result['evaluation_digest']
   and set(delivery.get('artifact_roles',[]))>={'adapter','configuration','model_card','evaluation','license'}
   and delivery.get('base_revision')==core.definitions.POLICY['base_revision'], 'SCIENTIFIC_RELEASE_ACTUAL_DELIVERY_REQUIRED')
