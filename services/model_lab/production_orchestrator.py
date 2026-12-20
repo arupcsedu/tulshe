@@ -1,9 +1,97 @@
 """Seven-role serving evaluation; canonical video jobs own all native work."""
 import time
+from copy import deepcopy
 from services.api import model_lab as lab,model_lab_production_jobs as media
 from services.api.db import transaction,digest
-from .agent_jobs import AgentFailure
+from .agent_jobs import AgentFailure,prompt as render_agent_prompt
 from .orchestrator import Orchestrator,DEVELOPERS,VERIFIERS
+
+AGENT_PACKET_SCHEMA='ltx-production-agent-evidence-v1'
+# A transport bound, not a replacement for the ordinary exact-token preflight.
+MAX_AGENT_PROMPT_BYTES=12000
+AGENT_SLOTS=(('master','master-plan'),*((role,'develop-'+role)for role in DEVELOPERS),
+ ('master','master-execute'),*((role,'verify-'+role)for role in VERIFIERS),('master','master-final'))
+
+
+def _take(value,fields):
+ return {key:deepcopy(value[key])for key in fields if key in value}
+
+
+def _decision_references(values):
+ result={}
+ for role,value in values.items():
+  if role not in (*DEVELOPERS,*VERIFIERS,'master')or type(value)is not dict:
+   raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
+  item=_take(value,('verdict','next_task','tests_passed','executed_tests'))
+  item.update(_take(value.get('evidence',{}),('canonical_job_id','decision_sha256')))
+  result[role]=item
+ return result
+
+
+def agent_packet(role,slot,packet):
+ """Explicit bounded metadata view; the full packet remains the CPU authority.
+
+ Free text is referenced, never silently truncated. Model advice cannot amend
+ the immutable configuration, deterministic tests or canonical native receipts.
+ """
+ cfg=packet['config'];pair=cfg['production']
+ if cfg.get('agent_capability_id')!='text-qwen35-9b':return packet
+ if (cfg.get('operation')!='production_evaluation'or packet['config_sha256']!=digest(cfg)
+  or (role,slot)not in AGENT_SLOTS):
+  raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
+ safety=bool(cfg.get('campaign_safety'))
+ base_only=bool(cfg.get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only')
+ variants=['candidate']if safety else['baseline']if base_only else['baseline','candidate']
+ projected={'schema_version':AGENT_PACKET_SCHEMA,'slot':slot,
+  'experiment_id':packet['experiment_id'],'config_sha256':packet['config_sha256'],
+  'full_packet_digest':digest(packet),
+  'scope':'candidate-only critical safety case'if safety else'baseline-only control'if base_only else'matched base/adapter engineering pair',
+  'expected_variants':variants,
+  'requested_action':'execute'if slot in{'master-plan','master-execute'}or slot.startswith('develop-')else'complete',
+  'evidence_view':'Explicit metadata projection. Full configuration, command bodies and decision text are referenced by digest, not inspected here. No media pixels, training, quality or release approval is supplied.',
+  'training_executed':packet.get('training_executed'),'sealed_test_accessed':packet.get('sealed_test_accessed'),
+  'primary_metric_qualified':packet.get('primary_metric_qualified'),
+  'pins':_take(pair,('approved_pair_id','campaign_id','head_epoch','source_adapter_campaign_id',
+   'dataset_digest','source_adapter_dataset_digest','adapter_sha256','approval_digest',
+   'prompt_digest','reference_asset_id','reference_digest','settings_digest','command_digests')),
+  'base':_take(cfg.get('base',{}),('model_id','upstream_revision','checkpoint_digest')),
+  'runtime':_take(pair.get('runtime',cfg.get('runtime',{})),('runtime_image_digest','executor_digest','physical_device','gpu_uuid')),
+  'parameters':_take(pair.get('parameters',{}),('duration_seconds','resolution','aspect_ratio','seed','num_inference_steps','width','height')),
+  'policy':_take(cfg.get('policy',{}),('purpose','production_eligible','devices','agent_call_limit','quality_qualified','release_qualified')),
+  'preflight':deepcopy(packet.get('preflight',{}))}
+ if cfg.get('campaign_pair'):projected['campaign_scope']=deepcopy(pair.get('campaign_scope',{}))
+ if safety:
+  projected['campaign_safety']=deepcopy(cfg['campaign_safety'])
+  projected['safety_scope']=deepcopy(pair.get('safety_scope',{}))
+ for section in ('master','developers','verifiers'):
+  if section in packet:
+   values={'master':packet[section]}if section=='master'else packet[section]
+   if section=='developers'and 'production_receipt'in packet:
+    # Execution already followed the original master approval. Reference all
+    # developer text rather than repeat it in each post-execution request.
+    projected['developer_references']={'digest':digest(values),
+     'verdicts':{key:value.get('verdict')for key,value in values.items()},
+     'canonical_job_ids':{key:value.get('evidence',{}).get('canonical_job_id')for key,value in values.items()}}
+   else:projected[section]=_decision_references(values)
+ if 'role_tests'in packet:projected['role_tests']=deepcopy(packet['role_tests'])
+ if 'production_jobs'in packet:
+  projected['production_jobs']={variant:_take(value,('id','state','asset_id','output_sha256','charge_state','charged_credits','released_credits'))
+   for variant,value in packet['production_jobs'].items()}
+ if 'production_receipt'in packet:
+  evidence=packet['production_receipt']
+  projected['production_receipt']={**_take(evidence,('paired_native_completed','baseline_control_completed',
+   'quality_qualified','release_qualified','protected_case_outcome')),'full_receipt_digest':digest(evidence)}
+ # Include the complete scene text only if the resulting request fits. When it
+ # does not, an explicit digest reference preserves the frozen generation text.
+ if type(pair.get('prompt'))is str:
+  projected['scene_prompt']={'text':pair['prompt'],'digest':pair.get('prompt_digest'),'included_complete':True}
+ scope=cfg.get('agents',{}).get('scope')
+ if len(render_agent_prompt(role,projected,scope=scope).encode())>MAX_AGENT_PROMPT_BYTES and 'scene_prompt'in projected:
+  projected['scene_prompt']={'digest':pair.get('prompt_digest'),'included_complete':False,
+   'utf8_bytes':len(pair['prompt'].encode()),'reason':'Full text is omitted, not truncated; only immutable metadata is reviewed.'}
+ if len(render_agent_prompt(role,projected,scope=scope).encode())>MAX_AGENT_PROMPT_BYTES:
+  raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET_TOO_LARGE')
+ return projected
 
 
 def preflight(configuration):
@@ -66,9 +154,10 @@ class ProductionOrchestrator(Orchestrator):
    self.lane=lane or ProductionPlanningLane(row)
  def call(self,role,slot,round,packet):
   if role in VERIFIERS:
-   tests=verifier(role,packet);decision=self.client.call(role,slot,round,{**packet,'role_tests':tests})
+   tests=verifier(role,packet);full={**packet,'role_tests':tests}
+   decision=self.client.call(role,slot,round,agent_packet(role,slot,full))
    return {**decision,'tests_passed':tests['passed'],'executed_tests':tests}
-  return self.client.call(role,slot,round,packet)
+  return self.client.call(role,slot,round,agent_packet(role,slot,packet))
  def observe(self):
   from services.api import model_lab_phase_timing as timing
   previous=None;tickets={}

@@ -312,3 +312,15 @@ def test_public_legacy_and_pending_are_explicit_without_imputed_duration(monkeyp
     assert item['status']=='pending'and item['wall_seconds']is None
     conn.records=[];value=timing.public_summary(conn,row)
     assert value['status']=='unrecorded'and value['records']==[]
+
+
+def test_historical_completed_clock_survives_new_source_without_promoting_unknown(monkeypatch,encrypted):
+    conn,row,record=summary_case(monkeypatch,encrypted)
+    old_source=record['intent']['source_sha256']
+    monkeypatch.setattr(timing,'source_digest',lambda:'f'*64 if old_source!='f'*64 else'e'*64)
+    row['status']='failed'
+    item=timing.public_summary(conn,row)['records'][0]
+    assert item['status']=='measured'and item['wall_seconds']==2. and item['budget_qualified']is False
+    record['status']='incomplete'
+    item=timing.public_summary(conn,row)['records'][0]
+    assert item['status']=='unavailable'and item['wall_seconds']is None

@@ -144,7 +144,7 @@ def test_parent_cleanup_only_observes_original_canonical_children(api,monkeypatc
 
 
 def test_nine_b_planning_cycles_are_cold_before_media_and_reacquired_for_verifiers(api):
- value=row();value['config']['agent_capability_id']='text-qwen35-9b';events=[]
+ value=row();value['config']['agent_capability_id']='text-qwen35-9b';value['config_sha256']=digest(value['config']);events=[]
  class Lane:
   def acquire(self,cycle):events.append(('acquire',cycle))
   def release(self):events.append(('release',None))
@@ -159,7 +159,7 @@ def test_nine_b_planning_cycles_are_cold_before_media_and_reacquired_for_verifie
  assert api[-1][1][1]=='completed'
 
 def test_nine_b_master_block_still_releases_only_owned_planning_lane(api):
- value=row();value['config']['agent_capability_id']='text-qwen35-9b';events=[]
+ value=row();value['config']['agent_capability_id']='text-qwen35-9b';value['config_sha256']=digest(value['config']);events=[]
  class Lane:
   def acquire(self,cycle):events.append(('acquire',cycle))
   def cleanup(self):events.append(('cleanup',None))
