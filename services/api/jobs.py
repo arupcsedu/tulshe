@@ -377,7 +377,7 @@ def _retention_days(workspace,capability):
     plan_days=config.PLANS[workspace['plan']]['retention_days']
     return min(plan_days,workspace.get('retention_days') or plan_days,capability.get('retention_days') or plan_days)
 
-def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None,lab_context=None):
+def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None,lab_context=None,campaign_context=None):
     # Guidance is a NEW-quote boundary only. validate_quote() is also used by
     # admission of immutable accepted quotes and must not acquire this policy.
     from .video_prompt_guidance import explicit_video_request,assert_video_prompt
@@ -460,6 +460,16 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None,
         agent_parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(lab_context['experiment_id'],)).fetchone()
         if not agent_parent or agent_parent['workspace_id']!=workspace['id']or agent_parent['operator_id']!=user['user_id']or not agent_lab.agent_route_valid(agent_parent,{'capability_id':cap['id'],'mode':cap['mode'],'route':cap['route']}):raise ValueError('Invalid frozen model-lab agent route')
         payload.update(internal_purpose='model_lab',model_lab_context=deepcopy(lab_context))
+        calibration_scope=agent_parent['config'].get('production',{}).get('budget_calibration_scope_digest')
+        if calibration_scope is not None:
+            if agent_parent.get('operation')!='production_evaluation'or type(calibration_scope)is not str or not re.fullmatch('[0-9a-f]{64}',calibration_scope):raise ValueError('Invalid approved calibration scope')
+            payload['model_lab_campaign_budget_scope_digest']=calibration_scope
+    if campaign_context is not None:
+        from . import model_lab_campaigns as campaigns
+        if planning_stage is not None or lab_context is not None or chat_meta is not None:
+            raise ValueError('Invalid internal campaign context combination')
+        campaigns.validate_agent_quote(conn,workspace,user,campaign_context,body,cap)
+        payload.update(internal_purpose='model_lab_campaign',model_lab_campaign_context=deepcopy(campaign_context))
     if cap.get('native_private_pins')is not None:payload['native_private_pins']=deepcopy(cap['native_private_pins'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']
     for key in ('checkpoint_revision','checkpoint_digest','runtime_image_digest','runtime_version','license','tokenizer_digest','template_digest','upstream_revision','cache_profile_id','cache_profile_digest','deployment_cell_id','conditioning','conditioning_adapter_digest','resource_pool_id','provider_profile_id','provider_profile_digest','provider_details','workspace_namespace','adapter_digest','output_profile','text_profile_sha256','tool_profile','tool_profile_sha256'):
@@ -709,7 +719,7 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     from .operations import assert_writer
     assert_writer(conn)
     from . import fixed_tools
-    worker_refund_fenced=(job['payload'].get('internal_purpose')=='model_lab'or job['payload'].get('chat')or 'private_chat_ids'in job['payload']or fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
+    worker_refund_fenced=(job['payload'].get('internal_purpose')in{'model_lab','model_lab_campaign'}or job['payload'].get('chat')or 'private_chat_ids'in job['payload']or fixed_tools.selected(job['payload']) or job['payload'].get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or job['payload'].get('mode') in {'research_brief','deep_research'}) and expected_worker_lease is not None
     def check_worker_lease():
         from .worker import _owns,LeaseLost
         assert_writer(conn)
@@ -719,9 +729,11 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     if job["cancel_requested"] and state not in {"cancelled","partial"}: state,charged,result="cancelled",0,None
     if job['payload'].get('internal_purpose')=='model_lab_production' and state=='partial':
         state,charged,result='cancelled',0,None
-    if job['payload'].get('internal_purpose')in {'model_lab','model_lab_production'}and state in {'completed','partial'}:
+    if job['payload'].get('internal_purpose')in {'model_lab','model_lab_production','model_lab_campaign'}and state in {'completed','partial'}:
         if job['payload'].get('internal_purpose')=='model_lab_production':
             from .model_lab_production_jobs import child_live
+        elif job['payload'].get('internal_purpose')=='model_lab_campaign':
+            from .model_lab_campaigns import child_live
         else:from .model_lab import child_live
         if not child_live(conn,ident,job['payload']):
             state,charged,result='cancelled',0,None
@@ -810,6 +822,6 @@ def _terminal_core(conn,workspace,ident,state,charged=0,result=None,error=None,*
     current=public_job(internal_job(conn,workspace,ident),conn=conn)
     cursor=emit(conn,ident,"terminal",{"state":state,"charge_state":current["charge_state"],"charged_credits":current["charged_credits"],"released_credits":current["released_credits"]})
     from .notifications import service as notification_service
-    if job['payload'].get('internal_purpose')not in {'video_prompt_plan','model_lab','model_lab_production'}:
+    if job['payload'].get('internal_purpose')not in {'video_prompt_plan','model_lab','model_lab_production','model_lab_campaign'}:
         notification_service().enqueue_job_state(conn,ident,int(cursor.rsplit(':',1)[1]),state)
     return public_job(internal_job(conn,workspace,ident),conn=conn)

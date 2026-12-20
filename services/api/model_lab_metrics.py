@@ -1,5 +1,6 @@
 """Paired per-sample model evaluation. Missing evidence never becomes a score."""
 from copy import deepcopy
+import re
 import math
 import statistics
 from .db import digest
@@ -60,6 +61,9 @@ def validate(record, config, candidate_version_id):
  if not isinstance(record['reason'],str) or len(record['reason'])>500:raise ValueError('MODEL_LAB_MEASUREMENT_REASON')
  if type(record['raw'])is not dict or len(record['raw'])>24:raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
  for key,value in record['raw'].items():
+  if key=='pricing_source_sha256'and record['metric_id']=='operating_cost_usd':
+   if type(value)is not str or not re.fullmatch('[0-9a-f]{64}',value):raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
+   continue
   if not isinstance(key,str) or not 1<=len(key)<=80 or type(value)not in {int,float,bool,type(None)} or type(value)in {int,float} and not math.isfinite(value):raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
  value=record['value']
  if record['status']=='unavailable':

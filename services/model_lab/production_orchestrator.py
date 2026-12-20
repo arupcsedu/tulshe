@@ -10,14 +10,15 @@ def preflight(configuration):
  pair=configuration.get('production',{});policy=configuration.get('policy',{})
  from services.workers.media.native import story_video_spec
  try:
-  seed=pair['parameters'].get('seed')if configuration.get('campaign_pair')else 42
+  seed=pair['parameters'].get('seed')if configuration.get('campaign_pair')or pair.get('evaluation_sample')and pair.get('campaign_scope')else 42
   expected=story_video_spec.settings('video-ltx25',pair['prompt'],{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':seed})
   fixed=story_video_spec.settings('video-ltx25',pair['prompt'],pair['parameters'])==expected
  except(ValueError,KeyError,TypeError):fixed=False
  checks={'explicit_operation':configuration.get('operation')=='production_evaluation',
   'same_base_snapshot':pair.get('base')==configuration.get('base')==lab.base_pins(),
   'approved_fixed_controls':fixed,
-  'both_command_controls':pair.get('command_schema_version')==2 and set(pair.get('command_digests',{}))=={'baseline','candidate'},
+  'both_command_controls':pair.get('command_schema_version')==2 and set(pair.get('command_digests',{}))==
+    ({'baseline'}if configuration.get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}),
   'private_noncommercial_scope':policy.get('purpose')=='noncommercial_research'and policy.get('production_eligible')is False,
   'only_two_physical_devices':policy.get('devices')==[0,4],
   'fixed_nine_agent_calls':policy.get('agent_call_limit')==9,
@@ -28,6 +29,8 @@ def preflight(configuration):
 
 def verifier(role,packet):
  pair=packet['config']['production'];evidence=packet.get('production_receipt',{});jobs=packet.get('production_jobs',{})
+ variants={'baseline'}if packet['config'].get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}
+ done=evidence.get('baseline_control_completed')is True if len(variants)==1 else evidence.get('paired_native_completed')is True
  common={'explicit_no_training':packet.get('training_executed')is False,
   'quality_still_unqualified':evidence.get('quality_qualified')is False,
   'release_still_unqualified':evidence.get('release_qualified')is False}
@@ -37,13 +40,13 @@ def verifier(role,packet):
    'dataset_pins_preserved':bool(pair.get('dataset_digest')and pair.get('source_adapter_dataset_digest')),
    'no_sealed_cohort_access_claim':packet.get('sealed_test_accessed')is False}
  elif role=='training_verifier':
-  checks={**common,'actual_canonical_pair_completed':evidence.get('paired_native_completed')is True,
-   'two_original_jobs':set(jobs)=={'baseline','candidate'}and len({j.get('id')for j in jobs.values()})==2,
+  checks={**common,'actual_canonical_pair_completed':done,
+   'two_original_jobs':set(jobs)==variants and len({j.get('id')for j in jobs.values()})==len(variants),
    'both_terminal_completed':bool(jobs)and all(j.get('state')=='completed'for j in jobs.values()),
    'adapter_is_existing_approved_adapter':bool(pair.get('adapter_sha256')and pair.get('approval_digest'))}
  elif role=='evaluation_verifier':
   checks={**common,'fixed_paired_prompt_settings':bool(pair.get('settings_digest')and pair.get('prompt_digest')),
-   'two_original_variant_receipts':set(jobs)=={'baseline','candidate'}and evidence.get('paired_native_completed')is True,
+   'two_original_variant_receipts':set(jobs)==variants and done,
    'both_mp4_assets_exist':bool(jobs)and all(j.get('asset_id')and j.get('output_sha256')for j in jobs.values()),
    'no_primary_metric_qualification':packet.get('primary_metric_qualified')is False}
  else:raise AgentFailure('MODEL_LAB_PRODUCTION_VERIFIER_ROLE')

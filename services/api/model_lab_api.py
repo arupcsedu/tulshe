@@ -51,11 +51,6 @@ def curriculum_review_packet(campaign_id:str,request:Request):
 def curriculum(request:Request):
  with transaction()as conn:return model_lab_curriculum.listing(conn,request)
 
-@router.get('/curriculum/campaigns/{campaign_id}/engineering')
-def campaign_engineering(campaign_id:str,request:Request):
- from . import model_lab_engineering
- with transaction()as conn:return model_lab_engineering.public(conn,request,campaign_id)
-
 @router.post('/curriculum/campaigns',status_code=201)
 def create_campaign(request:Request,body:dict[str,Any]=Body(...)):
  with transaction()as conn:return model_lab_curriculum.create(conn,request,body)
@@ -63,6 +58,65 @@ def create_campaign(request:Request,body:dict[str,Any]=Body(...)):
 @router.post('/curriculum/campaigns/{campaign_id}/imports')
 def register_campaign_import(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
  with transaction()as conn:return model_lab_curriculum.register_import(conn,request,campaign_id,body)
+
+@router.get('/curriculum/campaigns/{campaign_id}/assessments')
+def campaign_assessments(campaign_id:str,request:Request):
+ from . import model_lab_campaign_assessments
+ with transaction()as conn:return model_lab_campaign_assessments.targets(conn,request,campaign_id)
+
+@router.get('/curriculum/campaigns/{campaign_id}/assessments/{target_id}')
+def campaign_assessment(campaign_id:str,target_id:str,request:Request):
+ from . import model_lab_campaign_assessments
+ with transaction()as conn:return model_lab_campaign_assessments.target(conn,request,campaign_id,target_id)
+
+@router.post('/curriculum/campaigns/{campaign_id}/assessments/{target_id}')
+def submit_campaign_assessment(campaign_id:str,target_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_campaign_assessments
+ with transaction()as conn:return model_lab_campaign_assessments.submit(conn,request,campaign_id,target_id,body)
+
+@router.get('/curriculum/campaigns/{campaign_id}/engineering')
+def campaign_engineering(campaign_id:str,request:Request):
+ from . import model_lab_engineering
+ with transaction()as conn:return model_lab_engineering.public(conn,request,campaign_id)
+
+@router.get('/curriculum/campaigns/{campaign_id}/execution')
+def campaign_execution(campaign_id:str,request:Request):
+ from . import model_lab_campaigns
+ with transaction()as conn:return model_lab_campaigns.readiness(conn,request,campaign_id)
+
+@router.post('/curriculum/campaigns/{campaign_id}/runs',status_code=202)
+def create_campaign_run(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_campaigns
+ with transaction()as conn:return model_lab_campaigns.create(conn,request,campaign_id,body)
+
+@router.get('/curriculum/campaigns/{campaign_id}/runs/by-request/{request_id}')
+def campaign_run_by_request(campaign_id:str,request_id:str,request:Request):
+ from . import model_lab_campaigns
+ with transaction()as conn:return model_lab_campaigns.by_request(conn,request,campaign_id,request_id)
+
+@router.get('/curriculum/campaigns/{campaign_id}/runs/{run_id}')
+def campaign_run(campaign_id:str,run_id:str,request:Request):
+ from . import model_lab_campaigns
+ with transaction()as conn:return model_lab_campaigns.get(conn,request,campaign_id,run_id)
+
+@router.post('/curriculum/campaigns/{campaign_id}/runs/{run_id}/cancel')
+def cancel_campaign_run(campaign_id:str,run_id:str,request:Request,body:dict[str,Any]=Body(default={})):
+ from . import model_lab_campaigns
+ with transaction()as conn:return model_lab_campaigns.cancel(conn,request,campaign_id,run_id,body)
+
+@router.post('/curriculum/campaigns/{campaign_id}/runs/{run_id}/resume',status_code=202)
+def resume_campaign_run(campaign_id:str,run_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_campaigns
+ with transaction()as conn:return model_lab_campaigns.resume(conn,request,campaign_id,run_id,body)
+
+@router.post('/curriculum/campaigns/{campaign_id}/final-runs',status_code=202)
+def create_campaign_final_run(campaign_id:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_campaign_final
+ try:
+  with transaction()as conn:return model_lab_campaign_final.create(conn,request,campaign_id,body)
+ except ValueError:
+  from .errors import fail
+  fail(409,'model_lab_final_prerequisites_required','Canonical validation, sealed final protocol and complete bounded evidence are required.')
 
 @router.get('/schema')
 def schema(request:Request):

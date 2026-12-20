@@ -77,6 +77,12 @@ def activation_snapshot(rows, *, campaign_id, workspace_id, campaign_config_sha2
     matrix = matrix_rows[0]['content']
     if type(matrix.get('execution_envelope')) is not dict: raise ValueError('ACTIVATION_RESOURCE_ENVELOPE')
     allowed = {s['recipe_digest'] for s in matrix['comparisons']}
+    for comparison in matrix['comparisons']:
+        config=comparison.get('native_config')
+        if type(config)is dict and config.get('schema_version')=='ltx-campaign-validation-repeat-policy-v1':
+            alternatives=config.get('alternatives',{})
+            if type(alternatives)is not dict or len(alternatives)!=24:raise ValueError('ACTIVATION_REPEAT_POLICY')
+            allowed.update(value['recipe_digest']for value in alternatives.values())
     if (type(recipe_digests) is not list or not recipe_digests or len(recipe_digests)>26
         or any(type(r) is not str or not SHA.fullmatch(r) for r in recipe_digests)
         or len(recipe_digests)!=len(set(recipe_digests)) or not set(recipe_digests)<=allowed):
@@ -166,9 +172,9 @@ def derive(rows):
             final = final[0]
             if final.get('outcome') == 'improved':
                 state = 'release_blocked'
-                reviews = _accepted(rows, 'independent_review')
-                rights = _accepted(rows, 'distribution_rights')
-                published = _accepted(rows, 'release_publication')
+                reviews = [r for r in _accepted(rows, 'independent_review')if r.get('candidate_digest')==final.get('candidate_digest')]
+                rights = [r for r in _accepted(rows, 'distribution_rights')if r.get('candidate_digest')==final.get('candidate_digest')]
+                published = [r for r in _accepted(rows, 'release_publication')if r.get('candidate_digest')==final.get('candidate_digest')]
                 if (reviews and rights and published and SHA.fullmatch(str(final.get('candidate_digest', '')))
                     and final.get('all_release_gates_passed') is True
                     and all(r.get('independent') is True and r.get('decision') == 'approve'

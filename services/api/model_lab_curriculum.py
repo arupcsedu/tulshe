@@ -432,10 +432,23 @@ def require_training_ready(conn, campaign_id, *, workspace_id, comparison_id, da
     missing = [p['id'] for p in state['prerequisites'] if p['status'] != 'completed']
     if missing: fail(409, 'model_lab_campaign_unqualified', 'Required executed prerequisites are missing: '+', '.join(missing)+'.')
     matrix = next((r['content'] for r in receipts if r['kind']=='matrix_freeze' and r['content'].get('matrix_digest')==matrix_digest), None)
-    if (not matrix or state['dataset_manifest_digest'] != dataset_digest or matrix['dataset_digest'] != dataset_digest
-        or not any(s['id']==comparison_id and s['recipe_digest']==recipe_digest for s in matrix['comparisons'])):
-        fail(409, 'model_lab_campaign_recipe_changed', 'This comparison does not match the frozen dataset, matrix and recipe.')
-    activation = _effective_native_activation(row, receipts, recipe_digest)
+    comparison=next((value for value in(matrix or{}).get('comparisons',[])if value['id']==comparison_id),None)
+    if not matrix or state['dataset_manifest_digest']!=dataset_digest or matrix['dataset_digest']!=dataset_digest or not comparison:
+        fail(409,'model_lab_campaign_recipe_changed','This comparison does not match the frozen dataset and matrix.')
+    activation_recipe=recipe_digest
+    native=comparison.get('native_config')
+    if comparison['recipe_digest']!=recipe_digest:
+        binding=conn.execute('SELECT * FROM model_lab_campaign_attempts WHERE campaign_id=%s AND comparison_id=%s',(campaign_id,comparison_id)).fetchone()
+        if (not binding or not binding.get('execution_config')or digest(binding['execution_config'])!=binding['execution_config_sha256']
+            or binding['execution_config'].get('matrix_policy_digest')!=comparison['recipe_digest']
+            or binding['execution_config'].get('recipe_digest')!=recipe_digest):
+            fail(409,'model_lab_campaign_recipe_changed','A validation-selected repeat requires its immutable canonical binding.')
+    elif comparison_id.startswith('B-')or type(native)is dict and native.get('schema_version')=='ltx-campaign-validation-repeat-policy-v1':
+        # This checks only campaign-wide runtime admission. A deferred repeat
+        # cannot dispatch until reserve_native binds actual validation results
+        # and rechecks the selected full recipe's own activation.
+        activation_recipe=next(value['recipe_digest']for value in matrix['comparisons']if value['id']=='S00')
+    activation = _effective_native_activation(row, receipts, activation_recipe)
     return {'campaign_id': row['id'], 'dataset_id': row['dataset_id'], 'dataset_digest': dataset_digest,
             'matrix_digest': matrix_digest, 'recipe_digest': recipe_digest, 'comparison_id': comparison_id,
             'native_activation_sha256': activation['content_sha256'], 'runtime': activation['content']['authorization']['manifest']['runtime']}
@@ -446,6 +459,10 @@ def native_activation_source_digest():
     root=Path(__file__).resolve().parents[2]
     names=['services/api/model_lab_curriculum.py','services/api/model_lab_revisions.py',
            'services/api/model_lab_cohorts.py','services/model_lab/curriculum.py',
+           'services/api/model_lab_campaigns.py','services/api/model_lab_campaign_evidence.py',
+           'services/model_lab/campaign_native.py','services/model_lab/campaign_worker.py',
+           'services/model_lab/campaign_agents.py','services/model_lab/campaign_pairs.py',
+           'services/model_lab/campaign_matrix.py','infra/gpu/planning_lane.py',
            'ml/ltx_lab/campaign.py','ml/ltx_lab/campaign_engine.py','infra/gpu/ltx_campaign_probe.py']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names})
 
@@ -509,7 +526,7 @@ def _qualified_execution_profile(authority, checksum, snapshot, matrix):
         or type(resource['max_wall_seconds'])is not int or not 60<=resource['max_wall_seconds']<=7200
         or type(resource['max_storage_bytes'])is not int or not 1024**2<=resource['max_storage_bytes']<=256*1024**3
         or type(resource['max_peak_vram_bytes'])is not int or not 0<resource['max_peak_vram_bytes']<=80*1024**3
-        or resource['physical_devices']!=[4]): raise ValueError('ACTIVATION_RESOURCE_ENVELOPE')
+        or resource['physical_devices']not in([0],[4])or any(type(device)is not int for device in resource['physical_devices'])): raise ValueError('ACTIVATION_RESOURCE_ENVELOPE')
     if (profile.get('schema_version')!='ltx-campaign-qualified-execution-profile-v1'
         or profile.get('decision')!='approve' or profile.get('qualification_only')is not False
         or profile.get('runtime')!=snapshot['runtime'] or profile.get('dataset_digest')!=snapshot['dataset_digest']
@@ -527,7 +544,7 @@ def _qualified_execution_profile(authority, checksum, snapshot, matrix):
         if (evidence.get('schema_version')!='ltx-campaign-full-execution-evidence-v1'
             or evidence.get('operation')!='full_recipe_envelope_qualification' or evidence.get('state')!='completed'
             or evidence.get('qualification_only')is not False or evidence.get('runtime')!=snapshot['runtime']
-            or type(evidence.get('physical_device'))is not int or evidence['physical_device']!=4
+            or type(evidence.get('physical_device'))is not int or evidence['physical_device']not in resource['physical_devices']
             or not ID.fullmatch(str(evidence.get('native_action_id','')))
             or evidence.get('dataset_digest')!=snapshot['dataset_digest'] or evidence.get('matrix_digest')!=snapshot['matrix_digest']
             or evidence.get('recipe_digest')!=recipe or evidence.get('resource_envelope_digest')!=digest(resource)
@@ -579,7 +596,8 @@ def _verify_native_activation(row, receipts, authorization, authority):
     profiles=[r for r in receipts if r['kind']=='resource_profile'and r['source']=='native_controller'
         and r['content'].get('status')=='verified'and r['content'].get('dataset_digest')==snapshot['dataset_digest']
         and r['content'].get('image_digest')==runtime['runtime_image_digest']
-        and r['content'].get('device')==4
+        and type(r['content'].get('device'))is int and r['content']['device']in next(
+            m['content']['execution_envelope']['physical_devices']for m in receipts if m['kind']=='matrix_freeze'and m['content'].get('matrix_digest')==snapshot['matrix_digest'])
         and r['content'].get('executor_digest')==runtime['executor_digest']and r['content'].get('engine_digest')==runtime['engine_digest']]
     if not profiles: raise ValueError('ACTIVATION_RUNTIME_PROFILE_MISSING')
     matrix=next(r['content']for r in receipts if r['kind']=='matrix_freeze'and r['content'].get('matrix_digest')==snapshot['matrix_digest'])

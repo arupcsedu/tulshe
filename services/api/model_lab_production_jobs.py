@@ -24,8 +24,17 @@ SHA = re.compile(r'^[0-9a-f]{64}$')
 ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
 
 
+def expected_variants(pair):
+    scope=pair.get('campaign_scope')if type(pair)is dict else None
+    if scope is not None:
+        from services.workers.media.native.private_ltx_profile import campaign_scope
+        campaign_scope(scope,seed=pair['parameters']['seed'])
+        if scope['control_kind']=='base-only':return ('baseline',)
+    return VARIANTS
+
+
 def estimated_pair_credits(pair=None):
-    return 2*spec.PRICE_CREDITS
+    return len(expected_variants(pair))*spec.PRICE_CREDITS
 
 
 def selected(value):
@@ -66,10 +75,17 @@ def _context_device(ctx):
 def _pair(conn, row):
     from . import model_lab_production as production
     pair = production.get_pair(conn, row)
+    scope=pair.get('campaign_scope')
+    if scope is not None:
+        from services.workers.media.native.private_ltx_profile import campaign_scope
+        campaign_scope(scope,seed=pair['parameters']['seed'])
+        if not row['config'].get('campaign_pair')and not pair.get('evaluation_sample'):
+            fail(409,'model_lab_production_binding','An explicit frozen evaluation scope is required.')
+    seed=pair['parameters']['seed']if scope is not None else 42
     if (row['config'].get('operation') != 'production_evaluation' or digest(row['config']) != row['config_sha256']
         or type(pair) is not dict
         or any(_parameters(pair).get(k) != v for k,v in
-               {'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':42,'num_inference_steps':30}.items())):
+               {'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':seed,'num_inference_steps':30}.items())):
         fail(409, 'model_lab_production_binding', 'Only the approved paired production settings may execute.')
     return pair
 
@@ -90,7 +106,7 @@ def _cap(row, pair, variant):
         'adapter_digest':pair['runtime']['executor_digest'],
         'conditioning_adapter_digest':pair['runtime']['executor_digest'],
         'resource_pool_id':'gpu-image'if _device(pair)==0 else'gpu-media','environment_profile':'gpu-staging','provider':None,
-        'price_credits':spec.PRICE_CREDITS,'retention_days':1,
+        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')else 1,
         'limits':{'max_input_characters':2000,'max_execution_seconds':spec.MAX_EXECUTION_SECONDS,
                   'max_output_bytes':min(spec.MAX_BYTES,row['config']['parameters']['max_storage_bytes']//2)},
         'conditioning':{'target':profile['target'],'reference_image':'optional','master_audio':'unavailable',
@@ -232,7 +248,7 @@ def create_children(conn,row):
         variants=[_context(j['payload'])['variant']for j in previous]
         if len(previous)>2 or len(set(variants))!=len(variants)or 'baseline'not in variants:
             fail(409,'model_lab_production_children_conflict','Observe the original immutable media admissions.')
-        if 'candidate'in variants:return public_children(conn,row)
+        if set(variants)==set(expected_variants(pair)):return public_children(conn,row)
         baseline=previous[0]
         if baseline['state']!='completed':return public_children(conn,row)
         validate_result(conn,baseline,baseline['result'])
@@ -267,9 +283,13 @@ def create_children(conn,row):
             'capability_id':'video-ltx25','price_version':config.PRICE_VERSION,'max_credits':spec.PRICE_CREDITS,
             'funding_source':funding,'expires_at':(now()+timedelta(minutes=5)).isoformat(),'created_at':now().isoformat(),
             'input':inputs,'parameters':_parameters(pair),'consent':None,'input_digest':digest(body),'region':'us',
-            'retention_days':min(jobs._retention_days(workspace,cap),1),'cancel_terms':'Incomplete media releases the hold.',
+            'retention_days':jobs._retention_days(workspace,cap),'cancel_terms':'Incomplete media releases the hold.',
             'partial_terms':'No partial private evaluation output is publishable.','routing':{'selection':'explicit'},
             'internal_purpose':PURPOSE,'model_lab_production_context':ctx,'conditioning_refs':_sources(conn,row,pair,cap)}
+        if 'budget_calibration_scope_digest'in pair:
+            scope=pair['budget_calibration_scope_digest']
+            if type(scope)is not str or not SHA.fullmatch(scope):raise ValueError('PRODUCTION_CALIBRATION_SCOPE')
+            payload['model_lab_campaign_budget_scope_digest']=scope
         conn.execute('INSERT INTO quotes(id,workspace_id,user_id,project_id,payload,expires_at)VALUES(%s,%s,%s,%s,%s,%s)',
             (quote_id,workspace['id'],row['operator_id'],body['project_id'],jsonb(payload),payload['expires_at']))
         jobs.admit(conn,workspace,{'user_id':row['operator_id']},quote_id,'model-lab-production:'+row['id']+':'+variant)
@@ -286,7 +306,8 @@ def public_children(conn,row):
         item={k:job[k]for k in ('id','state','charge_state','charged_credits','released_credits')}
         if job['state']=='completed' and len(assets)==1:item.update(asset_id=assets[0]['asset_id'],output_sha256=assets[0]['sha256'])
         items[variant]=item
-    return {'jobs':items,'engineering_completed':len(items)==2 and all(j['state']=='completed'for j in items.values()),
+    expected=expected_variants(_pair(conn,row))
+    return {'jobs':items,'engineering_completed':set(items)==set(expected)and all(j['state']=='completed'for j in items.values()),
             'quality_qualified':False,'release_qualified':False}
 
 
@@ -299,7 +320,8 @@ def observe(conn,row):
     state='completed' if result['engineering_completed'] else 'failed' if any(s in {'failed','partial'}for s in states) else 'cancelled' if states and all(s=='cancelled'for s in states) else 'pending'
     return {**result,'state':state,'evidence':{'canonical_job_ids':{v:j['id']for v,j in result['jobs'].items()},
         'variant_assets':{v:{k:j[k]for k in ('asset_id','output_sha256')if k in j}for v,j in result['jobs'].items()},
-        'paired_native_completed':result['engineering_completed'],'quality_qualified':False,'release_qualified':False}}
+        'paired_native_completed':result['engineering_completed']and len(expected_variants(_pair(conn,row)))==2,
+        'baseline_control_completed':result['engineering_completed']and len(expected_variants(_pair(conn,row)))==1,'quality_qualified':False,'release_qualified':False}}
 
 
 def cancel(conn,row):

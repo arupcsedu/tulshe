@@ -19,6 +19,9 @@ def cancelled(ident):
         if row['payload'].get('internal_purpose')=='model_lab':
             from .model_lab import child_live
             return not child_live(conn,ident,row['payload'])
+        if row['payload'].get('internal_purpose')=='model_lab_campaign':
+            from .model_lab_campaigns import child_live
+            return not child_live(conn,ident,row['payload'])
         if row['payload'].get('internal_purpose')=='model_lab_production':
             from .model_lab_production_jobs import child_live
             return not child_live(conn,ident,row['payload'])
@@ -65,7 +68,7 @@ def failure_details(error):
 def _terminal_options(job):
     from .fixed_tools import selected
     payload=job.get('payload',{})
-    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('internal_purpose')=='model_lab'or payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route','').startswith('live-provider-text-') or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
+    return {'expected_worker_lease':job.get('_lease_token')} if payload.get('internal_purpose')in{'model_lab','model_lab_campaign'}or payload.get('chat')or 'private_chat_ids'in payload or selected(payload) or payload.get('route','').startswith('live-provider-text-') or payload.get('route') in {'native-private-adapter','native-maya-tts','native-diffusers-pair-image','native-story-video'} or payload.get('mode') in {'research_brief','deep_research'} else {}
 
 
 def _text_intent(job, *, structured=False):

@@ -80,7 +80,7 @@ def _document():
 
 
 def _pair_shape(pair):
- if(type(pair)is not dict or set(pair)!=PAIR_FIELDS
+ if(type(pair)is not dict or not PAIR_FIELDS<=set(pair)<=PAIR_FIELDS|{'evaluation_sample','campaign_scope','budget_calibration_scope_digest'}
   or any(type(pair[k])is not str or not curriculum.ID.fullmatch(pair[k])for k in ['id','workspace_id','campaign_id','source_adapter_campaign_id'])
   or type(pair['head_epoch'])is not int or not 1<=pair['head_epoch']<=2**63-1
   or type(pair['label'])is not str or not 1<=len(pair['label'])<=160
@@ -90,7 +90,7 @@ def _pair_shape(pair):
   or pair['reference_asset_id']is not None and(type(pair['reference_asset_id'])is not str or not lab.ID.fullmatch(pair['reference_asset_id']))
   or (pair['reference_asset_id']is None)!=(pair['reference_digest']is None)
   or pair['reference_digest']is not None and not lab.SHA.fullmatch(str(pair['reference_digest']))
-  or canonical_parameters(pair)!=canonical_parameters({'prompt':pair['prompt'],'parameters':{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':42}})
+  or canonical_parameters(pair)!=canonical_parameters({'prompt':pair['prompt'],'parameters':{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':pair['parameters'].get('seed')if 'campaign_scope'in pair else 42}})
   or type(pair['settings'])is not dict or digest(pair['settings'])!=pair['settings_digest']
   or type(pair['command_schema_version'])is not int or pair['command_schema_version']!=2
   or type(pair['command_digests'])is not dict or set(pair['command_digests'])!={'baseline','candidate'}
@@ -103,6 +103,21 @@ def _pair_shape(pair):
   or type(pair['budgets']['max_credits'])is not int or not 1<=pair['budgets']['max_credits']<=100000
   or type(pair['budgets']['max_execution_seconds'])is not int or not 300<=pair['budgets']['max_execution_seconds']<=7200
   or type(pair['budgets']['max_storage_bytes'])is not int or not 1024**2<=pair['budgets']['max_storage_bytes']<=2*1024**3):raise ValueError('PRODUCTION_PAIR_INVALID')
+
+ if 'budget_calibration_scope_digest'in pair and(type(pair['budget_calibration_scope_digest'])is not str or not lab.SHA.fullmatch(pair['budget_calibration_scope_digest'])):raise ValueError('PRODUCTION_CALIBRATION_SCOPE')
+ if 'campaign_scope'in pair and 'evaluation_sample'not in pair:raise ValueError('PRODUCTION_EVALUATION_SCOPE')
+ if 'campaign_scope'in pair:
+  from services.workers.media.native.private_ltx_profile import campaign_scope
+  campaign_scope(pair['campaign_scope'],seed=pair['parameters']['seed'])
+  if(pair['campaign_scope']['control_kind']!='adapter-pair'or pair['campaign_scope']['sample_id']!=pair['evaluation_sample']['sample_id']):raise ValueError('PRODUCTION_EVALUATION_SCOPE')
+ if 'evaluation_sample'in pair:
+  sample=pair['evaluation_sample']
+  if(type(sample)is not dict or set(sample)!={'source_manifest_digest','sample_id','group_id','caption_style','conditioning','seed'}
+   or not lab.SHA.fullmatch(str(sample['source_manifest_digest']))
+   or not re.fullmatch(r'scn[0-9]{5}-cam[0-9]{2}',str(sample['sample_id']))
+   or sample['group_id']!=sample['sample_id'].split('-')[0]
+   or sample['caption_style']not in{'minimal','structured'}or sample['conditioning']not in{'text','first_frame'}
+   or type(sample['seed'])is not int or sample['seed']!=pair['parameters']['seed']):raise ValueError('PRODUCTION_EVALUATION_SAMPLE')
 
 
 def _resolved_pair(conn,pair,document,*,lock):
@@ -171,12 +186,22 @@ def register_approved_pair(conn,approved_pair_id,*,workspace_id,operator_id):
  return {'workspace_id':workspace_id,'approved_pair_id':approved_pair_id,'identity_sha256':checksum,'pair_digest':pair['pair_digest'],'campaign_id':pair['campaign_id'],'head_epoch':pair['head_epoch']}
 
 
+
+def planning_preflight(conn,workspace,capability_id):
+ """Validate the selected cold planner's installed metadata; never starts it."""
+ if capability_id!='text-qwen35-9b':return None # Legacy production retains its existing readiness contract.
+ from . import model_preparation
+ profile,inventory_sha=model_preparation.resolve(conn,workspace,capability_id)
+ if profile['physical_device']!=0:raise ValueError('PRODUCTION_PLANNER_DEVICE')
+ return {'capability_id':capability_id,'inventory_sha256':inventory_sha,'profile_digest':digest(profile)}
+
 def schema(conn,request):
  user,workspace=lab.scope(conn,request);authorization=curriculum._authorization(conn,user,workspace)
  result={'schema_version':'ltx-production-evaluation-ui-v1','authorization':{'can_create':False,'reason':authorization['reason']},
   'approved_pairs':[],'limitations':['Private serving engineering qualification only. No training runs, curriculum completion, quality approval or release authorization.']}
  try:
   document,_,_=_document()
+  planning_preflight(conn,workspace,document.get('agent_capability_id','text-qwen38-27b-64k-bf16'))
   for pair in document['approved_pairs']:
    if pair['workspace_id']!=workspace['id']:continue
    try:_registered_pair(conn,_resolved_pair(conn,pair,document,lock=False))
@@ -184,7 +209,7 @@ def schema(conn,request):
    result['approved_pairs'].append({k:pair[k]for k in ['id','label','campaign_id','head_epoch','parameters','budgets','pair_digest','adapter_sha256','source_adapter_campaign_id']}|{'quality_qualified':False})
   result['authorization']={'can_create':bool(authorization['can_setup']and result['approved_pairs']),
    'reason':authorization['reason']or(None if result['approved_pairs']else'No current server-approved private serving pair is available.')}
- except(OSError,ValueError,KeyError,TypeError,ImportError):
+ except(HTTPException,OSError,ValueError,KeyError,TypeError,ImportError):
   result['authorization']['reason']=authorization['reason']or'The reviewed private serving runtime or approval is unavailable or changed.'
  return result
 
@@ -206,6 +231,9 @@ def _binding(conn,row,pair):
 
 
 def _matches(conn,row,*,lock):
+ if row['config'].get('campaign_pair'):
+  from services.model_lab.campaign_pairs import authority as campaign_authority
+  return campaign_authority(conn,row,lock=lock)
  pair=get_pair(conn,row);document,authority_sha,license_sha=_document()
  _binding(conn,row,pair)
  if digest(lab.role_manifest(required=True))!=row['config']['agents']['digest']:raise ValueError('PRODUCTION_AGENT_SKILLS_CHANGED')
@@ -244,7 +272,7 @@ def _check_affordability(conn,workspace,user,pair):
  daily=conn.execute("SELECT coalesce(sum(max_credits-released_credits),0)n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('day',now())",(workspace['id'],)).fetchone()['n']
  if daily+required>workspace['spend_ceiling']:
   fail(429,'spend_ceiling','The complete private evaluation exceeds the remaining workspace daily spending limit.')
- child_maximum=max(20,model_lab_production_jobs.estimated_pair_credits(pair)//2)
+ child_maximum=max(20,model_lab_production_jobs.estimated_pair_credits(pair)//len(model_lab_production_jobs.expected_variants(pair)))
  if child_maximum>workspace['per_job_spend_ceiling']:
   fail(429,'spend_ceiling','A fixed media child exceeds the workspace per-job spending limit.')
  monthly=conn.execute("SELECT coalesce(sum(max_credits-released_credits),0)n FROM jobs WHERE workspace_id=%s AND created_at>=date_trunc('month',now())",(workspace['id'],)).fetchone()['n']
@@ -280,6 +308,7 @@ def create(conn,request,body):
   _registered_pair(conn,pair)
  except HTTPException:raise
  except(OSError,ValueError,KeyError,TypeError,ImportError):fail(503,'model_lab_production_unavailable','The reviewed private serving runtime, source, adapter or approval is unavailable or changed.')
+ planning_preflight(conn,workspace,document.get('agent_capability_id','text-qwen38-27b-64k-bf16'))
  from .admin import private_workspace_owner
  from . import model_lab_production_jobs
  if pair['budgets']['max_credits']<model_lab_production_jobs.estimated_pair_credits(pair)+9*20:
@@ -287,6 +316,7 @@ def create(conn,request,body):
  _check_affordability(conn,workspace,user,pair)
  owner=private_workspace_owner(conn,workspace['id']);roles=lab.role_manifest(required=True)
  settings=pair['settings'];sample={'id':'production-pair-seed-42','source_sample_id':'production-pair','seed':42,'prompt_digest':pair['prompt_digest']}
+ if pair.get('evaluation_sample'):sample={'id':pair['evaluation_sample']['sample_id'],'source_sample_id':pair['evaluation_sample']['sample_id'],'seed':pair['parameters']['seed'],'prompt_digest':pair['prompt_digest']}
  budgets=deepcopy(pair['budgets']);admitted=now()
  stepup=conn.execute('SELECT expires_at FROM session_stepups WHERE token_hash=%s AND expires_at>clock_timestamp()',(user['token_hash'],)).fetchone()
  if not stepup:fail(403,'step_up_required','A current strong-authentication grant is required for the bounded private evaluation.')
@@ -329,6 +359,7 @@ def canonical_parent_receipt(conn,experiment_id,workspace_id):
   **{k:pair[k]for k in ['approved_pair_id','campaign_id','head_epoch','pair_digest','source_adapter_campaign_id','source_adapter_dataset_digest','adapter_sha256','approval_digest','prompt_digest','reference_digest','settings_digest']},
   **pair['runtime'],'runtime':deepcopy(pair['runtime']),
   **({'campaign_scope':deepcopy(pair['campaign_scope'])}if 'campaign_scope'in pair else{}),
+  **({'evaluation_sample':deepcopy(pair['evaluation_sample'])}if 'evaluation_sample'in pair else{}),
   'agent_roles_complete':[c['role']for c in completed],'canonical_agent_job_ids':ids,
   'all_agent_jobs_completed':len(ids)==9 and len(calls)==9 and all(c['state']=='completed'for c in calls)and len(completed)==7,
   'quality_qualified':False,'release_qualified':False}

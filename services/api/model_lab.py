@@ -551,7 +551,9 @@ def finish(row,status,error_code=None):
    if current.get('operation')=='production_evaluation':
     from . import model_lab_production_jobs
     evidence=model_lab_production_jobs.observe(conn,current)
-    if evidence.get('state')!='completed'or evidence.get('evidence',{}).get('paired_native_completed')is not True:fail(409,'model_lab_production_incomplete','Both original canonical media jobs require verified completed native production receipts.')
+    base_only=current['config'].get('production',{}).get('campaign_scope',{}).get('control_kind')=='base-only'
+    expected_flag='baseline_control_completed'if base_only else'paired_native_completed'
+    if evidence.get('state')!='completed'or evidence.get('evidence',{}).get(expected_flag)is not True:fail(409,'model_lab_production_incomplete','Both original canonical media jobs require verified completed native production receipts.')
    elif not conn.execute('SELECT 1 FROM model_lab_versions WHERE experiment_id=%s',(row['id'],)).fetchone():fail(409,'model_lab_native_incomplete','A completed experiment requires its actual native-trained candidate version.')
   else:cancel_child_jobs(conn,row['id'])
   conn.execute('UPDATE model_lab_experiments SET status=%s,error_code=%s,finished_at=now(),updated_at=now(),lease_until=NULL WHERE id=%s',(status,error_code,row['id']))

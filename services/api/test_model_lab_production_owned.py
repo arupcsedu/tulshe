@@ -41,7 +41,10 @@ def approved(owned,request):
   'base_revision':lab.base.UPSTREAM_REVISION,'commercial_release_approved':False})
  document={'schema_version':production.SCHEMA,'enabled':True,'adapter_store':str(env['tmp']/'private-adapters'),
   'license_attestation':str(license),'runtime':runtime,'approved_pairs':[pair],'authority_source_digest':'9'*64}
- if options.get('agent_capability_id'):document['agent_capability_id']=options['agent_capability_id']
+ if options.get('agent_capability_id'):
+  document['agent_capability_id']=options['agent_capability_id']
+  from . import model_preparation
+  env['monkeypatch'].setattr(model_preparation,'resolve',lambda *args:({'physical_device':0},'8'*64))
  path=private(env['tmp']/'production-authority.json',document)
  env['monkeypatch'].setenv('TULSHE_MODEL_LAB_PRODUCTION_CONFIG',str(path))
  env['monkeypatch'].setattr(production,'source_digest',lambda:'9'*64)
@@ -284,3 +287,15 @@ def test_private_parent_freezes_separate_nine_b_agent_without_pilot_runtime(appr
   assert row['config']['production']['agent_capability_id']=='text-qwen35-9b'
   assert lab.agent_capability(row)=='text-qwen35-9b'
  assert set(row['config']['runtime'])==production.RUNTIME_FIELDS
+
+
+@pytest.mark.parametrize('approved',[{'agent_capability_id':'text-qwen35-9b'}],indirect=True)
+def test_missing_cold_planner_fails_before_parent_or_hold(approved):
+ from . import model_preparation
+ from .errors import fail
+ approved['env']['monkeypatch'].setattr(model_preparation,'resolve',lambda *args:fail(503,'model_preparation_unavailable','Synthetic missing installed metadata.'))
+ response=create(approved,key='missing-cold-planner')
+ assert response.status_code==503,response.text
+ with db.transaction()as conn:
+  assert conn.execute('SELECT count(*)n FROM model_lab_experiments').fetchone()['n']==0
+  assert conn.execute('SELECT count(*)n FROM jobs').fetchone()['n']==0

@@ -143,3 +143,15 @@ def test_failed_executed_metric_is_visible_as_a_blocker_and_cannot_close_dataset
     assert state['state'] == 'blocked' and not state['closed']
     metric = next(p for p in state['prerequisites'] if p['id'] == 'metric_qualification')
     assert metric['status'] == 'blocked' and metric['reason'] == 'Camera scorer failed independent calibration.'
+
+
+def test_private_research_rights_do_not_substitute_for_or_block_candidate_release_rights():
+ rows=complete_fixture()+[receipt('distribution_rights',dataset_digest='c'*64,distribution_approved=False,scope='noncommercial_research')]
+ rows.extend([receipt('final_evaluation',outcome='improved',candidate_digest='e'*64,all_release_gates_passed=True),
+  receipt('independent_review',candidate_digest='e'*64,independent=True,blinded=True,reviewer_count=3,decision='approve'),
+  receipt('release_publication',candidate_digest='e'*64)])
+ assert c.derive(rows)['state']=='release_blocked'
+ rows.append(receipt('distribution_rights',candidate_digest='e'*64,distribution_approved=True))
+ assert c.derive(rows)['state']=='closed'
+ rows.append(receipt('distribution_rights',candidate_digest='e'*64,distribution_approved=False))
+ assert c.derive(rows)['state']=='release_blocked'

@@ -44,6 +44,7 @@ def world(environment,monkeypatch,request):
         options=getattr(request,'param',{})
         if isinstance(options,dict)and 'physical_device'in options:
             pair['runtime'].update(physical_device=options['physical_device'],gpu_uuid='GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f')
+        if isinstance(options,dict)and options.get('calibration_scope'):pair['budget_calibration_scope_digest']=options['calibration_scope']
         if isinstance(options,dict)and options.get('reference'):
             from PIL import Image
             conn.execute("INSERT INTO projects(id,workspace_id,name)VALUES('synthetic-production-project','workspaceA','Reference fixture')")
@@ -320,3 +321,13 @@ def test_private_zero_context_cannot_be_relabelled_to_four(world):
     with db.transaction()as conn:
         conn.execute('UPDATE model_lab_native_actions SET device=4 WHERE action_id=%s',(job['payload']['model_lab_production_context']['native_action_id'],))
     with pytest.raises(HTTPException),db.transaction()as conn:bridge.validate_accepted(conn,job['payload'])
+
+
+@pytest.mark.parametrize('world',[{'calibration_scope':'9'*64}],indirect=True)
+def test_approved_engineering_media_freezes_preregistered_calibration_scope(world):
+ listing=children(world)
+ with db.transaction()as conn:
+  job=jobs.internal_job(conn,'workspaceA',listing['jobs']['baseline']['id'])
+  assert job['payload']['model_lab_campaign_budget_scope_digest']=='9'*64
+  assert job['payload']['internal_purpose']=='model_lab_production'
+  assert job['charge_state']=='reserved'
