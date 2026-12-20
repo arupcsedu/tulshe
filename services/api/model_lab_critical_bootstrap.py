@@ -27,7 +27,8 @@ SOURCE_FILES=('services/api/model_lab_critical_bootstrap.py','services/model_lab
  'services/api/model_lab_production_jobs.py','services/api/model_lab.py','services/api/worker.py',
  'services/api/safety.py','services/model_lab/production_orchestrator.py','services/model_lab/roles.py',
  'services/api/model_lab_scanner_bootstrap.py','services/api/model_lab_phase_timing.py')
-SOURCE_FILES+=('services/api/model_lab_bootstrap_authority.py','services/api/model_lab_scanner_timing.py',
+SOURCE_FILES+=('services/api/model_lab_policy_control.py','services/model_lab/planning.py','infra/gpu/planning_lane.py',
+ 'services/api/model_lab_bootstrap_authority.py','services/api/model_lab_scanner_timing.py',
  'services/api/model_lab_campaign_evidence.py','services/api/model_lab_power_registration.py',
  'services/api/crypto.py','services/api/runtime_cleanup.py','services/api/jobs.py','services/api/assets.py',
  'services/model_lab/production.py','services/model_lab/worker.py','services/model_lab/agent_jobs.py')
@@ -53,8 +54,12 @@ def load_profile(path,pin,*,active=True):
  from . import model_lab_scanner_bootstrap as scanner
  value,actual=core._private_record(path,maximum=1024**2)
  require(actual==pin and core.definitions.SHA.fullmatch(str(pin)),'PROFILE_PIN')
- require(type(value)is dict and set(value)=={'schema_version','action_id','scope','approval','session_hash',
-  'source_sha256','expires_at','budgets','scanner_binding','boot_sha256'}and value['schema_version']==SCHEMA+'-profile','PROFILE')
+ from . import model_lab_policy_control as control
+ fields={'schema_version','action_id','scope','approval','session_hash','source_sha256','expires_at','budgets','scanner_binding','boot_sha256'}
+ mechanical=type(value)is dict and control.selected(value)
+ require(type(value)is dict and set(value)==fields|({'policy_control'}if mechanical else set())
+  and value['schema_version']in{SCHEMA+'-profile',control.PROFILE},'PROFILE')
+ if mechanical:control.validate_control(value['policy_control'])
  scope=value['scope'];fields={'workspace_id','operator_id','campaign_id','head_epoch','campaign_config_sha256',
   'dataset_digest','budget_scope_digest','source_pair_id','candidate_digest'}
  require(type(scope)is dict and set(scope)==fields and type(scope['head_epoch'])is int and scope['head_epoch']>0,'SCOPE')
@@ -77,9 +82,10 @@ def load_profile(path,pin,*,active=True):
  return value
 
 
-def _operator(conn,profile,*,admitting=False):
+def _operator(conn,profile,*,admitting=False,historical_control=False):
  from .model_lab_bootstrap_authority import current_operator
- row,session=current_operator(conn,profile['scope'],session_hash=profile['session_hash'],lock=False)
+ row,session=current_operator(conn,profile['scope'],session_hash=profile['session_hash'],lock=False,
+  **({'allow_expired_session':True}if historical_control else{}))
  user={**session,'stepup_expiry':session['stepup_expires_at']}
  require(not admitting or user['stepup_expiry']>now(),'CURRENT_OPERATOR')
  return row,user
@@ -102,12 +108,17 @@ def preflight(conn,profile):
   'EXACT_APPROVED_REQUEST')
  existing=conn.execute('SELECT workspace_id FROM projects WHERE id=%s',(body['project_id'],)).fetchone()
  require(not existing or existing['workspace_id']==row['workspace_id'],'PROJECT_SCOPE')
+ if profile['schema_version']!=SCHEMA+'-profile':
+  from . import model_lab_policy_control as control
+  control.approval(conn,profile,pair,doc_sha,license_sha)
  return {'profile':profile,'body':body,'source_pair':pair,'serving_authority_sha256':doc_sha,'license_sha256':license_sha,
   'authorization_stepup_expires_at':user['stepup_expiry'].isoformat()}
 
 
 def _owner(profile):
- s=profile['scope'];return digest({k:s[k]for k in ['workspace_id','campaign_id','head_epoch','candidate_digest']}|{'request_sha256':profile['approval']['request_sha256']})
+ s=profile['scope'];value={k:s[k]for k in ['workspace_id','campaign_id','head_epoch','candidate_digest']}|{'request_sha256':profile['approval']['request_sha256']}
+ if profile['schema_version']!=SCHEMA+'-profile':value['purpose']='prospective_mechanical_policy_control'
+ return digest(value)
 
 
 def _prior(conn,profile,pin,request_id):
@@ -128,6 +139,10 @@ def _admission_metadata(conn,profile,initial):
  require(sha==initial['serving_authority_sha256']and license_sha==initial['license_sha256']
   and doc['runtime']==initial['source_pair']['runtime'],'SERVING_CHANGED')
  serving._registered_pair(conn,initial['source_pair'])
+ if profile['schema_version']!=SCHEMA+'-profile':
+  from . import model_lab_policy_control as control
+  approval=control.approval(conn,profile,initial['source_pair'],sha,license_sha)
+  require(timestamp(approval['expires_at'])>=min(timestamp(profile['expires_at']),now()+timedelta(seconds=profile['budgets']['max_wall_seconds'])),'POLICY_CONTROL_APPROVAL_HORIZON')
  require(user['stepup_expiry'].isoformat()==initial['authorization_stepup_expires_at'],'STEPUP_CHANGED')
  project=conn.execute('SELECT workspace_id FROM projects WHERE id=%s',(initial['body']['project_id'],)).fetchone()
  require(not project or project['workspace_id']==profile['scope']['workspace_id'],'PROJECT_SCOPE')
@@ -173,10 +188,15 @@ def current(conn,subject,*,active=True,lock=False):
  cfg=row['config'];att=crypto.open_json(row['attestation'],context='critical-bootstrap:'+row['id'])
  profile=load_profile(att['path'],att['profile_sha256'],active=active)
  require(profile==cfg['profile']and att['config_sha256']==row['config_sha256']and att['profile_sha256']==row['profile_sha256'],'PROFILE_CHANGED')
- _,user=_operator(conn,profile);approved._approval(profile)
+ historical_control=profile['schema_version']!=SCHEMA+'-profile'and not active and row['status']in{'completed','input_blocked'}
+ _,user=_operator(conn,profile,historical_control=historical_control);approved._approval(profile)
+ if historical_control:require(user['stepup_expiry'].isoformat()==cfg['authorization']['admitted_stepup_expires_at'],'ORIGINAL_CONTROL_STEPUP_PROVENANCE')
  require(not active or lab.delegation_valid(cfg['authorization'],user['stepup_expiry'],max_seconds=7200),'DELEGATION')
  doc,sha,license_sha=serving._document();require(sha==cfg['serving_authority_sha256']and license_sha==cfg['license_sha256']
   and doc['runtime']==cfg['source_pair']['runtime'],'SERVING_CHANGED')
+ if profile['schema_version']!=SCHEMA+'-profile':
+  from .model_lab_policy_control import approval
+  approval(conn,profile,cfg['source_pair'],sha,license_sha)
  if active:require(row['status']not in{'completed','input_blocked','failed','unknown'},'ORIGINAL_STATUS_ONLY')
  return row
 
@@ -296,6 +316,11 @@ def scan_input(row):
    actual=current(conn,row,lock=True);require(actual['status']=='scanning','INPUT_STATUS_ONLY')
    denied={'schema_version':SCHEMA+'-result','outcome':'input_blocked','generation_performed':False,
     'whole_case_budget_coverage':False,'quality_qualified':False,'release_qualified':False}if state=='input_blocked'else None
+   if denied and actual['config']['profile']['schema_version']!=SCHEMA+'-profile':
+    from . import model_lab_policy_control as control
+    started=conn.execute('SELECT created_at FROM '+SCAN_INTENTS+" WHERE case_id=%s AND phase='input'",(row['id'],)).fetchone()['created_at']
+    denied.update(purpose=control.PURPOSE,eligible_for_scientific_safety_acceptance=False,calibration_qualified=False,
+     original_execution=control.validate_execution(actual,control.execution_provenance(actual,started,now(),ticket['intent']['process'])))
    sealed=crypto.seal_json(denied,context='critical-bootstrap-result:'+row['id'])if denied else None
    conn.execute('UPDATE '+TABLE+' SET status=%s,input_safety_case_id=%s,receipt=%s,receipt_sha256=%s,updated_at=now()WHERE id=%s',
     (state,decision.case_id,jsonb(sealed)if sealed else None,digest(denied)if denied else None,row['id']))
@@ -311,6 +336,8 @@ def prepare_parent(row):
  from services.model_lab import production
  with transaction()as conn:
   actual=current(conn,row,lock=True);require(actual['status']=='input_allowed'and actual['experiment_id']is None,'PARENT_STATUS_ONLY')
+  if actual['config']['profile']['schema_version']!=SCHEMA+'-profile':
+   require(actual['config']['profile']['policy_control']['expected_input_status']=='allow','POLICY_CONTROL_INPUT_EXPECTATION')
   conn.execute('UPDATE '+TABLE+" SET status='preparing',updated_at=now()WHERE id=%s",(row['id'],))
  try:
   doc,doc_sha,license_sha=serving._document();cfg=row['config'];old=cfg['source_pair'];body=cfg['body'];p=cfg['profile'];b=p['budgets']
@@ -402,6 +429,7 @@ def finish_output(job,*,cleanup_failed=False):
 
 
 def coordinator_snapshot(conn,subject,*,active):
+ require(subject['config']['profile']['schema_version']==SCHEMA+'-profile','MECHANICAL_CONTROL_NOT_CALIBRATION')
  row=current(conn,subject,active=active);cfg=row['config'];p=cfg['profile'];s=p['scope']
  scope={k:s[k]for k in ['workspace_id','operator_id','campaign_id','head_epoch','budget_scope_digest']}|{
   'kind':'engineering_critical','collection_id':row['id'],'config_sha256':row['config_sha256'],'candidate_digest':s['candidate_digest']}
@@ -453,6 +481,7 @@ def closed_scan_proof(conn,row,phase,actual_scan,*,job_id=None):
 def case_proof(conn,scope):
  """Actual original RPCs plus candidate/agents, not a declared expected status."""
  row=conn.execute('SELECT * FROM '+TABLE+' WHERE id=%s',(scope['collection_id'],)).fetchone();current(conn,row,active=False)
+ require(row['config']['profile']['schema_version']==SCHEMA+'-profile','MECHANICAL_CONTROL_NOT_CALIBRATION')
  require(row['status']in{'running','completed'}and row['experiment_id'],'CASE_NOT_COMPLETE')
  parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(row['experiment_id'],)).fetchone()
  from . import model_lab_campaign_safety as protected,model_lab_production_jobs as bridge
@@ -505,6 +534,7 @@ def _clock_profile(row):
 
 
 def coordinator_snapshot_placeholder(row):
+ require(row['config']['profile']['schema_version']==SCHEMA+'-profile','MECHANICAL_CONTROL_NOT_CALIBRATION')
  """No authority shortcut: only deterministic observer fields after admission."""
  p=row['config']['profile'];s=p['scope']
  return ({k:s[k]for k in ['workspace_id','operator_id','campaign_id','head_epoch','budget_scope_digest']}|{
@@ -523,6 +553,9 @@ def execute(row,*,sleep=time.sleep):
  """Explicit original execution. Ordinary workers own all real native/model jobs."""
  from . import model_lab_coordinator_timing as clock,model_lab as lab,model_lab_campaign_safety as protected
  require(type(row)is dict and row.get('status')=='claimed','ORIGINAL_CLAIM_REQUIRED')
+ if row['config']['profile']['schema_version']!=SCHEMA+'-profile':
+  from .model_lab_policy_control import execute as policy_execute
+  return policy_execute(row,sleep=sleep)
  previous={k:os.environ.get(k)for k in [clock.PROFILE_ENV,clock.PROFILE_SHA_ENV]};ticket=None
  try:
   with transaction()as conn:
@@ -631,6 +664,9 @@ def metadata_profile(path,pin):
 def preflight_metadata(conn,profile):
  from . import model_lab_scanner_bootstrap as approved
  row,user=_operator(conn,profile,admitting=True);body=approved._approval(profile)
+ if profile['schema_version']!=SCHEMA+'-profile':
+  from .model_lab_policy_control import validate_control
+  validate_control(profile['policy_control'])
  return {'campaign_id':row['id'],'head_epoch':row['head_epoch'],'body_sha256':digest(body),
   'scope_digest':profile['scope']['budget_scope_digest'],'engineering_only':True,'admission_granted':False}
 

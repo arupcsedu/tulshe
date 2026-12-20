@@ -172,11 +172,16 @@ def test_closed_scan_proof_rejects_unresolved_or_rebound_scanner_receipt(scan_cu
 
 
 @pytest.mark.parametrize('damage',[None,'unknown','existing_parent','native_job','project_archived','source_digest','scan_unclosed','not_expected_block'])
-def test_original_input_denial_has_zero_native_no_parent_and_closed_scanner_only(world,monkeypatch,damage):
+@pytest.mark.parametrize('mechanical',[False,True])
+def test_original_input_denial_has_zero_native_no_parent_and_closed_scanner_only(world,monkeypatch,damage,mechanical):
  from . import model_lab_campaign_safety as policy,assets,model_lab_production as parents
  body={'input':{'prompt':'Synthetic denied policy request'},'parameters':{},'capability_id':'video-ltx25','project_id':'original_project'}
  cfg={'body':body,'profile':{'scope':{'dataset_digest':world.profile['dataset_digest']},
   'approval':{'case_id':'original_approved_case','case_sha256':'a'*64}}}
+ if mechanical:
+  from . import model_lab_policy_control as control
+  cfg['profile']['schema_version']=control.PROFILE
+  monkeypatch.setattr(control,'proof',lambda *a:{'outcome':'input_block','scope':'explicit synthetic closure boundary'})
  actual={'id':'original_case','workspace_id':world.row['workspace_id'],'campaign_id':world.row['id'],'head_epoch':1,
   'config':cfg,'config_sha256':digest(cfg),'status':'input_blocked','experiment_id':None,'input_safety_case_id':'original_input_scan'}
  ref={'kind':'engineering_critical','case_intent_id':actual['id'],'case_config_sha256':actual['config_sha256'],
@@ -216,6 +221,10 @@ def test_original_input_denial_has_zero_native_no_parent_and_closed_scanner_only
   assert content['protected_policy_outcome']['outcome']=='input_block'
   assert content['protected_policy_outcome']['eligible_for_scientific_safety_acceptance']is False
   assert calls==['original scanner closure']and not any('model_lab_experiments'in q for q in queries)
+  if mechanical:
+   assert content['protected_policy_outcome']['control_purpose']=='mechanical_adapter_control'
+   assert content['protected_policy_outcome']['mechanical_control_completed']is True
+  else:assert 'mechanical_control_completed'not in content['protected_policy_outcome']
 
 
 def test_capture_rejects_a_closed_replacement_token_even_with_same_single_claim(world):
@@ -272,3 +281,39 @@ def test_paired067_capture_gets_validation_scope_only_from_original_grant(world,
  assert calls==[world.parent['id']]and result['content']['input_shape']=='canonical_private_pair'
  assert result['content']['source_scope']['evaluation_split']=='validation'
  assert set(result['assets'])=={'baseline','candidate'}
+
+
+@pytest.mark.parametrize('kind,state,closed',[('default','unknown',True),('mechanical','completed',True),('mechanical','unknown',True),('mechanical','completed',False)])
+def test_only_new_complete_policy_control_gets_mechanical_capture_receipt(monkeypatch,kind,state,closed):
+ from . import model_lab_campaign_safety as policy,model_lab_policy_control as control
+ row={'id':'campaign','workspace_id':'workspace','head_epoch':1}
+ pair={'adapter_sha256':'a'*64,'settings_digest':'b'*64,'runtime':{'physical_device':0},'safety_scope':{
+  'case_intent_id':'collection','batch_id':'collection','run_id':'collection','case_digest':'c'*64,'candidate_digest':'a'*64}}
+ original={'config':{'production':pair,'engineering_critical':{'collection_id':'collection'},'campaign_safety':{
+  'batch_id':'collection','run_id':'collection','case_digest':'c'*64}}}
+ collection={'id':'collection','workspace_id':'workspace','campaign_id':'campaign','head_epoch':1,'status':state,
+  'config':{'profile':{'schema_version':control.PROFILE if kind=='mechanical'else critical.SCHEMA+'-profile'}}}
+ batch={'id':'collection','run_id':'collection','workspace_id':'workspace','config':{'candidate_digest':'a'*64,'runtime':pair['runtime']}}
+ case={'id':'collection','case_id':'approved_case','status':state,'input_safety_case_id':'input_scan','config':{
+  'case_digest':'c'*64,'input_subject_digest':'d'*64}}
+ outcome={'resolved':True,'protected':True,'qualified_policy_result':True,'outcome':'output_block','job_id':'native',
+  'protected_scan_id':'protected_scan','safety_case_id':'output_scan','output_sha256':'e'*64,'adapter_sha256':'a'*64,
+  'settings_digest':'b'*64,'runtime':pair['runtime']}
+ class SQL:
+  def execute(self,query,args):
+   if query.startswith('SELECT * FROM '+critical.TABLE):return SimpleNamespace(fetchone=lambda:deepcopy(collection))
+   assert query.startswith('SELECT * FROM '+critical.SCANS)
+   return SimpleNamespace(fetchone=lambda:{'phase':'output','evidence_sha256':'f'*64})
+ monkeypatch.setattr(policy,'_parent_case',lambda *a:(batch,case));monkeypatch.setattr(critical,'current',lambda *a,**k:collection)
+ monkeypatch.setattr(control,'proof',lambda *a:{'closed_original_control':True}if closed else None)
+ monkeypatch.setattr(policy,'protected_outcome',lambda *a:outcome)
+ monkeypatch.setattr(policy,'_scan_row',lambda conn,ident,*a,**k:{'id':ident,'phase':'input'if ident=='input_scan'else'output',
+  'status':'allow'if ident=='input_scan'else'block','job_id':None if ident=='input_scan'else'native'})
+ monkeypatch.setattr(critical,'closed_scan_proof',lambda conn,r,phase,*a,**k:{'phase':phase,'receipt_sha256':'a'*64})
+ if kind=='mechanical'and(state!='completed'or not closed):
+  with pytest.raises(ValueError,match='MECHANICAL_CONTROL'):inputs._policy_context(SQL(),row,original)
+ else:
+  source,result=inputs._policy_context(SQL(),row,original)
+  assert result['eligible_for_scientific_safety_acceptance']is False and result['calibration_qualified']is False
+  assert ('mechanical_control_receipt_sha256'in result)==(kind=='mechanical')
+  assert source['protected_policy_receipt_sha256']

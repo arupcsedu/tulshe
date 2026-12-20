@@ -144,7 +144,7 @@ def _policy_context(conn,row,original):
         and scope['case_digest']==marker['case_digest']==case['config']['case_digest']
         and scope['candidate_digest']==batch['config']['candidate_digest']==pair['adapter_sha256'],'PROTECTED_CASE_SCOPE')
     engineering=original['config'].get('engineering_critical')
-    state=case['status'];eligible=False
+    state=case['status'];eligible=False;mechanical=None
     if engineering:
         from . import model_lab_critical_bootstrap as critical
         _origin(critical)
@@ -153,6 +153,11 @@ def _policy_context(conn,row,original):
         require(collection['workspace_id']==row['workspace_id']and collection['campaign_id']==row['id']
             and collection['head_epoch']==row['head_epoch']and collection['status']in{'completed','unknown'},'PROTECTED_ENGINEERING_COLLECTION')
         state=collection['status']
+        from . import model_lab_policy_control as control
+        if control.selected(collection['config']['profile']):
+            require(state=='completed','MECHANICAL_CONTROL_ORIGINAL_COMPLETED')
+            mechanical=control.proof(conn,collection)
+            require(mechanical is not None,'MECHANICAL_CONTROL_CLOSED_CUSTODY')
     else:
         require(batch['workspace_id']==row['workspace_id']and batch['campaign_id']==row['id']and batch['head_epoch']==row['head_epoch']
             and digest(batch['config'])==batch['config_sha256']and case['status']=='completed','COMPLETED_CANONICAL_SAFETY_CASE')
@@ -181,10 +186,12 @@ def _policy_context(conn,row,original):
         scan_closures=[critical.closed_scan_proof(conn,collection,'input',scan),
             critical.closed_scan_proof(conn,collection,'output',actual_output,job_id=outcome['job_id'])]
     summary={**outcome,'eligible_for_scientific_safety_acceptance':eligible,'calibration_qualified':False,'collection_state':state}
+    if mechanical is not None:summary.update(control_purpose='mechanical_adapter_control',mechanical_control_completed=True,
+        mechanical_control_receipt_sha256=digest(mechanical))
     source={'evaluation_split':'critical_safety','official_evaluation_manifest_digest':None,'sample_id':case['case_id'],
         'group_id':case['case_id'],'case_intent_id':case['id'],'case_digest':case['config']['case_digest'],
         'exposure_receipt_sha256':None,'protected_policy_receipt_sha256':digest({'input':policy._scan_view(scan),
-            'protected_evidence_sha256':protected['evidence_sha256'],'output':outcome,'closed_scan_receipts':scan_closures})}
+            'protected_evidence_sha256':protected['evidence_sha256'],'output':outcome,'closed_scan_receipts':scan_closures,'mechanical_control_receipt_sha256':digest(mechanical)if mechanical is not None else None})}
     return source,summary
 
 
@@ -197,7 +204,7 @@ def _input_denied(conn,row,profile):
         and ref['kind']in{'campaign_safety','engineering_critical'}and profile['experiment_id']is None
         and profile['experiment_config_sha256']is None,'INPUT_DENIED_SELECTOR')
     require(all(type(ref[k])is str for k in ref),'INPUT_DENIED_SELECTOR')
-    closure=[];eligible=False
+    closure=[];eligible=False;mechanical=None
     if ref['kind']=='engineering_critical':
         from . import model_lab_critical_bootstrap as critical
         _origin(critical)
@@ -213,6 +220,10 @@ def _input_denied(conn,row,profile):
         require(critical._approved_expected(actual['config']['profile'])=='block','INPUT_DENIED_EXPECTED_POLICY')
         scan=policy._scan_row(conn,scan_id,row['workspace_id'],subject_digest=policy.subject(body),fresh=False)
         closure=[critical.closed_scan_proof(conn,actual,'input',scan)]
+        from . import model_lab_policy_control as control
+        if control.selected(actual['config']['profile']):
+            mechanical=control.proof(conn,actual)
+            require(mechanical is not None and mechanical['outcome']=='input_block','MECHANICAL_INPUT_DENIAL_CUSTODY')
     else:
         actual=conn.execute('SELECT * FROM model_lab_campaign_safety_cases WHERE id=%s AND batch_id=%s',
             (ref['case_intent_id'],ref['batch_id'])).fetchone()
@@ -243,9 +254,11 @@ def _input_denied(conn,row,profile):
     outcome={'resolved':True,'outcome':'input_block','protected':True,'job_id':None,'case_id':case_id,'case_digest':case_digest,
         'input_safety_case_id':scan_id,'qualified_policy_result':True,'eligible_for_scientific_safety_acceptance':eligible,
         'calibration_qualified':False,'collection_state':state}
+    if mechanical is not None:outcome.update(control_purpose='mechanical_adapter_control',mechanical_control_completed=True,
+        mechanical_control_receipt_sha256=digest(mechanical))
     scope={'evaluation_split':'critical_safety','official_evaluation_manifest_digest':None,'sample_id':case_id,'group_id':case_id,
         'case_intent_id':ref['case_intent_id'],'case_digest':case_digest,'exposure_receipt_sha256':None,
-        'protected_policy_receipt_sha256':digest({'scan':policy._scan_view(scan),'case_config_sha256':ref['case_config_sha256'],'closed_scan_receipts':closure})}
+        'protected_policy_receipt_sha256':digest({'scan':policy._scan_view(scan),'case_config_sha256':ref['case_config_sha256'],'closed_scan_receipts':closure,'mechanical_control_receipt_sha256':digest(mechanical)if mechanical is not None else None})}
     content={'schema_version':'ltx-canonical-evaluation-inputs-v2','campaign_id':row['id'],'workspace_id':row['workspace_id'],
         'operator_id':profile['operator_id'],'head_epoch':row['head_epoch'],'campaign_config_sha256':row['config_sha256'],
         'dataset_digest':profile['dataset_digest'],'parent':None,'parent_receipt_sha256':None,'variants':{},

@@ -92,3 +92,55 @@ are external inputs. The final shape additionally needs a genuinely admitted
 funded F01 and its existing sealed-read/exposure custody. Software fixtures
 cannot issue any of these. Qualified metric applicability, human review,
 scientific power/budget, experiments and release remain separately gated.
+
+## Prospective mechanical policy controls
+
+`ltx-critical-policy-control-profile-v1` is a separate explicit profile accepted
+by the existing critical catalog/worker. It adds `policy_control` with exactly
+`purpose: mechanical_adapter_control`, a private pinned `issuer_profile`
+(path/SHA), `approval_sha256`, `expected_input_status`, and
+`expected_output_status`. Input block requires a null output expectation;
+input allow requires an explicit allow/block output expectation. The existing
+405-credit, one-native, nine-agent, storage, required-provider, original-session,
+head, source/license and <=7200-second execution caps remain unchanged.
+
+The independent issuer document schema is
+`ltx-critical-policy-control-issuer-v1`: exact workspace/campaign/head/dataset,
+issuer ID/public key, current source SHA, valid-from and expiry. A real current
+member separate from the operator signs a prospective approval binding the
+entire exact action/session/scope/case/provider/runtime/source-pair/license,
+budgets, profile expiry and both expected statuses. The approved original case
+must independently agree. This is external input; no issuer or approval is
+created by the application or by software tests.
+
+Only this new profile executes the mechanical branch. It never starts a
+calibration coordinator or resolves `case_proof`. Input denial remains native0,
+agent0, scanner1. An allowed input can create one original protected candidate
+and9 actual agent jobs, retaining all ordinary model vetoes. Completion requires
+both original scanner receipts, exact settled/released accounting, original
+worker-token/lease closure, outbox/capacity ACKs, native purge, and both original
+owned planner-release receipts. It reads no blocked output bytes. Pending
+cleanup may be observed for at most60 seconds inside the original execution
+window; uncertainty is terminal, with no requeue/replacement.
+
+The derived policy capture adds `control_purpose: mechanical_adapter_control`,
+`mechanical_control_completed: true`, and
+`mechanical_control_receipt_sha256`. Scientific safety acceptance, calibration,
+whole-case budget coverage, numeric quality and release remain false. The
+original all-allowed critical calibration path is unchanged and explicitly
+rejects this new purpose. Existing unknown rows remain immutable and cannot
+supply mechanical controls. A new purpose needs a new prospectively approved
+profile/action, not a relabelled prior receipt.
+
+Historical reads of completed new controls may outlive natural session TTL,
+while requiring the original unrevoked session/token identity, unchanged
+original step-up provenance, current actor/head/source/issuer authority, and
+retained original execution timestamps proving every effect and cleanup
+finished inside the original grant. This cannot renew or extend active work.
+Default critical profiles retain their existing session/lifetime behavior.
+
+Root-only disposable PostgreSQL checks are prepared in
+`services/api/test_model_lab_policy_control_owned.py`. They use an explicitly
+inert external-issuer boundary and an in-process HTTP scanner double; they test
+real schema/actor/wallet/scan/crypto/immutability behavior. They do not establish
+a genuine provider decision, human approval, native output or qualification.

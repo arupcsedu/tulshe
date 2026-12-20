@@ -34,7 +34,8 @@ CODEC_ADDRESS_SPACE_BYTES = 2*1024**3
 EXECUTABLE_METHODS = ()
 SOURCE_FILES = ['services/model_lab/evaluation_runner.py', 'services/model_lab/evaluation_shapes.py',
     'services/api/model_lab_campaign_final.py', 'services/api/model_lab_campaign_safety.py',
-    'services/api/model_lab_critical_bootstrap.py', 'services/api/model_lab_qualification_enrollment.py',
+    'services/api/model_lab_critical_bootstrap.py', 'services/api/model_lab_policy_control.py',
+    'services/api/model_lab_qualification_enrollment.py',
     'services/api/model_lab_campaign_evidence.py', 'services/api/model_lab_power_registration.py',
     'services/api/model_lab_evaluation_inputs.py',
     'tools/ltx_video_observations.py', 'ml/ltx_lab/kubric_track_evaluation.py',
