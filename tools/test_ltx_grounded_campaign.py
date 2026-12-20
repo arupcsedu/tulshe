@@ -9,10 +9,12 @@ import pytest
 from tools import ltx_grounded_campaign as cli
 from services.api import db,model_lab_grounded_qualification as physical,model_lab_perceived_qualification as perceived
 from services.api import model_lab_campaign_evidence as evidence
+from services.api import model_lab_perceived_plans as plans
 
 
 @pytest.mark.parametrize('selector',[None,'perceived_camera_v1','unknown'])
-def test_preregistration_selector_is_explicit_and_unknown_never_opens_database(tmp_path,monkeypatch,selector):
+@pytest.mark.parametrize('operation',['preregister','record-plan'])
+def test_preregistration_selector_is_explicit_and_unknown_never_opens_database(tmp_path,monkeypatch,selector,operation):
     tmp_path.chmod(0o700)
     value={'campaign_id':'synthetic-campaign','workspace_id':'synthetic-workspace','operator_id':'synthetic-operator',
         'head_epoch':1,'payload':{'synthetic':'not actual native/profile permission'}}
@@ -31,12 +33,13 @@ def test_preregistration_selector_is_explicit_and_unknown_never_opens_database(t
         return run
     monkeypatch.setattr(physical,'preregister',stub('physical'))
     monkeypatch.setattr(perceived,'preregister',stub('perceived'))
-    arguments=['preregister','--input',str(source),'--expected-sha256',hashlib.sha256(raw).hexdigest(),'--output',str(output)]
-    if selector=='unknown':
-        with pytest.raises(ValueError,match='EXPLICIT_PREREGISTRATION_PROTOCOL'):cli.main(arguments)
+    monkeypatch.setattr(plans,'record',stub('plan-custody'))
+    arguments=[operation,'--input',str(source),'--expected-sha256',hashlib.sha256(raw).hexdigest(),'--output',str(output)]
+    if selector=='unknown' or operation=='record-plan'and selector is None:
+        with pytest.raises(ValueError,match='EXPLICIT_'):cli.main(arguments)
         assert not calls and not output.exists()
     else:
         cli.main(arguments)
-        assert calls==['database-seam','perceived'if selector else'physical']
+        assert calls==['database-seam','plan-custody'if operation=='record-plan'else'perceived'if selector else'physical']
         assert json.loads(output.read_bytes())['qualified']is False
         assert not output.stat().st_mode&0o077

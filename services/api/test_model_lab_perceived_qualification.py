@@ -110,6 +110,7 @@ def test_complete_numerical_qualification_composition_recomputes_originals_under
     row={'id':'synthetic-campaign','workspace_id':'synthetic-workspace','head_epoch':1,'operator_id':'synthetic-operator'}
     born=now()-timedelta(minutes=5);enrolled=born+timedelta(seconds=1);job_at=enrolled+timedelta(seconds=1)
     issuer={'dataset_digest':'a'*64,'issuer_id':'synthetic-issuer','issuer_public_key':'synthetic-issuer-key',
+        'expires_at':(now()+timedelta(hours=1)).isoformat(),
         'measurement_observers':{},'reference_judges':{},'runtime':{'synthetic':'no-runtime'},
         'qualification_protocol_sha256':'c'*64,'statistical_protocol_sha256':'d'*64,
         'supported_input_shapes':['canonical_private_pair'],'supported_evaluation_manifests':['b'*64],'supported_settings':['a'*64]}
@@ -155,7 +156,7 @@ def test_complete_numerical_qualification_composition_recomputes_originals_under
         'predictions':predictions,'references':references,'observation_signatures':[{}for _ in packets],
         'reference_signatures':[{}for _ in packets],'execution_receipts':list(range(len(packets))),
         'adapter_applicability_sha256':'8'*64,'issuer_decision':decision}
-    monkeypatch.setattr(evidence,'_proof',lambda *_:bundle)
+    monkeypatch.setattr(evidence,'_proof',lambda authority,pin:{'expires_at':issuer['expires_at']}if pin=='8'*64 else bundle)
     class SQL:
         def execute(self,sql,params):return SimpleNamespace(fetchone=lambda:{'created_at':job_at}if'FROM jobs WHERE'in sql else{'first':job_at})
     result=q.qualify(SQL(),row,{'schema_version':q.SCHEMA,'report_sha256':'7'*64},
@@ -168,14 +169,19 @@ def test_complete_numerical_qualification_composition_recomputes_originals_under
     with pytest.raises(ValueError,match='ACTUAL_EXECUTED_NEW_INSTRUMENT'):
         q.qualify(SQL(),row,{'schema_version':q.SCHEMA,'report_sha256':'7'*64},
             {'allowed_kinds':['metric_qualification'],'public_key':'synthetic-distinct-registrar'})
+    bundle['predictions'][0]=method.evaluate(packets[0])
+    decision['expires_at']=(now()+timedelta(hours=2)).isoformat()
+    with pytest.raises(ValueError,match='INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY'):
+        q.qualify(SQL(),row,{'schema_version':q.SCHEMA,'report_sha256':'7'*64},
+            {'allowed_kinds':['metric_qualification'],'public_key':'synthetic-distinct-registrar'})
 
 
 def test_report_recomputes_named_endpoints_and_never_accepts_scalars_without_original_observers(monkeypatch):
-    from . import model_lab_perceived_reviews as reviews
+    from . import model_lab_perceived_reviews as reviews,model_lab_perceived_plans as plans
     from ml.ltx_lab import perceived_camera as method
     from ml.ltx_lab.test_perceived_camera import packet
     row={'id':'synthetic-campaign','workspace_id':'synthetic-workspace','head_epoch':1}
-    issuer={'runtime':{'synthetic':'no-runtime'},'issuer_public_key':'synthetic-key','statistical_protocol_sha256':'a'*64}
+    issuer={'runtime':{'synthetic':'no-runtime'},'issuer_public_key':'synthetic-key','statistical_protocol_sha256':'a'*64,'dataset_digest':'9'*64}
     certificate={'schema_version':q.SCHEMA,'primary_endpoint':ep.PERCEIVED,'statistical_protocol_sha256':'a'*64,
         'issuer_profile_sha256':'b'*64,'source_sha256':'c'*64,'expires_at':(now()+timedelta(hours=1)).isoformat(),
         'supported_input_shapes':['canonical_private_pair'],'supported_evaluation_manifests':['d'*64],
@@ -188,31 +194,40 @@ def test_report_recomputes_named_endpoints_and_never_accepts_scalars_without_ori
     content={'schema_version':'ltx-canonical-evaluation-inputs-v2','input_shape':'canonical_private_pair',
         'expected_variants':['baseline','candidate'],'media_variants':['baseline','candidate'],
         'parent':{'id':'synthetic-experiment'},'source_scope':{'official_evaluation_manifest_digest':'d'*64},
-        'variants':{v:{'media_access':'allowed','geometry':{},'bindings':{'variant':v}}for v in packets}}
+        'variants':{v:{'media_access':'allowed','geometry':{'frame_count':6,'frame_rate':24},'bindings':{'variant':v,'config_sha256':'f'*64}}for v in packets}}
     executed={'purpose':'scientific','metric_digest':metric['content_sha256'],'canonical_inputs_sha256':digest(content),
         'variants':{v:{'packet_sha256':digest(p),'result_sha256':digest(method.evaluate(p))}for v,p in packets.items()}}
     monkeypatch.setattr(q,'authenticate_execution',lambda *_:(executed,content))
+    approved_at=now()-timedelta(minutes=3)
     approval={'schema_version':q.SCHEMA+'-case-plan-approval','issuer_id':'synthetic-issuer','metric_digest':metric['content_sha256'],
-        'canonical_inputs_sha256':executed['canonical_inputs_sha256'],'endpoint_protocol':ep.selection(certificate),
+        'workspace_id':row['workspace_id'],'campaign_id':row['id'],'head_epoch':row['head_epoch'],
+        'dataset_digest':issuer['dataset_digest'],'method_source_digest':'c'*64,
+        'experiment_id':'synthetic-experiment','experiment_config_sha256':'f'*64,'endpoint_protocol':ep.selection(certificate),
         'native_prompt_sha256':{v:q.observed(p)['binding']['prompt_sha256']for v,p in packets.items()},
-        'request_plan_sha256':{v:digest(method.planned_prompt(p))for v,p in packets.items()},
-        'issued_at':now().isoformat(),'expires_at':(now()+timedelta(hours=1)).isoformat()}
+        'planned_geometry':{v:{'frame_count':6,'frame_rate':24}for v in packets},
+        'request_plan_sha256':{v:digest(method.planned_prompt(p))for v,p in packets.items()}}
     issuer['issuer_id']='synthetic-issuer'
     proof={'execution_receipt':{'synthetic':'machine-boundary-only'},'packets':packets,
-        'observation_signatures':{v:{}for v in packets},'case_plan_approval':approval}
+        'observation_signatures':{v:{}for v in packets},'case_plan_custody':{'synthetic':'server-custody-boundary'}}
+    monkeypatch.setattr(plans,'authenticate',lambda *_args,**_kwargs:approval)
     monkeypatch.setattr(evidence,'_proof',lambda *_:proof);monkeypatch.setattr(q.shared,'_signature',lambda v,_:v)
     auth=[]
     def observers(*args,**kwargs):
         auth.append(kwargs);return {'camera_coder_ids':{'synthetic-camera'},'content_observer_ids':{'synthetic-content'}}
     monkeypatch.setattr(reviews,'authenticate_observations',observers)
     class SQL:
-        def execute(self,*_):return SimpleNamespace(fetchone=lambda:{'created_at':now()-timedelta(minutes=2)})
+        def execute(self,sql,*_):return SimpleNamespace(fetchone=lambda:{'created_at':approved_at+timedelta(minutes=1)
+            if'FROM jobs'in sql else approved_at-timedelta(minutes=1)})
     report={'schema_version':ep.REPORT,'endpoint_protocol':ep.selection(certificate),'cases':[{
         'experiment_id':'synthetic-experiment','endpoints':{e:{'raw':{'perceived_execution_proof_sha256':'e'*64},
             **{v:method.evaluate(p)['endpoints'][ep.PERCEIVED if e=='primary'else e]['value']for v,p in packets.items()}}
             for e in ['primary','prompt_adherence','temporal_stability']}}]}
     q.validate_measurement_report(SQL(),row,report,metric,{})
     assert len(auth)==6 and all(a['method_source_digest']=='c'*64 for a in auth)
+    approval['request_plan_sha256']['candidate']='0'*64
+    with pytest.raises(ValueError,match='PROSPECTIVE_INDEPENDENT_REQUEST_PLAN'):
+        q.validate_measurement_report(SQL(),row,report,metric,{})
+    approval['request_plan_sha256']['candidate']=digest(method.planned_prompt(packets['candidate']))
     report['cases'][0]['endpoints']['primary']['candidate']=.123
     with pytest.raises(ValueError,match='RECOMPUTED_NAMED_ENDPOINT'):q.validate_measurement_report(SQL(),row,report,metric,{})
     report['cases'][0]['endpoints']['primary']['candidate']=method.evaluate(packets['candidate'])['endpoints'][ep.PERCEIVED]['value']

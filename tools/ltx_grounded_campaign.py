@@ -13,7 +13,7 @@ from .ltx_grounded_scoring import read_original, write_original
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation',choices=['runtime','exposure-inventory','preregister','run','execution-status'])
+    parser.add_argument('operation',choices=['runtime','exposure-inventory','preregister','record-plan','run','execution-status'])
     parser.add_argument('--input'); parser.add_argument('--expected-sha256'); parser.add_argument('--output',required=True)
     args = parser.parse_args(argv)
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -32,9 +32,10 @@ def main(argv=None):
                 explicit_perceived=type(value)is dict and 'method_protocol'in value
                 q.require(type(value)is dict and set(value)==(context|{'method_protocol'}if explicit_perceived else context),'LOCAL_CONTEXT')
                 if explicit_perceived:
-                    q.require(args.operation=='preregister' and value['method_protocol']=='perceived_camera_v1','EXPLICIT_PREREGISTRATION_PROTOCOL')
+                    q.require(args.operation in{'preregister','record-plan'} and value['method_protocol']=='perceived_camera_v1','EXPLICIT_PREREGISTRATION_PROTOCOL')
+                q.require(args.operation!='record-plan' or explicit_perceived,'EXPLICIT_PLAN_CUSTODY_PROTOCOL')
                 with db.transaction() as conn:
-                    if args.operation == 'preregister':
+                    if args.operation in{'preregister','record-plan'}:
                         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(value['workspace_id'],)).fetchone()
                         row = q.core._operator_campaign(conn,value['campaign_id'],value['workspace_id'],value['operator_id'])
                     else:
@@ -51,7 +52,10 @@ def main(argv=None):
                         result=q.execution_status(conn,row,value['payload']['execution_id'],value['operator_id'])
                     else:
                         authority, authority_sha = evidence._authority()
-                        if args.operation == 'preregister':
+                        if args.operation == 'record-plan':
+                            from services.api import model_lab_perceived_plans as plans
+                            result=plans.record(conn,row,value['payload'],authority)
+                        elif args.operation == 'preregister':
                             if explicit_perceived:
                                 from services.api import model_lab_perceived_qualification as perceived
                                 result=perceived.preregister(conn,row,value['payload'],authority)

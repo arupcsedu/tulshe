@@ -41,6 +41,8 @@ def source_digest():
         'services/api/model_lab_grounded_qualification.py','services/model_lab/grounded_runner.py',
         'services/model_lab/evaluation_shapes.py','services/api/model_lab_evaluation_inputs.py',
         'services/api/model_lab_metrics.py','services/api/model_lab_power_registration.py','tools/ltx_cohort_proposal.py',
+        'services/api/model_lab_perceived_plans.py',
+        'services/workers/media/native/private_ltx_client.py','services/workers/media/native/private_ltx_profile.py',
         'services/api/migrations/066_grounded_metric_preregistration.sql']
     names.append('services/api/model_lab_perceived_reviews.py')
     return digest({'method':methods.source_pins(),'integration':{n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in names}})
@@ -404,6 +406,7 @@ def qualify(conn,row,payload,authority):
     result=study.assess(plan,bundle['observations'],bundle['predictions'],bundle['references'],study_protocol)
     require(result['numerical_criteria_met']is True,'GENUINE_INDEPENDENT_CRITERION_VALIDITY_REQUIRED')
     transport=adapter_applicability(conn,row,issuer,authority,bundle['adapter_applicability_sha256'])
+    adapter_decision=shared._signature(evidence._proof(authority,bundle['adapter_applicability_sha256']),issuer['issuer_public_key'])
     decision=shared._signature(bundle['issuer_decision'],issuer['issuer_public_key'])
     expected={'schema_version':SCHEMA+'-applicability','issuer_id':issuer['issuer_id'],'primary_endpoint':endpoints.PERCEIVED,
         'method_protocol':METHOD_PROTOCOL,'preregistration_id':ledger['id'],'plan_sha256':digest(plan),'assessment_sha256':digest(result),
@@ -412,7 +415,8 @@ def qualify(conn,row,payload,authority):
         'supported_input_shapes':issuer['supported_input_shapes'],'supported_evaluation_manifests':issuer['supported_evaluation_manifests'],
         'supported_settings':issuer['supported_settings']}
     require(set(decision)==set(expected)|{'issued_at','expires_at'} and all(decision[k]==v for k,v in expected.items())
-        and ledger['created_at']<shared._timestamp(decision['issued_at'])<=now()<shared._timestamp(decision['expires_at']), 'INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY')
+        and ledger['created_at']<shared._timestamp(decision['issued_at'])<=now()<shared._timestamp(decision['expires_at'])
+        <=min(shared._timestamp(issuer['expires_at']),shared._timestamp(adapter_decision['expires_at'])), 'INDEPENDENT_NEW_CONSTRUCT_APPLICABILITY')
     shared._active(conn,row,issuer['issuer_id']);require(issuer_profile(row)[1]==issuer_sha,'CURRENT_ISSUER')
     return {'schema_version':SCHEMA,'dataset_digest':issuer['dataset_digest'],'method_protocol':METHOD_PROTOCOL,'primary_endpoint':endpoints.PERCEIVED,
         'method_id':methods.METHOD+':'+endpoints.PERCEIVED,'endpoint_methods':{e:methods.METHOD+':'+e for e in methods.ENDPOINTS},
@@ -443,7 +447,7 @@ def validate_measurement_report(conn,row,report,metric,authority):
         for endpoint,entry in case['endpoints'].items():
             require(type(entry['raw'])is dict and set(entry['raw'])=={'perceived_execution_proof_sha256'},'ACTUAL_PERCEIVED_EXECUTION_PROOF')
             proof=evidence._proof(authority,entry['raw']['perceived_execution_proof_sha256'])
-            require(type(proof)is dict and set(proof)=={'execution_receipt','packets','observation_signatures','case_plan_approval'},'NEW_METHOD_PROOF_SCHEMA')
+            require(type(proof)is dict and set(proof)=={'execution_receipt','packets','observation_signatures','case_plan_custody'},'NEW_METHOD_PROOF_SCHEMA')
             execution,current=authenticate_execution(conn,row,proof['execution_receipt'],issuer)
             require(execution['purpose']=='scientific' and execution['metric_digest']==metric['content_sha256']
                 and current['parent']['id']==case['experiment_id'],'ACTUAL_CURRENT_SCIENTIFIC_EXECUTION')
@@ -452,22 +456,33 @@ def validate_measurement_report(conn,row,report,metric,authority):
             actual,readable=selection(current)
             require(set(proof['packets'])==set(proof['observation_signatures'])==set(readable)
                 and set(readable)==set(actual) and readable,'POLICY_BLOCKED_OUTCOMES_NEVER_HAVE_QUALITY_VALUES')
-            approval=shared._signature(proof['case_plan_approval'],issuer['issuer_public_key'])
-            expected={'schema_version':SCHEMA+'-case-plan-approval','issuer_id':issuer['issuer_id'],'metric_digest':metric['content_sha256'],
-                'canonical_inputs_sha256':execution['canonical_inputs_sha256'],'endpoint_protocol':endpoints.selection(certificate),
+            parent=conn.execute('SELECT created_at FROM model_lab_experiments WHERE id=%s AND workspace_id=%s',
+                (case['experiment_id'],row['workspace_id'])).fetchone()
+            jobs={v:conn.execute('SELECT created_at FROM jobs WHERE id=%s',
+                (observed(p)['binding']['job_id'],)).fetchone() for v,p in proof['packets'].items()}
+            require(parent and all(jobs.values()),'ORIGINAL_PARENT_AND_NATIVE_CLOCKS')
+            configurations={current['variants'][v]['bindings']['config_sha256'] for v in readable}
+            require(len(configurations)==1,'ONE_ORIGINAL_PARENT_CONFIG')
+            from . import model_lab_perceived_plans as plans
+            approval=plans.authenticate(conn,row,proof['case_plan_custody'],metric,issuer,authority,
+                first_job_at=min(j['created_at']for j in jobs.values()))
+            expected={'schema_version':SCHEMA+'-case-plan-approval','issuer_id':issuer['issuer_id'],
+                'workspace_id':row['workspace_id'],'campaign_id':row['id'],'head_epoch':row['head_epoch'],
+                'dataset_digest':issuer['dataset_digest'],'method_source_digest':source_digest(),'metric_digest':metric['content_sha256'],
+                'experiment_id':case['experiment_id'],'experiment_config_sha256':next(iter(configurations)),
+                'endpoint_protocol':endpoints.selection(certificate),
+                'planned_geometry':{v:{'frame_count':current['variants'][v]['geometry']['frame_count'],
+                    'frame_rate':current['variants'][v]['geometry']['frame_rate']}for v in readable},
                 'native_prompt_sha256':{v:observed(p)['binding']['prompt_sha256'] for v,p in proof['packets'].items()},
                 'request_plan_sha256':{v:digest(methods.planned_prompt(p)) for v,p in proof['packets'].items()}}
-            require(set(approval)==set(expected)|{'issued_at','expires_at'} and all(approval[k]==v for k,v in expected.items())
-                and shared._timestamp(approval['issued_at'])<=now()<shared._timestamp(approval['expires_at']), 'INDEPENDENT_REQUEST_PLAN_CORRESPONDENCE')
+            require(approval==expected,'PROSPECTIVE_INDEPENDENT_REQUEST_PLAN_CORRESPONDENCE')
             semantic=endpoints.PERCEIVED if endpoint=='primary' else endpoint
             for variant in readable:
                 packet=proof['packets'][variant];result=methods.evaluate(packet)
                 require(variant in entry and execution['variants'][variant]=={'packet_sha256':digest(packet),'result_sha256':digest(result)}
                     and result['endpoints'][semantic]['value']is not None and result['endpoints'][semantic]['value']==entry[variant],
                     'RECOMPUTED_NAMED_ENDPOINT_OR_EXPLICIT_ABSTENTION')
-                job=conn.execute('SELECT created_at FROM jobs WHERE id=%s',(observed(packet)['binding']['job_id'],)).fetchone()
-                require(job,'ORIGINAL_NATIVE_JOB')
                 auth=reviews.authenticate_observations(conn,row,packet,issuer,authority,proof['observation_signatures'][variant],
-                    after=job['created_at'],method_source_digest=source_digest())
+                    after=jobs[variant]['created_at'],method_source_digest=source_digest())
                 camera_ids.update(auth['camera_coder_ids']);content_ids.update(auth['content_observer_ids'])
     require(not camera_ids&content_ids,'GLOBAL_REQUEST_BLIND_CAMERA_ROLES')
