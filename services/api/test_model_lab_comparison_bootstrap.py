@@ -1,10 +1,11 @@
 """CPU-only synthetic seams. These tests grant no execution/qualification."""
 from copy import deepcopy
+from contextlib import contextmanager
 from datetime import timedelta
 from types import SimpleNamespace
 import pytest
 from . import model_lab_comparison_bootstrap as boot,model_lab_coordinator_timing as clock,model_lab as lab
-from .db import now
+from .db import now,digest
 from services.model_lab import comparison_bootstrap as execute,roles
 
 
@@ -86,6 +87,23 @@ def test_master_cannot_complete_instead_of_authorizing_native_work():
   execute._call(client,'master','master.execute',0,{},required_next='execute')
 
 
+def test_revocation_does_not_remove_original_only_planning_cleanup(monkeypatch):
+ from services.model_lab import planning
+ calls=[];revoked={'value':False}
+ class Lane:
+  def __init__(self,row):calls.append(('original',row['id']))
+  def acquire(self,cycle):calls.append(('acquire',cycle))
+  def cleanup(self):calls.append(('original_only_cleanup',revoked['value']))
+ monkeypatch.setattr(planning,'ProductionPlanningLane',Lane)
+ def guard():
+  if revoked['value']:raise ValueError('synthetic_revocation')
+  return True
+ def action():revoked['value']=True;guard()
+ with pytest.raises(ValueError,match='synthetic_revocation'):
+  execute._planning({}, {'id':'original-carrier'},guard,'prepare',action)
+ assert calls==[('original','original-carrier'),('acquire','prepare'),('original_only_cleanup',True)]
+
+
 def test_original_strong_auth_provenance_is_not_renewed(monkeypatch):
  original=now()-timedelta(hours=1);admitted=now()-timedelta(minutes=1);end=now()+timedelta(hours=1)
  row={'id':'original','profile_sha256':'a'*64,'config_sha256':'b'*64,'session_hash':'original-session',
@@ -120,3 +138,94 @@ def test_partial_grid_and_nine_outer_calls_cannot_qualify_full_budget():
  with pytest.raises(ValueError):clock.budget_coverage(actual,schedule)
  actual['coverage'].update(covered_parent_units=200,covered_outer_agent_calls=9)
  with pytest.raises(ValueError):clock.budget_coverage(actual,schedule)
+
+
+def test_original_pair_waits_for_pending_worker_cleanup_without_replacement(monkeypatch):
+ from . import model_lab_production as production,model_lab_production_jobs as media
+ ready={'value':False};waits=[]
+ class Result:
+  def __init__(self,value):self.value=value
+  def fetchone(self):return self.value
+  def fetchall(self):return self.value
+ class Conn:
+  def execute(self,sql,args):
+   if 'FROM model_lab_experiments'in sql:return Result({'id':'parent','status':'completed','config_sha256':'a'*64})
+   if 'SELECT id FROM jobs'in sql:return Result([{'id':'one'},{'id':'two'}])
+   if 'FROM execution_leases'in sql:return Result([{'claim_ordinal':1,'clock_anomaly':False,'closed_at':now()if ready['value']else None,'close_reason':'completed'}])
+   if 'FROM runtime_purges'in sql:return Result({'state':'done'}if ready['value']else None)
+   if 'FROM outbox'in sql:return Result({'done':ready['value'],'lease_token':None})
+   if 'FROM model_lab_coordinator_worker_receipts'in sql:return Result({'status':'completed'if ready['value']else'started'})
+   raise AssertionError(sql)
+ @contextmanager
+ def transaction():yield Conn()
+ monkeypatch.setattr(boot,'transaction',transaction)
+ monkeypatch.setattr(production,'canonical_parent_receipt',lambda *a:{'id':'parent'})
+ monkeypatch.setattr(media,'canonical_child_receipt',lambda conn,ident,workspace:{'id':ident,'variant':'baseline'if ident=='one'else'candidate','native_worker_lease':'private'})
+ def sleep(seconds):waits.append(seconds);ready['value']=True
+ result=boot.wait_pair({'workspace_id':'synthetic'}, {},{'id':'parent','config_sha256':'a'*64},lambda:True,sleep=sleep)
+ assert len(waits)==1 and len(result['children'])==2
+ assert all('native_worker_lease'not in c for c in result['children'])
+
+
+def test_historical_profile_expiry_is_readonly_and_does_not_renew_grant(profile,monkeypatch):
+ profile['expires_at']=(now()-timedelta(seconds=1)).isoformat()
+ row={'id':'original','profile':profile,'profile_sha256':'c'*64,'config':{},'config_sha256':digest({}),'attestation':{}}
+ attested={'path':'/tmp/synthetic-profile','profile':profile}
+ monkeypatch.setattr(boot.crypto,'open_json',lambda *a,**k:attested)
+ monkeypatch.setattr(boot.shared,'private_profile',lambda *a,**k:profile)
+ with pytest.raises(ValueError):boot._load(row)
+ assert boot._load(row,active=False)==(profile,attested)
+ assert profile['expires_at']<(now()).isoformat()
+
+
+def test_completed_historical_authority_keeps_revocation_but_not_execution_ttl(monkeypatch):
+ from . import model_lab_production as production,operations
+ original=now()-timedelta(days=3);manifest=lab.role_manifest(required=True,scope=boot.SCOPE)
+ row={'id':'original','workspace_id':'w','owner_id':'owner','config_sha256':'a'*64,'worker_id':'worker','lease_token':'lease',
+  'lease_until':original,'status':'completed','cancel_requested':False,'session_hash':'original-session',
+  'config':{'execution_expires_at':original.isoformat(),'limits':{'max_wall_seconds':86400},'inputs':{
+   'validation_source_fingerprints':{'scn09600':'c'*64},'license_sha256':'b'*64,'serving_runtime':{},'agent_manifest':manifest}}}
+ profile={'scope':{'serving_authority_sha256':'d'*64},'native':{'profile_path':'profile','profile_sha256':'e'*64,'plan_path':'plan','plan_sha256':'f'*64},'pair_budget':{'retention_days':7}}
+ captured=[]
+ monkeypatch.setattr(boot,'_load',lambda value,**kw:(captured.append(kw['active'])or profile,{'stepup_expires_at':original.isoformat()}))
+ monkeypatch.setattr(boot.shared,'private_profile',lambda *a:None)
+ monkeypatch.setattr(boot,'approved_inputs_current',lambda *a:None)
+ monkeypatch.setattr(boot.shared,'current_operator',lambda *a,**k:({}, {'stepup_expires_at':original}))
+ monkeypatch.setattr(production,'_document',lambda:({'runtime':{}},'d'*64,'b'*64))
+ monkeypatch.setattr(operations,'assert_route',lambda *a,**k:None)
+ class Result:
+  def __init__(self,value):self.value=value
+  def fetchone(self):return self.value
+  def fetchall(self):return self.value
+ class Conn:
+  def execute(self,sql,args):
+   if 'FROM model_lab_comparison_bootstraps'in sql:return Result(row)
+   if 'FROM workspaces'in sql:return Result({'plan':'enterprise','retention_days':7})
+   if 'FROM memberships'in sql:return Result([{'id':'owner'}])
+   if 'rights_withdrawals'in sql or 'model_lab_metric_reserved_groups'in sql:return Result(None)
+   raise AssertionError(sql)
+ assert boot.current(Conn(),row,allow_terminal=True)==row and captured==[False]
+ with pytest.raises(ValueError):boot.current(Conn(),row)
+ def revoked(*a,**k):raise ValueError('BOOTSTRAP_CURRENT_SESSION')
+ monkeypatch.setattr(boot.shared,'current_operator',revoked)
+ with pytest.raises(ValueError,match='CURRENT_SESSION'):boot.current(Conn(),row,allow_terminal=True)
+
+
+def test_same_count_alternate_and_duplicate_grid_cannot_qualify():
+ samples=[{'sample_id':'scn09600-cam00','seed':42,'prompt_sha256':'a'*64,'prompt':'original'},
+  {'sample_id':'scn09600-cam01','seed':42,'prompt_sha256':'b'*64,'prompt':'second'}]
+ exact=[(s['sample_id'],s['seed'],s['prompt_sha256'])for s in samples]
+ boot.grid_bijection(samples,exact)
+ for observed in [[exact[0],exact[0]],[(exact[0][0],43,exact[0][2]),exact[1]],[(exact[0][0],42,'c'*64),exact[1]]]:
+  with pytest.raises(ValueError):boot.grid_bijection(samples,observed)
+ for altered in [{**samples[0],'prompt':'changed'},{**samples[0],'seed':43}]:
+  with pytest.raises(ValueError):boot.grid_member(samples,altered)
+
+
+def test_withdrawn_calibration_authority_stops_before_any_proof_or_dispatch(monkeypatch):
+ from . import model_lab_campaign_evidence as evidence,model_lab_power_registration as power
+ monkeypatch.setattr(boot.shared,'current_operator',lambda *a:{})
+ monkeypatch.setattr(evidence,'_authority',lambda:({'allowed_kinds':[]},'a'*64))
+ monkeypatch.setattr(power,'_bound_request',lambda *a:pytest.fail('withdrawn authority cannot open a proof or dispatch'))
+ with pytest.raises(ValueError,match='CURRENT_CALIBRATION_APPROVAL'):
+  boot.approved_inputs_current(None,{'config':{'inputs':{'authority_sha256':'a'*64}}},{'scope':{}})

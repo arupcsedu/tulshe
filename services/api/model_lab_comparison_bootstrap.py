@@ -27,6 +27,8 @@ SOURCES=('services/api/model_lab_comparison_bootstrap.py','services/api/model_la
  'services/api/model_lab_production.py','services/api/model_lab_production_jobs.py',
  'services/model_lab/production.py','services/model_lab/agent_jobs.py','services/model_lab/campaign_native.py',
  'services/model_lab/campaign_calibration.py','services/api/model_lab_engineering_calibration.py',
+ 'services/model_lab/planning.py','infra/gpu/planning_lane.py','services/model_lab/production_orchestrator.py',
+ 'services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql',
  'services/api/migrations/064_comparison_engineering_bootstrap.sql')
 
 
@@ -115,7 +117,7 @@ def _inputs(conn,p):
  require(serving_sha==p['scope']['serving_authority_sha256']and digest(doc['runtime'])==p['scope']['serving_runtime_sha256']
   and serving.runtime_device(doc['runtime'])==loaded['value']['device']and doc['runtime'].get('gpu_uuid')==loaded['value']['gpu_uuid'],'SERVING_RUNTIME')
  # Queue/model timeouts and accepted child ceilings are conservatively summed.
- required_wall=16*1080+loaded['value']['max_pipeline_wall_seconds']+len(samples)*p['pair_budget']['max_execution_seconds']+180
+ required_wall=16*1080+loaded['value']['max_pipeline_wall_seconds']+len(samples)*(p['pair_budget']['max_execution_seconds']+60)+180
  required_storage=config['max_output_bytes']+loaded['value']['max_snapshot_bytes']+517*1024**2+len(samples)*(4*p['pair_budget']['max_storage_bytes']+2*1024**2)
  require(required_wall<=p['limits']['max_wall_seconds']and required_storage<=p['limits']['max_storage_bytes'],'FINITE_WHOLE_WORKLOAD')
  require(p['pair_budget']['retention_days']*86400>=p['limits']['max_wall_seconds'],'RETENTION_HORIZON')
@@ -128,9 +130,9 @@ def _inputs(conn,p):
   'serving_runtime':doc['runtime'],'license_sha256':license_sha,'agent_manifest':lab.role_manifest(required=True,scope=SCOPE)}
 
 
-def _load(row):
+def _load(row,*,active=True):
  attested=crypto.open_json(row['attestation'],context='comparison-bootstrap:'+row['id'])
- p=shared.private_profile(attested['path'],row['profile_sha256']);validate_profile(p)
+ p=shared.private_profile(attested['path'],row['profile_sha256']);validate_profile(p,active=active)
  require(p==row['profile']and digest(row['config'])==row['config_sha256']and attested['profile']==p,'ORIGINAL_GRANT')
  return p,attested
 
@@ -141,9 +143,11 @@ def current(conn,row,*,lock=False,allow_terminal=False):
  require(stored and stored['config_sha256']==row['config_sha256']and stored['lease_token']==row['lease_token']and stored['worker_id']==row['worker_id'],'ORIGINAL_RUN_LEASE')
  require(stored['status']in({'running','completed'}if allow_terminal else{'running'})and not stored['cancel_requested'],'ORIGINAL_STATUS_ONLY')
  require(allow_terminal and stored['status']=='completed'or stored['lease_until']>now(),'LEASE_EXPIRED')
- p,attested=_load(stored);_,session=shared.current_operator(conn,p['scope'],session_hash=stored['session_hash'],lock=lock,allow_expired_session=True)
+ historical=allow_terminal and stored['status']=='completed'
+ p,attested=_load(stored,active=not historical);_,session=shared.current_operator(conn,p['scope'],session_hash=stored['session_hash'],lock=lock,allow_expired_session=True)
  shared.private_profile(p['native']['profile_path'],p['native']['profile_sha256'])
  shared.private_profile(p['native']['plan_path'],p['native']['plan_sha256'])
+ approved_inputs_current(conn,stored,p)
  workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s',(stored['workspace_id'],)).fetchone()
  owners=conn.execute("SELECT u.id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.role='owner'AND u.deleted_at IS NULL ORDER BY u.id",(stored['workspace_id'],)).fetchall()
  from . import config
@@ -155,7 +159,7 @@ def current(conn,row,*,lock=False,allow_terminal=False):
  require(type(fingerprints)is dict and fingerprints and not conn.execute('SELECT 1 FROM model_lab_metric_reserved_groups WHERE workspace_id=%s AND source_fingerprint=ANY(%s) LIMIT 1',
   (stored['workspace_id'],list(fingerprints.values()))).fetchone(),'CURRENT_METRIC_GROUP_DISJOINTNESS')
  require(session['stepup_expires_at'].isoformat()==attested['stepup_expires_at'],'ORIGINAL_STEPUP_CHANGED')
- require(now()<shared.instant(stored['config']['execution_expires_at']),'GRANT_EXPIRED')
+ require(historical or now()<shared.instant(stored['config']['execution_expires_at']),'GRANT_EXPIRED')
  from . import model_lab_production as serving,operations
  doc,doc_sha,license_sha=serving._document()
  require(doc_sha==p['scope']['serving_authority_sha256']and license_sha==stored['config']['inputs']['license_sha256']
@@ -163,6 +167,30 @@ def current(conn,row,*,lock=False,allow_terminal=False):
  require(digest(lab.role_manifest(required=True,scope=SCOPE))==digest(stored['config']['inputs']['agent_manifest']),'ROLE_SOURCE_CHANGED')
  operations.assert_route(conn,{'capability_id':'video-ltx25','model_id':'Lightricks/LTX-2.5','provider':'local'},accepted=True)
  return stored
+
+
+def approved_inputs_current(conn,row,p):
+ """Metadata-only approval/revocation and isolation recheck, never pixels."""
+ from . import model_lab_campaign_evidence as evidence,model_lab_power_registration as power
+ campaign=shared.current_operator(conn,p['scope'])
+ auth,pin=evidence._authority();require(pin==row['config']['inputs']['authority_sha256']and'budget_calibration'in auth['allowed_kinds'],'CURRENT_CALIBRATION_APPROVAL')
+ request=power._bound_request(auth,p['budget_request_sha256'])
+ require(power._scope(request)==p['scope']['budget_scope_digest'],'CURRENT_BUDGET_SCOPE')
+ imported=evidence._ref(conn,campaign,p['validation_import'],kinds={'official_evaluation_import'})['content']
+ require(imported['official_split']=='validation'and imported['import_id']==request['evaluation']['import_id']
+  and imported['manifest_digest']==row['config']['inputs']['validation_manifest_digest']==request['evaluation']['manifest_digest'],'CURRENT_VALIDATION_IMPORT')
+ from .model_lab_grounded_qualification import require_unreserved_groups,_source_groups
+ groups=sorted({c['sample_id'].split('-')[0]for c in row['config']['inputs']['samples']})
+ require(_source_groups(campaign,imported,groups)==row['config']['inputs']['validation_source_fingerprints'],'CURRENT_VALIDATION_SOURCE')
+ require_unreserved_groups(conn,campaign,imported,groups)
+
+
+def grid_member(samples,sample):
+ require(type(sample)is dict and sum(sample==c for c in samples)==1,'EXACT_APPROVED_GRID_MEMBER')
+
+
+def grid_bijection(samples,observed):
+ require(sorted(observed)==sorted((c['sample_id'],c['seed'],c['prompt_sha256'])for c in samples),'COORDINATOR_EXACT_GRID_BIJECTION')
 
 
 def admit_from_profile(path,pin,*,session_hash,request_id,expected_head_epoch):
@@ -372,6 +400,7 @@ def create_pair(row,sample,approval):
  from services.workers.media.native import private_ltx_client
  from . import model_lab_production as api
  with transaction()as conn:current(conn,row)
+ grid_member(row['config']['inputs']['samples'],sample)
  p,_=_load(row);doc,doc_sha,license_sha=api._document();runtime=row['config']['inputs']['serving_runtime']
  _,private,_=private_ltx_client._configuration();native=campaign_native.load_profile(p['native']['profile_path'])['value']
  profile={**private['story_profile'],'model_path':native['weights']}
@@ -429,24 +458,30 @@ def create_pair(row,sample,approval):
 
 def wait_pair(row,phase,parent,guard,*,sleep=time.sleep):
  from . import model_lab_production as api,model_lab_production_jobs as media
+ cleanup_deadline=None
  while True:
   guard()
   with transaction()as conn:
    stored=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(parent['id'],)).fetchone()
    require(stored and stored['config_sha256']==parent['config_sha256'],'ORIGINAL_PARENT_CHANGED')
    if stored['status']=='completed':
+    if cleanup_deadline is None:cleanup_deadline=time.monotonic()+60
     receipt=api.canonical_parent_receipt(conn,stored['id'],row['workspace_id'])
     jobs=conn.execute("SELECT id FROM jobs WHERE workspace_id=%s AND payload->'model_lab_production_context'->>'experiment_id'=%s ORDER BY id",(row['workspace_id'],parent['id'])).fetchall()
     require(len(jobs)==2,'EXACT_PAIR')
     children=[media.canonical_child_receipt(conn,j['id'],row['workspace_id'])for j in jobs]
     require({c['variant']for c in children}=={'baseline','candidate'},'EXACT_PAIR')
+    pending=False
     for child in children:
      leases=conn.execute('SELECT * FROM execution_leases WHERE job_id=%s',(child['id'],)).fetchall()
      purge=conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s',(child['id'],)).fetchone()
      outbox=conn.execute('SELECT * FROM outbox WHERE job_id=%s',(child['id'],)).fetchone()
-     require(len(leases)==1 and leases[0]['claim_ordinal']==1 and not leases[0]['clock_anomaly']and leases[0]['closed_at']is not None
-      and leases[0]['close_reason']=='completed'and purge and purge['state']=='done'and outbox and outbox['done']and outbox['lease_token']is None,'ORIGINAL_WORKER_PURGE_ACK')
-    return {'parent':receipt,'children':[{k:v for k,v in c.items()if k!='native_worker_lease'}for c in children]}
+     require(len(leases)==1 and leases[0]['claim_ordinal']==1 and not leases[0]['clock_anomaly'],'ORIGINAL_WORKER_LEASE_CHANGED')
+     if leases[0]['closed_at']is not None:require(leases[0]['close_reason']=='completed','ORIGINAL_WORKER_FAILED')
+     worker=conn.execute('SELECT status FROM model_lab_coordinator_worker_receipts WHERE job_id=%s',(child['id'],)).fetchone()
+     pending=pending or not(leases[0]['closed_at']is not None and purge and purge['state']=='done'and outbox and outbox['done']and outbox['lease_token']is None and worker and worker['status']=='completed')
+    if not pending:return {'parent':receipt,'children':[{k:v for k,v in c.items()if k!='native_worker_lease'}for c in children]}
+    require(time.monotonic()<cleanup_deadline,'ORIGINAL_WORKER_PURGE_ACK_TIMEOUT')
    require(stored['status']not in{'failed','blocked','cancelled','cancel_requested'},'ORIGINAL_PARENT_FAILED')
   sleep(.5)
 
@@ -584,7 +619,7 @@ def coordinator_proof(conn,record):
  require(all(p['status']=='completed'for p in phases)and len([p for p in phases if p['kind']=='pair'])==work['parent_units']
   and len([p for p in phases if p['kind']=='native'])==1 and len([p for p in phases if p['kind']=='boundary'])==1,'COORDINATOR_GRID_NOT_COMMITTED')
  jobs=timing._jobs(conn,scope);require(len(jobs)==work['max_jobs']and sum(j['max_credits']for j in jobs)<=work['max_quoted_credits'],'COORDINATOR_ACTUAL_CAPS')
- counts={'outer_agent_calls':0,'inner_agent_calls':0,'video_requests':0};proofs=[];children=[];slots=[]
+ counts={'outer_agent_calls':0,'inner_agent_calls':0,'video_requests':0};proofs=[];children=[];slots=[];child_receipts={}
  for job in jobs:
   require(not expired(job)and job['created_at']>=record['created_at'],'COORDINATOR_ORIGINAL_CONTENT')
   proof=timing._worker_proof(conn,record,job)
@@ -599,18 +634,43 @@ def coordinator_proof(conn,record):
    purge=conn.execute('SELECT * FROM runtime_purges WHERE job_id=%s',(job['id'],)).fetchone()
    if not purge or purge['state']!='done':return None
    require(purge['workspace_id']==scope['workspace_id']and purge['route']==job['payload']['route']and purge['last_error_class']is None and purge['updated_at']>=job['updated_at'],'COORDINATOR_PURGE_CHANGED')
-   child=media.canonical_child_receipt(conn,job['id'],scope['workspace_id']);children.append({'job_id':job['id'],'canonical_sha256':digest(child),'purge_acknowledged_at':purge['updated_at'].isoformat()})
+   child=media.canonical_child_receipt(conn,job['id'],scope['workspace_id']);child_receipts[job['id']]={k:v for k,v in child.items()if k!='native_worker_lease'}
+   children.append({'job_id':job['id'],'canonical_sha256':digest(child),'purge_acknowledged_at':purge['updated_at'].isoformat()})
  from services.model_lab.comparison_bootstrap import OUTER_SLOTS
  require(sorted(slots)==sorted(OUTER_SLOTS)and counts=={'outer_agent_calls':16,'inner_agent_calls':9*work['parent_units'],'video_requests':2*work['parent_units']},'COORDINATOR_ACTUAL_FULL_CALL_COVERAGE')
- parents=[]
- for ident in coordinator_parents(conn,scope):
-  parent=production.canonical_parent_receipt(conn,ident,scope['workspace_id'])
+ parents=[];observed=[];pair_summaries=[]
+ for phase in [p for p in phases if p['kind']=='pair']:
+  require(digest(phase['intent'])==phase['intent_sha256'],'COORDINATOR_PAIR_INTENT_CHANGED')
+  sample=phase['intent']['intent']['sample'];expected=row['config']['inputs']['samples']
+  grid_member(expected,sample)
+  require(phase['slot']=='pair:'+sample['sample_id']+':'+str(sample['seed']),'COORDINATOR_PAIR_GRID_MEMBER')
+  observed.append((sample['sample_id'],sample['seed'],sample['prompt_sha256']))
+  ident=phase['experiment_id'];parent=production.canonical_parent_receipt(conn,ident,scope['workspace_id'])
   require(parent['state']=='completed'and parent['all_agent_jobs_completed'],'COORDINATOR_PARENT_NOT_COMPLETED')
+  stored_parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(ident,)).fetchone();pair=stored_parent['config']['production']
+  require(digest(stored_parent['config'])==stored_parent['config_sha256']and digest(pair)==phase['intent']['intent']['pair_sha256']
+   and pair['prompt_digest']==sample['prompt_sha256']and pair['prompt']==sample['prompt']and pair['parameters']['seed']==sample['seed']
+   and pair['evaluation_sample']['sample_id']==sample['sample_id'],'COORDINATOR_PAIR_BINDING_CHANGED')
+  saved=crypto.open_json(phase['receipt'],context='comparison-bootstrap-phase:'+phase['id'])
+  actual_children=sorted((c for c in child_receipts.values()if c['experiment_id']==ident),key=lambda c:c['id'])
+  require(len(actual_children)==2 and {c['variant']for c in actual_children}=={'baseline','candidate'}
+   and digest(saved)==phase['receipt_sha256']and saved=={'parent':parent,'children':actual_children},'COORDINATOR_PAIR_RECEIPT_CHANGED')
+  pair_summaries.append({'sample_id':sample['sample_id'],'seed':sample['seed'],'parent_id':ident,'receipt_sha256':digest(saved)})
   parents.append({'id':ident,'canonical_sha256':digest(parent)})
+ grid_bijection(row['config']['inputs']['samples'],observed)
  phase=next(p for p in phases if p['kind']=='native');native=crypto.open_json(phase['receipt'],context='comparison-bootstrap-phase:'+phase['id'])
- require(digest(native)==phase['receipt_sha256'],'COORDINATOR_NATIVE_CHANGED');profile,_=_load(row)
+ require(digest(native)==phase['receipt_sha256'],'COORDINATOR_NATIVE_CHANGED');profile,_=_load(row,active=row['status']!='completed')
  verified=verify_engineering_result(native,profile_path=profile['native']['profile_path'])
- require(verified['configuration']==row['config']['inputs']['native_config'],'COORDINATOR_TRAINING_CONFIG')
+ require(verified['configuration']==row['config']['inputs']['native_config']and verified['engineering_only']is True
+  and digest(phase['intent'])==phase['intent_sha256']and phase['created_at']>=record['created_at']
+  and phase['intent']['intent']['native_action_id']==native['native_action_id']==profile['native']['native_action_id']
+  and phase['intent']['intent']['config_sha256']==row['config']['inputs']['native_config_sha256']
+  and phase['intent']['intent']['prospective']==verified['coverage']['prospective_calibration'],'COORDINATOR_TRAINING_CONFIG')
+ boundary=next(p for p in phases if p['kind']=='boundary');saved=crypto.open_json(boundary['receipt'],context='comparison-bootstrap-phase:'+boundary['id'])
+ require(boundary['slot']=='canonical-outputs'and digest(boundary['intent'])==boundary['intent_sha256']
+  and boundary['intent']['intent']=={'training_sha256':digest(native),'pair_receipts_sha256':digest(pair_summaries)}
+  and digest(saved)==boundary['receipt_sha256']and saved=={'actual_pairs':len(pair_summaries),'scientific_training_admitted':False,'quality_qualified':False,'release_qualified':False}
+  and boundary['created_at']>=max(p['finished_at']for p in phases if p['kind']in{'native','pair'}),'COORDINATOR_OUTPUT_BOUNDARY_CHANGED')
  return {'worker_proofs':proofs,'parents':parents,'children':children,'training':[{'action_id':native['native_action_id'],'receipt_sha256':native['receipt_sha256']}],'safety':None,
   'coverage':{'case_kind':None,'covered_parent_units':len(parents),'covered_outer_agent_calls':counts['outer_agent_calls'],'covered_inner_agent_calls':counts['inner_agent_calls'],
    'covered_video_requests':counts['video_requests'],'covered_training_actions':1,'covered_critical_scanner_calls':0},

@@ -50,15 +50,15 @@ def _wave(client,roles,prefix,round,packet):
 
 
 def _planning(row,carrier,guard,cycle,action):
- from infra.gpu.planning_lane import acquire_owned_planning_lane,release_owned_planning_lane
- owner={'kind':'model_lab_production','id':carrier['id'],'config_sha256':carrier['config_sha256'],
-  'capability_id':'text-qwen35-9b','cycle':cycle}
- owned=acquire_owned_planning_lane(owner,guard=guard)
+ from .planning import ProductionPlanningLane
+ guard();lane=ProductionPlanningLane(carrier);lane.acquire(cycle)
  try:return action()
  finally:
-  # The original owned lane helper stops only its exact proven container after
-  # all actual bound jobs are terminal. Unknown cleanup keeps ordinary fences.
-  release_owned_planning_lane(owned,guard=guard,agent_jobs=lambda:api.outer_jobs(row))
+  # Cancellation/revocation removes execution authority, never original-only
+  # cleanup custody. Existing cleanup cancels/waits only this carrier's jobs,
+  # then stops its exact owned container under immutable worker/config checks.
+  # It cannot admit new jobs, renew a grant or reacquire a released cycle.
+  lane.cleanup()
 
 
 def _train(row,guard):

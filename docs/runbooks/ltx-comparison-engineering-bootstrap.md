@@ -45,6 +45,7 @@ scientific/private jobs retain their existing session/delegation limits.
 
 The conservative whole-operation bound includes sixteen bounded outer agent
 calls, the approved native pipeline ceiling, every paired-parent ceiling and
+sixty seconds per pair for original worker cleanup acknowledgements, plus
 bounded completion overhead. The bound must fit the declared wall and actual
 profile expiry before admission and again before the original claim. A genuine
 200-pair grid may take days. A short profile is rejected rather than advertised
@@ -171,6 +172,11 @@ cleanup/purge, all nine inner calls per pair, actual sixteen outer calls and the
 signed training result. Missing ACK, veto, unknown cleanup, failed native action,
 process/source change or incomplete grid gives no completed coverage receipt.
 No retrospective clock or declared ceiling substitutes for an observed operation.
+Pending original cleanup acknowledgements are observed within their finite bound;
+an actual claim/lease anomaly is rejected. Cancellation and revocation preserve
+the existing original-only planning-lane cleanup custody, without granting more
+execution. Completed retained evidence can be resolved after its execution grant
+expires; current source/head/license/owner/revocation and content checks remain.
 
 The retained coordinator reference can be resolved through the existing budget
 input verifier for the exact current campaign/head/budget scope. Its ordinary
