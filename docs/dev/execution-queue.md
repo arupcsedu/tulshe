@@ -1,6 +1,7 @@
 ## LTX campaign queue — December 20, 2026
 
-The [current native evidence and remaining gates](../verification/ltx-native-resource-evidence-20261220.md)
+The [evaluation and calibration checkpoint](../verification/ltx-evaluation-followup-20261220.md)
+and [native evidence](../verification/ltx-native-resource-evidence-20261220.md)
 supersede the older queue snapshots below. Signed GPU 0 training measurements,
 dashboard resource registration and actual native video delivery have completed
 bounded engineering checks. They grant no scientific or release qualification.
@@ -11,16 +12,16 @@ browser playback/download, strict CPU decode and original GPU 0 cleanup verified
 The earlier v6 veto and all older failures remain history. This grants no
 scientific or release qualification.
 
-1. Qualify the camera/prompt/temporal evaluation bundle and its trusted artifact
-   bridge. Camera diagnostics still need independent background identification,
-   verified archive axes, world/subject anchors and generated unknown-intrinsics
-   applicability. The decoded-frame producer runs on actual v6/v7 outputs but
-   keeps all three semantic/quality endpoints null and unqualified.
-2. Implement inclusive whole-comparison and standalone-case clocks and a bounded
-   engineering scanner bootstrap, then collect matching full-configuration,
-   evaluator, reliability and safety resource coverage. The private media/agent
-   timing producer is verified for its bounded original workflow; broader budget
-   calibration and qualified moderation remain separate.
+1. Implement and independently qualify the executable camera/prompt/temporal
+   evaluation bundle. The trusted artifact bridge now authenticates and fully
+   decodes the original v7 pair; all three quality endpoints remain null.
+   Camera work still needs independent background identity, verified archive
+   axes, subject/world anchors and generated unknown-intrinsics applicability.
+2. Collect prospective workload calibration using the implemented coordinator
+   clocks and approved-case two-scan bootstrap. Complete the separate first-budget
+   engineering paths for a full comparison and a whole critical case. The paired
+   case path is implemented; genuine provider/inventory/authority inputs and
+   complete full-configuration/evaluator/reliability/safety coverage are missing.
 3. Obtain genuine independent source/caption/timing and statistical reviews,
    qualify endpoints and scene-level variance, then freeze a powered cohort and
    funded complete budget. The offline sensitivity tool preserves missing inputs;

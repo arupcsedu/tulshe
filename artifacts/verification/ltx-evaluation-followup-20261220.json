@@ -1,0 +1,265 @@
+{
+  "at_utc": "2026-12-20T13:32:18.396749+00:00",
+  "core_source_commit": "fef025e7e47783991ea0e8822aded9770d8557af",
+  "deployment": {
+    "campaign_and_safety_execution_enabled": false,
+    "campaign_consumer_enabled": false,
+    "completed_scientific_comparisons": 0,
+    "current_qualified_technique_families": 0,
+    "enabled_services_running": 20,
+    "heldout_media_read_this_batch": false,
+    "metadata_authority_allowed_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ],
+    "metadata_authority_sha256": "c68eed94ab973262f544fbd3a599490318cc08f4d7b3007fa5964f2e797aaeaf",
+    "migrations": [
+      "062_coordinator_clocks.sql",
+      "063_scanner_engineering_bootstrap.sql"
+    ],
+    "new_collector_rows": {
+      "model_lab_coordinator_collections": 0,
+      "model_lab_coordinator_intents": 0,
+      "model_lab_coordinator_worker_receipts": 0,
+      "model_lab_scanner_bootstrap_collections": 0,
+      "model_lab_scanner_bootstrap_intents": 0
+    },
+    "new_metadata_only_records": 2,
+    "original_phase_history_counts": [
+      6,
+      49,
+      46
+    ],
+    "previous_curriculum_rows_preserved": 38,
+    "previous_experiments_preserved": 13,
+    "previous_typed_rows_preserved": 31,
+    "release_records": 0,
+    "required_selected_training_actions": 26,
+    "required_validation_comparisons": 30,
+    "scientific_counts": {
+      "model_lab_campaign_assessments": 0,
+      "model_lab_campaign_runs": 0,
+      "model_lab_final_cohorts": 0,
+      "model_lab_heldout_exposures": 0,
+      "model_lab_reviews": 0,
+      "model_lab_source_reviews": 0
+    },
+    "total_typed_rows": 33
+  },
+  "final_reporting_source_commit": "d494eb6df9167c1195d14601c55a3c4923957bfc",
+  "hardware": {
+    "GPU4_fault_unchanged_sha256": "d632216c4ee01ecb277fe4a97f8dba8e45898b8f70941bf67890d3e9ff469466",
+    "foreign_processes_signalled": false,
+    "new_native_or_training_runs_this_batch": 0,
+    "original_research_container_stopped_and_route_indefinitely_paused": true,
+    "separate_foreign_Lantern_processes_observed_on_GPU0": true
+  },
+  "implemented": {
+    "approved_case_two_scan_engineering_bootstrap": true,
+    "canonical_retained_pair_CPU_decoder": true,
+    "comparison_and_case_coordinator_collectors": true,
+    "complete_comparison_first_budget_engineering_bootstrap": false,
+    "complete_critical_case_first_budget_engineering_bootstrap": false,
+    "paired_case_engineering_bootstrap": true,
+    "qualified_primary_prompt_temporal_implementations": false,
+    "ten_stage_readonly_pipeline_dashboard": true
+  },
+  "no_release_decision_completed": false,
+  "private_evidence_sha256": {
+    "calibration_owned_sql": "b56e671d18bd7132b53571ed54b8726340ab0cfa2c4756fbd1c49d9f8c500eee",
+    "canonical_cli_run": "a49e9d2d86f151a288494407a2893d68da4b7169becfcbd9fdb4a4cf77e2b9b0",
+    "canonical_cli_verify": "d714f0ad4255537db316fe3ffd7ecfeb8746017a43af7d9141806b1db301117b",
+    "canonical_cpu_receipt": "6b3ca940801f802eebce997184e18a9e2ebe6c8a00da5364c6e2c65c87c01172",
+    "corrected_pipeline_browser": "4255e19cfb258ebb8c0666f6698a41bd9d6105f3b42be7f8893315da3ad2cc01",
+    "final_integrated_CPU": "5db88f70093839cd3be9c8f8d3d2dae68f241772e0a67747da2f0c63c0dfcb64",
+    "hardware_readonly": "7d3871094a48f063148875243980c55ff588d236f81bcfe1cf7b33e10133f490",
+    "historical_dashboard_browser": "3c2718e58cff6a8469d38b50da3d3079a7bdec39777e0c4999049a2c0a99ef17",
+    "independent_canonical_json_audit": "90b5b38e4d480e02acd995136656fde01401ca00bb1e02d49587939f280c4f47",
+    "independent_coordinator_source": "c0870066b858ca40b85e6fdf72f9b1e6ea9f0bb3dcd9bc5387b8ade8a3c17c20",
+    "independent_pipeline_source_before_next_action_fix": "1f005d091e6f545c0463e0ebe2e90779e27ec9e0df2727511b6ed451800283c0",
+    "metadata_source_revalidation": "3bbb36ec26dee13aaf4fdf3b9472817d7c8a7241dcf44f05fa08521e8b83779d",
+    "original_pipeline_browser_failure": "27a2794a0d2f75b5944b8a8d79f7da0758c2b5a7caf90253177b09a94186b9f0",
+    "preservation_after_deployment": "b70bc9499dfa78ecaea4a3626115dd6ae3403111b690fc3f03963014568888aa",
+    "readiness_owned_sql_reconciliation": "dd75fb99ea15ea60f4df70b76675e190aaad8a75f8724933d582717af4eb97ab"
+  },
+  "quality_qualified": false,
+  "release_qualified": false,
+  "remaining": {
+    "independent_inputs": [
+      "Source, caption, timing, method-reference and statistical reviews.",
+      "Later blinded output quality reviews and release/distribution reviews."
+    ],
+    "later_datasets_locked": [
+      "Multiface",
+      "DL3DV",
+      "FineVideo"
+    ],
+    "provider_operator_inputs": [
+      "Genuinely qualified required scanner and approved matching critical case/inventory.",
+      "Independently approved validator scope for budget calibration and other scientific record kinds.",
+      "Actual operating-cost evidence and complete funded compute, storage and credit budget."
+    ],
+    "scientific_execution": [
+      "Full exact-configuration and workload calibration; empirical scene-level variance and frozen powered cohorts.",
+      "Four T0 controls, 24 screening comparisons and two validation-selected training-seed repeats.",
+      "Original held-out final evaluation, release acceptance or complete evidence-bound no-release decision."
+    ],
+    "software": [
+      "Executable generated-domain primary camera, prompt-adherence and temporal-quality methods with independent qualification.",
+      "Bounded first-budget full-comparison and complete critical-case engineering admission paths."
+    ]
+  },
+  "retained_video_verification": {
+    "all_temporary_snapshots_deleted": true,
+    "crop_scale_resample_performed": false,
+    "encoded_bytes_authenticated": true,
+    "endpoints": {
+      "primary": {
+        "method_id": null,
+        "qualified": false,
+        "status": "blocked_no_qualified_implementation",
+        "value": null
+      },
+      "prompt_adherence": {
+        "method_id": null,
+        "qualified": false,
+        "status": "blocked_no_qualified_implementation",
+        "value": null
+      },
+      "temporal_stability": {
+        "method_id": null,
+        "qualified": false,
+        "status": "blocked_no_qualified_implementation",
+        "value": null
+      }
+    },
+    "evidence_trust": "Root original pinned local execution; independent audit checks retained JSON/source metadata without re-decoding.",
+    "full_audio_video_and_RGB_decode": true,
+    "native_generation_performed_this_batch": false,
+    "original_physical_device": 0,
+    "variants": {
+      "baseline": {
+        "artifact_sha256": "36e60351d2b7ce8a29cd43c536d1b1ebed762e86d27c0fd467a55e680789b3a0",
+        "decoded_RGB_bytes": 147571200,
+        "geometry": {
+          "frame_count": 120,
+          "frame_rate": 24,
+          "height": 480,
+          "width": 854
+        }
+      },
+      "candidate": {
+        "artifact_sha256": "a9dff6709c31c9615d562c935610e36affd19287994db5e5672f05fc04eaecff",
+        "decoded_RGB_bytes": 147571200,
+        "geometry": {
+          "frame_count": 120,
+          "frame_rate": 24,
+          "height": 480,
+          "width": 854
+        }
+      }
+    }
+  },
+  "schema_version": "ltx-evaluation-calibration-engineering-checkpoint-v1",
+  "source_pins": {
+    "media_agent_timing": "26c7f4fc9d93f509ccfa2422a2858605a9ca0a354b007c1e7fa271d342af9d4c",
+    "private_api": "b3c8d6e8fdca7456b75b7ac3fcd3a0608756999eaf859d47e82bc31cab455d03",
+    "scientific_validator": "c1bad659f0a8b13915401fee8e663b4d0017ba37c1677d17cfda51d0f7deb052",
+    "unchanged_private_native": "80e12c4bc1fa3da5a513b4bca9428f8b8bd864a72ddbbc78bc3dbc3e05400bdf"
+  },
+  "status": "engineering_verified_scientific_blocked",
+  "verification_scopes": {
+    "disposable_calibration_SQL": {
+      "coordinator_cases": 9,
+      "exit_code": 0,
+      "fixture_container_volume_network_removed": true,
+      "passed": 18,
+      "real_provider_calls": 0,
+      "scanner_cases": 9,
+      "seconds": 31.45
+    },
+    "disposable_readiness_SQL": {
+      "original_logs_and_cleanup_preserved": true,
+      "passed": 15,
+      "post_test_wrapper_parser_rejected_warning_summary": true,
+      "pytest_exit_code_was_not_persisted": true,
+      "seconds": 24.29,
+      "tests_replayed": false
+    },
+    "final_pipeline_CPU": {
+      "overlaps_integrated_suite": true,
+      "passed": 88,
+      "seconds": 2.14,
+      "skipped": 0
+    },
+    "independent_actual_decoder_JSON_audit": {
+      "fresh_decoder_or_DB_execution_by_reviewer": false,
+      "passed_checks": 140
+    },
+    "integrated_backend_CPU": {
+      "junit_sha256": "5f243cf6f5e3629e0571f29bb2315eab70099345b6b9be68f23570969d953f2d",
+      "passed": 648,
+      "portable_command": [
+        "python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "services/api/test_model_lab_coordinator_timing.py",
+        "services/model_lab/test_coordinator_timing_hooks.py",
+        "services/api/test_model_lab_power_registration.py",
+        "services/api/test_model_lab_campaign_results.py",
+        "services/api/test_model_lab_budget_schedule.py",
+        "services/api/test_model_lab_phase_timing.py",
+        "services/api/test_worker_errors.py",
+        "services/model_lab/test_campaign_agents.py",
+        "services/model_lab/test_private_serving_scope.py",
+        "services/model_lab/test_production_phase_observation.py",
+        "services/model_lab/test_production_orchestrator.py",
+        "services/model_lab/test_orchestrator.py",
+        "services/api/test_model_lab_campaign_safety.py",
+        "services/api/test_runtime_cleanup_worker.py",
+        "services/api/test_private_production_cleanup.py",
+        "tools/test_campaign_service.py",
+        "services/api/test_model_lab_scanner_bootstrap.py",
+        "services/api/test_model_lab_scanner_timing.py",
+        "services/api/test_model_lab_evaluation_inputs.py",
+        "services/model_lab/test_evaluation_runner.py",
+        "services/api/test_model_lab_pipeline.py",
+        "services/api/test_model_lab_campaign_readiness.py"
+      ],
+      "required_environment": "requirements.lock plus services/model_lab/evaluation-requirements.txt (NumPy 2.2.6)",
+      "seconds": 9.84,
+      "skipped": 0,
+      "source_commit": "d494eb6df9167c1195d14601c55a3c4923957bfc"
+    },
+    "live_historical_browser": {
+      "browser_cleanup_confirmed": true,
+      "http_fixtures": false,
+      "original_timing_rows": 11,
+      "passed": true,
+      "write_attempts": 0
+    },
+    "live_pipeline_browser": {
+      "application_git_commit_authenticated_by_browser": false,
+      "browser_cleanup_confirmed": true,
+      "http_fixtures": false,
+      "next_actions": 25,
+      "passed": true,
+      "stage_count": 10,
+      "technique_rows": 10,
+      "write_attempts": 0
+    },
+    "web_ModelLab_browser_regression": {
+      "http_fixtures": "synthetic guarded test fixture",
+      "passed": 67
+    },
+    "web_unit": {
+      "files": 58,
+      "passed": 1310,
+      "production_build_passed": true
+    }
+  }
+}
