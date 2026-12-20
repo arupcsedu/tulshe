@@ -55,7 +55,8 @@ def source_digest():
            'services/model_lab/campaign_telemetry.py',
            'services/model_lab/campaign_matrix.py','services/model_lab/campaign_pairs.py',
            'ml/ltx_lab/kubric_command_evaluation.py','ml/ltx_lab/kubric_official.py',
-           'services/api/model_lab_campaign_delivery.py','services/model_lab/github_release.py']
+           'services/api/model_lab_campaign_delivery.py','services/model_lab/github_release.py',
+           'services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 

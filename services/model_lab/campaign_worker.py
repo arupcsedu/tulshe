@@ -73,6 +73,8 @@ def lease(run):
 
 
 def execute(run,*,native=None,pairs=None,orchestrator=None,lane=None):
+    from services.api import model_lab_coordinator_timing as coordinator_timing
+    coordinator_ticket=None
     native=native or campaign_native.execute;pairs=pairs or campaign_pairs.execute_schedule
     orchestrator=orchestrator or Orchestrator;lane=lane or PlanningLane(run)
     with lease(run)as guard:
@@ -84,6 +86,8 @@ def execute(run,*,native=None,pairs=None,orchestrator=None,lane=None):
                 if original['status']=='completed':continue
                 if original['status']!='pending':raise ValueError('CAMPAIGN_ORIGINAL_ATTEMPT_STATUS_ONLY')
                 with transaction()as conn:original=campaign.effective_attempt(conn,run,original)
+                try:coordinator_ticket=coordinator_timing.begin_comparison(run,original)
+                except Exception:coordinator_ticket=None # Original core recovery/admission stays authoritative.
                 lane.acquire(original['comparison_id']+'-prepare')
                 def fixed_execution():
                     # All actual planning jobs completed before the serial native
@@ -116,6 +120,9 @@ def execute(run,*,native=None,pairs=None,orchestrator=None,lane=None):
                     campaign._event(conn,run,'evaluation_verifier','canonical_outputs_awaiting_measurement',
                         {'comparison_id':original['comparison_id'],'receipt_digest':digest(result),
                          'model_verdict_does_not_qualify':True},original)
+                try:coordinator_timing.finish(coordinator_ticket)
+                except Exception:pass # Independent typed scoring/human waits are outside this execution interval.
+                coordinator_ticket=None
             # Keep no delegated worker authority while awaiting independently
             # authenticated measurements; subsequent work is status-only.
             with transaction()as conn:
@@ -125,6 +132,8 @@ def execute(run,*,native=None,pairs=None,orchestrator=None,lane=None):
             cleanup_error=None
             try:lane.cleanup()
             except BaseException as failure:cleanup_error=failure
+            try:coordinator_timing.incomplete(coordinator_ticket)
+            except Exception:pass
             code=getattr(error,'code',None)or str(error)
             if not isinstance(code,str)or len(code)>100 or not code.replace('_','').isalnum():code='CAMPAIGN_EXECUTION_FAILED'
             campaign.finish(run,'uncertain'if cleanup_error or getattr(error,'native_terminal',True)is False else'blocked'if code in{'CAMPAIGN_VALIDATION_SELECTION_REQUIRED','CAMPAIGN_TYPED_EVALUATION_REQUIRED'}else'failed',error_code=code)

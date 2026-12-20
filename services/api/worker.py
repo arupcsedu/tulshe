@@ -197,6 +197,10 @@ def execute(job):
     phase_intent=None
     try:phase_intent=phase_timing.worker_begin(job)
     except Exception:pass # An unavailable collector never manufactures a receipt or changes job success.
+    from . import model_lab_coordinator_timing as coordinator_timing
+    coordinator_intent=None
+    try:coordinator_intent=coordinator_timing.worker_begin(job)
+    except Exception:pass # Collection cannot admit or fail the original job.
     phase_failed=True
     from observability.telemetry import job_started,job_finished
     job['_telemetry']=job_started(job)
@@ -228,6 +232,8 @@ def execute(job):
             with transaction() as conn:current=jobs.internal_job(conn,job['workspace_id'],job['id'])
             job_finished(job['_telemetry'],current['state'],charged_credits=current['charged_credits'],usage=(current['result'] or {}).get('usage'))
         except Exception:pass # Observability never becomes an alternate financial authority.
+        try:coordinator_timing.worker_finish(job,coordinator_intent,lost=lost.is_set(),heartbeat_alive=heartbeat.is_alive(),failed=phase_failed)
+        except Exception:pass # Canonical cleanup ACK; other optional clock persistence is excluded.
         try:phase_timing.worker_finish(job,phase_intent,lost=lost.is_set(),heartbeat_alive=heartbeat.is_alive(),failed=phase_failed)
         except Exception:pass # Last finally boundary; a missing ACK is never backfilled.
 

@@ -41,7 +41,8 @@ SOURCE_FILES = ('services/api/model_lab_phase_timing.py', 'services/api/worker.p
     'agents/model_lab_private_serving_v1/data_verifier/SKILL.md',
     'agents/model_lab_private_serving_v1/training_verifier/SKILL.md',
     'agents/model_lab_private_serving_v1/evaluation_verifier/SKILL.md',
-    'agents/model_lab_private_serving_v1/master/SKILL.md')
+    'agents/model_lab_private_serving_v1/master/SKILL.md',
+    'services/api/model_lab_coordinator_timing.py')
 
 
 def require(value, code):

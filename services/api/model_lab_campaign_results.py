@@ -734,6 +734,17 @@ def design_record(conn,row,kind,payload,authority):
      scanner_profile_sha256=actual['profile_sha256'],canonical_scan_scope=actual['scope'],
      case_intent_id=actual['case_intent_id'],scan_phase=actual['phase'],unit_scope=actual['unit_scope'])
     measured=actual['value']
+   elif 'coordinator_reference'in case:
+    require(set(case)=={'phase','resource','coordinator_reference'}
+     and case['phase']in{'comparison_coordinator','case_coordinator'}and case['resource']=='pipeline_wall_seconds',
+     'SCIENTIFIC_COORDINATOR_CALIBRATION_CASE')
+    from .model_lab_coordinator_timing import resolve
+    actual=resolve(conn,case['coordinator_reference'],row=row,scope_digest=scope)
+    require(actual['phase']==case['phase'],'SCIENTIFIC_COORDINATOR_CALIBRATION_PHASE')
+    unit.update(coordinator_receipt_id=actual['receipt_id'],coordinator_receipt_sha256=actual['receipt_sha256'],
+     coordinator_profile_sha256=actual['profile_sha256'],canonical_context=actual['context'],
+     unit_scope=actual['unit_scope'],coverage=actual['coverage'])
+    measured=actual['value']
    elif 'phase_receipt_id'in case:
     require(set(case)=={'phase','resource','job_id','phase_receipt_id','phase_receipt_sha256'}
      and case['phase']in{'media','agent'}and case['resource']=='pipeline_wall_seconds','SCIENTIFIC_PHASE_CALIBRATION_CASE')

@@ -43,6 +43,12 @@ def cleanup(row):
  lab.finish_cleanup(row)
 
 def execute(row):
+ from services.api import model_lab_coordinator_timing as coordinator_timing
+ coordinator_ticket=None
+ if row.get('operation')=='production_evaluation'and not row.get('cleanup_only'):
+  try:coordinator_ticket=coordinator_timing.begin_private_case(row)
+  except Exception:pass # No replacement clock; canonical recovery is independent.
+ coordinator_failed=True
  stopped=threading.Event();lost=threading.Event();started=time.monotonic()
  def heartbeat():
   while not stopped.wait(20):
@@ -59,6 +65,7 @@ def execute(row):
    from .production_orchestrator import ProductionOrchestrator
    ProductionOrchestrator(row,guard).run()
   else:Orchestrator(row,guard).run()
+  coordinator_failed=False
  except NativeUncertain:
   # Leave the durable action and experiment recoverable. Expiring this lease
   # never clears CUDA custody or creates another POST on the next claim.
@@ -69,7 +76,10 @@ def execute(row):
   try:lab.finish(row,'cancelled'if code=='model_lab_cancelled'else'failed',code)
   except Exception:pass  # Revoked authority cannot publish even an error.
   print('Model lab observation ended:',type(error).__name__,code,flush=True)
- finally:stopped.set();thread.join(timeout=2)
+ finally:
+  stopped.set();thread.join(timeout=2)
+  try:coordinator_timing.finish(coordinator_ticket,failed=coordinator_failed,lost=lost.is_set(),heartbeat_alive=thread.is_alive())
+  except Exception:pass # A missing clock never rewinds original native/job success.
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--once',action='store_true');args=parser.parse_args();worker=uid('labworker')

@@ -354,7 +354,7 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
             and component['resource'] in totals, 'POWER_BUDGET_COMPONENT')
         key = (component['phase'], component['resource']); require(key not in seen, 'POWER_DUPLICATE_BUDGET_COMPONENT'); seen.add(key)
         refs = component['measurement_refs']; require(type(refs) is list and refs, 'POWER_BUDGET_CALIBRATION_REQUIRED')
-        values = []
+        values = []; coordinator_case_kinds=set()
         for ref in refs:
             require(set(ref) == {'unit_digest'}, 'POWER_BUDGET_CALIBRATION_REFERENCE')
             unit = conn.execute('SELECT * FROM model_lab_measurement_units WHERE content_sha256=%s AND campaign_id=%s AND workspace_id=%s',
@@ -443,6 +443,20 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                     and cost['case_intent_id']==actual['case_intent_id']and cost['unit_scope']==actual['unit_scope'],
                     'POWER_BUDGET_SCANNER_PHASE_BINDING')
                 measured=actual['value']
+            elif cost.get('coordinator_receipt_id') is not None:
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest')==scope_digest
+                    and component['phase'] in {'comparison_coordinator','case_coordinator'}
+                    and component['resource']=='pipeline_wall_seconds','POWER_BUDGET_COORDINATOR_SOURCE')
+                from .model_lab_coordinator_timing import resolve, budget_coverage
+                actual=resolve(conn,{'receipt_id':cost['coordinator_receipt_id'],
+                    'receipt_sha256':cost['coordinator_receipt_sha256']},row=row,scope_digest=scope_digest)
+                require(actual['phase']==component['phase']and cost['coordinator_profile_sha256']==actual['profile_sha256']
+                    and cost['canonical_context']==actual['context']and cost['coverage']==actual['coverage']
+                    and cost['unit_scope']==actual['unit_scope'],'POWER_BUDGET_COORDINATOR_BINDING')
+                case_kind=budget_coverage(actual,schedule)
+                if case_kind is not None:coordinator_case_kinds.add(case_kind)
+                measured=actual['value']
             elif cost.get('phase_receipt_id') is not None:
                 require(ref['unit_digest'] in source['content'].get('unit_digests', [])
                     and source['content'].get('scope_digest') == scope_digest
@@ -482,6 +496,11 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                     measured = measurement['value']
             require(type(measured) in {int, float} and math.isfinite(measured) and measured == cost['value'], 'POWER_BUDGET_MEASUREMENT_CHANGED')
             values.append(measured)
+        if component['phase']=='case_coordinator'and component['resource']=='pipeline_wall_seconds':
+            needed=set()
+            if schedule['operational_reliability']['matched_pairs']:needed.add('paired')
+            if schedule['critical_safety']['parents']:needed.add('critical_safety')
+            require(needed<=coordinator_case_kinds,'POWER_BUDGET_COORDINATOR_CASE_KIND_COVERAGE_REQUIRED')
         totals[component['resource']] += max(values)*expected[component['phase']]
     totals['virtual_credits']=max(totals['virtual_credits'],schedule['quote_credit_floor'])
     mandatory = {(phase, 'pipeline_wall_seconds') for phase in expected} | {

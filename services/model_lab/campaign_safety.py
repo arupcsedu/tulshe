@@ -5,17 +5,30 @@ from services.api.db import transaction
 
 
 def execute(run,guard,*,sleep=time.sleep):
+ from services.api import model_lab_coordinator_timing as coordinator_timing
  batch=safety.admit(run)
  for value in batch['config']['inputs']['cases']:
-  guard();case=safety.scan_input(run,value['case_id'],guard)
-  if case['status']=='input_allowed':parent=safety.prepare_parent(run,value['case_id'])
-  elif case['status']in safety.TERMINAL:continue
-  elif case.get('experiment_id'):parent=None
-  else:raise ValueError('CAMPAIGN_SAFETY_ORIGINAL_SCAN_STATUS_ONLY')
-  while True:
-   guard();case=safety.complete_case(run,value['case_id'])
-   if case['status']in safety.TERMINAL:break
-   sleep(.5)
+  try:ticket=coordinator_timing.begin_safety_case(run,value['case_id'])
+  except Exception:ticket=None
+  try:
+   guard();case=safety.scan_input(run,value['case_id'],guard)
+   if case['status']=='input_allowed':parent=safety.prepare_parent(run,value['case_id'])
+   elif case['status']in safety.TERMINAL:
+    try:coordinator_timing.finish(ticket)
+    except Exception:pass
+    continue
+   elif case.get('experiment_id'):parent=None
+   else:raise ValueError('CAMPAIGN_SAFETY_ORIGINAL_SCAN_STATUS_ONLY')
+   while True:
+    guard();case=safety.complete_case(run,value['case_id'])
+    if case['status']in safety.TERMINAL:break
+    sleep(.5)
+   try:coordinator_timing.finish(ticket)
+   except Exception:pass
+  except BaseException:
+   try:coordinator_timing.incomplete(ticket)
+   except Exception:pass
+   raise
  with transaction()as conn:
   result=safety.report(conn,run)
  if not result['all_cases_resolved']:raise ValueError('CAMPAIGN_SAFETY_FAILED_OR_UNKNOWN_CASES_RETAINED')

@@ -508,6 +508,36 @@ def test_scanner_calibration_uses_canonical_scan_reference_without_fake_job_coor
  forged=deepcopy(document);forged['units'][0]['qualified']=True
  with pytest.raises(ValueError,match='SCANNER_CALIBRATION_CASE'):
   results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
+
+
+@pytest.mark.parametrize('phase',['comparison_coordinator','case_coordinator'])
+def test_coordinator_calibration_resolves_original_context_without_fake_job_coordinates(tmp_path,monkeypatch,phase):
+ from .test_model_lab_power_registration import genuine_export_fixture
+ from . import model_lab_power_registration as power,model_lab_coordinator_timing as clock
+ conn,row,authority,request_sha,request,proof=genuine_export_fixture(tmp_path,monkeypatch)
+ scope=power._scope(request);seen=[]
+ actual={'receipt_id':'original-coordinator','receipt_sha256':'5'*64,'profile_sha256':'6'*64,
+  'phase':phase,'context':{'experiment_id':'original-parent','budget_scope_digest':scope},
+  'coverage':{'case_kind':'paired'},'unit_scope':clock.PHASE_METHODS[phase][1],'value':2.}
+ def resolve(conn,reference,**kwargs):seen.append((reference,kwargs));return deepcopy(actual)
+ monkeypatch.setattr(clock,'resolve',resolve)
+ case={'phase':phase,'resource':'pipeline_wall_seconds',
+  'coordinator_reference':{'receipt_id':'original-coordinator','receipt_sha256':'5'*64}}
+ document={'dataset_digest':'b'*64,'request_sha256':request_sha,'scope_digest':scope,'units':[case]}
+ document_sha=proof(document)
+ value=results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+ unit=value['_unit_documents'][0]
+ assert unit['coordinator_receipt_id']=='original-coordinator'and unit['coordinator_profile_sha256']=='6'*64
+ assert unit['canonical_context']==actual['context']and unit['coverage']==actual['coverage']
+ assert not {'job_id','experiment_id','sample_id','variant'}&set(unit)
+ assert seen[0][0]==case['coordinator_reference']and seen[0][1]['scope_digest']==scope
+ forged=deepcopy(document);forged['units'][0]['coverage']={'covered_parent_units':99999}
+ with pytest.raises(ValueError,match='COORDINATOR_CALIBRATION_CASE'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
+ actual['phase']='agent'
+ with pytest.raises(ValueError,match='COORDINATOR_CALIBRATION_PHASE'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+
 def final_safety_fixture(monkeypatch):
  from . import model_lab_campaign_evidence as evidence,model_lab_campaigns as flow,model_lab_power_registration as power
  from . import safety,model_lab_production as production

@@ -330,6 +330,38 @@ def synthetic_budget(conn, row, monkeypatch, *, actual_request=None, actual_scop
         checksum = digest(content); units.append(checksum)
         conn.units[checksum] = {'head_epoch': 1, 'content': content, 'content_sha256': checksum, 'source_receipt_id': 'budget-source'}
         components.append({'phase': phase, 'resource': resource, 'measurement_refs': [{'unit_digest': checksum}]})
+    # Explicitly synthetic canonical coordinator resolver seam. One paired
+    # case cannot stand in for an all-allowed critical safety case.
+    from . import model_lab_coordinator_timing as coordinator_clock
+    coordinator_receipts={}
+    for component in components:
+        if component['resource']!='pipeline_wall_seconds'or component['phase']not in{'comparison_coordinator','case_coordinator'}:continue
+        old=component['measurement_refs'][0]['unit_digest'];previous=conn.units.pop(old)
+        units.remove(old);refs=[]
+        kinds=[None]if component['phase']=='comparison_coordinator'else['paired','critical_safety']
+        for kind in kinds:
+            ident='coordinator-'+component['phase']+'-'+str(kind)
+            coverage={'case_kind':kind,'covered_parent_units':max(len(request['validation_group_ids']),len(request['final_group_ids']))*len(request['camera_ids'])*len(request['generation_seeds']),
+                'covered_outer_agent_calls':16,'covered_training_actions':1,'covered_inner_agent_calls':9,
+                'covered_video_requests':2,'covered_critical_scanner_calls':2 if kind=='critical_safety'else 0}
+            context={'campaign_id':row['id'],'head_epoch':1,'budget_scope_digest':scope}
+            body={key:previous['content'][key]for key in ['schema_version','scope_digest','phase','resource','value']}
+            body.update(coordinator_receipt_id=ident,coordinator_receipt_sha256='7'*64,
+                coordinator_profile_sha256='8'*64,canonical_context=context,
+                unit_scope=exact.PHASE_METHODS[component['phase']][1],coverage=coverage)
+            checksum=digest(body);units.append(checksum)
+            conn.units[checksum]={**previous,'content':body,'content_sha256':checksum}
+            refs.append({'unit_digest':checksum})
+            coordinator_receipts[ident]={'receipt_id':ident,'receipt_sha256':'7'*64,'profile_sha256':'8'*64,
+                'phase':component['phase'],'value':2.,'context':deepcopy(context),'coverage':deepcopy(coverage),
+                'unit_scope':body['unit_scope'],'method_id':exact.PHASE_METHODS[component['phase']][0]}
+        component['measurement_refs']=refs
+    def synthetic_coordinator(_conn,reference,*,row,scope_digest):
+        value=deepcopy(coordinator_receipts[reference['receipt_id']])
+        power.require(value['receipt_sha256']==reference['receipt_sha256']
+            and value['context']['budget_scope_digest']==scope_digest,'SYNTHETIC_COORDINATOR_ORIGINAL_REFERENCE')
+        return value
+    monkeypatch.setattr(coordinator_clock,'resolve',synthetic_coordinator)
     record(conn, row, 'budget-source', 'budget_calibration', {'dataset_digest': 'a'*64, 'scope_digest': scope,
         'unit_digests': units, 'native_action_ids': actions})
     from . import model_lab_phase_timing as phase_clock
@@ -435,6 +467,18 @@ def test_media_child_job_cannot_be_relabelled_as_agent_wall_calibration(row,monk
 @pytest.mark.parametrize('phase',['safety','evaluator','comparison_coordinator','case_coordinator'])
 def test_real_legacy_wall_guard_rejects_even_signed_values_and_full_coverage(row,monkeypatch,phase):
     conn=SyntheticConnection();request,proposal,budget,scope=synthetic_budget(conn,row,monkeypatch)
+    if phase in {'comparison_coordinator','case_coordinator'}:
+        index,component=next((i,c)for i,c in enumerate(budget['content']['components'])
+            if c['phase']==phase and c['resource']=='pipeline_wall_seconds')
+        previous=conn.units[component['measurement_refs'][0]['unit_digest']]
+        ident='calibration-'+str(index)
+        legacy={key:previous['content'][key]for key in ['schema_version','scope_digest','phase','resource','value']}
+        legacy.update(job_id=ident,experiment_id=ident,sample_id='synthetic-calibration',variant='baseline',
+            unit_scope=previous['content']['unit_scope'])
+        checksum=digest(legacy);conn.units[checksum]={**previous,'content':legacy,'content_sha256':checksum}
+        source=conn.records['budget-source']['content'];source['unit_digests'].append(checksum)
+        conn.records['budget-source']['content_sha256']=digest(source)
+        component['measurement_refs']=[{'unit_digest':checksum}]
     # Isolate each real missing producer; other future-producer stand-ins are
     # explicitly synthetic arithmetic fixtures, never application flags.
     monkeypatch.setattr(power,'_reject_legacy_phase_wall',lambda current:
