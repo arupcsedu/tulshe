@@ -210,9 +210,10 @@ def publish_inventory(target,value):
         if not stat.S_ISREG(linked.st_mode)or linked.st_nlink!=1 or stat.S_IMODE(linked.st_mode)!=0o600 or (linked.st_dev,linked.st_ino)!=(created.st_dev,created.st_ino):raise ValueError('published_inventory_identity_changed')
     finally:os.close(directory) # Unknown/prepared/published bytes are retained, never removed or adopted.
 
-def write_inventory(path):
+def write_inventory(path,*,allow_unavailable_optional=False):
     """Explicit operator snapshot creation; Docker GET/SQL SELECT, no activation."""
     if os.getenv('TULSHE_MODEL_PREPARATION_OPERATOR')!='1':raise ValueError('explicit_operator_inventory_required')
+    if type(allow_unavailable_optional)is not bool:raise ValueError('explicit_optional_inventory_policy_required')
     from infra.gpu import two_a100 as ctl
     target=Path(path).absolute()
     if target.resolve()!=target or target.parent!=prep.ROOT/'.data/model-preparation'or target.exists():raise ValueError('new_operator_inventory_only')
@@ -222,7 +223,12 @@ def write_inventory(path):
         with ctl.exclusive():
             deployment=ctl.applied(docker);profiles={}
             for capability_id in sorted(prep.configured_profiles()):
-                profile=prep.runtime_profile(capability_id);record=deployment['cells'].get(profile['controller_key'])
+                from services.workers.media.native.validation import MediaError
+                try:profile=prep.runtime_profile(capability_id)
+                except(OSError,ValueError,TypeError,KeyError,MediaError):
+                    if not allow_unavailable_optional or capability_id not in prep.OPTIONAL_FLAGS:raise
+                    profiles[capability_id]=prep.unavailable_optional(capability_id);continue
+                record=deployment['cells'].get(profile['controller_key'])
                 if not record:raise ValueError('installed_cell_missing')
                 row=docker.inspect(record['id']);ctl.attest_clone(profile['controller_key'],row,record)
                 if record['image']!=profile['pins']['runtime_image_digest']or ctl.CELLS[profile['controller_key']].device!=prep.profile_device(profile):raise ValueError('installed_cell_pins_changed')
@@ -233,8 +239,9 @@ def write_inventory(path):
     finally:docker.client.close()
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--watch',action='store_true');p.add_argument('--write-inventory');a=p.parse_args()
-    if a.write_inventory:write_inventory(a.write_inventory);return
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--watch',action='store_true');p.add_argument('--write-inventory');p.add_argument('--allow-unavailable-optional',action='store_true');a=p.parse_args()
+    if a.allow_unavailable_optional and not a.write_inventory:p.error('--allow-unavailable-optional requires --write-inventory')
+    if a.write_inventory:write_inventory(a.write_inventory,allow_unavailable_optional=a.allow_unavailable_optional);return
     if not prep.enabled():raise SystemExit('Model preparation is disabled.')
     consumer=Consumer()
     try:

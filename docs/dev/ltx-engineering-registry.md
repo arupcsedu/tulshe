@@ -44,3 +44,22 @@ Migration 056 is additive. It creates immutable scientific/engineering records
 and dormant bounded campaign tables; it does not enable scientific training.
 Full campaign dispatch requires separate authenticated human, evaluator, cohort,
 source/runtime and budget gates plus explicit operator activation.
+
+If an unrelated optional profile fails current cold configuration checks, create
+a fresh preparation snapshot with explicit isolation of that failed profile:
+
+```sh
+TULSHE_MODEL_PREPARATION_OPERATOR=1 .venv/bin/python tools/model-preparation.py \
+  --write-inventory /absolute/application/.data/model-preparation/inventory-new.json \
+  --allow-unavailable-optional
+```
+
+The default writer still rejects any such failure. This explicit mode records
+known optional configuration failures as unavailable; it preserves all required
+base-profile checks and actual installed-container attestation. Failed optional
+profiles stay inadmissible, including after their configuration recovers, until
+another operator snapshot verifies them. The command uses Docker reads and SQL
+reads, with no model start, peer eviction, route-control update or GPU4 recovery.
+Retain the old inventory, then point the private operator environment at the new
+file and restart its consumers. This can restore the verified GPU0 planning
+profile while an unqualified GPU4 Story configuration remains unavailable.

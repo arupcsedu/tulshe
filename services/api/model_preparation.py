@@ -84,6 +84,11 @@ def configured_profiles():
     return BASE_PROFILES|{ident for ident,flag in OPTIONAL_FLAGS.items()if settings.get(flag)=='1'}
 
 def inventory_path():return Path(os.getenv('TULSHE_MODEL_PREPARATION_INVENTORY_FILE',str(ROOT/'.data/model-preparation/inventory.json')))
+
+def unavailable_optional(capability_id):
+    """Explicit cold-discovery failure; this record can never admit a model."""
+    if capability_id not in OPTIONAL_FLAGS:raise ValueError('required_preparation_profile_unavailable')
+    return {'capability_id':capability_id,'available':False,'reason_code':'optional_configuration_unverified'}
 def private_bytes(path,maximum=262144):
     path=Path(path);fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
     with os.fdopen(fd,'rb')as stream:
@@ -302,6 +307,9 @@ def inventory(conn):
     if set(value)!={'schema_version','database','controller_state','control_sources_sha256','operator_binding_sha256','profiles'}or value['schema_version']!='model-preparation-inventory-v1':raise ValueError('inventory_schema')
     if value['database']!=main_identity(conn)or value['controller_state']!={'directory':str(ROOT/'.data/two-a100'),'layout':str(ROOT/'infra/gpu/two-a100.json')}or value['control_sources_sha256']!=control_sources()or value['operator_binding_sha256']!=operator_binding():raise ValueError('operator_inventory_changed')
     if set(value['profiles'])!=configured_profiles():raise ValueError('closed_preparation_inventory')
+    for ident,profile in value['profiles'].items():
+        if type(profile)is dict and 'available'in profile:
+            if ident not in OPTIONAL_FLAGS or profile!=unavailable_optional(ident):raise ValueError('unavailable_preparation_profile_changed')
     return value,hashlib.sha256(raw).hexdigest()
 
 def assert_installed(profile):
