@@ -16,16 +16,21 @@ from types import SimpleNamespace
 import httpx
 import psycopg
 import pytest
+from fastapi import HTTPException
 
-from . import crypto, db, model_lab_critical_bootstrap as critical, model_lab_scanner_bootstrap as approved, safety
+from . import billing, crypto, db, model_lab_critical_bootstrap as critical, model_lab_scanner_bootstrap as approved, safety
 from .test_operations import environment
 from .test_model_lab_curriculum_owned import owned, owned_boundary, create
 
 
 @pytest.fixture
-def world(owned,monkeypatch):
+def world(owned,monkeypatch,request):
     env=owned;created=create(env);assert created.status_code==201,created.text
     with db.transaction()as conn:
+        # Actual disposable wallet/journal path; never weaken affordability or
+        # change a real account. Parameterization keeps the insufficient case.
+        amount=getattr(request,'param',{}).get('funding_credits',critical.CREDITS)
+        billing.grant(conn,'workspaceA','allowance',amount,'owned-critical-bootstrap-synthetic-sql-funding')
         campaign=conn.execute('SELECT * FROM model_lab_campaigns WHERE id=%s',(created.json()['id'],)).fetchone()
         session=conn.execute("SELECT token_hash FROM sessions WHERE user_id='operator'").fetchone()['token_hash']
     profile={'schema_version':critical.SCHEMA+'-profile','action_id':'synthetic-whole-critical','scope':{
@@ -88,6 +93,21 @@ def test_owned_admission_is_private_committed_and_does_not_create_science_or_job
     actual=read(world);assert actual['config_sha256']==db.digest(actual['config'])
     assert crypto.open_json(actual['attestation'],context='critical-bootstrap:'+row['id'])['profile_sha256']==world.pin
     with pytest.raises(crypto.EncryptionError):crypto.open_json(actual['attestation'],context='critical-bootstrap:foreign')
+
+
+@pytest.mark.parametrize('world',[{'funding_credits':critical.CREDITS-1}],indirect=True)
+def test_owned_underfunded_wallet_cannot_admit_or_hold_the_whole_case(world):
+    with db.transaction()as conn:
+        before=billing.credits(conn,'workspaceA','creator')['available_credits']
+        journals=conn.execute('SELECT count(*)n FROM journals').fetchone()['n']
+    with pytest.raises(HTTPException)as error:world.admit()
+    assert error.value.status_code==402 and error.value.detail['code']=='insufficient_credits'
+    assert world.calls==[]
+    with db.transaction()as conn:
+        assert billing.credits(conn,'workspaceA','creator')['available_credits']==before==critical.CREDITS-1
+        assert conn.execute('SELECT count(*)n FROM journals').fetchone()['n']==journals
+        for table in[critical.TABLE,critical.SCAN_INTENTS,'model_lab_experiments','model_lab_tasks','jobs','quotes','reservations']:
+            assert conn.execute('SELECT count(*)n FROM '+table).fetchone()['n']==0
 
 
 def test_owned_concurrent_admit_and_claim_have_one_immutable_original(world):
