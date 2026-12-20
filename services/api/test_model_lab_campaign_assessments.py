@@ -58,7 +58,7 @@ def world(tmp_path,monkeypatch):
  monkeypatch.setattr(reviews.core,'_find',lambda *_:campaign)
  monkeypatch.setattr(reviews.core,'require_current',lambda *_:None)
  monkeypatch.setattr(reviews,'audit',lambda *_a,**_k:audits.append(_a))
- monkeypatch.setattr(media,'canonical_child_receipt',lambda _c,ident,_w:children.append(ident)or{'asset_id':ident+'-asset'})
+ monkeypatch.setattr(media,'canonical_child_receipt',lambda _c,ident,_w:children.append(ident)or{'asset_id':ident+'-asset','output_sha256':('e'if ident=='base-job'else'f')*64,'output_size_bytes':1024 if ident=='base-job' else 2048})
  keyring=tmp_path/'synthetic-keyring.json';crypto.create_keyring(keyring)
  monkeypatch.setenv('TULSHE_CRYPTO_KEYRING_FILE',str(keyring));monkeypatch.setenv('TULSHE_CRYPTO_BACKEND','local')
  request=SimpleNamespace(headers={'idempotency-key':'original-assessment'},base_url='http://synthetic.local/')
@@ -134,6 +134,9 @@ def test_review_delivery_exposes_only_A_B_and_no_private_mapping(world,monkeypat
  monkeypatch.setattr(assets,'download',lambda _c,_w,ident,*_a,**_k:{'url':'/retained/'+digest(ident),'filename':'clip.mp4'})
  value=reviews.target(world.conn,world.request,'campaign','target')
  assert set(value['samples'])=={'A','B'}
+ assert value['samples']['A']['sha256']=='f'*64 and value['samples']['A']['size_bytes']==2048
+ assert value['samples']['B']['sha256']=='e'*64 and value['samples']['B']['size_bytes']==1024
+ assert all(sample['mime_type']=='video/mp4'for sample in value['samples'].values())
  assert not({'blind_order','scope','baseline_job_id','candidate_job_id'}&set(value))
 
 
@@ -170,3 +173,16 @@ def test_final_human_target_uses_actual_final_manifest_without_validation_cohort
  assert observed==[('actual_final_source_audit','final-run')]
  assert w.conn.target['scope']['official_evaluation_manifest_digest']=='3'*64
  assert w.conn.target['scope']['evaluation_split']=='test'and result['target_digest']==digest(w.conn.target['scope'])
+
+
+def test_design_target_status_recovers_only_current_accounts_prior_submission(world,monkeypatch):
+ w=world;scope={'schema_version':'ltx-campaign-design-target-v1','kind':'campaign_budget','binding_digest':'2'*64,'review_document':{'declared_ceilings':{'virtual_credits':1000}}}
+ w.target.update(kind='campaign_budget',scope=scope,scope_sha256=digest(scope),target_digest='2'*64,blind_order=None,blinding_digest=digest(scope))
+ original=w.conn.execute;prior={'id':'own-original-assessment','content_sha256':'7'*64,'created_at':'synthetic-time'}
+ def execute(sql,params):
+  if 'SELECT id,content_sha256' in sql:return Result([prior]if params[1]=='independent-human'else[])
+  return original(sql,params)
+ monkeypatch.setattr(w.conn,'execute',execute)
+ value=reviews.target(w.conn,w.request,'campaign','target');assert value['submitted']==prior and w.children==[]
+ w.actor['user_id']='another-independent-human'
+ assert reviews.target(w.conn,w.request,'campaign','target')['submitted']is None

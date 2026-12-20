@@ -128,6 +128,13 @@ def readiness(conn, request, campaign_id):
     try:limits=budget_limits()
     except(OSError,ValueError,KeyError,TypeError):
         limits={key:list(value)for key,value in BUDGETS.items()};blockers.append('model_lab_campaign_caps_unavailable')
+    final_ready={'ready':False,'blocker':blockers[0]if blockers else'model_lab_final_prerequisites_required'}
+    if not blockers and matrix:
+        from . import model_lab_campaign_final
+        try:
+            model_lab_campaign_final.metadata_plan(conn,row,matrix=matrix)
+            final_ready={'ready':True,'blocker':None}
+        except(HTTPException,ValueError,KeyError,TypeError,OSError):pass
     authorization = core._authorization(conn,user,workspace)
     runs = conn.execute('SELECT * FROM model_lab_campaign_runs WHERE campaign_id=%s AND workspace_id=%s ORDER BY created_at DESC LIMIT 20',
                         (campaign_id,workspace['id'])).fetchall()
@@ -138,7 +145,7 @@ def readiness(conn, request, campaign_id):
             'comparisons':[{key:item[key]for key in ('id','techniques','recipe_digest')}for item in comparisons],
             'budget_limits':limits,'registered_budget':deepcopy((matrix or {}).get('content',{}).get('validation_budget')),
             'campaign_budget':deepcopy((matrix or {}).get('content',{}).get('campaign_budget')),
-            'final_protocol':deepcopy((matrix or {}).get('content',{}).get('final_protocol')),
+            'final_protocol':deepcopy((matrix or {}).get('content',{}).get('final_protocol')),'final_evaluation':final_ready,
             'agents':role_manifest('campaign-v1'),
             'runs':[_public(conn,run,include_events=False)for run in runs],
             'engineering':engineering(conn,row),
@@ -238,7 +245,7 @@ def create(conn, request, campaign_id, body):
 def _public(conn, run, *, include_events=True):
     attempts=conn.execute('SELECT id,comparison_id,ordinal,status,native_action_id,receipt_id,error_code FROM model_lab_campaign_attempts WHERE run_id=%s ORDER BY ordinal', (run['id'],)).fetchall()
     value={key:run[key]for key in ('id','campaign_id','head_epoch','request_id','config_sha256','status','cancel_requested','error_code','created_at','started_at','finished_at')}
-    value.update(schema_version=SCHEMA,device=run['config']['device'],budget=run['config']['budget'],attempts=attempts,
+    value.update(schema_version=SCHEMA,operation=run['config'].get('operation','validation'),device=run['config']['device'],budget=run['config']['budget'],attempts=attempts,
         agents=run['config']['agents'],quality_qualified=False,release_qualified=False)
     if include_events:
         value['events']=conn.execute('SELECT role,kind,detail,created_at FROM model_lab_campaign_events WHERE run_id=%s ORDER BY id DESC LIMIT 100',(run['id'],)).fetchall()[::-1]

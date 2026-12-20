@@ -105,19 +105,20 @@ def target(conn,request,campaign_id,target_id):
     campaign=core._find(conn,campaign_id,workspace['id']);core.require_current(conn,campaign)
     if user['user_id']==campaign['operator_id']:fail(403,'independent_reviewer_required','The campaign operator cannot assess their own candidate.')
     row=_target(conn,campaign,target_id)
+    prior=conn.execute('SELECT id,content_sha256,created_at FROM model_lab_campaign_assessments WHERE campaign_id=%s AND reviewer_id=%s AND evidence_digest=%s',
+                       (campaign_id,user['user_id'],row['target_digest'])).fetchone()
     if row['kind']in DESIGN_KINDS:
         return {'target_id':row['id'],'kind':row['kind'],'target_digest':row['target_digest'],
             'review_document':deepcopy(row['scope']['review_document']),
             'instructions':'Independently inspect the bound evidence and disclose objections. Approval is your own assessment, not a model verdict.',
-            'quality_approval_granted':False}
+            'submitted':prior,'quality_approval_granted':False}
     from .model_lab_production_jobs import canonical_child_receipt
     from . import assets
     variants={variant:canonical_child_receipt(conn,row['scope'][variant+'_job_id'],workspace['id'])for variant in('baseline','candidate')}
     delivery={}
     for label,variant in zip(('A','B'),_order(row)):
-        delivery[label]=assets.download(conn,workspace['id'],variants[variant]['asset_id'],str(request.base_url).rstrip('/'),user=user)
-    prior=conn.execute('SELECT id,content_sha256,created_at FROM model_lab_campaign_assessments WHERE campaign_id=%s AND reviewer_id=%s AND evidence_digest=%s',
-                       (campaign_id,user['user_id'],row['target_digest'])).fetchone()
+        delivery[label]={**assets.download(conn,workspace['id'],variants[variant]['asset_id'],str(request.base_url).rstrip('/'),user=user),
+            'sha256':variants[variant]['output_sha256'],'size_bytes':variants[variant]['output_size_bytes'],'mime_type':'video/mp4'}
     return {'target_id':row['id'],'kind':row['kind'],'target_digest':row['target_digest'],'samples':delivery,
         'instructions':'Review both clips independently. Use scores from 0 to 1; equal scores are allowed. Do not infer model identity. Confirm only your own completed assessment.',
         'submitted':prior,'quality_approval_granted':False}
