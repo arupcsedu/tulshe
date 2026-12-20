@@ -1,7 +1,7 @@
 import type {LabExperiment} from './types';
 
 export type VideoVariant='baseline'|'candidate';
-export interface VideoObservation {variant:VideoVariant;jobID:string;wallSeconds:number;durationMS:number;frames:number;width:number;height:number;codec:string;sha256:string}
+export interface VideoObservation {variant:VideoVariant;jobID:string;wallSeconds:number;durationMS:number;frames:number;width:number;height:number;codec:string;sha256:string;physicalDevice?:number}
 const SHA=/^[a-f0-9]{64}$/,ID=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/;
 const record=(value:unknown):Record<string,unknown>|null=>value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
 const positive=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>0;
@@ -41,8 +41,13 @@ export function validateVideoObservation(experiment:LabExperiment,variant:VideoV
   ||'reference_digest'in pair&&manifest.reference_digest!==pair.reference_digest
   ||variant==='candidate'&&manifest.adapter_sha256!==pair.adapter_sha256||variant==='baseline'&&manifest.adapter_sha256!==null
   ||typeof runtime?.runtime_image_digest==='string'&&manifest.runtime_image_digest!==runtime.runtime_image_digest)return reject();
+ if(runtime&&'physical_device'in runtime&&(![0,4].includes(runtime.physical_device as number)
+  ||typeof runtime.gpu_uuid!=='string'||!/^GPU-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(runtime.gpu_uuid)
+  ||manifest.physical_device!==runtime.physical_device||manifest.physical_uuid!==runtime.gpu_uuid))return reject();
+ if(manifest.physical_device===0&&runtime?.physical_device!==0)return reject();
  // Whitelist observations only; raw manifests and private native context are
  // neither retained in component state nor rendered in the dashboard.
  return {variant,jobID:child.id,wallSeconds:manifest.completion_seconds as number,durationMS:manifest.duration_ms as number,
-  frames:manifest.frame_count as number,width:manifest.width as number,height:manifest.height as number,codec:manifest.codec as string,sha256:child.output_sha256!};
+  frames:manifest.frame_count as number,width:manifest.width as number,height:manifest.height as number,codec:manifest.codec as string,sha256:child.output_sha256!,
+  ...([0,4].includes(manifest.physical_device as number)?{physicalDevice:manifest.physical_device as number}:{})};
 }

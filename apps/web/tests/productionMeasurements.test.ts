@@ -38,3 +38,14 @@ it('withdrawn or inaccessible public results never expose retained measurements'
   expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',{...job,...change})).toThrow();
  }
 });
+it('shows GPU0 only when the accepted runtime and actual result bind its exact UUID',()=>{
+ const {experiment,job,manifest}=fixture(),pair=experiment.config.production as Record<string,unknown>;
+ const runtime=pair.runtime as Record<string,unknown>,uuid='GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f';
+ Object.assign(manifest,{physical_device:0,physical_uuid:uuid});
+ expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',job)).toThrow();
+ Object.assign(runtime,{physical_device:0,gpu_uuid:uuid});
+ expect(validateVideoObservation(experiment,'baseline','workspace_alpha',job).physicalDevice).toBe(0);
+ for(const change of [{physical_device:4},{physical_uuid:'GPU-65be4c86-ba09-d1e9-808c-982249492645'}]){
+  Object.assign(manifest,change);expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',job)).toThrow();Object.assign(manifest,{physical_device:0,physical_uuid:uuid});
+ }
+});
