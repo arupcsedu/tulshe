@@ -37,6 +37,11 @@ A negative or inconclusive final outcome needs its bound no-release report.
 `publication_recorded` preserves an authentic recorded publication fact even
 when expired rights block current closure. `closed_if_current_snapshot` is
 separate from a new permission to release.
+An expired cost exception likewise remains bound to the original final outcome
+and publication fact. When server record timestamps are present, the exception
+must predate or match the final record and remain unexpired at that time.
+Current expiry separately blocks any new release permission; the original
+quality thresholds are unchanged.
 
 The current first-budget full-comparison and standalone-case calibration
 bootstraps remain developer gaps: collectors behind funded scientific work

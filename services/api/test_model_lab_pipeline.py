@@ -193,6 +193,48 @@ def test_complete_synthetic_metadata_can_close_original_path_without_a_new_grant
     assert value['admission_granted']is value['release_qualified']is False
 
 
+def historical_exception(s, final):
+    """Explicit synthetic server timestamps, not claims about actual evidence."""
+    clock=now();final['created_at']=clock-timedelta(days=2)
+    value=final['content'];value['economics'].update(actual_usd={'baseline':100.,'candidate':120.},
+        candidate_to_baseline_ratio=1.2,within_ten_percent=False)
+    exception=record(s,'release_exception',{'candidate_digest':value['candidate_digest'],
+        'base_evaluation_digest':value['base_evaluation_digest'],'approved_ratio_limit':1.25,
+        'expires_at':(clock-timedelta(days=1)).isoformat(),'quality_thresholds_unchanged':True,'release_qualified':False})
+    exception['created_at']=clock-timedelta(days=3)
+    value['accepted_cost_exception']={'evidence_id':exception['id'],'digest':exception['content_sha256']}
+    value['evaluation_digest']=digest({k:v for k,v in value.items()if k not in{'status','evaluation_digest'}})
+    final['content_sha256']=digest(value)
+    return exception
+
+
+def test_expired_original_cost_exception_preserves_improved_and_publication_fact():
+    s=snapshot();matrix=full_matrix(s);final=final_result(s,matrix);historical_exception(s,final)
+    assert p.final_metadata(s,matrix,p.matrix_coverage(s,matrix)[1])==(final,None)
+    record(s,'release_publication',{'candidate_digest':final['content']['candidate_digest'],
+        'final_evaluation_digest':final['content']['evaluation_digest'],'distribution_approved':True,
+        'reviewer_count':3,'release_qualified':True})
+    report=p.report(s,{'ready':False})
+    assert report['decision']['outcome']=='improved'and report['decision']['publication_recorded']is True
+    assert report['decision']['closed_if_current_snapshot']is report['decision']['release_qualified']is False
+    assert 'current_cost_exception_required'in{b['code']for b in report['stages'][-1]['blockers']}
+
+
+@pytest.mark.parametrize('mutation',['approved_after_final','expired_before_final','changed_ratio','changed_reference','invalid_final_time'])
+def test_exception_original_timeline_and_ratio_are_not_invented(mutation):
+    s=snapshot();matrix=full_matrix(s);final=final_result(s,matrix);exception=historical_exception(s,final)
+    if mutation=='approved_after_final':exception['created_at']=final['created_at']+timedelta(seconds=1)
+    if mutation=='expired_before_final':exception['content']['expires_at']=(final['created_at']-timedelta(seconds=1)).isoformat()
+    if mutation=='changed_ratio':exception['content']['approved_ratio_limit']=1.15
+    if mutation=='changed_reference':final['content']['accepted_cost_exception']['digest']='0'*64
+    if mutation=='invalid_final_time':final['created_at']='unrecorded'
+    if mutation in{'expired_before_final','changed_ratio'}:
+        exception['content_sha256']=digest(exception['content'])
+        final['content']['accepted_cost_exception']['digest']=exception['content_sha256']
+    value=final['content'];value['evaluation_digest']=digest({k:v for k,v in value.items()if k not in{'status','evaluation_digest'}})
+    assert p.final_metadata(s,matrix,p.matrix_coverage(s,matrix)[1])[0]is None
+
+
 class Rows:
     def __init__(self, values):self.values=values
     def fetchall(self):return self.values

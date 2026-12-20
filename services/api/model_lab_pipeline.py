@@ -27,12 +27,17 @@ KINDS = {'official_evaluation_import', 'official_evaluation_inventory', 'split_a
 MAX_RECORDS = 2048  # Per-unit measurement reports are deliberately not fetched.
 
 
-def _expiry(value):
+def _instant(value):
     try:
-        instant = datetime.fromisoformat(value.replace('Z', '+00:00'))
-        return instant.tzinfo is not None and instant > now()
+        instant = value if type(value) is datetime else datetime.fromisoformat(value.replace('Z', '+00:00'))
+        return instant if instant.utcoffset() is not None else None
     except (TypeError, ValueError, AttributeError):
-        return False
+        return None
+
+
+def _expiry(value):
+    instant = _instant(value)
+    return instant is not None and instant > now()
 
 
 def _evidence(record):
@@ -323,7 +328,15 @@ def final_metadata(snapshot, matrix, results):
         exception = snapshot.reference(value.get('accepted_cost_exception'), 'release_exception')
         exception_valid = bool(exception and exception['content']['candidate_digest'] == value['candidate_digest']
             and exception['content']['base_evaluation_digest'] == value['base_evaluation_digest']
-            and _expiry(exception['content']['expires_at']) and ratio <= exception['content']['approved_ratio_limit'])
+            and _instant(exception['content']['expires_at']) is not None
+            and ratio <= exception['content']['approved_ratio_limit'])
+        if exception_valid and final.get('created_at') is not None:
+            evaluated_at = _instant(final['created_at'])
+            exception_valid = bool(evaluated_at is not None and evaluated_at < _instant(exception['content']['expires_at']))
+            if exception.get('created_at') is not None:
+                approved_at = _instant(exception['created_at'])
+                exception_valid = exception_valid and approved_at is not None and approved_at <= evaluated_at
+        require(value.get('accepted_cost_exception') is None or exception_valid)
         improved = all(gates.values()) and (economics['within_ten_percent'] or exception_valid)
         primary = value['endpoint_results']['primary']['ci95']
         outcome = 'improved' if improved else 'no_gain' if primary is not None and primary[1] <= .05 else 'inconclusive'
@@ -503,6 +516,9 @@ def report(snapshot, execution):
         and curriculum.SHA.fullmatch(str(no_release['content'].get('report_sha256'))))
     problems = []
     if outcome == 'improved':
+        exception = s.reference(final['content'].get('accepted_cost_exception'), 'release_exception')
+        if exception and not _expiry(exception['content'].get('expires_at')):
+            problems.append(missing('current_cost_exception', 'The original cost exception is a retained historical fact. A current independently approved exception is required before new release permission.'))
         rights = s.one('release_rights')
         if not rights or rights['content'].get('candidate_digest') != candidate or rights['content'].get('distribution_approved') is not True or not _expiry(rights['content'].get('expires_at')):
             problems.append(missing('release_rights', 'Current issuer-backed redistribution approval and independent rights reviews must cover this candidate.'))
