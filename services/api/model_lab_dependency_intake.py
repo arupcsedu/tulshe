@@ -51,6 +51,8 @@ def profile_headers(row, protocol, dataset_digest):
 
 
 def assemble(snapshot, known, profiles, accounts, protocol, source_sha256):
+    from . import model_lab_endpoint_protocol as endpoints
+    from .model_lab_grounded_qualification import require_input_shapes, CAMPAIGN_INPUT_SHAPES
     row = snapshot.row
     refs = lambda kind: [{'evidence_id': r['id'], 'digest': r['content_sha256']}
                          for r in snapshot.matching(kind)]
@@ -71,17 +73,22 @@ def assemble(snapshot, known, profiles, accounts, protocol, source_sha256):
          ('split_audit', 'statistical_design_review'),
          bool(snapshot.one('split_audit') and snapshot.one('statistical_design_review')))
     metric = snapshot.one('metric_qualification')
-    selected = (metric or {}).get('content', {}).get('primary_endpoint')
-    metric_selected = bool(metric and (protocol == 'physical_v1' and selected in (None, 'camera_compliance')
-                                      or protocol == 'perceived_camera_v1' and selected == 'perceived_camera_adherence'))
+    content = (metric or {}).get('content', {})
+    proposed = endpoints.PHYSICAL if protocol == 'physical_v1' else endpoints.PERCEIVED
+    metric_selected = endpoints.qualified(content) and endpoints.primary(content) == proposed
     need('qualified_scoring', 'independent_issuer',
          'Qualify the selected metric using original observations, blind independent judges and the approved protocol.',
          ('metric_qualification',), metric_selected)
-    shapes = (metric or {}).get('content', {}).get('supported_input_shapes', []) if metric_selected else []
-    required_shapes = {'canonical_private_pair', 'canonical_baseline_only', 'canonical_safety_case', 'canonical_final_heldout'}
+    shapes_qualified = False
+    if metric_selected:
+        try:
+            require_input_shapes(content, CAMPAIGN_INPUT_SHAPES)
+            shapes_qualified = True
+        except (ValueError,KeyError,TypeError):
+            pass
     need('native_input_coverage', 'independent_issuer',
          'Genuine qualification must cover private pairs, baseline-only, protected safety and final-heldout input shapes.',
-         ('metric_qualification',), required_shapes <= set(shapes) if type(shapes) is list else False)
+         ('metric_qualification',), shapes_qualified)
     for ident, kinds, owner, text in [
         ('engineering_calibration', ('engineering_calibration', 'budget_calibration'), 'operator',
          'Complete authenticated comparison and critical-case engineering calibration.'),

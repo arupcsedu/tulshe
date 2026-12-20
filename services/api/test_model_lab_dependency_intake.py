@@ -23,7 +23,9 @@ def test_empty_campaign_keeps_all_genuine_inputs_missing_and_requests_unsigned()
 
 def test_endpoint_selection_never_relabels_a_physical_certificate():
     state = snapshot()
-    record(state, 'metric_qualification', {'supported_input_shapes':['canonical_private_pair']})
+    record(state, 'metric_qualification', {'execution_mode':'annotation_assisted',
+        'qualification':{'qualified':True,'scope':'primary-camera-command','blockers':[]},
+        'supported_input_shapes':['canonical_private_pair']})
     physical = {r['id']:r for r in report(state)['requirements']}
     perceived = {r['id']:r for r in report(state, 'perceived_camera_v1')['requirements']}
     assert physical['qualified_scoring']['state'] == 'registered_current'

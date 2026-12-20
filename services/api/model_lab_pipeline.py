@@ -417,23 +417,38 @@ def report(snapshot, execution):
          'active_assessment_submissions': s.assessment_counts, 'submissions_are_not_approvals': True},
         [s.one(k) for k in ['official_evaluation_import', 'official_evaluation_inventory', 'split_audit']], not source)
     metric = s.one('metric_qualification'); problems = authority_blockers(['metric_qualification'])
-    qualification = (metric or {}).get('content', {}).get('qualification', {})
-    if not metric or qualification.get('qualified') is not True or qualification.get('scope') != 'primary-camera-command' or qualification.get('blockers'):
+    from . import model_lab_endpoint_protocol as endpoints
+    from .model_lab_grounded_qualification import require_input_shapes, CAMPAIGN_INPUT_SHAPES
+    content = (metric or {}).get('content', {})
+    qualified_primary = endpoints.qualified(content)
+    if not qualified_primary:
         problems.append(blocker('applicable_primary_evaluator_required', 'independent_reviewer',
-            'The annotation-assisted generated-video camera method requires independent domain qualification. Its numerical controls do not qualify actual generated footage; automatic scene correspondence remains unavailable.',
-            'Preregister a separate cohort, supply authenticated static-world observations and independent reference judgments, then qualify the exact method and runtime.', 'engineering'))
+            'The selected generated-video camera method needs independent domain qualification. Physical geometry and perceived camera adherence are distinct endpoints; passing numerical controls does not qualify either.',
+            'Preregister the explicit method and fresh source groups, then supply authentic observations, blinded reference judgments and approved protocols for its exact runtime.', 'engineering'))
     methods = (metric or {}).get('content', {}).get('endpoint_methods', {})
     if not methods or not (metric or {}).get('content', {}).get('supported_evaluation_manifests'):
         problems.append(missing('qualified_endpoint_methods', 'The annotation-assisted prompt and temporal methods also require independent, applicable domain certificates.', owner='independent_reviewer'))
-    content=(metric or {}).get('content',{})
-    if not metric or content.get('execution_mode')=='annotation_assisted' and content.get('supported_input_shapes')==['canonical_private_pair']:
-        problems.append(blocker('broader_native_input_adapters_required','developer',
-            'The annotation-assisted adapter supports canonical two-variant private pairs. Baseline-only controls, safety cases and broader final-cohort inputs still need separately qualified adapters before full scientific admission.',
-            'Implement and independently verify the remaining canonical input shapes; do not treat paired engineering qualification as full campaign activation.','engineering'))
+    qualified_shapes = False
+    if qualified_primary:
+        try:
+            require_input_shapes(content, CAMPAIGN_INPUT_SHAPES)
+            qualified_shapes = True
+        except (ValueError,KeyError,TypeError):
+            pass
+    if not qualified_shapes:
+        problems.append(blocker('native_input_shape_qualification_required','independent_reviewer',
+            'Canonical private-pair, baseline-only, protected-safety and final-heldout adapters are implemented. Their original native controls and prospective applicability still need genuine qualification before full scientific admission.',
+            'Use approved finite validation controls and independent applicability review. Keep actual test media sealed until funded final admission.','engineering'))
     if not s.one('baseline'):
         problems.append(missing('baseline', 'Register the matched canonical validation baseline with exact samples, seeds, settings and current cohort binding.', view='execution'))
     stage('metric', 'Applicable quality measurement', ['source'], problems,
-        {'primary_scope': 'primary-camera-command', 'semantic_and_temporal_certificates_required': True,
+        {'primary_scope': content.get('qualification',{}).get('scope') if qualified_primary else None,
+         'primary_endpoint': endpoints.primary(content) if qualified_primary else None,
+         'available_protocols': ['physical_v1','perceived_camera_v1'],
+         'semantic_and_temporal_certificates_required': True,
+         'input_adapters_implemented': list(CAMPAIGN_INPUT_SHAPES),
+         'baseline_control_enrollment_implemented': True,
+         'native_input_shape_qualification_complete': qualified_shapes,
          'annotation_assisted_methods_implemented': True, 'automatic_observation_detector_available': False}, [metric], not problems)
     rights = s.one('distribution_rights'); problems = authority_blockers(['distribution_rights'])
     if not rights or not _expiry(rights['content'].get('expires_at')):
