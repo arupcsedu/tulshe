@@ -44,6 +44,20 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def inspect_identity(row):
+    """Docker may reorder Mounts between identical inspections.
+
+    Only that documented unordered list is canonicalized; State, names,
+    configuration and every mount property remain part of the comparison.
+    """
+    require(type(row) is dict and type(row.get('Mounts')) is list,
+            'ROLLOVER_INSPECTION')
+    value = deepcopy(row)
+    require(all(type(item) is dict for item in value['Mounts']), 'ROLLOVER_INSPECTION')
+    value['Mounts'] = sorted(value['Mounts'], key=packed)
+    return value
+
+
 def path(value):
     value = Path(value)
     require(value.is_absolute() and value.resolve() == value
@@ -285,7 +299,8 @@ def retire(docker, *, expected_record_sha256, gpu_uuid):
                         # Last checks precede the durable rename-sent record.
                         require(sources() == pins, 'ROLLOVER_SOURCE_CHANGED')
                         current = snapshot(docker, expected_record_sha256)
-                        require(current[0] == original and current[3] == row, 'ROLLOVER_SNAPSHOT_CHANGED')
+                        require(current[0] == original and inspect_identity(current[3]) == inspect_identity(row),
+                                'ROLLOVER_SNAPSHOT_CHANGED')
                         live_checks(docker, value, gpu_uuid)
                         marker.check()
                         write(directory / 'rename-sent.json', packed({'container_id': row['Id'],
