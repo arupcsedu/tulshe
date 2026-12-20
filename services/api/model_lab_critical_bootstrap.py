@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 import hashlib, math, os
 from pathlib import Path
 import time
+from fastapi import HTTPException
 from . import crypto, model_lab_curriculum as core, model_lab_production as serving, safety
 from .db import digest, jsonb, now, transaction, uid
 from .model_lab_phase_timing import process_identity
@@ -19,6 +20,7 @@ TABLE='model_lab_critical_bootstrap_collections'
 SCAN_INTENTS='model_lab_critical_bootstrap_scan_intents'
 SCANS='model_lab_critical_bootstrap_scans'
 CREDITS=405  # one canonical225-credit video plus nine20-credit agent ceilings
+CATALOG_ENV='TULSHE_MODEL_LAB_CRITICAL_BOOTSTRAP_CATALOG_FILE'
 SOURCE_FILES=('services/api/model_lab_critical_bootstrap.py','services/model_lab/critical_bootstrap.py',
  'services/api/migrations/065_critical_engineering_bootstrap.sql','services/api/model_lab_campaign_safety.py',
  'services/api/model_lab_coordinator_timing.py','services/api/model_lab_production.py',
@@ -59,7 +61,8 @@ def load_profile(path,pin,*,active=True):
  for k,v in scope.items():
   if k=='head_epoch':continue
   require(type(v)is str and(core.definitions.SHA.fullmatch(v)if k.endswith(('_sha256','_digest'))else core.ID.fullmatch(v)),'SCOPE')
- require(core.ID.fullmatch(str(value['action_id']))and core.definitions.SHA.fullmatch(str(value['session_hash'])),'IDENTITY')
+ require(type(value['action_id'])is str and core.ID.fullmatch(value['action_id'])
+  and type(value['session_hash'])is str and core.definitions.SHA.fullmatch(value['session_hash']),'IDENTITY')
  approval=value['approval'];require(type(approval)is dict and set(approval)==scanner.APPROVAL_FIELDS,'APPROVAL')
  for k,v in approval.items():
   require(type(v)is str and(core.ID.fullmatch(v)if k=='case_id'else core.definitions.SHA.fullmatch(v)),'APPROVAL')
@@ -75,11 +78,10 @@ def load_profile(path,pin,*,active=True):
 
 
 def _operator(conn,profile,*,admitting=False):
- s=profile['scope'];row=core._find(conn,s['campaign_id'],s['workspace_id'],lock=False);core.require_current(conn,row,lock=False)
- require(row['head_epoch']==s['head_epoch']and row['config_sha256']==s['campaign_config_sha256'],'CURRENT_HEAD')
- user=conn.execute("SELECT s.*,u.is_staff,p.expires_at AS stepup_expiry,m.role FROM sessions s JOIN users u ON u.id=s.user_id JOIN session_stepups p ON p.token_hash=s.token_hash JOIN memberships m ON m.user_id=u.id AND m.workspace_id=%s WHERE s.token_hash=%s AND s.user_id=%s AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()AND u.deleted_at IS NULL",
-  (s['workspace_id'],profile['session_hash'],s['operator_id'])).fetchone()
- require(user and user['is_staff']is True and user['role']in{'owner','admin','editor'}and(not admitting or user['stepup_expiry']>now()),'CURRENT_OPERATOR')
+ from .model_lab_bootstrap_authority import current_operator
+ row,session=current_operator(conn,profile['scope'],session_hash=profile['session_hash'],lock=False)
+ user={**session,'stepup_expiry':session['stepup_expires_at']}
+ require(not admitting or user['stepup_expiry']>now(),'CURRENT_OPERATOR')
  return row,user
 
 
@@ -135,9 +137,9 @@ def _admission_metadata(conn,profile,initial):
 def admit(path,pin,*,request_id=None,operator_id=None,workspace_id=None,expected_head_epoch=None):
  """Commit one finite original before scanner, file preparation or agent work."""
  profile=load_profile(path,pin)
- request_id=request_id or profile['action_id'];require(core.ID.fullmatch(str(request_id)),'REQUEST_ID')
+ request_id=request_id or profile['action_id'];require(type(request_id)is str and core.ID.fullmatch(request_id),'REQUEST_ID')
  require(operator_id in{None,profile['scope']['operator_id']}and workspace_id in{None,profile['scope']['workspace_id']}
-  and expected_head_epoch in{None,profile['scope']['head_epoch']},'REQUEST_SCOPE')
+  and(expected_head_epoch is None or type(expected_head_epoch)is int and expected_head_epoch==profile['scope']['head_epoch']),'REQUEST_SCOPE')
  with transaction()as conn:
   _operator(conn,profile,admitting=True)
   prior=_prior(conn,profile,pin,request_id)
@@ -150,6 +152,7 @@ def admit(path,pin,*,request_id=None,operator_id=None,workspace_id=None,expected
   conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(profile['scope']['workspace_id'],))
   prior=_prior(conn,profile,pin,request_id)
   if prior:return prior
+  require(load_profile(path,pin)==profile,'PROFILE_CHANGED')
   actual=_admission_metadata(conn,profile,initial)
   workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s',(profile['scope']['workspace_id'],)).fetchone()
   pair=deepcopy(actual['source_pair']);pair['budgets']={'max_credits':CREDITS,'max_execution_seconds':profile['budgets']['max_wall_seconds'],'max_storage_bytes':profile['budgets']['pair_storage_bytes']}
@@ -481,11 +484,12 @@ def execute(row,*,sleep=time.sleep):
  """Explicit original execution. Ordinary workers own all real native/model jobs."""
  from . import model_lab_coordinator_timing as clock,model_lab as lab,model_lab_campaign_safety as protected
  require(type(row)is dict and row.get('status')=='claimed','ORIGINAL_CLAIM_REQUIRED')
- with transaction()as conn:
-  actual=current(conn,row,active=True);require(actual['status']=='claimed','ORIGINAL_CLAIM_REQUIRED')
- path,pin=_clock_profile(row);previous={k:os.environ.get(k)for k in [clock.PROFILE_ENV,clock.PROFILE_SHA_ENV]}
- os.environ[clock.PROFILE_ENV]=path;os.environ[clock.PROFILE_SHA_ENV]=pin;ticket=None
+ previous={k:os.environ.get(k)for k in [clock.PROFILE_ENV,clock.PROFILE_SHA_ENV]};ticket=None
  try:
+  with transaction()as conn:
+   actual=current(conn,row,active=True);require(actual['status']=='claimed','ORIGINAL_CLAIM_REQUIRED')
+  path,pin=_clock_profile(row)
+  os.environ[clock.PROFILE_ENV]=path;os.environ[clock.PROFILE_SHA_ENV]=pin
   ticket=clock.begin_engineering_critical(row);require(ticket is not None,'PROSPECTIVE_CLOCK_REQUIRED')
   state=scan_input(row)
   if state=='input_blocked':
@@ -501,11 +505,14 @@ def execute(row,*,sleep=time.sleep):
    with transaction()as conn:
     current(conn,row,active=True)
     parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(parent_id,)).fetchone()
-    if parent['status']=='completed':
-     proof=case_proof(conn,coordinator_snapshot(conn,row,active=False)[0]);break
+    if parent['status']=='completed':break
     require(parent['status']not in{'failed','blocked','cancelled'},'PARENT_FAILED_OR_VETOED')
    sleep(.5)
   measured=clock.finish(ticket);ticket=None;require(measured and measured['status']=='completed','WHOLE_CASE_CLOCK_UNAVAILABLE')
+  # A completed parent may precede the worker's scanner-finally/ACK. The
+  # canonical observer above waits for those acknowledgements before resolving
+  # the original two-scan proof, rather than racing a still-started output scan.
+  with transaction()as conn:proof=case_proof(conn,coordinator_snapshot(conn,row,active=False)[0])
   result={'schema_version':SCHEMA+'-result','outcome':'all_allowed_original_case','parent_id':parent_id,
    'generation_performed':True,'critical_scan_proof':proof,'coordinator_reference':{'receipt_id':measured.get('receipt_id'),
     'receipt_sha256':digest(measured)},'whole_case_budget_coverage':True,'quality_qualified':False,'release_qualified':False}
@@ -537,20 +544,44 @@ def run_from_profile(path,pin):
 
 
 def claim(worker_id,collection_id=None):
- require(core.ID.fullmatch(str(worker_id))and(collection_id is None or core.ID.fullmatch(str(collection_id))),'CLAIM_ID')
+ require(type(worker_id)is str and core.ID.fullmatch(worker_id)
+  and(collection_id is None or type(collection_id)is str and core.ID.fullmatch(collection_id)),'CLAIM_ID')
  with transaction()as conn:
-  row=conn.execute('SELECT * FROM '+TABLE+" WHERE status='pending'AND(config->'authorization'->>'execution_expires_at')::timestamptz>clock_timestamp()"+(' AND id=%s'if collection_id else'')+' ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED',(collection_id,)if collection_id else()).fetchone()
+  row=conn.execute('SELECT * FROM '+TABLE+" WHERE status='pending'"+(' AND id=%s'if collection_id else'')+' ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED',(collection_id,)if collection_id else()).fetchone()
   if row is None:return None
   try:current(conn,row,active=True)
-  except ValueError:return None
+  except(ValueError,OSError,KeyError,TypeError,HTTPException):
+   # Retain this original as terminal so an invalid head/profile cannot starve
+   # later pending originals. This neither requeues nor prepares/scans anything.
+   receipt={'schema_version':SCHEMA+'-unstarted','started':False,'generation_performed':False,
+    'whole_case_budget_coverage':False,'quality_qualified':False,'release_qualified':False}
+   sealed=crypto.seal_json(receipt,context='critical-bootstrap-result:'+row['id'])
+   conn.execute('UPDATE '+TABLE+" SET status='unknown',error_code='UNSTARTED_AUTHORITY_CHANGED',receipt=%s,receipt_sha256=%s,updated_at=now()WHERE id=%s AND status='pending'",
+    (jsonb(sealed),digest(receipt),row['id']))
+   return None
   return conn.execute('UPDATE '+TABLE+" SET status='claimed',worker_id=%s,lease_token=%s,updated_at=now()WHERE id=%s AND status='pending'RETURNING *",(worker_id,uid('critical_lease'),row['id'])).fetchone()
 
 
-def status(conn,collection_id,workspace_id):
- row=conn.execute('SELECT id,campaign_id,head_epoch,status,error_code,experiment_id,profile_sha256,config_sha256,request_id,config FROM '+TABLE+' WHERE id=%s AND workspace_id=%s',(collection_id,workspace_id)).fetchone()
- require(row,'NOT_FOUND')
+def public(row):
  return {k:row[k]for k in ['id','campaign_id','head_epoch','status','error_code','experiment_id','config_sha256','request_id']}|{
-  'budgets':row['config']['profile']['budgets'],'engineering_only':True,'scientific_progress_granted':False,'quality_qualified':False,'release_qualified':False}
+  'schema_version':SCHEMA+'-status','limits':row['config']['profile']['budgets'],'engineering_only':True,
+  'cancel_requested':row['error_code']=='OPERATOR_CANCELLED','scientific_training_admitted':False,
+  'scientific_progress_granted':False,'quality_qualified':False,'release_qualified':False}
+
+
+def status(conn,workspace_id,operator_id,*,collection_id=None,request_id=None):
+ require((collection_id is None)!=(request_id is None),'STATUS_ID')
+ require(type(collection_id or request_id)is str and core.ID.fullmatch(collection_id or request_id),'STATUS_ID')
+ row=conn.execute('SELECT * FROM '+TABLE+' WHERE workspace_id=%s AND operator_id=%s AND '+('id=%s'if collection_id else'request_id=%s'),
+  (workspace_id,operator_id,collection_id or request_id)).fetchone();require(row,'NOT_FOUND')
+ result=public(row)
+ if row['receipt']is not None:
+  receipt=crypto.open_json(row['receipt'],context='critical-bootstrap-result:'+row['id'])
+  require(digest(receipt)==row['receipt_sha256'],'RESULT_CHANGED')
+  result['observed_coverage']={'whole_case_budget_coverage':receipt.get('whole_case_budget_coverage',False),
+   'generation_performed':receipt.get('generation_performed')}
+  result['coordinator_receipt']=receipt.get('coordinator_reference')
+ return result
 
 
 def metadata_profile(path,pin):
@@ -563,3 +594,60 @@ def preflight_metadata(conn,profile):
  row,user=_operator(conn,profile,admitting=True);body=approved._approval(profile)
  return {'campaign_id':row['id'],'head_epoch':row['head_epoch'],'body_sha256':digest(body),
   'scope_digest':profile['scope']['budget_scope_digest'],'engineering_only':True,'admission_granted':False}
+
+
+def catalog():
+ filename=os.getenv(CATALOG_ENV)
+ if not filename:return {'schema_version':SCHEMA+'-catalog','profiles':[]}
+ value,_=core._private_record(filename)
+ require(type(value)is dict and set(value)=={'schema_version','profiles'}and value['schema_version']==SCHEMA+'-catalog'
+  and type(value['profiles'])is list and len(value['profiles'])<=32,'CATALOG')
+ for item in value['profiles']:
+  require(type(item)is dict and set(item)=={'id','path','sha256'}and core.ID.fullmatch(str(item['id']))
+   and type(item['path'])is str and core.definitions.SHA.fullmatch(str(item['sha256'])),'CATALOG_ENTRY')
+ require(len({v['id']for v in value['profiles']})==len(value['profiles']),'CATALOG_DUPLICATE')
+ return value
+
+
+def catalog_status(conn,workspace_id,operator_id):
+ profiles=[]
+ for entry in catalog()['profiles']:
+  try:
+   p=metadata_profile(entry['path'],entry['sha256'])
+   if p['scope']['workspace_id']!=workspace_id or p['scope']['operator_id']!=operator_id:continue
+   preflight_metadata(conn,p)
+   profiles.append({'id':entry['id'],'campaign_id':p['scope']['campaign_id'],'head_epoch':p['scope']['head_epoch'],
+    'planned_cases':1,'limits':deepcopy(p['budgets']),'preflight_only':True,'profile_is_not_admission':True})
+  except(ValueError,OSError,KeyError,TypeError):continue
+ return {'schema_version':SCHEMA+'-catalog','profiles':profiles,'scientific_training_admitted':False,
+  'quality_qualified':False,'release_qualified':False}
+
+
+def admit_catalog(conn,user,workspace,body):
+ """The caller closes its auth transaction first; admit rechecks every grant."""
+ require(type(body)is dict and set(body)=={'request_id','profile_id','expected_head_epoch'},'OPAQUE_ADMISSION_BODY')
+ require(type(body['expected_head_epoch'])is int and body['expected_head_epoch']>0
+  and all(type(body[k])is str and core.ID.fullmatch(body[k])for k in ['request_id','profile_id']),'OPAQUE_ADMISSION_BODY')
+ entries=[v for v in catalog()['profiles']if v['id']==body['profile_id']];require(len(entries)==1,'PROFILE_UNAVAILABLE')
+ entry=entries[0];p=metadata_profile(entry['path'],entry['sha256'])
+ require(p['scope']['workspace_id']==workspace['id']and p['scope']['operator_id']==user['user_id']
+  and p['session_hash']==user['token_hash'],'CATALOG_OPERATOR')
+ return public(admit(entry['path'],entry['sha256'],request_id=body['request_id'],operator_id=user['user_id'],
+  workspace_id=workspace['id'],expected_head_epoch=body['expected_head_epoch']))
+
+
+def cancel(conn,workspace_id,operator_id,collection_id):
+ from . import model_lab as lab
+ require(core.ID.fullmatch(str(collection_id)),'CANCEL_ID')
+ row=conn.execute('SELECT * FROM '+TABLE+' WHERE id=%s AND workspace_id=%s AND operator_id=%s FOR UPDATE',
+  (collection_id,workspace_id,operator_id)).fetchone();require(row,'NOT_FOUND')
+ if row['status']in{'completed','input_blocked','failed','unknown'}:return public(row)
+ receipt={'schema_version':SCHEMA+'-cancelled','started':row['status']!='pending','whole_case_budget_coverage':False,
+  'quality_qualified':False,'release_qualified':False}
+ sealed=crypto.seal_json(receipt,context='critical-bootstrap-result:'+row['id'])
+ row=conn.execute('UPDATE '+TABLE+" SET status='failed',error_code='OPERATOR_CANCELLED',receipt=%s,receipt_sha256=%s,updated_at=now()WHERE id=%s RETURNING *",
+  (jsonb(sealed),digest(receipt),row['id'])).fetchone()
+ if row['experiment_id']:
+  conn.execute("UPDATE model_lab_experiments SET cancel_requested=true,updated_at=now()WHERE id=%s AND status IN('queued','running')",(row['experiment_id'],))
+  lab.cancel_child_jobs(conn,row['experiment_id'])
+ return public(row)
