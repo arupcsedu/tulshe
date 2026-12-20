@@ -132,7 +132,7 @@ def public(conn,request,campaign_id):
 def register_camera_diagnostic_from_file(conn,campaign_id,path,*,workspace_id,operator_id,expected_sha256):
     """Keep actual failed evaluator evidence visible without qualifying it."""
     row=core._operator_campaign(conn,campaign_id,workspace_id,operator_id)
-    report,checksum=core._private_record(path);require(checksum==expected_sha256,'CAMERA_DIAGNOSTIC_HASH')
+    report,checksum=core._private_record(path,maximum=8*1024**2);require(checksum==expected_sha256,'CAMERA_DIAGNOSTIC_HASH')
     from ml.ltx_lab.kubric_command_evaluation import qualification_for_registration
     qualification=qualification_for_registration(report)
     imported=next(value['content']for value in core._receipts(conn,campaign_id)if value['kind']=='dataset_import')
@@ -141,7 +141,7 @@ def register_camera_diagnostic_from_file(conn,campaign_id,path,*,workspace_id,op
         'method_id':report['method_id'],'report_schema_version':report['schema_version'],'policy_digest':report['policy_digest'],
         'source_sha256':report['source_sha256'],'qualification':qualification,
         'scientific_training_admitted':False,'quality_qualified':False,'release_qualified':False}
-    require(core._private_record(path)[1]==checksum,'CAMERA_DIAGNOSTIC_CHANGED')
+    require(core._private_record(path,maximum=8*1024**2)[1]==checksum,'CAMERA_DIAGNOSTIC_CHANGED')
     record=_record(conn,row,'metric_diagnostic',checksum,content,operator_id,
         __import__('hashlib').sha256(Path(__file__).read_bytes()).hexdigest(),checksum)
     return {'evidence_id':record['id'],'content_sha256':digest(content),'qualified':qualification['qualified'],

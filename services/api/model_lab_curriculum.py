@@ -300,8 +300,10 @@ def register_import(conn, request, campaign_id, body):
         fail(409, 'model_lab_import_unavailable', 'The server-owned local import cannot yet be independently verified.')
 
 
-def _private_record(path):
+def _private_record(path, *, maximum=1048576):
     """Read an operator-owned proof without following symlinks or public files."""
+    if type(maximum) is not int or not 0 < maximum <= 64*1024**2:
+        raise ValueError('CURRICULUM_PRIVATE_PROOF_LIMIT')
     path = Path(path).absolute()
     if path.resolve() != path: raise ValueError('CURRICULUM_PRIVATE_PROOF_PATH')
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -309,7 +311,7 @@ def _private_record(path):
         metadata = os.fstat(descriptor)
         if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid()
             or metadata.st_mode & 0o077 or metadata.st_nlink != 1
-            or not 0 < metadata.st_size <= 1048576):
+            or not 0 < metadata.st_size <= maximum):
             raise ValueError('CURRICULUM_PRIVATE_PROOF_FILE')
         raw = os.read(descriptor, metadata.st_size + 1)
         current = os.fstat(descriptor)
