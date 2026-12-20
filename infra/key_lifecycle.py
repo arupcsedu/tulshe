@@ -23,6 +23,11 @@ ENCRYPTED_DB_FIELDS=(
     ('model_lab_phase_worker_receipts','receipt',None),
     ('model_lab_scanner_phase_collections','attestation',None),
     ('model_lab_scanner_phase_intents','receipt',None),
+    ('model_lab_coordinator_collections','attestation',None),
+    ('model_lab_coordinator_intents','receipt',None),
+    ('model_lab_coordinator_worker_receipts','receipt',None),
+    ('model_lab_scanner_bootstrap_collections','attestation',None),
+    ('model_lab_scanner_bootstrap_intents','receipt',None),
 )
 
 def inventory(*,object_root=None,backup_root=None,keyrings=None,log_root=None):
@@ -85,7 +90,9 @@ def retire(path,key_id,*,object_root=None,backup_root=None):
         # before its first job exists. It is not quiescent merely because the
         # ordinary job queue is empty.
         for table,predicate in [('model_lab_experiments',"status IN ('queued','running','cancel_requested') OR cleanup_only OR recovery_required"),
-                                ('model_lab_campaign_runs',"status IN ('queued','running','cancel_requested')")]:
+                                ('model_lab_campaign_runs',"status IN ('queued','running','cancel_requested')"),
+                                ('model_lab_coordinator_intents',"status='started'"),
+                                ('model_lab_scanner_bootstrap_intents',"status='started'")]:
             if not conn.execute('SELECT to_regclass(%s) name',(table,)).fetchone()['name']:continue
             from psycopg import sql
             pending=conn.execute(sql.SQL('SELECT count(*) n FROM {} WHERE ').format(sql.Identifier(table))+sql.SQL(predicate)).fetchone()['n']
