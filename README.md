@@ -1,5 +1,11 @@
 # Tulshe
 
+The [December 20 LTX engineering report](docs/verification/ltx-native-resource-evidence-20261220.md)
+records actual GPU 0 training/resource measurements and native video delivery,
+with signed results registered in the dashboard. Camera scoring, powered budget
+acceptance, complete T0–T9 experiments and release qualification remain unfinished.
+Later datasets remain locked until the Kubric decision is complete.
+
 The [December 11 composer fix](docs/dev/composer-auto-native-20261211.md) verifies real Auto text, song, image and video creation on A100s 0 and 4, including cold model loading, original-request recovery and cleanup before switching profiles. The configured development account is funded for testing.
 
 Build a fresh Linux x86_64 development copy with the [portable setup guide](docs/REBUILD.md).

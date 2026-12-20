@@ -1,3 +1,30 @@
+## Native LTX resources and bounded agents — December 20, 2026
+
+[Current engineering evidence](../verification/ltx-native-resource-evidence-20261220.md)
+records two actual GPU 0 training operations: a four-record/two-update probe and
+a complete 1,360-record input-materialization/two-update check. Their signed
+executor, whole-host and controller-reservation intervals are registered as two
+new immutable dashboard resource profiles. The full-input check processes only
+its selected training/validation clips on the GPU; it is not a full epoch or a
+powered evaluation. Reservation time includes CPU/idle work and is not kernel
+busy time or USD operating cost. Older probes retain unmeasured intervals.
+
+The original web comparison completed both five-second native videos, browser
+playback, authenticated downloads and full CPU decoding, then its parent failed
+before verifier admission. Exact tokenizer reconstruction identified the 8,000
+input-token overflow. [Bounded agent packets](ltx-production-agent-packets.md)
+retain full deterministic checks and immutable evidence references; the three
+failed requests now fit at 2,753–2,780 tokens. The ordinary token limit is unchanged.
+The report records prospective workflow verification separately from this retained
+failure. Source integration passed 165 targeted CPU checks, seven owned PostgreSQL
+cases, eight web units, one intercepted browser case and the web build.
+
+Primary camera qualification, independent reviews, a powered/funded frozen cohort,
+complete T0–T9 scientific runs and release evaluation remain open. Qualified
+families, scientific runs, held-out evaluations and releases remain zero.
+Research64k remains stopped and route-paused; GPU 4's fault is preserved.
+Earlier dated entries retain their historical scopes.
+
 ## Hosted text model choices — December 17, 2026
 
 [Deployed source and verification](../verification/hosted-text-models-20261217.md) at `04c06d4`: OpenAI, Claude and Gemini setup entries in the Text picker, explicit configured model selection, provider-bound consent and bounded current-chat history. Hosted requests use fixed provider protocols, durable original-request recovery, compact completion receipts and existing paid-credit/safety controls. Auto stays local; migration 049 creates separate remote text capacity without changing existing GPU/media pools.

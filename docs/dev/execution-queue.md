@@ -1,3 +1,27 @@
+## LTX campaign queue — December 20, 2026
+
+The [current native evidence and remaining gates](../verification/ltx-native-resource-evidence-20261220.md)
+supersede the older queue snapshots below. Signed GPU 0 training measurements,
+dashboard resource registration and actual native video delivery have completed
+bounded engineering checks. They grant no scientific or release qualification.
+
+1. Complete prospective seven-role native workflow verification with the bounded
+   production-agent packets; preserve the original failed parent and unknown clocks.
+2. Qualify camera-command scoring: independent background identification, verified
+   archive axes, world/subject anchors and fresh unknown-intrinsics generation tests.
+3. Obtain genuine independent source/caption/timing and statistical reviews, qualify
+   the evaluation endpoints, then freeze a powered cohort and funded complete budget.
+   Two-update timings cover only their exact configurations and input scopes.
+4. Complete all T0–T9 comparisons, selected final seeds, held-out measurements,
+   blinded human quality reviews and release/distribution checks. Scientific execution
+   remains disabled until its prerequisites pass. Evaluator/coordinator/scanner
+   resource evidence, qualified moderation and operating-cost inputs remain open.
+
+There are zero qualified technique families or releases. Multiface, DL3DV and
+FineVideo stay locked until Kubric has a complete verified release/no-release
+decision. Research64k stays stopped and indefinitely route-paused; this follow-up
+uses physical GPU 0 and preserves GPU 4's existing fault. Skip hosted CI repair.
+
 ## Video reference framing and circular progress — December 14, 2026
 
 [Deployed and verified](video-quality-progress-20261214.md) at `b548912`: truthful circular active/completed/stopped progress, older-chat-job polling, LTX crop preview/approval and draft-only five-second setup. Passed 106 browser and 1,153 web tests plus build. The original 30-second run completed technically, but its portrait was center-cropped and the route does not lock face identity. No rerender, credit charge, main database write or native/service restart. User-approved character imagery, short perceptual evaluation and dedicated identity/shot control remain separate work. Earlier entries retain historical scope.
