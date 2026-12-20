@@ -441,9 +441,9 @@ test('campaign prerequisite stages show exact blockers without submitting work',
  await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toBeDisabled();await expect(panel.getByRole('button',{name:'Start frozen held-out evaluation'})).toBeDisabled();expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.campaignCounts.sourceWrites).toBe(0);expect(f.unexpected).toEqual([]);
 });
 test('campaign prerequisite report refuses a cross-head response and unsafe action link',async({page})=>{
- const f=await studio(page,{reviewPacket:true}),panel=page.getByRole('region',{name:'Full campaign execution'}),pipeline=campaignPipelineFixture();pipeline.head_epoch=2;
+ const f=await studio(page,{reviewPacket:true,executionReady:true}),panel=page.getByRole('region',{name:'Full campaign execution'}),pipeline=campaignPipelineFixture();await expect(panel).toContainText('Registered prerequisites are ready.');pipeline.head_epoch=2;
  await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/execution',route=>route.fulfill({json:{...campaignExecutionFixture(),pipeline}}));
- await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');
+ await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');await expect(panel).not.toContainText('Registered prerequisites are ready.');
  pipeline.head_epoch=1;pipeline.stages[0].blockers[0].action={kind:'view',label:'Unsafe link',route:'https://example.com/claim'};
  await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('alert')).toContainText('prerequisite report cannot be verified');await expect(panel.getByRole('link',{name:'Unsafe link'})).toHaveCount(0);expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
