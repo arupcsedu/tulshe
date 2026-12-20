@@ -524,6 +524,9 @@ def recompute_proposal(conn, campaignrow, request_sha256, authority):
     imported = evidence._imported(conn, campaignrow)
     row = dict(campaignrow, _dataset_digest=imported['manifest_digest'])
     require(request['training']['manifest_digest'] == row['_dataset_digest'], 'POWER_CURRENT_TRAINING_IMPORT')
+    from .model_lab_grounded_qualification import require_unreserved_groups, validation_import
+    validation = validation_import(conn,row,request['evaluation']['manifest_digest'])
+    require_unreserved_groups(conn,row,validation,request['validation_group_ids'])
     metric = _typed_ref(conn, row, request['canonical_references']['qualified_metric_receipt'], 'metric_qualification')
     settings = _typed_ref(conn, row, request['canonical_references']['inference_settings_record'], 'inference_settings')
     return planner.build_proposal(request, verify_unit_evidence=_unit_resolver(conn, row, request, metric, settings))

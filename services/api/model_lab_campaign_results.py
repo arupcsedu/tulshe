@@ -94,6 +94,9 @@ def measurement_report(conn,row,payload,authority):
   and report['head_epoch']==row['head_epoch']and report['dataset_digest']==metric['content']['dataset_digest']
   and report['method_source_sha256']==metric['content']['source_sha256']
   and type(report['cases'])is list and 1<=len(report['cases'])<=10000,'SCIENTIFIC_MEASUREMENT_SOURCE')
+ if metric['content'].get('execution_mode')=='annotation_assisted':
+  from .model_lab_grounded_qualification import validate_measurement_report
+  validate_measurement_report(conn,row,report,metric,authority)
  documents=[];measurements=[];seen=set();parents=set();splits=set()
  for case in report['cases']:
   fields={'experiment_id','source_sample_id','group_id','seed','official_evaluation_manifest_digest','baseline_job_id','candidate_job_id','endpoints'}

@@ -56,7 +56,10 @@ def source_digest():
            'services/model_lab/campaign_matrix.py','services/model_lab/campaign_pairs.py',
            'ml/ltx_lab/kubric_command_evaluation.py','ml/ltx_lab/kubric_official.py',
            'services/api/model_lab_campaign_delivery.py','services/model_lab/github_release.py',
-           'services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql']
+           'services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql',
+           'ml/ltx_lab/grounded_scoring.py','ml/ltx_lab/scoring_study.py','tools/ltx_grounded_scoring.py','tools/ltx_grounded_campaign.py',
+           'services/api/model_lab_grounded_qualification.py','services/model_lab/grounded_runner.py',
+           'services/model_lab/grounded-evaluation-requirements.txt','services/api/migrations/066_grounded_metric_preregistration.sql']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -159,6 +162,9 @@ def _validate(conn,row,kind,payload,authority):
                 and sorted(payload['source_review_ids'])==reviewed['review_ids'],'SCIENTIFIC_SOURCE_REVIEW_REQUIRED')
         return {'dataset_digest':dataset,'groups_digest':digest(actual),'source_review_ids':reviewed['review_ids'],
                 'group_disjoint':True,'cross_split_duplicates':0}
+    if kind=='metric_qualification' and payload.get('schema_version')=='ltx-grounded-metric-qualification-v1':
+        from .model_lab_grounded_qualification import qualify
+        return qualify(conn,row,payload,authority)
     if kind in{'metric_qualification','metric_diagnostic'}:
         require(set(payload)=={'report_sha256','method_id','policy_digest','source_sha256'},'SCIENTIFIC_METRIC_SCHEMA')
         report=_proof(authority,payload['report_sha256'])
@@ -341,6 +347,8 @@ def _validate(conn,row,kind,payload,authority):
                 and validation['group_ids']==sorted({sample_map[sample]['group_id']for sample in validation_ids})
                 and validation['cohort_digest']==digest({key:value for key,value in validation.items()if key!='cohort_digest'}),
                 'SCIENTIFIC_VALIDATION_COHORT_PINS')
+        from .model_lab_grounded_qualification import require_unreserved_groups
+        require_unreserved_groups(conn,row,entry,validation['group_ids'])
         import stat
         snapshot_bytes=0
         root=core._dataset_root().resolve()
@@ -434,6 +442,9 @@ def _validate(conn,row,kind,payload,authority):
 
 def register_from_file(conn,campaign_id,path,*,workspace_id,operator_id,expected_sha256):
     """Local verifier bridge only. The web API never calls this path loader."""
+    # Actual scientific mutation follows the same lock order as comparison and
+    # metric-preregistration admission. Read-only exports acquire no such lock.
+    conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace_id,)).fetchone()
     row=core._operator_campaign(conn,campaign_id,workspace_id,operator_id)
     try:
         authority,authority_sha=_authority();envelope,file_sha=core._private_record(path,maximum=32*1024**2)
