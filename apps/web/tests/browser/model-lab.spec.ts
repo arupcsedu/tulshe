@@ -204,6 +204,11 @@ test('full campaign controls expose seven agents and preserve real prerequisite 
  await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toBeDisabled();
  await panel.getByText('Seven coordinating agents',{exact:true}).click();
  for(const label of ['data developer','training developer','evaluation developer','data verifier','training verifier','evaluation verifier','master'])await expect(panel.getByText(label,{exact:true})).toBeVisible();
+ await panel.getByText('Recorded engineering verification',{exact:true}).click();
+ const table=panel.getByRole('table',{name:'Verified native operations by GPU'});await expect(table.getByRole('row')).toHaveCount(2);
+ await expect(table.getByRole('row').last().getByRole('cell')).toHaveText(['A100 0','3','2','1','6']);
+ await expect(panel).toContainText('synthetic-checkpoint · A100 0 · seed 42');
+ await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toBeDisabled();
  expect(f.executionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
 test('full campaign lost acknowledgement uses status-only recovery and cancellation stays on the same run',async({page})=>{

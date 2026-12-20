@@ -27,3 +27,7 @@ it('keeps uncertain originals blocked and only clears definite admission rejecti
  expect(definiteCampaignExecutionRejection(new APIError(409,'model_lab_source_reviews_required','Review required'))).toBe(true);
  for(const e of [new Error('lost ACK'),new APIError(500,'server_error','Unknown'),new APIError(409,'idempotency_conflict','Unknown')])expect(definiteCampaignExecutionRejection(e)).toBe(false);
 });
+it('preserves expected interruption counts without turning engineering evidence into science',()=>{
+ const data=campaignExecutionFixture();expect(validateCampaignExecution(data,scope.campaignID).engineering?.per_device[0]).toMatchObject({physical_device:0,native_operations:3,completed_resource_actions:2,expected_failed_interruptions:1});
+ for(const engineering of [{...data.engineering!,techniques_completed:true},{...data.engineering!,release_qualified:true},{...data.engineering!,per_device:[{...data.engineering!.per_device[0],native_operations:9}]}])expect(()=>validateCampaignExecution({...data,engineering} as typeof data,scope.campaignID)).toThrow();
+});

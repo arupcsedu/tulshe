@@ -5,6 +5,7 @@ import {campaignExecutionAPI,definiteCampaignExecutionRejection} from './campaig
 import {blocksCampaignAdmission,campaignBudgetError,campaignExecutionKey,restoreCampaignExecutionPending} from './campaignExecution';
 import type {CampaignBudget,CampaignExecution as Execution,CampaignExecutionPending,CampaignRun} from './campaignExecution';
 import {readable} from './helpers';
+import EngineeringProgress from './EngineeringProgress';
 
 export default function CampaignExecution({campaignID,userID,workspaceID,onError}:{campaignID:string;userID:string;workspaceID:string;onError:(error:unknown)=>void}){
  const [data,setData]=useState<Execution|null>(null),[run,setRun]=useState<CampaignRun|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState<CampaignExecutionPending|null>(null);
@@ -35,6 +36,7 @@ export default function CampaignExecution({campaignID,userID,workspaceID,onError
   {pending&&<p role="status">The original execution request is unconfirmed. Refresh execution to check it. Another submission remains blocked.</p>}
   {data&&<><p>{data.ready?'Registered prerequisites are ready.':'Training waits for the following verified prerequisites.'}</p>{!!data.blockers.length&&<ul>{data.blockers.map(code=><li key={code}>{labels[code]??readable(code)}</li>)}</ul>}
    <p>Independent source reviews: {data.source_review_counts.approve} approved · {data.source_review_counts.needs_correction} need correction · {data.source_review_counts.reject} rejected.</p>
+   {data.engineering&&<EngineeringProgress value={data.engineering}/>}
    <details><summary>Seven coordinating agents</summary><ul>{data.agents.map(agent=><li key={agent.id}><strong>{agent.label}</strong>: {readable(run?.events?.filter(e=>e.role===agent.id).at(-1)?.kind??'waiting')}<p>{agent.responsibility}</p></li>)}</ul></details>
    <fieldset disabled={busy||!!pending||!data.authorization.can_setup||!!run&&blocksCampaignAdmission(run.status)}><legend>Bounded experiment settings</legend>
     <label>GPU<select aria-label="Campaign GPU" value={device} onChange={e=>setDevice(Number(e.target.value))}><option value={0}>A100 0</option><option value={4}>A100 4</option></select></label>
