@@ -1,3 +1,3 @@
-# Separate CPU CLI environment; do not install into the serving/API environment.
+# CPU evaluator and optional API scientific-registration runtime; exclude GPU serving cells.
 -r ../../requirements.lock
 numpy==2.2.6

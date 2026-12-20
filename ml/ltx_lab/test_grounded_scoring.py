@@ -122,6 +122,24 @@ def test_actor_id_never_aliases_another_objects_class_label():
     with pytest.raises(ValueError,match='TYPED_SUBJECT_SELECTOR'):g.prompt_score(p)
 
 
+def test_near_polar_tiny_translation_cannot_claim_observable_camera_orbit():
+    p=with_camera(commands=['orbit_counterclockwise']);world=np.asarray(p['camera']['world_points'])
+    points=[];rotation=np.diag([1.,-1.,-1.]);k=np.array([[500.,0,320],[0,500,240],[0,0,1.]])
+    for angle in np.linspace(0,np.pi/2,5):
+        center=np.array([1e-5*np.cos(angle),1e-5*np.sin(angle),6.])
+        projected=(world-center)@rotation.T@k.T
+        points.append((projected[:,:2]/projected[:,2:]).tolist())
+    p['camera']['pixel_points']=points
+    result=g.camera_score(p)
+    assert result['value'] is None and result['reason']=='near_axis_orbit_azimuth_not_observable'
+
+
+@pytest.mark.parametrize('commands',[['static','orbit_counterclockwise'],['radial_in','radial_out'],
+    ['orbit_clockwise','orbit_counterclockwise'],['focal_increase','focal_decrease']])
+def test_contradictory_camera_commands_are_rejected(commands):
+    with pytest.raises(ValueError,match='CONTRADICTORY_CAMERA_COMMANDS'):g.camera_score(with_camera(commands=commands))
+
+
 def test_planar_anchor_fit_cannot_supply_unknown_K():
     world,pixels,fit=camera_fixture();world[:,2]=0
     pixels=projection(world,[0,-6,2])[0]

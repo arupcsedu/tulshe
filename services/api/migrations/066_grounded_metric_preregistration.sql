@@ -58,7 +58,7 @@ CREATE TRIGGER model_lab_metric_enrollment_guard BEFORE INSERT OR UPDATE OR DELE
 CREATE FUNCTION guard_model_lab_metric_execution() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF TG_OP='INSERT' THEN
-  IF NEW.status<>'started' OR NEW.receipt IS NOT NULL OR NEW.receipt_sha256 IS NOT NULL OR NEW.finished_at IS NOT NULL THEN
+  IF NEW.status<>'started' OR NEW.receipt IS NOT NULL OR NEW.receipt_sha256 IS NOT NULL OR NEW.finished_at IS NOT NULL OR NEW.error_class IS NOT NULL THEN
    RAISE EXCEPTION 'Execution must start prospectively without a receipt'; END IF;
   NEW.created_at=clock_timestamp(); RETURN NEW;
  END IF;
@@ -69,6 +69,7 @@ BEGIN
   RAISE EXCEPTION 'Original execution intent and terminal receipt are immutable'; END IF;
  IF NEW.status='completed' AND (NEW.receipt IS NULL OR NEW.receipt_sha256 IS NULL OR NEW.receipt_sha256 !~ '^[a-f0-9]{64}$' OR NEW.error_class IS NOT NULL) THEN
   RAISE EXCEPTION 'Completed metric execution requires its authenticated receipt'; END IF;
+ NEW.finished_at=clock_timestamp();
  RETURN NEW;
 END $$;
 CREATE TRIGGER model_lab_metric_execution_guard BEFORE INSERT OR UPDATE OR DELETE ON model_lab_metric_executions

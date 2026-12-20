@@ -23,10 +23,13 @@ class SyntheticConnection:
         self.records = {}; self.assessments = {}; self.units = {}; self.jobs = {}
         self.measurements = {}; self.sources = []; self.safety = {}; self.cohort = None
         self.exposures = []; self.dispatches = {}; self.runs = {}; self.attempts = {}; self.calls = []
+        self.qualification_reserved_sources = set()
 
     def execute(self, sql, params):
         self.calls.append((sql, params)); found = []
-        if 'FROM model_lab_source_reviews' in sql:
+        if 'FROM model_lab_metric_reserved_groups' in sql:
+            found=[{'source_fingerprint':s} for s in params[1] if s in self.qualification_reserved_sources]
+        elif 'FROM model_lab_source_reviews' in sql:
             campaign, workspace, packet, zipsha = params
             found = [r for r in self.sources if r['campaign_id'] == campaign and r['workspace_id'] == workspace
                 and r['packet_digest'] == packet and r['packet_zip_sha256'] == zipsha]
@@ -35,7 +38,11 @@ class SyntheticConnection:
         elif 'FROM model_lab_measurement_units' in sql:
             value = self.units.get(params[0]); found = [value] if value else []
         elif 'FROM model_lab_scientific_records' in sql:
-            if "kind='official_evaluation_inventory'" in sql:
+            if "kind='official_evaluation_import'" in sql:
+                found=[r for r in self.records.values() if r['kind']=='official_evaluation_import'
+                    and r['campaign_id']==params[0] and r['workspace_id']==params[1] and r['head_epoch']==params[2]
+                    and r['content']['manifest_digest']==params[3]]
+            elif "kind='official_evaluation_inventory'" in sql:
                 found = [r for r in self.records.values() if r['kind'] == 'official_evaluation_inventory'
                     and r['content'].get('official_split') == 'test'
                     and ('authority_sha256=%s'not in sql or r['authority_sha256']==params[3])]
@@ -730,6 +737,9 @@ def genuine_export_fixture(tmp_path, monkeypatch):
     proof_root = tmp_path/'proofs'; proof_root.mkdir(mode=0o700)
     authority = {'proof_root': str(proof_root), 'dataset_roots': {'training': request['training']['root'],
         'official_evaluation': request['evaluation']['root']}}
+    record(conn,row,'validation-import','official_evaluation_import',{'dataset_digest':'b'*64,
+        'manifest_digest':'c'*64,'official_split':'validation','group_ids':sorted(request['validation_group_ids']),
+        'source_fingerprints':{g:digest({'synthetic_official_source':g}) for g in request['validation_group_ids']}})
     settings = {'parameters': {'seed': 42, 'width': 576}, 'profile': 'synthetic-canonical-export'}
     settings_record = record(conn, row, 'settings', 'inference_settings', {'dataset_digest': 'b'*64,
         'settings': settings, 'settings_digest': digest(settings), 'generation_seeds': [42, 43]})
@@ -826,6 +836,16 @@ def test_unqualified_primary_is_not_replaced_by_a_signed_ready_flag(tmp_path, mo
     payload = {'request_sha256': proof(request), 'proposal_sha256': proof({'blockers': [], 'qualified': True, 'powered': True})}
     with pytest.raises(ValueError, match='PRIMARY_METHOD_UNQUALIFIED'):
         power.validate_power(conn, row, payload, authority)
+
+
+def test_actual_power_registration_rejects_reserved_source_before_human_or_measurement_work(tmp_path,monkeypatch):
+    conn,row,authority,request,proof,_records=prepared_validation_fixture(tmp_path,monkeypatch)
+    fingerprint=conn.records['validation-import']['content']['source_fingerprints'][request['validation_group_ids'][0]]
+    conn.qualification_reserved_sources.add(fingerprint)
+    payload={'request_sha256':proof(request),'proposal_sha256':proof({'synthetic':'not reached'})}
+    with pytest.raises(ValueError,match='QUALIFICATION_SOURCE_RESERVED_NOT_TUNING'):
+        power.validate_power(conn,row,payload,authority)
+    assert not any('FROM model_lab_source_reviews' in query for query,_ in conn.calls)
 
 
 def test_edited_blockers_or_counts_cannot_replace_fresh_canonical_recomputation(tmp_path, monkeypatch):

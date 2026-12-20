@@ -13,7 +13,7 @@ from .ltx_grounded_scoring import read_original, write_original
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation',choices=['runtime','exposure-inventory','preregister','run'])
+    parser.add_argument('operation',choices=['runtime','exposure-inventory','preregister','run','execution-status'])
     parser.add_argument('--input'); parser.add_argument('--expected-sha256'); parser.add_argument('--output',required=True)
     args = parser.parse_args(argv)
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -42,14 +42,18 @@ def main(argv=None):
                             AND m.role IN ('owner','admin','editor')''',(value['operator_id'],value['workspace_id'])).fetchone(),'CURRENT_STAFF_OPERATOR')
                     q.require(type(value['head_epoch']) is int and row['head_epoch'] == value['head_epoch'],'CURRENT_HEAD')
                     from services.api import model_lab_campaign_evidence as evidence
-                    authority, authority_sha = evidence._authority()
-                    if args.operation == 'preregister': result = q.preregister(conn,row,value['payload'],authority)
+                    if args.operation == 'execution-status':
+                        q.require(set(value['payload'])=={'execution_id'},'EXECUTION_STATUS_REQUEST')
+                        result=q.execution_status(conn,row,value['payload']['execution_id'],value['operator_id'])
                     else:
-                        q.require(set(value['payload']) == {'official_import'},'EXPOSURE_REQUEST')
-                        imported = evidence._ref(conn,row,value['payload']['official_import'],kinds={'official_evaluation_import'})['content']
-                        q._source_groups(row,imported,imported['group_ids'])
-                        result = q._prior_source_inventory(conn,row,imported)
-                    q.require(evidence._authority()[1] == authority_sha,'CURRENT_AUTHORITY_CHANGED')
+                        authority, authority_sha = evidence._authority()
+                        if args.operation == 'preregister': result = q.preregister(conn,row,value['payload'],authority)
+                        else:
+                            q.require(set(value['payload']) == {'official_import'},'EXPOSURE_REQUEST')
+                            imported = evidence._ref(conn,row,value['payload']['official_import'],kinds={'official_evaluation_import'})['content']
+                            q._source_groups(row,imported,imported['group_ids'])
+                            result = q._prior_source_inventory(conn,row,imported)
+                        q.require(evidence._authority()[1] == authority_sha,'CURRENT_AUTHORITY_CHANGED')
         checksum = write_original(args.output,result)
         print(json.dumps({'output_sha256':checksum,'scientific_units_emitted':False,'quality_qualified':False,'gpu_operations':0}))
     finally: signal.alarm(0)

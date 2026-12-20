@@ -436,6 +436,13 @@ def authenticate_execution(conn, row, envelope, issuer, prereg=None):
         and digest(original['intent'])==original['intent_sha256']==value['intent_sha256']
         and original['receipt']==envelope and original['receipt_sha256']==digest(envelope)
         and original['created_at']<_timestamp(value['issued_at'])<=original['finished_at'], 'IMMUTABLE_COMMITTED_EXECUTION_RECEIPT_REQUIRED')
+    intent=original['intent']
+    require(intent['input_sha256']==value['canonical_inputs_sha256'] and intent['runtime']==value['runtime']
+        and intent['method_source_digest']==value['method_source_sha256'] and intent['purpose']==value['purpose']
+        and intent['preregistration_id']==value['preregistration_id'] and intent['metric_digest']==value['metric_digest']
+        and intent['experiment_id']==value['input_profile']['experiment_id']
+        and intent['operator_id']==original['operator_id']==value['input_profile']['operator_id']
+        and intent['action_id']==value['input_profile']['action_id'], 'ORIGINAL_EXECUTION_INTENT_BINDING')
     current = inputs.capture(conn, value['input_profile'])
     require(current['content_sha256'] == value['canonical_inputs_sha256'], 'CANONICAL_EXECUTION_CHANGED')
     if prereg:
@@ -472,6 +479,23 @@ def finish_execution(row,original,*,receipt=None,error_class=None):
         conn.execute('''UPDATE model_lab_metric_executions SET status=%s,receipt=%s,receipt_sha256=%s,error_class=%s,
             finished_at=clock_timestamp() WHERE id=%s''',('completed' if receipt is not None else 'incomplete',
                 jsonb(receipt) if receipt is not None else None,digest(receipt) if receipt is not None else None,error_class,original['id']))
+
+
+def execution_status(conn,row,execution_id,operator_id):
+    """Read original custody after uncertain commit/export; never replay work."""
+    require(core.ID.fullmatch(str(execution_id)),'EXECUTION_STATUS_ID')
+    value=conn.execute('SELECT * FROM model_lab_metric_executions WHERE id=%s AND campaign_id=%s AND workspace_id=%s AND operator_id=%s',
+        (execution_id,row['id'],row['workspace_id'],operator_id)).fetchone()
+    require(value and value['head_epoch']==row['head_epoch'] and digest(value['intent'])==value['intent_sha256'],
+        'CURRENT_ORIGINAL_EXECUTION_STATUS')
+    if value['status']=='completed':
+        require(value['receipt'] is not None and digest(value['receipt'])==value['receipt_sha256'], 'COMPLETED_EXECUTION_RECEIPT_CHANGED')
+    else:require(value['status'] in {'started','incomplete'},'ORIGINAL_EXECUTION_STATE')
+    return {'schema_version':EXECUTION+'-status','execution_id':value['id'],'status':value['status'],
+        'intent':value['intent'],'intent_sha256':value['intent_sha256'],'receipt_sha256':value['receipt_sha256'],
+        'receipt':value['receipt'] if value['status']=='completed' else None,
+        'created_at':value['created_at'].isoformat(),'finished_at':value['finished_at'].isoformat() if value['finished_at'] else None,
+        'original_status_only':True,'scientific_units_emitted':False,'native_operations_started':0}
 
 
 def _human_record(conn, row, envelope, issuer, role, expected, after):

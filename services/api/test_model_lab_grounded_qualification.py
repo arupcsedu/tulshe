@@ -110,6 +110,87 @@ def test_stale_or_unsupported_source_identity_fails_closed(damage):
     with pytest.raises(ValueError): q._source_groups(row,imported,['synthetic-new-name'])
 
 
+def test_metadata_availability_is_readonly_and_filters_reserved_source_across_dataset_revisions():
+    class SyntheticSQL:
+        def execute(self,query,params):
+            assert 'FOR UPDATE' not in query and params==('synthetic-workspace',['c'*64])
+            return SimpleNamespace(fetchall=lambda:[{'source_fingerprint':'c'*64}])
+    imported=source();imported['dataset_digest']='f'*64
+    assert q.filter_unreserved_groups(SyntheticSQL(),{'workspace_id':'synthetic-workspace'},imported)=={
+        'group_ids':[],'publisher_groups':1,'reserved_qualification_groups':1,'available_tuning_groups':0}
+
+
+@pytest.mark.parametrize('source_class',['same_clip_sfm','copied_kubric_coordinates','self_consistent_signed_annotation'])
+def test_even_signed_monocular_or_inherited_geometry_is_not_independent_static_world(source_class,monkeypatch):
+    from ml.ltx_lab.test_grounded_scoring import with_camera
+    from ml.ltx_lab import grounded_scoring as g
+    from . import model_lab_campaign_evidence as evidence
+    packet=with_camera();public,sign=synthetic_signer();issuer={'issuer_public_key':public,'geometry_protocol_sha256':'d'*64}
+    claims={'schema_version':q.SCHEMA+'-static-world-correspondence','geometry_protocol_sha256':'d'*64,
+        'generated_artifact_sha256':packet['binding']['artifact_sha256'],'world_points_sha256':digest(packet['camera']['world_points']),
+        'coordinate_frame':g.POLICY['coordinate_frame'],'original_independent_acquisition_sha256':'e'*64,
+        'source_class':source_class,'issued_at':(now()-timedelta(seconds=10)).isoformat()}
+    monkeypatch.setattr(evidence,'_proof',lambda *_:sign(claims))
+    with pytest.raises(ValueError,match='INDEPENDENT_EXTERNAL_STATIC_WORLD_REFERENCE_REQUIRED'):
+        q.static_world_reference(packet,issuer,{})
+
+
+def test_freestanding_or_incomplete_sealed_json_is_not_an_original_execution(monkeypatch):
+    from . import crypto,model_lab_evaluation_inputs as inputs
+    before=now()-timedelta(minutes=2);issued=now()-timedelta(minutes=1)
+    row={'id':'synthetic-campaign','workspace_id':'synthetic-workspace','head_epoch':1}
+    runtime={'synthetic':'no actual runtime'}
+    value={'schema_version':q.EXECUTION,'campaign_id':row['id'],'workspace_id':row['workspace_id'],'head_epoch':1,
+        'input_profile':{'experiment_id':'synthetic-parent','operator_id':'synthetic-operator','action_id':'synthetic-action'},
+        'canonical_inputs_sha256':'a'*64,'method_source_sha256':q.source_digest(),'runtime':runtime,'variants':{},
+        'issued_at':issued.isoformat(),'purpose':'qualification','preregistration_id':'synthetic-prereg','metric_digest':None,
+        'execution_id':'synthetic-execution','intent_sha256':None}
+    intent={'input_sha256':'a'*64,'runtime':runtime,'method_source_digest':q.source_digest(),'purpose':'qualification',
+        'preregistration_id':'synthetic-prereg','metric_digest':None,'experiment_id':'synthetic-parent','operator_id':'synthetic-operator','action_id':'synthetic-action'}
+    value['intent_sha256']=digest(intent); envelope={'synthetic_untrusted_seal':'explicit crypto test seam'}
+    original={'head_epoch':1,'status':'completed','intent':intent,'intent_sha256':digest(intent),'receipt':envelope,
+        'receipt_sha256':digest(envelope),'created_at':before,'finished_at':now(),'operator_id':'synthetic-operator'}
+    monkeypatch.setattr(crypto,'open_json',lambda *a,**kw:deepcopy(value))
+    monkeypatch.setattr(inputs,'capture',lambda *_:{'content_sha256':'a'*64,'content':{'synthetic':'no real input'}})
+    class SyntheticSQL:
+        def execute(self,*_):return SimpleNamespace(fetchone=lambda:deepcopy(original))
+    assert q.authenticate_execution(SyntheticSQL(),row,envelope,{'runtime':runtime})[0]==value
+    original['status']='started'
+    with pytest.raises(ValueError,match='IMMUTABLE_COMMITTED_EXECUTION_RECEIPT_REQUIRED'):
+        q.authenticate_execution(SyntheticSQL(),row,envelope,{'runtime':runtime})
+    original['status']='completed';original['receipt_sha256']='0'*64
+    with pytest.raises(ValueError,match='IMMUTABLE_COMMITTED_EXECUTION_RECEIPT_REQUIRED'):
+        q.authenticate_execution(SyntheticSQL(),row,envelope,{'runtime':runtime})
+    original['receipt_sha256']=digest(envelope);intent['experiment_id']='different-parent'
+    original['intent_sha256']=digest(intent);value['intent_sha256']=digest(intent)
+    with pytest.raises(ValueError,match='ORIGINAL_EXECUTION_INTENT_BINDING'):
+        q.authenticate_execution(SyntheticSQL(),row,envelope,{'runtime':runtime})
+
+
+def test_execution_status_reads_exact_sealed_original_without_replay_decrypt_or_paths(monkeypatch):
+    row={'id':'synthetic-campaign','workspace_id':'synthetic-workspace','head_epoch':1}
+    intent={'schema_version':'synthetic-original-intent','input_sha256':'a'*64}
+    envelope={'synthetic_ciphertext':'not a real receipt; no private plaintext'}
+    original={'id':'synthetic-execution','head_epoch':1,'intent':intent,'intent_sha256':digest(intent),
+        'receipt':envelope,'receipt_sha256':digest(envelope),'status':'completed','created_at':now(),
+        'finished_at':now(),'operator_id':'synthetic-operator'}
+    class ReadOnlySQL:
+        calls=0
+        def execute(self,query,params):
+            self.calls+=1
+            assert query.startswith('SELECT') and 'FOR UPDATE' not in query
+            assert params==('synthetic-execution',row['id'],row['workspace_id'],'synthetic-operator')
+            return SimpleNamespace(fetchone=lambda:deepcopy(original))
+    from . import crypto
+    def no_decrypt(*_,**__):raise AssertionError('Status attempted decryption')
+    monkeypatch.setattr(crypto,'open_json',no_decrypt)
+    conn=ReadOnlySQL();result=q.execution_status(conn,row,'synthetic-execution','synthetic-operator')
+    assert result['receipt']==envelope and result['intent_sha256']==digest(intent) and conn.calls==1
+    assert result['original_status_only'] is True and result['native_operations_started']==0
+    original['status']='incomplete';original['receipt']=None;original['receipt_sha256']=None
+    assert q.execution_status(conn,row,'synthetic-execution','synthetic-operator')['receipt'] is None
+
+
 @pytest.fixture
 def synthetic_qualification(monkeypatch):
     """Software-only positive route, with explicit fake native/ledger seams.

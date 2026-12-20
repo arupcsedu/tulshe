@@ -561,6 +561,9 @@ def validate_power(conn, campaignrow, payload, authority):
     request = _bound_request(authority, payload['request_sha256']); imported = evidence._imported(conn, campaignrow)
     row = dict(campaignrow, _dataset_digest=imported['manifest_digest'], _authority=authority, _authority_sha256=authority_sha)
     require(request['training']['manifest_digest'] == row['_dataset_digest'], 'POWER_CURRENT_TRAINING_IMPORT')
+    from .model_lab_grounded_qualification import require_unreserved_groups, validation_import
+    validation = validation_import(conn,row,request['evaluation']['manifest_digest'])
+    require_unreserved_groups(conn,row,validation,request['validation_group_ids'])
     references = request['canonical_references']
     source_ref, source_content = source_review_reference(conn, row)
     require(references['source_review_receipt'] == source_ref, 'POWER_SOURCE_REVIEW_REFERENCE')

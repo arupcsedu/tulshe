@@ -9,8 +9,9 @@ from threading import Event
 
 import psycopg
 import pytest
+from fastapi import HTTPException
 
-from . import db, model_lab_grounded_qualification as q
+from . import db, crypto, model_lab_grounded_qualification as q
 from .test_operations import environment
 from .test_model_lab_curriculum_owned import owned, owned_boundary, create
 
@@ -65,18 +66,94 @@ def test_owned_unique_source_reservation_is_independent_of_manifest_or_group_nam
             conn.execute('''INSERT INTO model_lab_metric_reserved_groups
                 (preregistration_id,workspace_id,dataset_digest,source_fingerprint,group_id,split)
                 VALUES ('synthetic-prereg','workspaceA',%s,%s,'renamed-source','assessment')''',('a'*64,'c'*64))
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        with db.transaction() as conn:
+            conn.execute('''INSERT INTO model_lab_metric_reserved_groups
+                (preregistration_id,workspace_id,dataset_digest,source_fingerprint,group_id,split)
+                VALUES ('synthetic-prereg','workspaceA',%s,%s,'different-training-manifest','assessment')''',('f'*64,'c'*64))
     with db.transaction() as conn:
         assert conn.execute('SELECT count(*) AS n FROM model_lab_metric_preregistrations').fetchone()['n']==1
         assert conn.execute('SELECT count(*) AS n FROM model_lab_scientific_records').fetchone()['n']==0
         assert conn.execute('SELECT count(*) AS n FROM model_lab_campaign_runs').fetchone()['n']==0
 
 
+def test_owned_staged_enrollment_has_an_original_immutable_server_clock(ledger):
+    cfg={'schema_version':'synthetic-metadata-parent-no-media'}
+    with db.transaction() as conn:
+        token=conn.execute("SELECT token_hash FROM sessions WHERE user_id='operator'").fetchone()['token_hash']
+        conn.execute('''INSERT INTO model_lab_experiments
+            (id,workspace_id,owner_id,operator_id,session_hash,request_id,idempotency_key,request_hash,config,config_sha256,operation)
+            VALUES ('synthetic-enrollment-parent','workspaceA','owner','operator',%s,'synthetic-enroll','synthetic-enroll',%s,%s,%s,'production_evaluation')''',
+            (token,db.digest(cfg),db.jsonb(cfg),db.digest(cfg)))
+        enrolled=conn.execute('''INSERT INTO model_lab_metric_enrollments
+            (preregistration_id,case_id,experiment_id,experiment_config_sha256,variant,created_at)
+            VALUES ('synthetic-prereg','synthetic-case','synthetic-enrollment-parent',%s,'baseline',%s) RETURNING *''',
+            (db.digest(cfg),ledger['earlier'])).fetchone()
+    assert enrolled['created_at']>ledger['entry']['created_at']
+    for sql in ["UPDATE model_lab_metric_enrollments SET created_at=now() WHERE case_id='synthetic-case'",
+                "DELETE FROM model_lab_metric_enrollments WHERE case_id='synthetic-case'"]:
+        with pytest.raises(psycopg.errors.RaiseException,match='immutable'):
+            with db.transaction() as conn:conn.execute(sql)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        with db.transaction() as conn:
+            conn.execute('''INSERT INTO model_lab_metric_enrollments
+                (preregistration_id,case_id,experiment_id,experiment_config_sha256,variant)
+                VALUES ('synthetic-prereg','renamed-slot','synthetic-enrollment-parent',%s,'baseline')''',(db.digest(cfg),))
+
+
+@pytest.fixture
+def execution(ledger):
+    intent={'schema_version':'synthetic-key-custody-only','input_sha256':'a'*64}
+    with db.transaction() as conn:
+        row=conn.execute('''INSERT INTO model_lab_metric_executions
+            (id,owner_key,workspace_id,campaign_id,head_epoch,operator_id,intent,intent_sha256,created_at)
+            VALUES ('synthetic-execution',%s,'workspaceA',%s,%s,'operator',%s,%s,%s) RETURNING *''',
+            ('7'*64,ledger['row']['id'],ledger['row']['head_epoch'],db.jsonb(intent),db.digest(intent),ledger['earlier'])).fetchone()
+    return row
+
+
+def test_owned_execution_prospective_clock_and_completed_encrypted_receipt_are_immutable(execution,ledger):
+    assert execution['created_at']>ledger['entry']['created_at']
+    sealed=crypto.seal_json({'synthetic':'ciphertext custody only; no output/qualification'},context='synthetic-metric-sql-custody')
+    with db.transaction() as conn:
+        terminal=conn.execute('''UPDATE model_lab_metric_executions SET status='completed',receipt=%s,receipt_sha256=%s,
+            finished_at=%s WHERE id='synthetic-execution' RETURNING *''',(db.jsonb(sealed),db.digest(sealed),ledger['earlier'])).fetchone()
+    assert terminal['finished_at']>execution['created_at']
+    assert crypto.open_json(terminal['receipt'],context='synthetic-metric-sql-custody')['synthetic'].startswith('ciphertext custody')
+    with db.transaction() as conn:
+        recovered=q.execution_status(conn,ledger['row'],'synthetic-execution','operator')
+        assert recovered['receipt']==sealed and recovered['receipt_sha256']==db.digest(sealed)
+        assert recovered['original_status_only'] is True and recovered['native_operations_started']==0
+        assert conn.execute('SELECT count(*) AS n FROM model_lab_metric_executions').fetchone()['n']==1
+        assert conn.execute('SELECT count(*) AS n FROM model_lab_scientific_records').fetchone()['n']==0
+    for sql in ["UPDATE model_lab_metric_executions SET receipt='{}' WHERE id='synthetic-execution'",
+                "UPDATE model_lab_metric_executions SET status='started' WHERE id='synthetic-execution'",
+                "DELETE FROM model_lab_metric_executions WHERE id='synthetic-execution'"]:
+        with pytest.raises(psycopg.errors.RaiseException,match='immutable'):
+            with db.transaction() as conn:conn.execute(sql)
+
+
+def test_owned_incomplete_execution_retains_original_intent_and_cannot_restart(execution):
+    with db.transaction() as conn:
+        conn.execute("UPDATE model_lab_metric_executions SET status='incomplete',error_class='SyntheticDecodeFailure',finished_at=clock_timestamp() WHERE id='synthetic-execution'")
+    with pytest.raises(psycopg.errors.RaiseException,match='immutable'):
+        with db.transaction() as conn:conn.execute("UPDATE model_lab_metric_executions SET status='started',finished_at=NULL WHERE id='synthetic-execution'")
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        with db.transaction() as conn:
+            conn.execute('''INSERT INTO model_lab_metric_executions
+                (id,owner_key,workspace_id,campaign_id,head_epoch,operator_id,intent,intent_sha256)
+                VALUES ('different-action-alias',%s,%s,%s,%s,%s,%s,%s)''',(execution['owner_key'],execution['workspace_id'],
+                execution['campaign_id'],execution['head_epoch'],execution['operator_id'],db.jsonb(execution['intent']),execution['intent_sha256']))
+
+
 @pytest.mark.parametrize('admission',['preregistration','scientific_registration'])
 def test_owned_actual_admission_waits_for_workspace_lock_before_campaign_or_proof_reads(ledger,monkeypatch,admission):
     from . import model_lab_campaign_evidence as evidence
-    entered=Event(); finished=Event()
+    entered=Event(); finished=Event(); checkpoint=Event()
     class SyntheticStop(Exception): pass
-    def stop(*_): raise SyntheticStop('synthetic proof boundary; no approval')
+    def stop(*_):
+        checkpoint.set()
+        raise SyntheticStop('synthetic proof boundary; no approval')
     monkeypatch.setattr(q,'issuer_profile',stop);monkeypatch.setattr(evidence,'_authority',stop)
     def contender():
         entered.set()
@@ -86,6 +163,10 @@ def test_owned_actual_admission_waits_for_workspace_lock_before_campaign_or_proo
                 else:evidence.register_from_file(conn,ledger['row']['id'],'/nonexistent-synthetic-proof',
                     workspace_id='workspaceA',operator_id='operator',expected_sha256='a'*64)
         except SyntheticStop: return 'stopped_at_synthetic_proof_boundary'
+        except HTTPException as error:
+            assert admission=='scientific_registration' and checkpoint.is_set()
+            assert error.status_code==409 and error.detail['code']=='model_lab_scientific_record_unverified'
+            return 'stopped_at_synthetic_proof_boundary'
         finally: finished.set()
     with ThreadPoolExecutor(max_workers=1) as pool:
         with db.transaction() as conn:

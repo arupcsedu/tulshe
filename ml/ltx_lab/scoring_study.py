@@ -39,7 +39,7 @@ POLICY = {'minimum_calibration_groups': 30, 'minimum_assessment_groups': 50,
           'maximum_cases': 2000, 'maximum_reference_judges': 10,
           'minimum_independent_groups_per_control':3,'control_prescriptions':CONTROL_SPECS,
           'frozen_before_assessment_required': True,
-          'genuine_record_authentication_implemented': False}
+          'computation_authenticates_human_identity': False}
 
 
 def require(value, code):

@@ -51,11 +51,14 @@ python -m tools.ltx_grounded_campaign runtime --output /private/new/runtime.json
 python -m tools.ltx_grounded_campaign exposure-inventory --input /private/context.json --expected-sha256 <actual-sha> --output /private/new/inventory.json
 python -m tools.ltx_grounded_campaign preregister --input /private/context.json --expected-sha256 <actual-sha> --output /private/new/preregistration.json
 python -m tools.ltx_grounded_campaign run --input /private/runner-profile.json --expected-sha256 <actual-sha> --output /private/new/result.json
+python -m tools.ltx_grounded_campaign execution-status --input /private/status-context.json --expected-sha256 <actual-sha> --output /private/new/status.json
 python -m tools.ltx_grounded_scoring score --input /private/observation.json --expected-sha256 <actual-sha> --output /private/new/unqualified-score.json
 python -m tools.ltx_grounded_scoring assess --input /private/study-bundle.json --expected-sha256 <actual-sha> --output /private/new/unqualified-assessment.json
 ```
 
 Metadata context is exactly `{campaign_id,workspace_id,operator_id,head_epoch,payload}`. Inventory payload contains `official_import:{evidence_id,digest}`; preregistration adds the issuer-signed `protocol_sha256`. These are existing approved evidence references, never examples to fabricate.
+
+For uncertain commit/file-export recovery, status payload is exactly `{execution_id}` with the original campaign/workspace/operator/head context. `execution-status` performs read-only current staff checks and returns existing status/intent hashes and the exact sealed completed receipt. It never decrypts annotations, starts work or regenerates a missing output. An original started/incomplete execution cannot be replayed under that owner key. A completed DB receipt remains recoverable even if the file export failed or scientific source authority subsequently changed.
 
 Runner profile is exactly `{schema_version,input_profile,method_source_digest,runtime,purpose,preregistration_id,metric_reference,packets}`. `input_profile` follows the existing strict canonical evaluator profile including fixed pinned codecs and bounded resources; it does not accept asset paths. Purpose `acquisition` uses empty packets and a real preregistration; `qualification` uses exact baseline/candidate packets and that same preregistration; `scientific` requires a current genuine metric reference and no preregistration field. The profile contains observations only in owner-private execution input. Library schemas are the single source of truth; replacing fields or adding completion flags fails.
 
