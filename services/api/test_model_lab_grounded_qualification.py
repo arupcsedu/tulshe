@@ -78,6 +78,28 @@ def source():
         'group_ids':['synthetic-new-name'],'source_fingerprints':{'synthetic-new-name':'c'*64}}
 
 
+@pytest.mark.parametrize('ambiguous',[False,True])
+def test_typed_validation_import_filters_old_authority_history_before_counting_and_coalesces_exact_aliases(ambiguous,monkeypatch):
+    from . import model_lab_campaign_evidence as evidence
+    row={'id':'synthetic-campaign','workspace_id':'synthetic-workspace','head_epoch':1}
+    entries={}
+    for i,authority in enumerate(['e'*64,'d'*64,'d'*64]):
+        content=source()
+        if ambiguous and i==2:content['source_fingerprints']['synthetic-new-name']='f'*64
+        entries[str(i)]={'id':str(i),'authority_sha256':authority,'content':content,'content_sha256':digest(content)}
+    monkeypatch.setattr(evidence,'_authority',lambda:({},'d'*64))
+    monkeypatch.setattr(evidence,'_ref',lambda conn,row,reference,**kw:entries[reference['evidence_id']])
+    class TypedMetadata:
+        def execute(self,sql,params):
+            assert 'authority_sha256=%s' in sql and 'ORDER BY id LIMIT 257' in sql
+            assert params==(row['id'],row['workspace_id'],1,'b'*64,'d'*64)
+            return SimpleNamespace(fetchall=lambda:[r for r in entries.values() if r['authority_sha256']==params[4]])
+    if ambiguous:
+        with pytest.raises(ValueError,match='AMBIGUOUS_CURRENT_VALIDATION_IMPORT'):q.validation_import(TypedMetadata(),row,'b'*64)
+    else:assert q.validation_import(TypedMetadata(),row,'b'*64)==source()
+    assert len(entries)==3 and entries['0']['authority_sha256']=='e'*64
+
+
 def test_source_fingerprint_reservation_survives_renamed_group_and_import_namespace():
     class SyntheticSQL:
         def execute(self,query,values):
@@ -286,6 +308,7 @@ def synthetic_qualification(monkeypatch):
         'same_scene_correspondence_records_sha256':correspondences,'geometry_protocol_sha256':issuer['geometry_protocol_sha256'],'method_source_digest':q.source_digest(),
         'runtime':issuer['runtime'],'dataset_digest':issuer['dataset_digest'],'supported_evaluation_manifests':issuer['supported_evaluation_manifests'],
         'supported_settings':issuer['supported_settings'],'issued_at':after.isoformat(),'expires_at':protocol['expires_at']}
+    decision['supported_input_shapes']=q.SUPPORTED_INPUT_SHAPES
     bundle.update(schema_version=q.SCHEMA+'-bundle',preregistration_id=ledger['id'],observer_signatures=signed_observers,
         reference_signatures=signed_judges,execution_receipts=execution_receipts,issuer_decision=issue(decision))
     class SyntheticSQL:
@@ -312,6 +335,7 @@ def test_genuine_gate_has_an_executable_positive_route_under_labelled_synthetic_
     assert result['qualification']['qualified'] is True
     assert result['execution_mode']=='annotation_assisted' and result['automatic_semantic_detector_available'] is False
     assert result['method_id']==result['endpoint_methods']['primary']
+    assert result['supported_input_shapes']==['canonical_private_pair']
     assert 'observations' not in result and 'public_key' not in result
 
 

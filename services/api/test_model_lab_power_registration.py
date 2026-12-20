@@ -41,7 +41,7 @@ class SyntheticConnection:
             if "kind='official_evaluation_import'" in sql:
                 found=[r for r in self.records.values() if r['kind']=='official_evaluation_import'
                     and r['campaign_id']==params[0] and r['workspace_id']==params[1] and r['head_epoch']==params[2]
-                    and r['content']['manifest_digest']==params[3]]
+                    and r['content']['manifest_digest']==params[3] and r['authority_sha256']==params[4]]
             elif "kind='official_evaluation_inventory'" in sql:
                 found = [r for r in self.records.values() if r['kind'] == 'official_evaluation_inventory'
                     and r['content'].get('official_split') == 'test'
@@ -737,6 +737,7 @@ def genuine_export_fixture(tmp_path, monkeypatch):
     proof_root = tmp_path/'proofs'; proof_root.mkdir(mode=0o700)
     authority = {'proof_root': str(proof_root), 'dataset_roots': {'training': request['training']['root'],
         'official_evaluation': request['evaluation']['root']}}
+    monkeypatch.setattr(evidence,'_authority',lambda:(authority,'d'*64))
     record(conn,row,'validation-import','official_evaluation_import',{'dataset_digest':'b'*64,
         'manifest_digest':'c'*64,'official_split':'validation','group_ids':sorted(request['validation_group_ids']),
         'source_fingerprints':{g:digest({'synthetic_official_source':g}) for g in request['validation_group_ids']}})

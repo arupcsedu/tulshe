@@ -87,6 +87,7 @@ def _current(profile, initial=None):
         else:
             metric = evidence._ref(conn,row,profile['metric_reference'],kinds={'metric_qualification'})
             certificate = metric['content']
+            qualification.require_input_shapes(certificate,['canonical_private_pair'])
             require(profile['preregistration_id'] is None and certificate.get('schema_version') == qualification.SCHEMA
                 and certificate.get('qualification',{}).get('qualified') is True
                 and certificate.get('execution_mode') == 'annotation_assisted'

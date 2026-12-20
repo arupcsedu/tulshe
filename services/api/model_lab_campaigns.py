@@ -96,6 +96,12 @@ def scientific_scope(conn, row, *, matrix=None, lock=True):
                 or record['kind']!=kinds[name]or record['authority_sha256']!=authority_sha or record['content'].get('dataset_digest')!=content['dataset_digest']
                 or name=='rights'and _timestamp(record['content']['expires_at'])<=now()):
             fail(409,'model_lab_scientific_dependency_changed','A registered scientific dependency is unavailable or changed.')
+        if name=='metric_qualification':
+            from .model_lab_grounded_qualification import require_input_shapes,CAMPAIGN_INPUT_SHAPES
+            try:require_input_shapes(record['content'],CAMPAIGN_INPUT_SHAPES)
+            except ValueError:
+                fail(409,'model_lab_metric_input_shape_unsupported',
+                    'This evaluator supports private pairs only. Full campaign baseline, safety and final input adapters need separate qualification.')
     return {'source_review_ids':reviews['review_ids'],'packet_digest':row['bound_packet_entry']['packet_digest'],
             'cohort_digest':cohort['cohort_digest'],'groups_digest':cohort['groups_digest'],
             'matrix_receipt_sha256':matrix['content_sha256']}

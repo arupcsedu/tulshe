@@ -19,10 +19,20 @@ SCHEMA = 'ltx-grounded-metric-qualification-v1'
 PREREG = 'ltx-grounded-metric-preregistration-v2'
 EXECUTION = 'ltx-grounded-canonical-execution-v1'
 ENV = 'TULSHE_MODEL_LAB_GROUNDED_ISSUER_FILE'
+SUPPORTED_INPUT_SHAPES = ['canonical_private_pair']
+CAMPAIGN_INPUT_SHAPES = ['canonical_private_pair','canonical_baseline_only','canonical_safety_case','canonical_final_heldout']
 
 
 def require(value, code):
     if not value: raise ValueError('GROUNDED_QUALIFICATION_'+code)
+
+
+def require_input_shapes(certificate,required_shapes):
+    """Closed executable applicability, before scientific admission/spend."""
+    if certificate.get('execution_mode')!='annotation_assisted':return
+    require(certificate.get('supported_input_shapes')==SUPPORTED_INPUT_SHAPES,'SUPPORTED_INPUT_SHAPES_REQUIRED')
+    require(type(required_shapes) in {list,tuple} and required_shapes
+        and set(required_shapes)<=set(SUPPORTED_INPUT_SHAPES),'SCIENTIFIC_INPUT_SHAPE_NOT_SUPPORTED')
 
 
 def _methods():
@@ -148,13 +158,20 @@ def filter_unreserved_groups(conn,row,imported):
 def validation_import(conn, row, manifest_digest):
     """Resolve an existing typed import; never invent a source namespace."""
     from . import model_lab_campaign_evidence as evidence
+    _,authority_sha=evidence._authority()
     records = conn.execute('''SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s
-        AND head_epoch=%s AND kind='official_evaluation_import' AND content->>'manifest_digest'=%s''',
-        (row['id'],row['workspace_id'],row['head_epoch'],manifest_digest)).fetchall()
-    require(len(records) == 1, 'CURRENT_TYPED_VALIDATION_IMPORT_REQUIRED')
-    record = records[0]
-    content = evidence._ref(conn,row,{'evidence_id':record['id'],'digest':record['content_sha256']},
-        kinds={'official_evaluation_import'})['content']
+        AND head_epoch=%s AND kind='official_evaluation_import' AND content->>'manifest_digest'=%s
+        AND authority_sha256=%s ORDER BY id LIMIT 257''',
+        (row['id'],row['workspace_id'],row['head_epoch'],manifest_digest,authority_sha)).fetchall()
+    require(1<=len(records)<=256,'CURRENT_TYPED_VALIDATION_IMPORT_REQUIRED')
+    contents=[]
+    for record in records:
+        typed=evidence._ref(conn,row,{'evidence_id':record['id'],'digest':record['content_sha256']},kinds={'official_evaluation_import'})
+        require(typed['authority_sha256']==authority_sha and digest(typed['content'])==typed['content_sha256'],
+            'CURRENT_TYPED_VALIDATION_IMPORT_REQUIRED')
+        contents.append(typed['content'])
+    require(len({digest(content) for content in contents})==1,'AMBIGUOUS_CURRENT_VALIDATION_IMPORT')
+    content=contents[0]
     require(content['official_split'] == 'validation', 'VALIDATION_NAMESPACE_REQUIRED')
     return content
 
@@ -680,6 +697,7 @@ def qualify(conn, row, payload, authority):
         'method_source_digest':source_digest(),'runtime':issuer['runtime'],
         'dataset_digest':issuer['dataset_digest'],'supported_evaluation_manifests':issuer['supported_evaluation_manifests'],
         'supported_settings':issuer['supported_settings']}
+    expected['supported_input_shapes']=SUPPORTED_INPUT_SHAPES
     require(set(decision) == set(expected) | {'issued_at','expires_at'}
         and all(decision[k] == v for k,v in expected.items())
         and ledger['created_at'] < _timestamp(decision['issued_at']) <= now() < _timestamp(decision['expires_at']), 'INDEPENDENT_ISSUER_APPLICABILITY_REQUIRED')
@@ -689,6 +707,7 @@ def qualify(conn, row, payload, authority):
         'source_sha256':source_digest(),'policy_digest':digest({'method':methods.POLICY,'study':study.POLICY}),
         'endpoint_methods':{e:methods.METHOD+':'+e for e in study.ENDPOINTS},
         'execution_mode':'annotation_assisted','automatic_semantic_detector_available':False,
+        'supported_input_shapes':list(SUPPORTED_INPUT_SHAPES),
         'supported_evaluation_manifests':issuer['supported_evaluation_manifests'],'supported_settings':issuer['supported_settings'],
         'runtime':issuer['runtime'],'issuer_profile_sha256':issuer_sha,'report_sha256':payload['report_sha256'],
         'preregistration_id':ledger['id'],'preregistration_digest':ledger['content_sha256'],
@@ -708,6 +727,7 @@ def validate_measurement_report(conn, row, report, metric, authority):
     """
     from . import model_lab_campaign_evidence as evidence
     methods, study = _methods(); issuer, issuer_sha = issuer_profile(row); certificate = metric['content']
+    require_input_shapes(certificate,['canonical_private_pair'])
     require(certificate['issuer_profile_sha256'] == issuer_sha and certificate['source_sha256'] == source_digest()
         and _timestamp(certificate['expires_at']) > now(), 'CURRENT_EXECUTABLE_CERTIFICATE')
     for case in report['cases']:

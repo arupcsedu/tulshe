@@ -302,6 +302,17 @@ def _validate(conn,row,kind,payload,authority):
         from .model_lab_campaigns import _source_reviews,_budget
         required={'comparisons','execution_envelope','campaign_budget','cohort_digest','scientific_dependencies','matrix_digest','inference_settings','validation_cohort','serving_runtime','pair_budget','final_protocol'}
         require(set(payload)==required,'SCIENTIFIC_MATRIX_SCHEMA')
+        # A limited pair-only metric cannot authorize the mandatory T0/safety/
+        # final campaign shapes. Reject before any dataset/serving preparation.
+        dependencies=payload['scientific_dependencies']
+        require(type(dependencies)is dict and set(dependencies)=={'metric_qualification','power_design','rights'},'SCIENTIFIC_MATRIX_DEPENDENCIES')
+        metric=conn.execute('SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND content_sha256=%s',
+            (row['id'],dependencies['metric_qualification'])).fetchone()
+        require(metric and metric['workspace_id']==row['workspace_id'] and metric['head_epoch']==row['head_epoch']
+            and metric['kind']=='metric_qualification' and digest(metric['content'])==dependencies['metric_qualification'],
+            'SCIENTIFIC_MATRIX_DEPENDENCIES')
+        from .model_lab_grounded_qualification import require_input_shapes,CAMPAIGN_INPUT_SHAPES
+        require_input_shapes(metric['content'],CAMPAIGN_INPUT_SHAPES)
         reviewed=_source_reviews(conn,row)
         require(reviewed['approve']>=3 and not reviewed['reject']and not reviewed['needs_correction'], 'SCIENTIFIC_SOURCE_REVIEW_REQUIRED')
         envelope=payload['execution_envelope'];budget=_budget(payload['campaign_budget'])
