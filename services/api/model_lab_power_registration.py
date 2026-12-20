@@ -11,6 +11,7 @@ import math
 import statistics
 
 from .db import digest, now
+from . import model_lab_endpoint_protocol as ep
 from services.model_lab.campaign_telemetry import PIPELINE_SCOPE,RESERVATION_SCOPE
 
 SCHEMA = 'ltx-canonical-power-registration-v1'
@@ -113,19 +114,26 @@ def _bound_request(authority, checksum):
     from ml.ltx_lab import kubric_official as official
     from tools.ltx_cohort_proposal import template
     request = evidence._proof(authority, checksum)
-    require(type(request) is dict and set(request) == set(template()), 'POWER_REQUEST_SCHEMA')
+    require(type(request) is dict, 'POWER_REQUEST_SCHEMA')
+    selected=ep.request_selection(request)
+    require(set(request) == set(template(endpoint_protocol=selected))
+        and request.get('schema_version') == (ep.POWER_REQUEST if selected is not None else 'ltx-cohort-freeze-request-v1'),
+        'POWER_REQUEST_SCHEMA')
     roots = authority.get('dataset_roots')
     require(type(roots) is dict and set(roots) == {'training', 'official_evaluation'}, 'POWER_DATASET_ROOT_AUTHORITY')
     for name, key in [('training', 'training'), ('evaluation', 'official_evaluation')]:
         root = Path(roots[key]); require(root.is_absolute() and root.resolve() == root
             and request[name]['root'] == str(root), 'POWER_DATASET_ROOT_BINDING')
     proof_root = Path(authority['proof_root'])
-    for name in ['observations', 'critical_safety_inventory']:
+    for name in ['observations', 'critical_safety_inventory']+(['statistical_protocol']if selected is not None else []):
         reference = request[name]
         require(type(reference) is dict and set(reference) == {'path', 'sha256'}
             and official.SHA.fullmatch(str(reference['sha256']))
             and reference['path'] == str(proof_root/(reference['sha256']+'.json')), 'POWER_CONTENT_ADDRESSED_INPUT')
         evidence._proof(authority, reference['sha256'])
+    if selected is not None:
+        require(request['statistical_protocol']['sha256']==selected['statistical_protocol_sha256'],
+            'POWER_STATISTICAL_PROTOCOL_PIN')
     return request
 
 
@@ -153,13 +161,39 @@ def _utc(value):
 
 def _scope(request):
     from .model_lab_budget_schedule import policy_digest
-    return digest({k: request[k] for k in ['validation_group_ids', 'camera_ids',
+    value=({k: request[k] for k in ['validation_group_ids', 'camera_ids',
         'generation_seeds', 'final_group_ids', 'power', 'design_method', 'workload', 'declared_ceilings']}
         | {'training': {k: request['training'][k] for k in ['import_id', 'manifest_digest']},
            'evaluation': {k: request['evaluation'][k] for k in ['import_id', 'manifest_digest']},
            'critical_safety_inventory_sha256': request['critical_safety_inventory']['sha256'],
            'prospective_final_test_policy': PROSPECTIVE_POLICY,'resource_time_scopes':RESOURCE_TIME_SCOPES,
            'budget_count_policy_digest':policy_digest()})
+    selected=ep.request_selection(request)
+    if selected is not None:
+        require(request['statistical_protocol']['sha256']==selected['statistical_protocol_sha256'],
+            'POWER_STATISTICAL_PROTOCOL_PIN')
+        value.update(request_schema=ep.POWER_REQUEST,endpoint_protocol=selected,
+            statistical_protocol_sha256=request['statistical_protocol']['sha256'])
+    return digest(value)
+
+
+def _endpoint_binding(request,metric,settings=None,statistics_record=None):
+    """An old certificate, settings or human-design approval cannot be relabeled."""
+    selected=ep.request_selection(request)
+    if selected is None:
+        require(metric.get('schema_version')!=ep.PERCEIVED_CERT
+            and metric.get('primary_endpoint')!=ep.PERCEIVED, 'POWER_LEGACY_ENDPOINT_RESELECTION')
+        for value in [settings,statistics_record]:
+            require(value is None or 'endpoint_protocol'not in value, 'POWER_LEGACY_ENDPOINT_RESELECTION')
+        return None
+    require(ep.qualified(metric) and ep.require_selection(metric,selected)==ep.PERCEIVED,
+        'POWER_PERCEIVED_METHOD_UNQUALIFIED')
+    for value in [settings,statistics_record]:
+        if value is not None:
+            require(value.get('endpoint_protocol')==selected
+                and value.get('statistical_protocol_sha256')==selected['statistical_protocol_sha256'],
+                'POWER_PROSPECTIVE_ENDPOINT_PROTOCOL_REQUIRED')
+    return selected
 
 
 def _budget_gpu_scope(content,scope):
@@ -203,16 +237,21 @@ def _case_settings(settings_record, seed):
 
 
 def _unit_resolver(conn, row, request, metric_record, settings_record, *, source_kinds=None):
+    selected=_endpoint_binding(request,metric_record['content'],settings_record['content'])
     def resolve(checksum, **scope):
         record = conn.execute('SELECT * FROM model_lab_measurement_units WHERE content_sha256=%s AND campaign_id=%s AND workspace_id=%s',
                               (checksum, row['id'], row['workspace_id'])).fetchone()
         require(record and record['head_epoch'] == row['head_epoch']
             and digest(record['content']) == checksum, 'POWER_CANONICAL_UNIT_REQUIRED')
         unit = record['content']
-        require(unit.get('schema_version') == UNIT_SCHEMA and unit.get('campaign_id') == row['id']
+        require(unit.get('schema_version') == (ep.UNIT if selected is not None else UNIT_SCHEMA)
+            and (unit.get('endpoint_protocol')==selected if selected is not None else 'endpoint_protocol'not in unit)
+            and unit.get('campaign_id') == row['id']
             and unit.get('workspace_id') == row['workspace_id'] and unit.get('head_epoch') == row['head_epoch']
             and all(unit.get(k) == v for k, v in scope.items()), 'POWER_CANONICAL_UNIT_SCOPE')
         source = _record(conn, row, record['source_receipt_id'], kinds=source_kinds or {'validation_measurements','human_measurements'})
+        require(source['content'].get('endpoint_protocol')==selected if selected is not None else
+            'endpoint_protocol'not in source['content'], 'POWER_UNIT_SOURCE_ENDPOINT_PROTOCOL')
         if not source_kinds:
             require(source['content'].get('evaluation_split','validation')=='validation'
                 and unit.get('evaluation_split','validation')=='validation','POWER_NO_FINAL_TEST_VARIANCE_LEAKAGE')
@@ -245,9 +284,11 @@ def _unit_resolver(conn, row, request, metric_record, settings_record, *, source
                 a = statistics.fmean(v['baseline'] for v in scores); b = statistics.fmean(v['candidate'] for v in scores)
             require(unit['baseline'] == a and unit['candidate'] == b and unit['status'] == 'measured', 'POWER_HUMAN_AGGREGATION')
         else:
-            metric = AUTO_METRICS.get(endpoint); require(metric and unit.get('metric_id') == metric, 'POWER_ENDPOINT_METHOD_REQUIRED')
+            metric = (ep.metric_id(metric_record['content'],endpoint) if selected is not None else AUTO_METRICS.get(endpoint))
+            require(metric and unit.get('metric_id') == metric, 'POWER_ENDPOINT_METHOD_REQUIRED')
             methods = metric_record['content'].get('endpoint_methods', {})
-            method = methods.get(endpoint, metric_record['content'].get('method_id') if endpoint == 'primary' else None)
+            method = (methods.get(ep.PERCEIVED if endpoint=='primary' else endpoint) if selected is not None else
+                methods.get(endpoint, metric_record['content'].get('method_id') if endpoint == 'primary' else None))
             require(type(method) is str and unit.get('method_id') == method, 'POWER_ENDPOINT_METHOD_NOT_QUALIFIED')
             actual = [_measurement(conn, baseline['experiment_id'], unit['sample_id'], variant, metric) for variant in ['baseline', 'candidate']]
             for measurement, variant in zip(actual, ['baseline', 'candidate']):
@@ -570,15 +611,21 @@ def validate_power(conn, campaignrow, payload, authority):
     cohort = _cohort(conn, row, references['final_cohort_record'], request)
     records = {name: _typed_ref(conn, row, references[name], kind) for name, kind in GLOBAL_KINDS.items()}
     metric = records['qualified_metric_receipt']['content']
-    require(metric.get('qualification', {}).get('qualified') is True
-        and metric['qualification'].get('scope') == 'primary-camera-command'
-        and not metric['qualification'].get('blockers'), 'POWER_PRIMARY_METHOD_UNQUALIFIED')
+    require(ep.qualified(metric), 'POWER_PRIMARY_METHOD_UNQUALIFIED')
     require(request['evaluation']['manifest_digest'] in metric.get('supported_evaluation_manifests', []),
             'POWER_METRIC_DOMAIN_UNQUALIFIED')
     rights = records['rights_record']['content']
     require(_utc(rights.get('expires_at')) > now(), 'POWER_RIGHTS_EXPIRED')
     settings = records['inference_settings_record']['content']
     scope = _scope(request); statistics_record = records['statistical_design_review']['content']
+    selected=_endpoint_binding(request,metric,settings,statistics_record)
+    if selected is not None:
+        raw_protocol=evidence._proof(authority,selected['statistical_protocol_sha256'])
+        planner.validate_statistical_protocol(raw_protocol)
+        # _proof authenticates the original raw bytes; their hash need not be
+        # the canonical reserialization hash of the parsed JSON document.
+        require(statistics_record.get('statistical_protocol')==raw_protocol,
+            'POWER_ORIGINAL_APPROVED_STATISTICAL_PROTOCOL_REQUIRED')
     require(statistics_record.get('scope_digest') == scope and statistics_record.get('design_method') == request['design_method']
         and statistics_record.get('power') == request['power'] and statistics_record.get('confidence') == .95,
         'POWER_INDEPENDENT_STATISTICAL_DESIGN')
@@ -612,7 +659,7 @@ def validate_power(conn, campaignrow, payload, authority):
     # archive/member/pixel identity audits are mandatory final-evaluation gates,
     # never prerequisites that would force test exposure before this freeze.
     _prospective_inventory(conn, row, request, recomputed, cohort, authority)
-    return {'dataset_digest': row['_dataset_digest'], 'request_sha256': payload['request_sha256'],
+    result={'dataset_digest': row['_dataset_digest'], 'request_sha256': payload['request_sha256'],
         'proposal_sha256': payload['proposal_sha256'], 'recomputed_proposal_digest': recomputed['proposal_digest'],
         'canonical_refs': references, 'cohort_digest': cohort['cohort_digest'], 'groups_digest': cohort['groups_digest'],
         'independent_groups': len(cohort['group_records']), 'planned_groups': len(request['final_group_ids']),
@@ -625,3 +672,6 @@ def validate_power(conn, campaignrow, payload, authority):
         'final_source_audit_required': ['actual_archive_checksum_and_membership', 'predeclared_group_to_actual_metadata_identity',
             'cross_import_exact_and_perceptual_overlap', 'object_asset_claim_limits', 'no_group_reselection'],
         'release_constraints': recomputed['release_constraints'], 'quality_qualified': False, 'release_qualified': False}
+    if selected is not None:result.update(endpoint_protocol=selected,
+        statistical_protocol_sha256=selected['statistical_protocol_sha256'])
+    return result

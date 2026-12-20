@@ -12,6 +12,7 @@ import statistics
 
 from ml.ltx_lab import kubric_official as official
 from tools import ltx_cohort_design as design
+from services.api import model_lab_endpoint_protocol as ep
 
 SCHEMA = 'ltx-cohort-freeze-request-v1'
 PROPOSAL = 'ltx-powered-cohort-proposal-v1'
@@ -20,15 +21,20 @@ REFERENCES = ('qualified_metric_receipt', 'source_review_receipt', 'final_cohort
     'inference_settings_record', 'rights_record', 'statistical_design_review', 'operational_design_record',
     'critical_safety_evaluation_record')
 RELEASE_FLOORS = {'final_media_pairs': 200, 'critical_safety_cases': 300, 'independent_reviewers': 3}
+STATISTICAL_PROTOCOL = 'ltx-perceived-camera-campaign-statistical-protocol-v1'
 
 
-def template():
-    return {'schema_version': SCHEMA, 'training': {'root': None, 'import_id': None, 'manifest_digest': None},
+def template(*, endpoint_protocol=None):
+    value={'schema_version': SCHEMA, 'training': {'root': None, 'import_id': None, 'manifest_digest': None},
         'evaluation': {'root': None, 'import_id': None, 'manifest_digest': None},
         'observations': None, 'critical_safety_inventory': None, 'canonical_references': dict.fromkeys(REFERENCES),
         'validation_group_ids': [], 'camera_ids': ['cam00'], 'generation_seeds': [42],
         'final_group_ids': [], 'power': .8, 'design_method': 'conditional_normal',
         'workload': design.template()['workload'], 'declared_ceilings': design.template()['declared_ceilings']}
+    if endpoint_protocol is not None:
+        value.update(schema_version=ep.POWER_REQUEST,
+            endpoint_protocol=ep.validate_selection(endpoint_protocol),statistical_protocol=None)
+    return value
 
 
 def require(value, code):
@@ -41,6 +47,46 @@ def _reference(value):
         and design.SHA.fullmatch(str(value['digest'])))
 
 
+def validate_statistical_protocol(doc):
+    """Validate explicit numerical content; authenticate no approval or person."""
+    require(type(doc) is dict and set(doc)=={'schema_version','primary_endpoint','confidence',
+        'interval','power','design_method','endpoint_designs'}
+        and doc['schema_version']==STATISTICAL_PROTOCOL and doc['primary_endpoint']==ep.PERCEIVED
+        and type(doc['confidence']) in {float,int} and doc['confidence']==.95
+        and doc['interval']=='central_two_sided'
+        and type(doc['power']) in {float,int} and doc['power'] in {.8,.9}
+        and doc['design_method'] in {'conditional_normal','hoeffding_sufficient'}
+        and type(doc['endpoint_designs']) is dict and set(doc['endpoint_designs'])==set(design.ENDPOINTS),
+        'COHORT_STATISTICAL_PROTOCOL_SCOPE')
+    for name,spec in doc['endpoint_designs'].items():
+        domain=[0.,1.] if name=='blinded_preference' else [-1.,1.]
+        require(type(spec) is dict and set(spec)=={'expected_mean','margin','value_range'}
+            and spec['value_range']==domain,'COHORT_STATISTICAL_ENDPOINT_DESIGN')
+        for key in ['expected_mean','margin']:
+            design._number(spec[key], 'STATISTICAL_'+key.upper(),lower=domain[0],upper=domain[1],inclusive=True)
+        require(spec['expected_mean']>spec['margin'],'COHORT_STATISTICAL_POSITIVE_EFFECT')
+    return doc
+
+
+def statistical_protocol(request):
+    """Read an explicit new design, never inherit physical endpoint margins.
+
+    The canonical registrar additionally binds its original approved scientific
+    record, human assessments, certificate and content-addressed authority root.
+    """
+    selection=ep.request_selection(request)
+    if selection is None:return None
+    ref=request.get('statistical_protocol')
+    require(type(ref) is dict and set(ref)=={'path','sha256'}
+        and ref['sha256']==selection['statistical_protocol_sha256'], 'COHORT_STATISTICAL_PROTOCOL_REFERENCE')
+    raw=official.read_private(Path(ref['path']))
+    require(official._sha(raw)==ref['sha256'],'COHORT_STATISTICAL_PROTOCOL_HASH')
+    doc=validate_statistical_protocol(official.document(raw))
+    require(doc['power']==request['power'] and doc['design_method']==request['design_method'],
+        'COHORT_STATISTICAL_PROTOCOL_SCOPE')
+    return doc
+
+
 def _load_observations(value, request, training, evaluation, records, blockers, verify_unit_evidence):
     if value is None:
         blockers.append('measured_validation_observations_unavailable'); return None, []
@@ -49,9 +95,14 @@ def _load_observations(value, request, training, evaluation, records, blockers, 
     raw = official.read_private(Path(value['path']))
     require(official._sha(raw) == value['sha256'], 'COHORT_OBSERVATION_HASH')
     doc = official.document(raw)
-    require(set(doc) == {'schema_version', 'dataset_id', 'training_manifest_digest',
+    selection=ep.request_selection(request)
+    expected_fields={'schema_version', 'dataset_id', 'training_manifest_digest',
         'official_evaluation_manifest_digest', 'split', 'inference_settings_digest', 'inference_settings_record_digest', 'qualified_metric_receipt_digest', 'rows'}
-        and doc['schema_version'] == OBSERVATIONS and doc['dataset_id'] == official.tiny.DATASET_ID
+    if selection is not None:expected_fields.add('endpoint_protocol')
+    require(set(doc) == expected_fields
+        and doc['schema_version'] == (ep.OBSERVATIONS if selection is not None else OBSERVATIONS)
+        and (selection is None or doc['endpoint_protocol']==selection)
+        and doc['dataset_id'] == official.tiny.DATASET_ID
         and doc['training_manifest_digest'] == training['manifest_digest']
         and doc['official_evaluation_manifest_digest'] == evaluation['manifest_digest']
         and doc['split'] == 'validation' and design.SHA.fullmatch(str(doc['inference_settings_digest']))
@@ -99,10 +150,14 @@ def _load_observations(value, request, training, evaluation, records, blockers, 
 
 def build_proposal(request, *, verify_unit_evidence=None):
     require(verify_unit_evidence is None or callable(verify_unit_evidence), 'COHORT_CANONICAL_RESOLVER')
-    require(type(request) is dict and set(request) == set(template())
-        and request['schema_version'] == SCHEMA, 'COHORT_FREEZE_REQUEST_SCHEMA')
+    require(type(request) is dict,'COHORT_FREEZE_REQUEST_SCHEMA')
+    selection=ep.request_selection(request)
+    require(set(request) == set(template(endpoint_protocol=selection))
+        and request['schema_version'] == (ep.POWER_REQUEST if selection is not None else SCHEMA),
+        'COHORT_FREEZE_REQUEST_SCHEMA')
     require(type(request['power']) in {float, int} and request['power'] in {.8, .9}
         and request['design_method'] in {'conditional_normal', 'hoeffding_sufficient'}, 'COHORT_REGISTERED_DESIGN')
+    protocol=statistical_protocol(request)
     for key in ['training', 'evaluation']:
         require(type(request[key]) is dict and set(request[key]) == {'root', 'import_id', 'manifest_digest'}, 'COHORT_IMPORT_REFERENCE')
     require(type(request['canonical_references']) is dict and set(request['canonical_references']) == set(REFERENCES)
@@ -152,8 +207,12 @@ def build_proposal(request, *, verify_unit_evidence=None):
         complete = all(len(values) == expected_pairs for values in by_group.values())
         values = [statistics.fmean(v) for v in by_group.values()] if complete else []
         variance = statistics.variance(values) if values else None
-        expected, margin, domain = ((.6, .5, (0., 1.)) if endpoint == 'blinded_preference'
-            else (.1, .05, (-1., 1.)) if endpoint == 'primary' else (0., -.05, (-1., 1.)))
+        if protocol is not None:
+            spec=protocol['endpoint_designs'][endpoint]
+            expected,margin,domain=spec['expected_mean'],spec['margin'],tuple(spec['value_range'])
+        else:
+            expected, margin, domain = ((.6, .5, (0., 1.)) if endpoint == 'blinded_preference'
+                else (.1, .05, (-1., 1.)) if endpoint == 'primary' else (0., -.05, (-1., 1.)))
         # Unbiased finite-sample variance can exceed the known population range
         # bound. Preserve that observation and constrain only the planning value.
         planning_variance = min(variance, (domain[1]-domain[0])**2/4) if variance is not None else None
@@ -252,5 +311,9 @@ def build_proposal(request, *, verify_unit_evidence=None):
             'Hash-bound source/observation consistency does not authenticate canonical evidence membership or human identity. The registrar must resolve IDs and current gates.',
             'Public official test IDs are not automatically fresh, unseen-object or pretraining-independent groups.',
             'Views, seeds and three reviewers never multiply independent scene counts. Timing estimates are pipeline wall time, not measured GPU seconds or USD.']}
+    if selection is not None:
+        proposal.update(schema_version='ltx-powered-cohort-proposal-v2',endpoint_protocol=selection,
+            statistical_protocol_sha256=request['statistical_protocol']['sha256'],
+            primary_metric_id=ep.PERCEIVED)
     proposal['proposal_digest'] = official.tiny.digest(proposal)
     return proposal

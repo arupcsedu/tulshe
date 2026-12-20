@@ -88,6 +88,22 @@ criterion records, issuer review, and explicit named campaign-primary selection
 are prerequisites to any later scientific use. Existing physical-camera
 certificates cannot be relabeled as this endpoint.
 
+Campaign power requests use `ltx-cohort-freeze-request-v2` with the exact explicit
+`endpoint_protocol` selection and a separate content-addressed
+`statistical_protocol` reference. Its raw document has schema
+`ltx-perceived-camera-campaign-statistical-protocol-v1`, identifies the perceived
+endpoint, confidence/interval, power and design method, and supplies
+`endpoint_designs` for all five mathematical endpoint roles. Every role requires
+an explicit `expected_mean`, `margin`, and actual paired-score `value_range`.
+The implementation supplies no old physical-camera design margins to a new
+request. The statistical document's raw SHA must match the new certificate,
+request, settings and actual independently approved statistical-design record.
+The original current human, cost and resource reviews must bind the new scope
+digest containing that selection and document SHA. V2 observations, canonical
+measurement units and their source receipts all retain this explicit selection;
+their mathematical `primary` role resolves only to the new semantic metric ID.
+This design-input validation creates no statistical approval or funding.
+
 Run the original in-memory tests without providers, databases or GPUs:
 
 ```sh
