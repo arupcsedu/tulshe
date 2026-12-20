@@ -376,6 +376,18 @@ def agent_call_intent(conn,row,slot,role,round,body_hash):
  if count>=row['config']['policy']['agent_call_limit']:fail(409,'model_lab_agent_budget_exhausted','The bounded number of agent calls has been reached.')
  return conn.execute('INSERT INTO model_lab_agent_calls(id,experiment_id,slot,role,round,body_hash) VALUES(%s,%s,%s,%s,%s,%s) RETURNING *',(uid('lcall'),row['id'],slot,role,round,body_hash)).fetchone()
 
+def agent_capability(row):
+ value=row['config'].get('agent_capability_id','text-qwen38-27b-64k-bf16')
+ if value!='text-qwen38-27b-64k-bf16'and not(row.get('operation')=='production_evaluation'and value=='text-qwen35-9b'):
+  raise ValueError('MODEL_LAB_AGENT_CAPABILITY')
+ return value
+
+def agent_route_valid(row,payload):
+ try:cap=agent_capability(row)
+ except(ValueError,TypeError,KeyError):return False
+ routes={'native-sglang-text-64k-bf16'}if cap=='text-qwen38-27b-64k-bf16'else{'native-vllm-text','native-dedicated-text'}
+ return payload.get('capability_id')==cap and payload.get('route')in routes and payload.get('mode')=='text'
+
 def agent_call_bind(conn,row,slot,quote_id,job_id,credits):
  authority(conn,row)
  prior=conn.execute('SELECT * FROM model_lab_agent_calls WHERE experiment_id=%s AND slot=%s FOR UPDATE',(row['id'],slot)).fetchone()
@@ -390,7 +402,7 @@ def agent_call_bind(conn,row,slot,quote_id,job_id,credits):
  from services.workers.gpu_policy import physical_device
  try:device=physical_device(payload)
  except ValueError:device=None
- if payload.get('internal_purpose')!='model_lab'or payload.get('model_lab_context')!=expected or payload.get('capability_id')!='text-qwen38-27b-64k-bf16'or payload.get('mode')!='text'or payload.get('route')!='native-sglang-text-64k-bf16'or device!=0 or type(payload.get('parameters',{}).get('max_output_tokens'))is not int or not 1<=payload['parameters']['max_output_tokens']<=512:fail(409,'model_lab_agent_scope','Only the frozen local text-agent route and bounded output may be bound to this experiment.')
+ if payload.get('internal_purpose')!='model_lab'or payload.get('model_lab_context')!=expected or not agent_route_valid(row,payload)or device!=0 or type(payload.get('parameters',{}).get('max_output_tokens'))is not int or not 1<=payload['parameters']['max_output_tokens']<=512:fail(409,'model_lab_agent_scope','Only the frozen local text-agent route and bounded output may be bound to this experiment.')
  used=conn.execute('SELECT coalesce(sum(credits),0) total FROM model_lab_agent_calls WHERE experiment_id=%s',(row['id'],)).fetchone()['total']
  if row.get('operation')=='production_evaluation':
   used+=conn.execute("SELECT coalesce(sum(max_credits),0)n FROM jobs WHERE workspace_id=%s AND payload->>'internal_purpose'='model_lab_production'AND payload->'model_lab_production_context'->>'experiment_id'=%s",(row['workspace_id'],row['id'])).fetchone()['n']
@@ -429,7 +441,7 @@ def child_live(conn,job_id,payload):
  expected={'experiment_id':row['id'],'slot':row['child_slot'],'role':row['child_role'],'round':row['child_round'],'config_sha256':row['config_sha256']}
  actual=row['child_payload']
  if context!=expected or actual.get('model_lab_context')!=expected or actual.get('internal_purpose')!='model_lab'or row['child_workspace']!=row['workspace_id']or row['child_operator']!=row['operator_id']or row['child_max_credits']!=row['child_credits']:return False
- if any(actual.get(key)!=payload.get(key)for key in ('capability_id','mode','route','parameters'))or actual.get('capability_id')!='text-qwen38-27b-64k-bf16'or actual.get('mode')!='text'or actual.get('route')!='native-sglang-text-64k-bf16':return False
+ if any(actual.get(key)!=payload.get(key)for key in ('capability_id','mode','route','parameters'))or not agent_route_valid(row,actual):return False
  if type(actual.get('parameters',{}).get('max_output_tokens'))is not int or not 1<=actual['parameters']['max_output_tokens']<=512:return False
  if digest(row['config'])!=row['config_sha256']or not delegation_valid(row['config'].get('authorization'),row['child_stepup_expiry'],max_seconds=7200 if row.get('operation')=='production_evaluation'else 3600):return False
  if row['workspace_plan']not in config.PLANS or row['workspace_retention_days']is not None and row['workspace_retention_days']<1:return False

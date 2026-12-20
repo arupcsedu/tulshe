@@ -55,11 +55,12 @@ def _document():
  supplied=os.environ.get('TULSHE_MODEL_LAB_PRODUCTION_CONFIG')
  if not supplied:raise ValueError('PRODUCTION_AUTHORITY_UNAVAILABLE')
  value,checksum=curriculum._private_record(supplied)
- if (set(value)!={'schema_version','enabled','adapter_store','license_attestation','runtime','approved_pairs','authority_source_digest'}
+ if (set(value)not in ({'schema_version','enabled','adapter_store','license_attestation','runtime','approved_pairs','authority_source_digest'},{'schema_version','enabled','adapter_store','license_attestation','runtime','approved_pairs','authority_source_digest','agent_capability_id'})
   or value['schema_version']!=SCHEMA or value['enabled']is not True or value['authority_source_digest']!=source_digest()
   or type(value['adapter_store'])is not str or not Path(value['adapter_store']).is_absolute()
   or type(value['runtime'])is not dict or set(value['runtime'])not in (RUNTIME_FIELDS,RUNTIME_FIELDS|{'physical_device','gpu_uuid'})
   or type(value['approved_pairs'])is not list or not 1<=len(value['approved_pairs'])<=16):raise ValueError('PRODUCTION_AUTHORITY_INVALID')
+ if value.get('agent_capability_id','text-qwen38-27b-64k-bf16')not in{'text-qwen38-27b-64k-bf16','text-qwen35-9b'}:raise ValueError('PRODUCTION_AGENT_CAPABILITY')
  native=native_readiness();runtime=value['runtime']
  device=runtime_device(runtime)
  if (type(native)is not dict or native.get('available')is not True or any(runtime[k]!=native.get(k)for k in RUNTIME_FIELDS)
@@ -133,6 +134,7 @@ def _resolved_pair(conn,pair,document,*,lock):
  safe={**deepcopy(pair),'approved_pair_id':pair['id'],'runtime':deepcopy(document['runtime']),'base':lab.base_pins(),
   'adapter_training_dataset_digest':approval['dataset_digest'],'adapter_training_config_digest':approval['config_digest'],
   'adapter_training_result_sha256':approval['training_result_sha256'],'quality_qualified':False,'release_qualified':False}
+ if 'agent_capability_id'in document:safe['agent_capability_id']=document['agent_capability_id']
  safe.pop('id');return safe
 
 
@@ -301,6 +303,7 @@ def create(conn,request,body):
   'retention_days':min(workspace.get('retention_days')or config.PLANS[workspace['plan']]['retention_days'],30),
   'authorization':{'admitted_at':admitted.isoformat(),'admitted_stepup_expires_at':stepup['expires_at'].isoformat(),
    'execution_expires_at':(admitted+timedelta(seconds=budgets['max_execution_seconds'])).isoformat()}}
+ if 'agent_capability_id'in document:value['agent_capability_id']=document['agent_capability_id']
  ident=uid('lab')
  conn.execute('INSERT INTO projects(id,workspace_id,name)VALUES(%s,%s,%s)ON CONFLICT(id)DO NOTHING',(value['project_id'],workspace['id'],'Private production evaluation'))
  row=conn.execute('INSERT INTO model_lab_experiments(id,workspace_id,owner_id,operator_id,session_hash,request_id,idempotency_key,request_hash,config,config_sha256,operation)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)RETURNING *',

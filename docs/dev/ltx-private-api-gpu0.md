@@ -21,3 +21,13 @@ reservation and retained placement metadata. Seven pure runtime validation
 tests and thirteen private-placement tests passed. These CPU fixtures make no
 claim of native generation or model quality. Actual GPU0 native verification
 requires the separately frozen private-serving image and approved pair.
+
+The private production authority may additionally freeze `agent_capability_id`
+`text-qwen35-9b`, separately from the native runtime. Each parent stores that
+choice immutably; canonical quote, child binding and cancellation/publication
+checks reject another model or fixture route. Existing production parents and
+pilot experiments retain their original 64K route. This field does not unpause
+research. A private serving coordinator must explicitly acquire and release its
+owned text planning lane around native work, using the separate lifecycle hook.
+Eight pure route/device controls and an additional disposable-PostgreSQL
+admission control passed for this binding.

@@ -453,9 +453,12 @@ def quote(conn,workspace,user,body,*,retention_ceiling=None,planning_stage=None,
             or any(not isinstance(lab_context[k],str)or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}',lab_context[k])for k in ('experiment_id','slot'))
             or lab_context['role']not in ROLE_IDS or type(lab_context['round'])is not int or not 0<=lab_context['round']<=2
             or not isinstance(lab_context['config_sha256'],str)or not re.fullmatch('[0-9a-f]{64}',lab_context['config_sha256'])
-            or cap['id']!='text-qwen38-27b-64k-bf16' or cap['mode']!='text'
+            or cap['mode']!='text'
             or not 1<=body.get('parameters',{}).get('max_output_tokens',0)<=512
             or chat_meta is not None):raise ValueError('Invalid internal model-lab request')
+        from . import model_lab as agent_lab
+        agent_parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(lab_context['experiment_id'],)).fetchone()
+        if not agent_parent or agent_parent['workspace_id']!=workspace['id']or agent_parent['operator_id']!=user['user_id']or not agent_lab.agent_route_valid(agent_parent,{'capability_id':cap['id'],'mode':cap['mode'],'route':cap['route']}):raise ValueError('Invalid frozen model-lab agent route')
         payload.update(internal_purpose='model_lab',model_lab_context=deepcopy(lab_context))
     if cap.get('native_private_pins')is not None:payload['native_private_pins']=deepcopy(cap['native_private_pins'])
     if body.get('parent_job_id'):payload['parent_job_id']=body['parent_job_id']

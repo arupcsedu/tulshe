@@ -12,3 +12,14 @@ def test_legacy_and_explicit_selected_device():
 @pytest.mark.parametrize('extra',[{'physical_device':False,'gpu_uuid':UUID},{'physical_device':1,'gpu_uuid':UUID},{'physical_device':0},{'gpu_uuid':UUID},{'physical_device':0,'gpu_uuid':'wrong'},{'physical_device':0,'gpu_uuid':UUID,'extra':True}])
 def test_partial_or_relabelled_runtime_rejected(extra):
  with pytest.raises(ValueError):production.runtime_device({**RUNTIME,**extra})
+
+
+def test_private_agent_capability_is_frozen_and_pilot_default_preserved():
+ from . import model_lab as lab
+ legacy={'operation':'production_evaluation','config':{}}
+ assert lab.agent_capability(legacy)=='text-qwen38-27b-64k-bf16'
+ private={'operation':'production_evaluation','config':{'agent_capability_id':'text-qwen35-9b'}}
+ assert lab.agent_route_valid(private,{'capability_id':'text-qwen35-9b','route':'native-vllm-text','mode':'text'})
+ assert not lab.agent_route_valid(private,{'capability_id':'text-qwen38-27b-64k-bf16','route':'native-sglang-text-64k-bf16','mode':'text'})
+ assert not lab.agent_route_valid(private,{'capability_id':'text-qwen35-9b','route':'fixture-vllm','mode':'text'})
+ with pytest.raises(ValueError):lab.agent_capability({'operation':'lora','config':{'agent_capability_id':'text-qwen35-9b'}})

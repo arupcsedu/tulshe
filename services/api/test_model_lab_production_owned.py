@@ -41,6 +41,7 @@ def approved(owned,request):
   'base_revision':lab.base.UPSTREAM_REVISION,'commercial_release_approved':False})
  document={'schema_version':production.SCHEMA,'enabled':True,'adapter_store':str(env['tmp']/'private-adapters'),
   'license_attestation':str(license),'runtime':runtime,'approved_pairs':[pair],'authority_source_digest':'9'*64}
+ if options.get('agent_capability_id'):document['agent_capability_id']=options['agent_capability_id']
  path=private(env['tmp']/'production-authority.json',document)
  env['monkeypatch'].setenv('TULSHE_MODEL_LAB_PRODUCTION_CONFIG',str(path))
  env['monkeypatch'].setattr(production,'source_digest',lambda:'9'*64)
@@ -270,3 +271,15 @@ def test_migration_054_preserves_existing_training_configuration_and_identity(ow
    with pytest.raises(psycopg.errors.RaiseException):
     conn.execute("UPDATE model_lab_experiments SET operation='production_evaluation'WHERE id='old-experiment'")
   finally:conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(namespace)))
+
+
+@pytest.mark.parametrize('approved',[{'agent_capability_id':'text-qwen35-9b'}],indirect=True)
+def test_private_parent_freezes_separate_nine_b_agent_without_pilot_runtime(approved):
+ response=create(approved,key='private-nine-b')
+ assert response.status_code==201,response.text
+ with db.transaction()as conn:
+  row=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(response.json()['id'],)).fetchone()
+  assert row['config']['agent_capability_id']=='text-qwen35-9b'
+  assert row['config']['production']['agent_capability_id']=='text-qwen35-9b'
+  assert lab.agent_capability(row)=='text-qwen35-9b'
+ assert set(row['config']['runtime'])==production.RUNTIME_FIELDS
