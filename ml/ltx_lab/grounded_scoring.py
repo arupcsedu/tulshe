@@ -101,6 +101,35 @@ def selected(obj, value):
     return obj['id' if kind == 'id' else 'kind'] == label
 
 
+def validate_constraints(constraints, n):
+    """Validate request-side atoms without observations, media or placeholder hashes."""
+    require(type(n) is int and 3 <= n <= POLICY['maximum_frames'], 'CONSTRAINT_FRAME_DOMAIN')
+    require(type(constraints) is list and 1 <= len(constraints) <= POLICY['maximum_constraints'], 'CONSTRAINTS')
+    require(len({c.get('id') for c in constraints if type(c) is dict}) == len(constraints), 'CONSTRAINT_IDENTITY')
+    for c in constraints:
+        require(type(c) is dict and set(c) == {'id', 'kind', 'subject', 'target', 'value', 'start', 'stop'}
+                and identity(c['id']) and c['kind'] in {'exists', 'count', 'attribute', 'action', 'left_of', 'above', 'before'}
+                and identity(c['subject']) and (c['target'] is None or identity(c['target']))
+                and type(c['start']) is int and type(c['stop']) is int
+                and 0 <= c['start'] < c['stop'] <= n, 'CONSTRAINT_SCHEMA')
+        if c['kind'] == 'count':
+            require(type(c['value']) is int and 0 <= c['value'] <= POLICY['maximum_objects'] and c['target'] is None, 'COUNT')
+        elif c['kind'] in {'attribute', 'action'}:
+            require(identity(c['value']) and c['target'] is None, 'PREDICATE')
+        elif c['kind'] in {'left_of', 'above', 'before'}:
+            require(c['target'] is not None and c['value'] is None and c['subject'] != c['target'], 'RELATION')
+        else:
+            require(c['target'] is None and c['value'] is None, 'EXISTENCE')
+        require(c['kind'] == 'before' or selector(c['subject']), 'TYPED_SUBJECT_SELECTOR')
+        if c['kind'] in {'left_of','above'}: require(selector(c['target']), 'TYPED_TARGET_SELECTOR')
+    by_id = {c['id']:c for c in constraints}
+    for c in constraints:
+        if c['kind'] == 'before':
+            require(c['subject'] in by_id and c['target'] in by_id
+                    and all(by_id[k]['kind'] == 'action' for k in [c['subject'],c['target']]), 'ORDER_ACTION_BINDING')
+    return constraints
+
+
 def validate_packet(packet):
     fields = {'schema_version', 'binding', 'geometry', 'frame_hashes', 'timestamps',
               'provenance', 'camera', 'frames', 'constraints', 'requires_motion', 'defects'}
@@ -154,30 +183,7 @@ def validate_packet(packet):
                     and obj['box'][0] < obj['box'][2] and obj['box'][1] < obj['box'][3], 'OBJECT_OBSERVATION')
             object_ids.append(obj['id'])
         require(len(set(object_ids)) == len(object_ids), 'DUPLICATE_OBJECT')
-    constraints = packet['constraints']
-    require(type(constraints) is list and 1 <= len(constraints) <= POLICY['maximum_constraints'], 'CONSTRAINTS')
-    require(len({c.get('id') for c in constraints if type(c) is dict}) == len(constraints), 'CONSTRAINT_IDENTITY')
-    for c in constraints:
-        require(type(c) is dict and set(c) == {'id', 'kind', 'subject', 'target', 'value', 'start', 'stop'}
-                and identity(c['id']) and c['kind'] in {'exists', 'count', 'attribute', 'action', 'left_of', 'above', 'before'}
-                and identity(c['subject']) and (c['target'] is None or identity(c['target']))
-                and type(c['start']) is int and type(c['stop']) is int
-                and 0 <= c['start'] < c['stop'] <= n, 'CONSTRAINT_SCHEMA')
-        if c['kind'] == 'count':
-            require(type(c['value']) is int and 0 <= c['value'] <= POLICY['maximum_objects'] and c['target'] is None, 'COUNT')
-        elif c['kind'] in {'attribute', 'action'}:
-            require(identity(c['value']) and c['target'] is None, 'PREDICATE')
-        elif c['kind'] in {'left_of', 'above', 'before'}:
-            require(c['target'] is not None and c['value'] is None and c['subject'] != c['target'], 'RELATION')
-        else:
-            require(c['target'] is None and c['value'] is None, 'EXISTENCE')
-        require(c['kind'] == 'before' or selector(c['subject']), 'TYPED_SUBJECT_SELECTOR')
-        if c['kind'] in {'left_of','above'}: require(selector(c['target']), 'TYPED_TARGET_SELECTOR')
-    by_id = {c['id']:c for c in constraints}
-    for c in constraints:
-        if c['kind'] == 'before':
-            require(c['subject'] in by_id and c['target'] in by_id
-                    and all(by_id[k]['kind'] == 'action' for k in [c['subject'],c['target']]), 'ORDER_ACTION_BINDING')
+    validate_constraints(packet['constraints'], n)
     require(type(packet['defects']) is list and len(packet['defects']) <= 128, 'DEFECTS')
     for d in packet['defects']:
         require(type(d) is dict and set(d) == {'kind', 'severity', 'start', 'stop', 'evidence_sha256'}

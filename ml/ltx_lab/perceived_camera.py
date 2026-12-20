@@ -110,6 +110,36 @@ def _partition(rows, n, maximum, code):
     require(stop==n, code+'_COVERAGE')
 
 
+def validate_request_plan(plan,frames,frame_rate):
+    """Validate the complete prospective request without output-derived facts.
+
+    Native admission supplies its frozen frame count/rate. This checks syntax,
+    timing partitions, reference frames, signed effects and content atoms; it
+    cannot authenticate an issuer or decide correspondence to a natural prompt.
+    """
+    require(type(frames)is int and 3<=frames<=POLICY['maximum_frames']
+        and type(frame_rate)is int and POLICY['minimum_frame_rate']<=frame_rate<=POLICY['maximum_frame_rate'],
+        'REQUEST_NATIVE_GEOMETRY')
+    require(type(plan)is dict and set(plan)=={'schema_version','prompt_sha256','camera_plan','content_constraints'}
+        and plan['schema_version']==SCHEMA+'-prompt-plan' and _sha(plan['prompt_sha256']), 'REQUEST_PLAN_SCHEMA')
+    phases=plan['camera_plan'];_partition(phases,frames,POLICY['maximum_phases'],'PLAN')
+    ids=[]
+    for phase in phases:
+        require(set(phase)=={'id','start','stop','effects','reference_frame','subject_id'}
+            and identity(phase['id']),'PHASE')
+        _effects(phase);ids.append(phase['id'])
+    require(len(set(ids))==len(ids),'DUPLICATE_PHASE')
+    content.validate_constraints(plan['content_constraints'],frames)
+    return plan
+
+
+def _request_document(packet):
+    return {'schema_version':SCHEMA+'-prompt-plan',
+        'prompt_sha256':packet['content_observations']['binding']['prompt_sha256'],
+        'camera_plan':deepcopy(packet['camera_plan']),
+        'content_constraints':deepcopy(packet['content_observations']['constraints'])}
+
+
 def validate_packet(packet):
     require(type(packet) is dict and set(packet)=={'schema_version','content_observations',
         'frame_rate','subject_map_sha256','camera_plan','camera_codings'}
@@ -122,13 +152,7 @@ def validate_packet(packet):
         and all(abs((b-a)*rate-1)<=POLICY['cfr_relative_tolerance']
                 for a,b in zip(times,times[1:])), 'CFR_TIMING')
     require(_sha(packet['subject_map_sha256']), 'SUBJECT_MAP')
-    plan=packet['camera_plan']; _partition(plan,n,POLICY['maximum_phases'],'PLAN')
-    ids=[]
-    for phase in plan:
-        require(set(phase)=={'id','start','stop','effects','reference_frame','subject_id'}
-            and identity(phase['id']), 'PHASE')
-        _effects(phase); ids.append(phase['id'])
-    require(len(set(ids))==len(ids),'DUPLICATE_PHASE')
+    validate_request_plan(_request_document(packet),n,rate)
     codings=packet['camera_codings']
     require(type(codings) is list and POLICY['minimum_independent_coders']<=len(codings)
             <=POLICY['maximum_coders'], 'INDEPENDENT_CODERS')
@@ -181,10 +205,7 @@ def planned_prompt(packet):
     Planned opaque subject IDs remain in the phase plan.
     """
     validate_packet(packet)
-    return {'schema_version':SCHEMA+'-prompt-plan',
-        'prompt_sha256':packet['content_observations']['binding']['prompt_sha256'],
-        'camera_plan':deepcopy(packet['camera_plan']),
-        'content_constraints':deepcopy(packet['content_observations']['constraints'])}
+    return _request_document(packet)
 
 
 def _expanded(rows,n):
