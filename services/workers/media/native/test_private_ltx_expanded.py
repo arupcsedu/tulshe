@@ -144,6 +144,32 @@ def test_only_explicit_private_namespace_can_use_story_binding_on_gpu0(monkeypat
     with pytest.raises(p.MediaError):placement_environment()
 
 
+@pytest.mark.parametrize('selected,visible',[(None,'4'),(None,'void'),('0','0'),('0','void'),('4','4'),('4','void')])
+def test_real_filtered_child_environment_keeps_its_exact_private_placement(tmp_path,monkeypatch,selected,visible):
+    import os
+    from unittest.mock import patch
+    from . import story_ltx_binding as binding
+    device='4'if selected is None else selected
+    if selected is None:monkeypatch.delenv('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE',raising=False)
+    else:monkeypatch.setenv('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE',selected)
+    expected={'TULSHE_GPU_PROFILE':'two-a100','TULSHE_STORY_PHYSICAL_DEVICE':device,
+        'CUDA_VISIBLE_DEVICES':'0','NVIDIA_VISIBLE_DEVICES':visible,
+        'TULSHE_STORY_RESOURCE_POOL_ID':'gpu-image'if device=='0'else'gpu-media',
+        'TULSHE_MEDIA_GPU_LOCK':'/shared/gpu'+device+'.lock','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1'}
+    for key,value in expected.items():monkeypatch.setenv(key,value)
+    monkeypatch.setenv('UNRELATED_PROVIDER_CREDENTIAL','synthetic-never-forward')
+    instance=binding.NativeLTXStoryBinding({'model_path':str(tmp_path/'models'),'source_path':str(tmp_path/'source'),
+        'checkpoint_digest':binding.pins.CHECKPOINT_DIGEST,'component_files':binding.pins.COMPONENT_FILES,
+        'max_execution_seconds':600})
+    child=instance._environment()
+    assert child.get('TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE')==selected
+    assert 'UNRELATED_PROVIDER_CREDENTIAL'not in child
+    # Exercise the real child-side check after the real parent whitelist. The
+    # old code passed the parent check but silently dropped its GPU0 selector.
+    with patch.dict(os.environ,child,clear=True):
+        assert binding.placement_environment()['TULSHE_STORY_PHYSICAL_DEVICE']==device
+
+
 def test_gpu0_private_execution_refuses_to_evict_any_resident_profile(tmp_path):
     from .test_private_ltx import _custody_world
     from . import private_ltx_client as client

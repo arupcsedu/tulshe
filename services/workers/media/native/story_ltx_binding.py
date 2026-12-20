@@ -214,7 +214,8 @@ class NativeLTXStoryBinding:
         allowed = {'PATH', 'LD_LIBRARY_PATH', 'CUDA_VISIBLE_DEVICES', 'NVIDIA_VISIBLE_DEVICES',
                    'TULSHE_RUNTIME_IMAGE_DIGEST', 'HF_HOME', 'XDG_CACHE_HOME', 'TRITON_CACHE_DIR',
                    'FLASHINFER_WORKSPACE_BASE', 'TULSHE_GPU_PROFILE', 'TULSHE_STORY_PHYSICAL_DEVICE',
-                   'TULSHE_MEDIA_GPU_LOCK', 'TULSHE_STORY_RESOURCE_POOL_ID'}
+                   'TULSHE_MEDIA_GPU_LOCK', 'TULSHE_STORY_RESOURCE_POOL_ID',
+                   'TULSHE_PRIVATE_LTX_PHYSICAL_DEVICE'}
         environment = {key: value for key, value in os.environ.items() if key in allowed}
         environment.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1',
                            WANDB_DISABLED='true', DO_NOT_TRACK='1', TOKENIZERS_PARALLELISM='false',

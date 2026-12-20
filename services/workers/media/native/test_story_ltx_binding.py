@@ -119,8 +119,9 @@ def test_story_placement_never_expands_or_borrows_other_profile(monkeypatch, key
         monkeypatch.setenv(name, expected)
     assert binding.placement_environment()['NVIDIA_VISIBLE_DEVICES'] == '4'
     monkeypatch.setenv(key, value)
-    with pytest.raises(MediaError, match='physical A1004'):
+    with pytest.raises(MediaError) as rejected:
         binding.placement_environment()
+    assert rejected.value.code=='GPU_PROFILE_MISMATCH'
 
 
 @pytest.mark.parametrize('change', [

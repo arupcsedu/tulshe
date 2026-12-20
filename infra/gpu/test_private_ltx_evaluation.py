@@ -38,6 +38,22 @@ def test_private_plan_is_readonly_and_never_activates_peer(private_world):
     assert files_under(w.root)==before and w.docker.rows==rows and w.docker.operations==[]
 
 
+@pytest.mark.parametrize('device',[0,4])
+def test_fresh_revision_profile_does_not_reuse_prior_keys_requests_or_journal(tmp_path,device):
+    original=install.profile_directory(tmp_path,device)
+    revision=install.profile_directory(tmp_path,device,'r2')
+    assert original.parent!=revision.parent and original.name==revision.name=='profile'
+    assert revision.parent.name==original.parent.name+'-r2'
+    for child in ['keys','requests','native-stage.json','client.json']:
+        assert original.parent/child!=revision.parent/child
+
+
+@pytest.mark.parametrize('namespace',['','../old','a/b','/absolute','Upper','x'*33,True,0])
+def test_install_namespace_rejects_path_redirection_or_ambiguous_identifiers(tmp_path,namespace):
+    with pytest.raises(install.profile.MediaError,match='PRIVATE_LTX_INSTALL_NAMESPACE'):
+        install.profile_directory(tmp_path,0,namespace)
+
+
 def test_private_stage_adds_only_one_stopped_cell_and_private_keys(private_world):
     w=private_world;prior=deepcopy(w.docker.rows);installer=w.private()
     result=installer.stage();row=w.docker.inspect(ctl.CELLS['private-ltx-eval'].name)

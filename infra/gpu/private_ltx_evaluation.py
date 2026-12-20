@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -92,14 +93,22 @@ def build(area):
     finally:docker.client.close()
 
 
+def profile_directory(project_root,device=4,namespace=None):
+    device=profile.physical_device(device)
+    profile.require(namespace is None or type(namespace)is str and re.fullmatch(r'[a-z][a-z0-9-]{0,31}',namespace),
+                    'PRIVATE_LTX_INSTALL_NAMESPACE')
+    name='private-ltx-evaluation-gpu0'if device==0 else'private-ltx-evaluation'
+    return Path(project_root)/'.data'/(name+('-'+namespace if namespace is not None else''))/'profile'
+
+
 class Installer(existing.Installer):
     """Independent cell/config with the existing durable stopped-create journal."""
-    def __init__(self,docker,*,project_root,weights,image_record,adapter_store,gpu_uuid,device=4):
+    def __init__(self,docker,*,project_root,weights,image_record,adapter_store,gpu_uuid,device=4,namespace=None):
         self.docker=docker;self.project_root=Path(project_root)
         self.device=profile.physical_device(device);self.port=profile.port(self.device)
         self.capability_id='video-ltx25';self.p={**story.profile('video-ltx25'),'port':self.port}
         self.key=profile.cell(self.device);self.engine='ltx'
-        self.directory=self.project_root/('.data/private-ltx-evaluation-gpu0/profile'if self.device==0 else'.data/private-ltx-evaluation/profile')
+        self.directory=profile_directory(self.project_root,self.device,namespace)
         self.keys=self.directory.parent/'keys'
         self.requests=self.directory.parent/'requests'
         self.checkpoint=Path(weights).absolute();self.adapter_store=Path(adapter_store).absolute()
@@ -231,7 +240,7 @@ def main():
     parser.add_argument('action',choices=['build','plan','stage']);parser.add_argument('--area',type=Path)
     parser.add_argument('--deployment-root',type=Path,default=ROOT);parser.add_argument('--weights',type=Path)
     parser.add_argument('--image-record',type=Path);parser.add_argument('--adapter-store',type=Path)
-    parser.add_argument('--gpu-uuid');parser.add_argument('--device',type=int,choices=[0,4],default=4);args=parser.parse_args()
+    parser.add_argument('--gpu-uuid');parser.add_argument('--device',type=int,choices=[0,4],default=4);parser.add_argument('--namespace');args=parser.parse_args()
     if args.action=='build':
         profile.require(args.area is not None,'PRIVATE_LTX_BUILD_AREA_REQUIRED');print(json.dumps(build(args.area)));return
     profile.require(all(value is not None for value in [args.weights,args.image_record,args.adapter_store,args.gpu_uuid]),
@@ -239,7 +248,7 @@ def main():
     root=deployment(args.deployment_root);docker=ctl.Docker()
     try:
         installer=Installer(docker,project_root=root,weights=args.weights,image_record=args.image_record,
-                            adapter_store=args.adapter_store,gpu_uuid=args.gpu_uuid,device=args.device)
+                            adapter_store=args.adapter_store,gpu_uuid=args.gpu_uuid,device=args.device,namespace=args.namespace)
         print(json.dumps(installer.plan()if args.action=='plan'else installer.stage()))
     finally:docker.client.close()
 
