@@ -304,25 +304,33 @@ def _parent_binding(conn,parent,row):
  return parent
 
 
-def canonical_control_scope(conn,parent):
- """Read-only proof of a new baseline control; never borrow a paired leg."""
+def canonical_qualification_scope(conn,parent):
+ """Read-only original067 grant/slot/source proof for its actual variants."""
  require(parent.get('operation')=='production_evaluation'and parent['config'].get('operation')=='production_evaluation'
   and {'engineering_comparison','engineering_critical','engineering_qualification'}&set(parent['config'])=={'engineering_qualification'}
   and not({'campaign_pair','campaign_safety'}&set(parent['config'])),'BASELINE_CONTROL_SCOPE')
  marker=parent['config']['engineering_qualification']
  row=conn.execute('SELECT * FROM '+TABLE+' WHERE id=%s',(marker['collection_id'],)).fetchone()
- require(row and row['profile']['schema_version']==BASELINE_PROFILE_SCHEMA,'EXPLICIT_BASELINE_GRANT')
+ require(row and row['profile']['schema_version']in{SCHEMA+'-profile',BASELINE_PROFILE_SCHEMA},'EXPLICIT_QUALIFICATION_GRANT')
+ variants=native_variants(row['profile'])
  current(conn,row,allow_terminal=True)
  _parent_binding(conn,parent,row)
  phase=conn.execute('SELECT * FROM '+PAIRS+' WHERE collection_id=%s AND experiment_id=%s',(row['id'],parent['id'])).fetchone()
  require(parent['status']=='completed'and phase['status']=='completed','COMPLETED_BASELINE_CONTROL')
  saved=crypto.open_json(phase['receipt'],context='qualification-enrollment-pair:'+phase['id'])
  require(digest(saved)==phase['receipt_sha256']and saved['parent']['id']==parent['id']
-  and saved['parent']['config_sha256']==parent['config_sha256']and len(saved['children'])==1
-  and saved['children'][0]['variant']=='baseline','ORIGINAL_BASELINE_RECEIPT')
+  and saved['parent']['config_sha256']==parent['config_sha256']and len(saved['children'])==len(variants)
+  and {v['variant']for v in saved['children']}==set(variants),'ORIGINAL_QUALIFICATION_RECEIPT')
  return {'evaluation_split':'validation','official_evaluation_manifest_digest':row['config']['inputs']['validation_manifest_digest'],
   'preregistration_id':row['preregistration_id'],'engineering_collection_id':row['id'],'engineering_phase_id':phase['id'],
-  'native_control':'baseline-only','optimizer_executed':False,'original_receipt_sha256':phase['receipt_sha256']}
+  'native_control':'baseline-only'if variants==('baseline',)else'adapter-pair','optimizer_executed':False,'original_receipt_sha256':phase['receipt_sha256']}
+
+
+def canonical_control_scope(conn,parent):
+ """Only the explicit new baseline profile can supply a baseline-only shape."""
+ proven=canonical_qualification_scope(conn,parent)
+ require(proven['native_control']=='baseline-only','EXPLICIT_BASELINE_GRANT')
+ return proven
 
 
 def start_pair(row,slot):

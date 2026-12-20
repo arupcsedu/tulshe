@@ -256,3 +256,19 @@ def test_blocked_native_descriptor_requires_original_attempt_action_and_released
   result=inputs._protected_child(SQL(),parent,job,outcome)
   assert result['variant']=='candidate'and result['native_worker_lease']=='original-private-token'
   assert not {'asset_id','output_size_bytes','geometry'}&set(result)
+
+
+def test_paired067_capture_gets_validation_scope_only_from_original_grant(world,monkeypatch):
+ from . import model_lab_qualification_enrollment as enrollment
+ pair=world.parent['config']['production'];pair.update(campaign_scope=scope('adapter-pair'),
+  evaluation_sample={'source_manifest_digest':'a'*64})
+ world.parent['config']['engineering_qualification']={'collection_id':'original_collection'}
+ repin(world);calls=[]
+ def proven(conn,parent):
+  calls.append(parent['id']);return {'official_evaluation_manifest_digest':'a'*64,'evaluation_split':'validation',
+   'native_control':'adapter-pair','optimizer_executed':False,'original_receipt_sha256':'b'*64}
+ monkeypatch.setattr(enrollment,'canonical_qualification_scope',proven)
+ result=world.capture()
+ assert calls==[world.parent['id']]and result['content']['input_shape']=='canonical_private_pair'
+ assert result['content']['source_scope']['evaluation_split']=='validation'
+ assert set(result['assets'])=={'baseline','candidate'}

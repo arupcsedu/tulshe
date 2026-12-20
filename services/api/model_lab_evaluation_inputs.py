@@ -75,14 +75,15 @@ def _source_scope(conn,row,original,pair,sample):
     # Engineering paired transport is explicitly not a scientific run.
     if not marker:
         require(pair.get('evaluation_sample')and not original['config'].get('campaign_safety'),'EXPLICIT_SOURCE_SCOPE')
-        if scope.get('control_kind')=='base-only':
+        if scope.get('control_kind')=='base-only'or original['config'].get('engineering_qualification'):
             from . import model_lab_qualification_enrollment as enrollment
             _origin(enrollment)
-            proven=enrollment.canonical_control_scope(conn,original)
+            proven=(enrollment.canonical_control_scope(conn,original)if scope.get('control_kind')=='base-only'else
+                enrollment.canonical_qualification_scope(conn,original))
             require(proven['official_evaluation_manifest_digest']==pair['evaluation_sample']['source_manifest_digest']
-                and scope['sample_id']==sample['id']and scope['seed']==sample['seed'],'ORIGINAL_ENGINEERING_BASELINE_SOURCE')
+                and scope['sample_id']==sample['id']and scope['seed']==sample['seed'],'ORIGINAL_ENGINEERING_QUALIFICATION_SOURCE')
             source.update(proven)
-            return 'canonical_baseline_only',source
+            return ('canonical_baseline_only'if scope.get('control_kind')=='base-only'else'canonical_private_pair'),source
         require(scope.get('control_kind')=='adapter-pair','EXPLICIT_SOURCE_SCOPE')
         source['official_evaluation_manifest_digest']=pair['evaluation_sample']['source_manifest_digest']
         return 'canonical_private_pair',source

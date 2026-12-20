@@ -73,7 +73,7 @@ def closed_baseline(profile,monkeypatch):
  monkeypatch.setattr(serving,'_binding',lambda *a:True)
  monkeypatch.setattr(enroll.crypto,'open_json',lambda value,*,context:deepcopy(saved)if context=='qualification-enrollment-pair:phase'else pytest.fail(context))
  return SimpleNamespace(row=row,parent=parent,phase=phase,saved=saved,enrolled=enrolled,current=current,
-  capture=lambda:enroll.canonical_control_scope(SQL(),parent))
+  capture=lambda:enroll.canonical_control_scope(SQL(),parent),qualified=lambda:enroll.canonical_qualification_scope(SQL(),parent))
 
 
 def test_completed_new_baseline_scope_keeps_original_terminal_grant_and_slot(closed_baseline):
@@ -98,3 +98,22 @@ def test_baseline_read_scope_cannot_be_borrowed_from_another_original(closed_bas
  elif damage=='borrowed_receipt':w.phase['receipt_sha256']='0'*64
  elif damage=='queued_phase':w.phase['status']='queued'
  with pytest.raises(ValueError):w.capture()
+
+
+def test_paired_qualification_capture_retains_both_variants_and_validation_namespace(closed_baseline):
+ from .db import digest
+ w=closed_baseline;pair=w.parent['config']['production']
+ w.row['profile']['schema_version']=enroll.SCHEMA+'-profile';del w.row['profile']['native_control']
+ pair.pop('baseline_authorization_handle_only');pair['campaign_scope']['control_kind']='adapter-pair';pair['command_digests']['candidate']='f'*64
+ w.row['config']['inputs']['source_pair']=deepcopy(pair)
+ slot=w.phase['intent']['slot'];slot['case_ids'].append('original_candidate_case')
+ w.parent['config_sha256']=digest(w.parent['config']);w.phase['pair_sha256']=digest(pair)
+ w.phase['intent_sha256']=digest(w.phase['intent']);w.saved['parent']['config_sha256']=w.parent['config_sha256']
+ w.saved['children'].append({'id':'second_original_native','variant':'candidate'});w.phase['receipt_sha256']=digest(w.saved)
+ w.enrolled[0]['experiment_config_sha256']=w.parent['config_sha256']
+ w.enrolled.append({'case_id':'original_candidate_case','experiment_config_sha256':w.parent['config_sha256']})
+ proven=w.qualified()
+ assert proven['native_control']=='adapter-pair'and proven['evaluation_split']=='validation'
+ assert proven['official_evaluation_manifest_digest']=='e'*64
+ with pytest.raises(ValueError,match='EXPLICIT_BASELINE_GRANT'):w.capture()
+ assert w.current==[{'allow_terminal':True},{'allow_terminal':True}]
