@@ -110,6 +110,8 @@ def test_inventory_is_current_hash_bound_bounded_metadata_only(metadata):
     result=preview.inventory(conn,row)
     assert result.validation_groups == known().validation_groups and result.final_groups == known().final_groups
     assert 'LIMIT 65' in conn.statements[0][0]
+    assert 'head_epoch=%s AND authority_sha256=%s' in conn.statements[0][0]
+    assert conn.statements[0][1][-2:]==(1,'e'*64)
     duplicate=deepcopy(records);duplicate.append(deepcopy(records[0]))
     assert preview.inventory(Metadata(duplicate),row)==result
 

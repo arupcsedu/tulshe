@@ -42,8 +42,8 @@ def inventory(conn, row):
     state = curriculum.derive(core._receipts(conn, row['id']))
     dataset = state.get('dataset_manifest_digest')
     if not dataset: return None
-    records = conn.execute("SELECT kind,content,content_sha256,head_epoch,authority_sha256 FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s AND kind IN('official_evaluation_import','official_evaluation_inventory') ORDER BY created_at,id LIMIT 65",
-        (row['id'], row['workspace_id'])).fetchall()
+    records = conn.execute("SELECT kind,content,content_sha256,head_epoch,authority_sha256 FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s AND head_epoch=%s AND authority_sha256=%s AND kind IN('official_evaluation_import','official_evaluation_inventory') ORDER BY created_at,id LIMIT 65",
+        (row['id'], row['workspace_id'],row['head_epoch'],authority_sha)).fetchall()
     if len(records) > 64: return None
     current = {'official_evaluation_import': {}, 'official_evaluation_inventory': {}}
     for r in records:
