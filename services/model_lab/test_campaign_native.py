@@ -167,6 +167,15 @@ def test_profile_load_pins_source_image_keys_and_caps_without_native_actions(wor
     assert loaded['value']==world.p and loaded['image']==world.image and world.calls==[]
 
 
+def test_namespace_and_cancel_parent_entries_are_fsynced(tmp_path,monkeypatch):
+    parents=[];monkeypatch.setattr(n,'_fsync_directory',lambda path:parents.append(path))
+    directory=tmp_path/'original';n._mkdir(directory);n._cancel(directory)
+    assert parents==[tmp_path,directory]
+    # Observing an existing original cancellation never overwrites its bytes.
+    before=(directory/'cancel').stat().st_ino;n._cancel(directory)
+    assert(directory/'cancel').stat().st_ino==before and parents==[tmp_path,directory]
+
+
 @pytest.mark.parametrize('field,value',[
     ('device',True),('device',1),('gpu_uuid','GPU-unbound'),('max_steps',True),
     ('max_wall_seconds',7201),('max_agent_calls',15),('host_source_sha256','0'*64),

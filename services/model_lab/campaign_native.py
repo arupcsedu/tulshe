@@ -56,6 +56,17 @@ def _json(path):
 def _sha(path):return hashlib.sha256(_raw(path)).hexdigest()
 
 
+def _fsync_directory(path):
+    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+
+def _mkdir(path):
+    path.mkdir(mode=0o700)
+    _fsync_directory(path.parent)
+
+
 def _canonical(value, *, directory=False, private=False):
     require(type(value) is str, 'CAMPAIGN_HOST_PATH')
     path = Path(value)
@@ -132,6 +143,7 @@ def _cancel(output):
     except FileExistsError:
         require(path.is_file() and not path.is_symlink(),'CAMPAIGN_CANCEL_CHANGED'); return
     with os.fdopen(fd,'wb') as stream: stream.flush(); os.fsync(stream.fileno())
+    _fsync_directory(path.parent)
 
 
 def _bytes(root):
@@ -299,9 +311,9 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
     def checked():
         guard()
         require(load_profile(profile_path)['raw_sha256']==loaded['raw_sha256'],'CAMPAIGN_HOST_PROFILE_CHANGED')
-    checked();directory.mkdir(mode=0o700)
+    checked();_mkdir(directory)
     inputs=directory/'inputs';output=directory/'output'
-    checked();inputs.mkdir(mode=0o700);checked();output.mkdir(mode=0o700)
+    checked();_mkdir(inputs);checked();_mkdir(output)
     state={'native_action_id':action,'device':p['device'],'start_sent':False,'drained':False,'restored':False}
     def persist(path,value):checked();probe.write(path,value)
     # Full base identity is verified before any model admission.
