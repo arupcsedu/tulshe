@@ -80,6 +80,12 @@ def test_parallel_wave_retains_veto_and_never_creates_a_fake_result():
  assert len(observed)==3
 
 
+def test_master_cannot_complete_instead_of_authorizing_native_work():
+ client=SimpleNamespace(call=lambda *a:{'verdict':'accept','next_task':'complete'})
+ with pytest.raises(ValueError,match='MASTER_NEXT_TASK_VETO'):
+  execute._call(client,'master','master.execute',0,{},required_next='execute')
+
+
 def test_original_strong_auth_provenance_is_not_renewed(monkeypatch):
  original=now()-timedelta(hours=1);admitted=now()-timedelta(minutes=1);end=now()+timedelta(hours=1)
  row={'id':'original','profile_sha256':'a'*64,'config_sha256':'b'*64,'session_hash':'original-session',

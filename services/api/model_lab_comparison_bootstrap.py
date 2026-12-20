@@ -84,14 +84,20 @@ def _inputs(conn,p):
  request=power._bound_request(auth,p['budget_request_sha256'])
  require(power._scope(request)==p['scope']['budget_scope_digest']and request['training']['manifest_digest']==p['scope']['dataset_digest'],'BUDGET_SCOPE')
  imported=evidence._ref(conn,row,p['validation_import'],kinds={'official_evaluation_import'})['content']
- require(imported['official_split']=='validation','NO_SEALED_TEST')
- from .model_lab_grounded_qualification import require_unreserved_groups
- require_unreserved_groups(conn,row,imported,request['validation_group_ids'])
+ require(imported['official_split']=='validation'and imported['import_id']==request['evaluation']['import_id']
+  and imported['manifest_digest']==request['evaluation']['manifest_digest'],'NO_SEALED_TEST_OR_DIFFERENT_IMPORT')
+ from .model_lab_grounded_qualification import require_unreserved_groups,_source_groups
+ groups=sorted({case['sample_id'].split('-')[0]for case in p['grid']})
+ require_unreserved_groups(conn,row,imported,groups)
+ source_fingerprints=_source_groups(row,imported,groups)
  root=Path(auth['dataset_roots']['official_evaluation'])
  manifest=official.verify_manifest(root,imported['import_id'],expected_manifest_digest=imported['manifest_digest'])
  rows=[json.loads(x)for x in official.read_private(root/manifest['evaluation']['records_file']).splitlines()]
  native=p['native'];loaded=host.load_profile(native['profile_path'])
- require(loaded['raw_sha256']==native['profile_sha256']and loaded['value']['dataset_digest']==p['scope']['dataset_digest'],'NATIVE_PIN')
+ require(loaded['raw_sha256']==native['profile_sha256']and loaded['value']['dataset_digest']==p['scope']['dataset_digest']
+  and loaded['value']['import_id']==request['training']['import_id'],'NATIVE_PIN')
+ original=Path(loaded['value']['operation_root'])/native['native_action_id']
+ require(not original.exists()and not original.is_symlink(),'NATIVE_ORIGINAL_STATUS_ONLY')
  selected=campaign_calibration.load_plan(loaded['value'],loaded['raw_sha256'],native['plan_path'],expected_plan_sha256=native['plan_sha256'],case_id=native['case_id'])
  config=selected['config'];require(config['recipe']['conditioning']=='text','FIRST_FRAME_ENGINEERING_NOT_SUPPORTED')
  caption='caption_'+config['recipe']['caption_style']; by_id={r['sample_id']:r for r in rows}
@@ -115,6 +121,7 @@ def _inputs(conn,p):
  require(p['pair_budget']['retention_days']*86400>=p['limits']['max_wall_seconds'],'RETENTION_HORIZON')
  return {'schema_version':SCHEMA+'-inputs','authority_sha256':authority_sha,'dataset_digest':p['scope']['dataset_digest'],
   'validation_manifest_digest':imported['manifest_digest'],
+  'validation_source_fingerprints':source_fingerprints,
   'native_config':config,'native_config_sha256':digest(config),'samples':samples,'grid_sha256':digest(samples),
   'required_wall_seconds':required_wall,'required_storage_bytes':required_storage,'full_grid':full,
   'required_validation_units':len(expected),'required_final_units':len(request['final_group_ids'])*len(request['camera_ids'])*len(request['generation_seeds']),
@@ -135,6 +142,8 @@ def current(conn,row,*,lock=False,allow_terminal=False):
  require(stored['status']in({'running','completed'}if allow_terminal else{'running'})and not stored['cancel_requested'],'ORIGINAL_STATUS_ONLY')
  require(allow_terminal and stored['status']=='completed'or stored['lease_until']>now(),'LEASE_EXPIRED')
  p,attested=_load(stored);_,session=shared.current_operator(conn,p['scope'],session_hash=stored['session_hash'],lock=lock,allow_expired_session=True)
+ shared.private_profile(p['native']['profile_path'],p['native']['profile_sha256'])
+ shared.private_profile(p['native']['plan_path'],p['native']['plan_sha256'])
  workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s',(stored['workspace_id'],)).fetchone()
  owners=conn.execute("SELECT u.id FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.role='owner'AND u.deleted_at IS NULL ORDER BY u.id",(stored['workspace_id'],)).fetchall()
  from . import config
@@ -142,6 +151,9 @@ def current(conn,row,*,lock=False,allow_terminal=False):
   and not conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account'AND subject_id=%s",(stored['owner_id'],)).fetchone(),'CURRENT_OWNER')
  horizon=min(config.PLANS[workspace['plan']]['retention_days'],workspace.get('retention_days')or config.PLANS[workspace['plan']]['retention_days'],p['pair_budget']['retention_days'])*86400
  require(horizon>=stored['config']['limits']['max_wall_seconds'],'CURRENT_RETENTION')
+ fingerprints=stored['config']['inputs']['validation_source_fingerprints']
+ require(type(fingerprints)is dict and fingerprints and not conn.execute('SELECT 1 FROM model_lab_metric_reserved_groups WHERE workspace_id=%s AND source_fingerprint=ANY(%s) LIMIT 1',
+  (stored['workspace_id'],list(fingerprints.values()))).fetchone(),'CURRENT_METRIC_GROUP_DISJOINTNESS')
  require(session['stepup_expires_at'].isoformat()==attested['stepup_expires_at'],'ORIGINAL_STEPUP_CHANGED')
  require(now()<shared.instant(stored['config']['execution_expires_at']),'GRANT_EXPIRED')
  from . import model_lab_production as serving,operations
@@ -248,7 +260,21 @@ def authority(conn,parent,*,lock=True):
   phase=conn.execute("SELECT * FROM model_lab_comparison_bootstrap_phases WHERE collection_id=%s AND experiment_id=%s AND kind='pair'",(row['id'],parent['id'])).fetchone()
   require(phase and phase['intent']['intent']['pair_sha256']==digest(parent['config']['production']),'ORIGINAL_PAIR')
   from . import model_lab_production as serving
-  serving._binding(conn,parent,parent['config']['production'])
+  from services.model_lab import production
+  pair=parent['config']['production'];serving._binding(conn,parent,pair)
+  doc,doc_sha,license_sha=serving._document()
+  require(doc_sha==parent['config']['production_authority_sha256']and license_sha==parent['config']['license_attestation_digest']
+   and pair['runtime']==parent['config']['runtime']==row['config']['inputs']['serving_runtime'],'PARENT_RUNTIME_LICENSE')
+  _,approval=production.resolve_private_adapter(doc['adapter_store'],pair['adapter_sha256'],workspace_id=row['workspace_id'],campaign_id=row['campaign_id'])
+  native=conn.execute("SELECT * FROM model_lab_comparison_bootstrap_phases WHERE collection_id=%s AND kind='native'AND slot='training'AND status='completed'",(row['id'],)).fetchone()
+  require(native,'ORIGINAL_TRAINING_REQUIRED')
+  result=crypto.open_json(native['receipt'],context='comparison-bootstrap-phase:'+native['id'])
+  p,_=_load(row)
+  require(digest(result)==native['receipt_sha256']and approval['digest']==pair['approval_digest']
+   and approval.get('source_kind')=='authenticated_host_engineering'
+   and approval.get('engineering_lineage')=={'collection_id':row['id'],'config_sha256':row['config_sha256'],
+    'profile_sha256':p['native']['profile_sha256'],'native_action_id':p['native']['native_action_id'],'host_result_sha256':digest(result)}
+   and result['adapter_sha256']==pair['adapter_sha256']and approval['runtime_image_digest']==pair['runtime']['runtime_image_digest'],'ORIGINAL_HOST_ADAPTER_BINDING')
  return parent
 
 

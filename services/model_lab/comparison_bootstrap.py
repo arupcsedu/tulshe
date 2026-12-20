@@ -29,8 +29,10 @@ def require_accept(result):
  return result
 
 
-def _call(client,role,slot,round,packet):
- return require_accept(client.call(role,slot,round,packet))
+def _call(client,role,slot,round,packet,*,required_next=None):
+ result=require_accept(client.call(role,slot,round,packet))
+ require(required_next is None or result['next_task']==required_next,'MASTER_NEXT_TASK_VETO')
+ return result
 
 
 def _wave(client,roles,prefix,round,packet):
@@ -106,9 +108,9 @@ def execute(claimed_row):
    'approved_limits':row['config']['limits'],'scientific_training_admitted':False,
    'quality_qualified':False,'release_qualified':False}
   def prepare():
-   master=_call(client,'master','master.plan',0,{**packet,'task':'Check the exact finite engineering plan and real dependency gates.'})
+   master=_call(client,'master','master.plan',0,{**packet,'task':'Check the exact finite engineering plan and real dependency gates. Use next_task execute only to permit this fixed plan.'},required_next='execute')
    developers=_wave(client,DEVELOPERS,'prepare',0,{**packet,'task':'Audit the frozen engineering inputs and recipe before execution.','master':master})
-   return _call(client,'master','master.execute',0,{**packet,'task':'Decide whether this exact separately approved engineering operation may execute.','developers':developers})
+   return _call(client,'master','master.execute',0,{**packet,'task':'Decide whether this exact separately approved engineering operation may execute. Use next_task execute only to permit the fixed native work.','developers':developers},required_next='execute')
   _planning(row,carrier,guard,'prepare',prepare)
   trained,approval=_train(row,guard);pair_receipts=[]
   for sample in row['config']['inputs']['samples']:
@@ -126,7 +128,7 @@ def execute(claimed_row):
     **{k:v for k,v in evidence.items()if k!='task'},'first_review':review}
    developers=_wave(client,DEVELOPERS,'audit',1,audit)
    checked=_wave(client,VERIFIERS,'audit',1,{**audit,'developer_audit':developers})
-   return _call(client,'master','master.complete',1,{**audit,'developer_audit':developers,'independent_audit':checked})
+   return _call(client,'master','master.complete',1,{**audit,'task':'Decide whether this original engineering operation may complete. Use next_task complete only if all engineering evidence is sufficient; science, quality and release remain unqualified.','developer_audit':developers,'independent_audit':checked},required_next='complete')
   _planning(row,carrier,guard,'verify-and-audit',verify)
   boundary=api.start_phase(row,'canonical-outputs','boundary',{'training_sha256':digest(trained),'pair_receipts_sha256':digest(pair_receipts)})
   api.finish_phase(row,boundary,{'actual_pairs':len(pair_receipts),'scientific_training_admitted':False,'quality_qualified':False,'release_qualified':False})
