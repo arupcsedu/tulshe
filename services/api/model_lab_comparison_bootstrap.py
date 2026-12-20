@@ -262,6 +262,7 @@ def heartbeat(row):
 
 def child_delegation(conn,parent,stepup_expiry):
  try:
+  require(parent.get('operation')in{'engineering_bootstrap','production_evaluation'}and parent['config'].get('operation')==parent['operation'],'TYPED_PARENT_OPERATION')
   marker=parent['config']['engineering_comparison'];row=conn.execute('SELECT * FROM model_lab_comparison_bootstraps WHERE id=%s',(marker['collection_id'],)).fetchone()
   require(row and row['profile_sha256']==marker['profile_sha256']and row['config_sha256']==marker['config_sha256'],'PARENT_GRANT_BINDING')
   current(conn,row)
@@ -272,6 +273,7 @@ def child_delegation(conn,parent,stepup_expiry):
   require(shared.instant(row['config']['admitted_at'])<=admitted<=now()<deadline<=shared.instant(row['config']['execution_expires_at'])
    and auth['admitted_stepup_expires_at']==attested['stepup_expires_at'],'BOUNDED_CHILD_DELEGATION')
   if parent['operation']=='production_evaluation':require((deadline-admitted).total_seconds()<=row['config']['pair_budget']['max_execution_seconds'],'CHILD_WALL_CAP')
+  authority(conn,parent,lock=False)
   return True
  except (ValueError,KeyError,TypeError,AttributeError):return False
 

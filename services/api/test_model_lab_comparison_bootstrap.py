@@ -112,7 +112,9 @@ def test_original_strong_auth_provenance_is_not_renewed(monkeypatch):
   def execute(self,*a):return SimpleNamespace(fetchone=lambda:row)
  monkeypatch.setattr(boot,'current',lambda *a,**k:row)
  monkeypatch.setattr(boot,'_load',lambda *a:({}, {'stepup_expires_at':original.isoformat()}))
+ monkeypatch.setattr(boot,'authority',lambda *a,**kw:row)
  parent={'operation':'engineering_bootstrap','session_hash':'original-session','config':{
+  'operation':'engineering_bootstrap',
   'engineering_comparison':{'collection_id':'original','profile_sha256':'a'*64,'config_sha256':'b'*64},
   'authorization':{'admitted_at':admitted.isoformat(),'admitted_stepup_expires_at':original.isoformat(),'execution_expires_at':end.isoformat()}}}
  assert boot.child_delegation(Conn(),parent,original)
