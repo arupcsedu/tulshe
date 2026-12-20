@@ -39,7 +39,7 @@ def test_complete_development_report_remains_unqualified(report):
 
 
 @pytest.mark.parametrize('damage', ['primary', 'source', 'training', 'test', 'cleanup',
-    'references', 'subset', 'duplicate', 'dataset', 'gpu', 'version'])
+    'references', 'subset', 'duplicate', 'dataset', 'gpu', 'version', 'missing_scope', 'bad_rows'])
 def test_changed_scope_or_edited_qualification_is_rejected(report, damage):
     value = deepcopy(report)
     if damage == 'primary': value['qualification']['qualified'] = True
@@ -53,4 +53,6 @@ def test_changed_scope_or_edited_qualification_is_rejected(report, damage):
     elif damage == 'dataset': value['input_scope']['dataset_manifest_digest'] = '0' * 64
     elif damage == 'gpu': value['gpu_calls'] = False
     elif damage == 'version': value['schema_version'] = 'unapproved-camera-method'
+    elif damage == 'missing_scope': value['input_scope'] = None
+    elif damage == 'bad_rows': value['validation']['records'] = [None]
     with pytest.raises(ValueError): qualification(value)

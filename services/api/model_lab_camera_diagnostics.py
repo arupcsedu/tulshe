@@ -11,10 +11,14 @@ def qualification(report):
         return qualification_for_registration(report)
     if report.get('schema_version') != 'kubric-camera-track-evaluation-v4':
         raise ValueError('CAMERA_DIAGNOSTIC_VERSION')
+    validation, scope = report.get('validation'), report.get('input_scope')
+    if (type(validation) is not dict or type(scope) is not dict
+            or type(validation.get('records')) is not list
+            or any(type(row) is not dict for row in validation['records'])):
+        raise ValueError('CAMERA_DIAGNOSTIC_REPORT')
     from ml.ltx_lab import kubric_track_evaluation as candidate
     from tools import ltx_camera_v4 as driver
     result = candidate.qualification_for_registration(report)
-    scope = report.get('input_scope', {})
     manifest = report.get('dataset_manifest_digest')
     if (type(manifest) is not str or not re.fullmatch(r'[0-9a-f]{64}', manifest)
             or report.get('source_sha256') != driver.sources()
