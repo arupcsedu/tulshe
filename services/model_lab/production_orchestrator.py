@@ -168,6 +168,14 @@ class ProductionOrchestrator(Orchestrator):
      with transaction()as conn:
       lab.authority(conn,self.row);ready=self.children.observe(conn,self.row)
      timing.finish_media(tickets,ready,self.guard)
+     if ready['state']in {'failed','cancelled'}:raise AgentFailure('MODEL_LAB_PRODUCTION_CHILD_FAILED')
+     if tickets:
+      # A child can complete after this processing snapshot. Keep observing
+      # the original local ticket before ANY new admission read; otherwise
+      # the persistent fence correctly sees its still-unfinished phase.
+      # Missing/resumed tickets still reach that unchanged status-only fence.
+      self.pause(.5)
+      continue
     timing.before_media_admission(self.row)
     ticket=timing.begin_media(self.row)
     if ticket:tickets[ticket.intent['expected']['variant']]=ticket
