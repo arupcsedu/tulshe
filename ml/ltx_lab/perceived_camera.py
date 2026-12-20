@@ -174,10 +174,15 @@ def validate_packet(packet):
 
 
 def planned_prompt(packet):
+    """Request-side plan document, hashable before generating any output.
+
+    The separately authenticated subject map binds observations to actual RGB;
+    its output-derived hash cannot belong to a prospective native case slot.
+    Planned opaque subject IDs remain in the phase plan.
+    """
     validate_packet(packet)
     return {'schema_version':SCHEMA+'-prompt-plan',
         'prompt_sha256':packet['content_observations']['binding']['prompt_sha256'],
-        'subject_map_sha256':packet['subject_map_sha256'],
         'camera_plan':deepcopy(packet['camera_plan']),
         'content_constraints':deepcopy(packet['content_observations']['constraints'])}
 

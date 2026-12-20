@@ -12,6 +12,7 @@ DEFINITIONS = [
  {'id':'heldout_denoising_loss','label':'Held-out denoising loss (engineering only)','unit':'loss','direction':'lower','proxy':True},
  {'id':'motion_compliance','label':'Motion compliance','unit':'score','direction':'higher','requires_qualified_method':True},
  {'id':'camera_compliance','label':'Camera compliance','unit':'score','direction':'higher','requires_qualified_method':True},
+ {'id':'perceived_camera_adherence','label':'Perceived camera adherence','unit':'score','direction':'higher','requires_qualified_method':True},
  {'id':'temporal_consistency','label':'Temporal consistency','unit':'score','direction':'higher','requires_qualified_method':True},
  {'id':'prompt_adherence','label':'Prompt adherence','unit':'score','direction':'higher','requires_qualified_method':True},
  {'id':'latency_seconds','label':'End-to-end latency','unit':'seconds','direction':'lower'},
@@ -32,6 +33,7 @@ _EXPLANATIONS={
  'heldout_denoising_loss':'Mean held-out denoising objective on the same noise and timestep samples; engineering evidence, not generated-video quality.',
  'motion_compliance':'Qualified evaluation of whether the generated action follows the held-out scene motion instruction.',
  'camera_compliance':'Qualified evaluation of whether the generated camera movement follows the held-out camera instruction.',
+ 'perceived_camera_adherence':'Independent annotation-assisted evaluation of apparent cinematic effects and phase order; does not establish physical camera pose.',
  'temporal_consistency':'Qualified evaluation of continuity across generated frames, using the same method for base and candidate.',
  'prompt_adherence':'Qualified evaluation of requested scene details on the same prompts, seeds and settings.',
  'latency_seconds':'Per-sample measured end-to-end elapsed time in seconds; baseline and candidate use the same timing scope.',
@@ -61,6 +63,13 @@ def validate(record, config, candidate_version_id):
  if not isinstance(record['reason'],str) or len(record['reason'])>500:raise ValueError('MODEL_LAB_MEASUREMENT_REASON')
  if type(record['raw'])is not dict or len(record['raw'])>24:raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
  for key,value in record['raw'].items():
+  if key=='perceived_execution_proof_sha256':
+   from ml.ltx_lab.perceived_camera import METHOD
+   endpoints={'perceived_camera_adherence':'perceived_camera_adherence','prompt_adherence':'prompt_adherence','temporal_consistency':'temporal_stability'}
+   if (record['metric_id']not in endpoints or record['method_id']!=METHOD+':'+endpoints[record['metric_id']]
+       or type(value)is not str or not re.fullmatch('[0-9a-f]{64}',value)):
+    raise ValueError('MODEL_LAB_MEASUREMENT_RAW')
+   continue
   if key=='grounded_execution_proof_sha256':
    from ml.ltx_lab.grounded_scoring import METHOD
    endpoints={'camera_compliance':'primary','prompt_adherence':'prompt_adherence','temporal_consistency':'temporal_stability'}

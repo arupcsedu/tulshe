@@ -29,6 +29,9 @@ def require(value, code):
 
 def require_input_shapes(certificate,required_shapes):
     """Closed executable applicability, before scientific admission/spend."""
+    if certificate.get('schema_version')=='ltx-perceived-camera-metric-qualification-v1':
+        from .model_lab_perceived_qualification import require_input_shapes as perceived
+        return perceived(certificate,required_shapes)
     if certificate.get('execution_mode')!='annotation_assisted':return
     require(certificate.get('supported_input_shapes')==SUPPORTED_INPUT_SHAPES,'SUPPORTED_INPUT_SHAPES_REQUIRED')
     require(type(required_shapes) in {list,tuple} and required_shapes
@@ -421,6 +424,26 @@ def _ledger(conn, row, ident, issuer_sha):
     return value
 
 
+def profile_for_preregistration(conn,row,ident):
+    """Select only a known immutable protocol; no caller-selected module/path."""
+    original=conn.execute('SELECT * FROM model_lab_metric_preregistrations WHERE id=%s AND campaign_id=%s AND workspace_id=%s',
+        (ident,row['id'],row['workspace_id'])).fetchone()
+    require(original and original['head_epoch']==row['head_epoch'] and digest(original['content'])==original['content_sha256'],
+        'CURRENT_ORIGINAL_PREREGISTRATION')
+    protocol=original['content']['protocol']
+    if protocol.get('schema_version')==PREREG:issuer,issuer_sha=issuer_profile(row)
+    elif protocol.get('schema_version')in{'ltx-grounded-metric-preregistration-v3','ltx-evaluation-adapter-control-preregistration-v1'}:
+        from . import model_lab_perceived_qualification as perceived,model_lab_campaign_evidence as evidence
+        require(protocol.get('method_protocol')==perceived.METHOD_PROTOCOL
+            and protocol.get('primary_endpoint')=='perceived_camera_adherence','EXPLICIT_PERCEIVED_PROTOCOL')
+        issuer,issuer_sha=perceived.issuer_profile(row)
+        perceived.approved_protocols(conn,row,issuer,evidence._authority()[0])
+    else:raise ValueError('GROUNDED_QUALIFICATION_UNKNOWN_METHOD_PROTOCOL')
+    require(issuer_sha==original['issuer_profile_sha256'] and _timestamp(protocol['expires_at'])>now(), 'CURRENT_PREREGISTRATION_ISSUER')
+    _active(conn,row,row['operator_id']);_active(conn,row,issuer['issuer_id'])
+    return original,issuer,issuer_sha
+
+
 def execution_context(row):
     return 'ltx-grounded-execution:'+row['workspace_id']+':'+row['id']+':'+str(row['head_epoch'])
 
@@ -434,26 +457,30 @@ def bind_parents(conn,row,preregistration_id,bindings):
     """
     conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(row['workspace_id'],)).fetchone()
     row=core._find(conn,row['id'],row['workspace_id']);core.require_current(conn,row)
-    issuer,issuer_sha=issuer_profile(row);ledger=_ledger(conn,row,preregistration_id,issuer_sha)
+    ledger,issuer,issuer_sha=profile_for_preregistration(conn,row,preregistration_id)
     protocol=ledger['content']['protocol']
-    require(protocol['schema_version']==PREREG and _timestamp(protocol['expires_at'])>now(),'CURRENT_STAGED_PROTOCOL')
+    require(protocol['schema_version']in{PREREG,'ltx-grounded-metric-preregistration-v3','ltx-evaluation-adapter-control-preregistration-v1'}
+        and _timestamp(protocol['expires_at'])>now(),'CURRENT_STAGED_PROTOCOL')
     require(type(bindings) is list and 1<=len(bindings)<=32,'FINITE_ENROLLMENT_BATCH')
-    slots={c['id']:c for c in protocol['cases']};seen=set();parents={}
+    slots={c['id']:c for c in protocol['cases']};seen=set();parents={};parent_variants={}
     for binding in bindings:
         require(type(binding) is dict and set(binding)=={'case_id','experiment_id','experiment_config_sha256'}
             and binding['case_id'] in slots and binding['case_id'] not in seen,'ORIGINAL_ENROLLMENT_SLOT')
         slot=slots[binding['case_id']];case={**slot,'experiment_id':binding['experiment_id'],
             'experiment_config_sha256':binding['experiment_config_sha256']}
         parent=_canonical_parent_before_work(conn,row,case,protocol['evaluation_manifest_sha256'])
+        from .model_lab_production_jobs import expected_variants
+        parent_variants[parent['id']]=set(expected_variants(parent['config']['production']))
         require(parent['created_at']>ledger['created_at'],'PARENT_CREATED_AFTER_COHORT_PREREGISTRATION')
         require(not conn.execute('SELECT 1 FROM model_lab_metric_enrollments WHERE preregistration_id=%s AND case_id=%s',
             (preregistration_id,slot['id'])).fetchone(),'ORIGINAL_ENROLLMENT_IMMUTABLE')
         parents.setdefault(parent['id'],[]).append(slot);seen.add(slot['id'])
-    for parent_slots in parents.values():
+    for parent_id,parent_slots in parents.items():
         first=parent_slots[0]
         applicable={s['id'] for s in slots.values() if all(s[k]==first[k] for k in
             ['sample_id','group_id','seed','dataset_sha256','prompt_sha256','settings_sha256'])}
         require({s['id'] for s in parent_slots}==applicable,'ALL_PARENT_VARIANT_SLOTS_ENROLLED_TOGETHER')
+        require({s['variant'] for s in parent_slots}==parent_variants[parent_id],'ACTUAL_PARENT_NATIVE_VARIANT_CARDINALITY')
     for binding in bindings:
         slot=slots[binding['case_id']]
         conn.execute('''INSERT INTO model_lab_metric_enrollments

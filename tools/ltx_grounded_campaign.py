@@ -28,7 +28,11 @@ def main(argv=None):
             value = read_original(args.input,args.expected_sha256)
             if args.operation == 'run': result = runner.execute(value)
             else:
-                q.require(type(value) is dict and set(value) == {'campaign_id','workspace_id','operator_id','head_epoch','payload'},'LOCAL_CONTEXT')
+                context={'campaign_id','workspace_id','operator_id','head_epoch','payload'}
+                explicit_perceived=type(value)is dict and 'method_protocol'in value
+                q.require(type(value)is dict and set(value)==(context|{'method_protocol'}if explicit_perceived else context),'LOCAL_CONTEXT')
+                if explicit_perceived:
+                    q.require(args.operation=='preregister' and value['method_protocol']=='perceived_camera_v1','EXPLICIT_PREREGISTRATION_PROTOCOL')
                 with db.transaction() as conn:
                     if args.operation == 'preregister':
                         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(value['workspace_id'],)).fetchone()
@@ -47,7 +51,11 @@ def main(argv=None):
                         result=q.execution_status(conn,row,value['payload']['execution_id'],value['operator_id'])
                     else:
                         authority, authority_sha = evidence._authority()
-                        if args.operation == 'preregister': result = q.preregister(conn,row,value['payload'],authority)
+                        if args.operation == 'preregister':
+                            if explicit_perceived:
+                                from services.api import model_lab_perceived_qualification as perceived
+                                result=perceived.preregister(conn,row,value['payload'],authority)
+                            else:result = q.preregister(conn,row,value['payload'],authority)
                         else:
                             q.require(set(value['payload']) == {'official_import'},'EXPOSURE_REQUEST')
                             imported = evidence._ref(conn,row,value['payload']['official_import'],kinds={'official_evaluation_import'})['content']

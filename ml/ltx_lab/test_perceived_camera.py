@@ -170,3 +170,11 @@ def test_blind_original_contains_neither_plan_prompt_nor_other_coders():
     before=m.digest(original);p['camera_plan']=[phase('apparent_pan_right')]
     p['camera_codings'][1]['segments']=[segment('apparent_tilt_up')]
     assert m.digest(m.original_coding(p['camera_codings'][0]))==before
+
+
+def test_prospective_request_plan_does_not_depend_on_uncreated_output_subject_map():
+    p=packet();before=m.planned_prompt(p)
+    p['subject_map_sha256']='f'*64
+    for c in p['camera_codings']:c['subject_map_sha256']='f'*64
+    assert m.planned_prompt(seal(p))==before
+    assert 'subject_map_sha256'not in before

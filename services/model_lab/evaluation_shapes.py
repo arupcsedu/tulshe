@@ -30,7 +30,11 @@ def selection(content):
         and expected==[v for v in VARIANTS if v in expected] and readable==[v for v in VARIANTS if v in readable]
         and set(readable)<=set(expected) and set(variants)==set(expected),'EXACT_ACTUAL_VARIANTS')
     shape=content['input_shape']
-    if shape in {'canonical_private_pair','canonical_final_heldout'}:require(expected==readable==list(VARIANTS),'EXACT_PAIR')
+    if shape in {'canonical_private_pair','canonical_final_heldout'}:
+        require(expected==readable==list(VARIANTS),'EXACT_PAIR')
+        if shape=='canonical_final_heldout':
+            require(type(content.get('source_scope'))is dict
+                and SHA.fullmatch(str(content['source_scope'].get('exposure_receipt_sha256'))),'SCOPED_FINAL_EXPOSURE_RECEIPT')
     elif shape=='canonical_baseline_only':require(expected==readable==['baseline'],'BASELINE_WITHOUT_CANDIDATE_ALIAS')
     else:
         require(expected in [[],['candidate']] and readable in [[],['candidate']],'SAFETY_ACTUAL_NATIVE_CARDINALITY')

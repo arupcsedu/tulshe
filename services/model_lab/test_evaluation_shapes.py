@@ -11,6 +11,7 @@ def capture(shape,expected,readable):
         'parent':{'synthetic_original':True} if expected else None}
     if shape=='canonical_safety_case':content.update(source_scope={'protected_policy_receipt_sha256':'a'*64},
         protected_policy_outcome={'outcome':'synthetic-code-contract-only','eligible_for_scientific_safety_acceptance':False})
+    if shape=='canonical_final_heldout':content['source_scope']={'exposure_receipt_sha256':'b'*64}
     return {'content':content,'assets':{v:{'synthetic_asset':v} for v in readable}}
 
 

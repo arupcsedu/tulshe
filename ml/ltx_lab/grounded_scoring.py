@@ -65,6 +65,7 @@ def source_pins():
              'services/model_lab/grounded-evaluation-requirements.txt',
              'services/model_lab/evaluation-requirements.txt','requirements.lock',
              'services/model_lab/evaluation_runner.py','services/api/model_lab_evaluation_inputs.py',
+             'services/model_lab/evaluation_shapes.py',
              'services/api/crypto.py',
              'services/api/model_lab_metrics.py',
              'ml/ltx_lab/campaign_inputs.py','services/api/model_lab_cohorts.py',
