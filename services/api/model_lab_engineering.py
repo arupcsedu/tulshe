@@ -4,6 +4,9 @@ This bridge is deliberately distinct from scientific execution admission. No
 HTTP route accepts these paths. Reading receipts never submits another model.
 """
 from pathlib import Path
+import hashlib
+import json
+import math
 from . import model_lab_curriculum as core
 from .db import audit,digest,jsonb,uid
 from .errors import fail
@@ -11,6 +14,103 @@ from .errors import fail
 
 def require(value,code):
     if not value:raise ValueError(code)
+
+
+def register_host_result_from_files(conn,campaign_id,result_path,profile_path,*,workspace_id,operator_id,
+        expected_result_sha256,expected_profile_sha256,expected_head_epoch,expected_campaign_config_sha256):
+    """Append an authentic host engineering result, without scientific authority.
+
+    Local operator use only. The host verifier authenticates its original signed
+    intent/receipt, child, configuration, adapter and drained custody; it does not
+    convert the host proof into the older probe schema or dispatch any work.
+    """
+    from .model_lab_engineering_calibration import verify_engineering_result
+    from .model_lab_campaign_evidence import _training_import_id
+    from .model_lab_cohorts import _read
+    row=core._operator_campaign(conn,campaign_id,workspace_id,operator_id)
+    registrar_source_sha=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    require(type(expected_head_epoch)is int and expected_head_epoch==row['head_epoch']
+        and expected_campaign_config_sha256==row['config_sha256'],'HOST_ENGINEERING_CAMPAIGN_SNAPSHOT')
+    require(all(type(value)is str and core.definitions.SHA.fullmatch(value)for value in
+        [expected_result_sha256,expected_profile_sha256,expected_campaign_config_sha256]),'HOST_ENGINEERING_PINS')
+    result,result_sha=core._private_record(result_path)
+    profile,profile_sha=core._private_record(profile_path)
+    require(result_sha==expected_result_sha256 and profile_sha==expected_profile_sha256,'HOST_ENGINEERING_FILE_PIN')
+    imported=[receipt['content']for receipt in core._receipts(conn,campaign_id)
+        if receipt['kind']=='dataset_import'and receipt['source']=='importer']
+    require(len(imported)==1,'HOST_ENGINEERING_IMPORT_REQUIRED')
+    imported=imported[0]
+    require(profile.get('dataset_digest')==imported['manifest_digest']
+        and profile.get('import_id')==_training_import_id(imported,profile['dataset_root']),
+        'HOST_ENGINEERING_IMPORT_LINEAGE')
+    verified=verify_engineering_result(result,profile_path=profile_path)
+    require(verified['dataset_digest']==imported['manifest_digest'] and verified['profile_sha256']==profile_sha
+        and verified['engineering_only']is True and all(verified[key]is False for key in
+        ['scientific_training_admitted','techniques_completed','quality_qualified','release_qualified']),
+        'HOST_ENGINEERING_SCOPE')
+    execution=result['execution'];configuration=verified['configuration'];resources=verified['measured_resources']
+    positive=lambda value:type(value)in{int,float}and math.isfinite(value)and value>0
+    require(type(execution.get('updates'))is int and 0<execution['updates']<=2000
+        and type(execution.get('new_updates'))is int and 0<execution['new_updates']<=execution['updates']
+        and execution.get('all_finite')is True and positive(execution.get('adapter_delta_l2'))
+        and type(execution.get('trainable_parameters'))is int and execution['trainable_parameters']>0
+        and type(execution.get('grad_norms'))is list and len(execution['grad_norms'])==execution['new_updates']
+        and all(positive(value)for value in execution['grad_norms'])
+        and type(execution.get('peak_vram_bytes'))is int and 0<execution['peak_vram_bytes']<=80*1024**3,
+        'HOST_ENGINEERING_FINITE_UPDATES')
+    records_raw=_read(Path(result['intent_path']).parent/'records.json',limit=8*1024**2)
+    require(hashlib.sha256(records_raw).hexdigest()==verified['proof_sha256']['inputs/records.json'],
+        'HOST_ENGINEERING_RECORDS_PIN')
+    # The host verifier already required these bytes to be canonical packed
+    # JSON before authenticating the signed records/configuration digest.
+    records=json.loads(records_raw)
+    require(type(records)is list and len(records)>0 and digest(records)==configuration['records_digest'],
+        'HOST_ENGINEERING_RECORDS')
+    pipeline=resources['pipeline_wall_seconds'];reserved=resources['allocated_gpu_seconds']
+    require(positive(resources['executor_wall_seconds']) and (pipeline is None or positive(pipeline))
+        and (reserved is None or positive(reserved)),'HOST_ENGINEERING_MEASUREMENTS')
+    contract=verified['coverage'].get('measurement_contract',{})
+    measurements={'elapsed_seconds':resources['executor_wall_seconds'],
+        'peak_vram_bytes':execution['peak_vram_bytes'],'pipeline_wall_seconds':pipeline,
+        'reserved_gpu_seconds':reserved,'pipeline_scope':contract.get('pipeline_wall_seconds'),
+        'reserved_gpu_scope':verified['gpu_measurement_scope'],'input_records':len(records),
+        'source_kind':'signed_host_engineering_result'}
+    content={'status':'verified','source_kind':'signed_host_engineering_result',
+        'dataset_digest':verified['dataset_digest'],'campaign_id':row['id'],'head_epoch':row['head_epoch'],
+        'campaign_config_sha256':row['config_sha256'],'profile_sha256':profile_sha,'result_sha256':result_sha,
+        'registrar_source_sha256':registrar_source_sha,
+        'intent_sha256':verified['intent_sha256'],'proof_sha256':verified['host_receipt_sha256'],
+        **{key:result[key]for key in ['config_digest','image_digest','executor_digest','engine_digest',
+            'device','gpu_uuid','native_action_id','recipe_digest','matrix_digest']},
+        'trial_id':configuration['trial_id'],'records_digest':configuration['records_digest'],
+        'updates':execution['updates'],'new_updates':execution['new_updates'],'measurements':measurements,
+        'coverage_digest':verified['coverage_digest'],'coverage':verified['coverage'],
+        'production_qualified':False,'matrix_completed':False,'budget_qualified':False,
+        'quality_qualified':False,'release_qualified':False,'scientific_training_admitted':False}
+    require(core._private_record(result_path)[1]==result_sha and core._private_record(profile_path)[1]==profile_sha
+        and _read(Path(result['intent_path']).parent/'records.json',limit=8*1024**2)==records_raw,
+        'HOST_ENGINEERING_FILES_CHANGED')
+    current=core._operator_campaign(conn,campaign_id,workspace_id,operator_id)
+    require(current['head_epoch']==expected_head_epoch and current['config_sha256']==expected_campaign_config_sha256
+        and hashlib.sha256(Path(__file__).read_bytes()).hexdigest()==registrar_source_sha,
+        'HOST_ENGINEERING_AUTHORITY_CHANGED')
+    slot='host-engineering:'+str(content['device'])+':'+content['native_action_id']
+    receipts=core._receipts(conn,campaign_id)
+    previous=[receipt for receipt in receipts if receipt['kind']=='resource_profile'and
+        (receipt['slot']==slot or receipt['content'].get('proof_sha256')==content['proof_sha256']
+        or receipt['content'].get('native_action_id')==content['native_action_id'])]
+    require(not previous or len(previous)==1 and previous[0]['slot']==slot
+        and previous[0]['source']=='native_controller'and previous[0]['content_sha256']==digest(content),
+        'HOST_ENGINEERING_IMMUTABLE_CONFLICT')
+    if not previous:
+        conn.execute("INSERT INTO model_lab_curriculum_receipts(id,campaign_id,kind,slot,source,content,content_sha256) VALUES(%s,%s,'resource_profile',%s,'native_controller',%s,%s)",
+            (uid('curriculum_receipt'),row['id'],slot,jsonb(content),digest(content)))
+        audit(conn,workspace_id,operator_id,'model_lab.host_engineering_registered',row['id'],
+            {'host_receipt_sha256':verified['host_receipt_sha256'],'result_sha256':result_sha,
+             'native_action_id':content['native_action_id'],'scientific_training_admitted':False})
+    return {'slot':slot,'content_sha256':digest(content),'native_action_id':content['native_action_id'],
+        'measurements':measurements,'new_updates':content['new_updates'],'budget_qualified':False,
+        'scientific_training_admitted':False,'quality_qualified':False,'release_qualified':False}
 
 
 def register_resume_from_files(conn,campaign_id,plan_path,comparison_path,*,workspace_id,operator_id,

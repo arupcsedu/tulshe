@@ -91,6 +91,24 @@ function measuredVideo(f:Awaited<ReturnType<typeof studio>>,variant:'baseline'|'
  const job={id:child.id,workspace_id:'workspace_alpha',state:'completed',mode:'video',route:'native-story-video',result:{assets:[manifest]}};
  f.measurementJobs.set(child.id,job);return {child,manifest,job};
 }
+test('resource profiles distinguish exact host pipeline and GPU reservation from unmeasured old probes',async({page})=>{
+ const f=await studio(page,{versionedCampaign:true});
+ const old={config_digest:'a'.repeat(64),image_digest:'sha256:'+'b'.repeat(64),executor_digest:'c'.repeat(64),engine_digest:'d'.repeat(64),trial_id:'S02',physical_device:0,native_action_id:'old_resource',updates:2,measurements:{elapsed_seconds:23,peak_vram_bytes:38497799168}};
+ f.curriculum.stages[0].campaign!.resource_profiles=[old,{...old,native_action_id:'host_resource',measurements:{...old.measurements,
+  source_kind:'signed_host_engineering_result',input_records:4,pipeline_wall_seconds:118.830175168,
+  pipeline_scope:'host_entry_through_post_cleanup_before_telemetry_persistence',reserved_gpu_seconds:31.635865454,
+  reserved_gpu_scope:'controller_admission_reserved_device_seconds'}}];
+ const panel=page.getByRole('region',{name:'Dataset campaign sequence'});
+ await panel.getByRole('button',{name:'Refresh dataset campaigns'}).click();await panel.getByText('Native prerequisite checks (2)',{exact:true}).click();
+ const table=panel.getByRole('table',{name:'Measured resource probes by physical GPU'});
+ await expect(table.getByRole('columnheader',{name:'Whole host pipeline'})).toBeVisible();
+ await expect(table.getByRole('columnheader',{name:'GPU reservation'})).toBeVisible();
+ await expect(table.getByRole('cell',{name:'118.83 s',exact:true})).toBeVisible();
+ await expect(table.getByRole('cell',{name:'31.64 s',exact:true})).toBeVisible();
+ await expect(table.getByRole('cell',{name:'Unmeasured',exact:true})).toHaveCount(2);
+ await expect(panel).toContainText('GPU reservation includes CPU and idle time');
+ expect(f.counts.create).toBe(0);expect(f.productionCounts.create).toBe(0);expect(f.campaignCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
 test('private production requires explicit pair and ceiling approval before one exact admission',async({page})=>{
  const f=await studio(page,{production:true,empty:true}),panel=page.getByRole('region',{name:'Private production evaluation'}),start=panel.getByRole('button',{name:'Start private video comparison'});
  await expect(start).toBeDisabled();await panel.getByLabel('Approved private pair',{exact:true}).selectOption('private_pair_one');await expect(panel).toContainText('630 credits · 3600 seconds · 32 MiB');await expect(panel).toContainText('5 seconds · 480p · 16:9 · seed 42');await expect(start).toBeDisabled();
