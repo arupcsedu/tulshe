@@ -1,0 +1,146 @@
+{
+  "actual_service_start": {
+    "batch_rows": 1,
+    "command_and_source_verified": true,
+    "fresh_native_workflow_success_implied": false,
+    "gpu0_compute_contexts_at_observation": 0,
+    "models_started": 0,
+    "operator_observed_at_utc": "2026-12-20T09:26:34.122959+00:00",
+    "poll_seconds": 5,
+    "worker_source_sha256": "5125f952c8d1d6b0e27e8a1b815d4ec1285f420d68ebb4cfaa22273140322f3c"
+  },
+  "checkpoint_date": "2026-12-20",
+  "cpu_controls": {
+    "author": {
+      "failed": 0,
+      "passed": 196,
+      "skipped": 0
+    },
+    "independent": {
+      "elapsed_seconds": 5.94,
+      "failed": 0,
+      "passed": 196,
+      "skipped": 0
+    },
+    "merged": {
+      "elapsed_seconds": 6.43,
+      "failed": 0,
+      "passed": 195,
+      "skipped": 0
+    },
+    "overlapping_suites_must_not_be_summed": true,
+    "row_lock_protocol_doubles_not_postgresql_evidence": true
+  },
+  "deployed_source_commit": "87d74499444b500a953f42a5f5320ae768ff67bc",
+  "fresh_v5_complete_native_workflow_verified": false,
+  "fresh_v5_terminal_proof_sha256": null,
+  "limits": [
+    "One-row/five-second scheduling removes unrelated lifecycle waits but cannot guarantee acknowledgement within sixty seconds under backlog, existing row locks, or slow/unavailable route deletion.",
+    "The worker-local elapsed value is narrower than the unavailable full parent media phase and cannot fill it.",
+    "Actual service-start and GPU facts are attributed to the retained operator observation, not fresh independent hardware inspection.",
+    "Owned SQL tests use a synthetic deletion callback and do not establish real native/provider deletion, loaded latency or fleet performance.",
+    "Metadata-only registration grants no source review, metric qualification, powered cohort, campaign funding or release approval.",
+    "A separate fresh original workflow must complete with authentic acknowledgements; no v5 terminal success is claimed."
+  ],
+  "metadata_authority_checkpoint": {
+    "allowed_kinds": [
+      "official_evaluation_import",
+      "official_evaluation_inventory"
+    ],
+    "authority_document_sha256": "b7fe4c22fa95988cc0cb35adba6336c638a172a19237cd8c33a716c75dcf8ac3",
+    "failed_parent_rows_preserved": 3,
+    "new_metadata_records": 2,
+    "original_curriculum_rows_preserved": 38,
+    "original_phase_tables_preserved": 5,
+    "previous_records_retained": 25,
+    "records_after_append": 27,
+    "scientific_native_or_release_authority_expanded": false,
+    "source_sha256": "d5580ac46100f2fcbdccc4fa2975c2e6282cce1b4cdf6c201ca82d738e86fe17",
+    "version": "v9"
+  },
+  "original_v4_failure": {
+    "canonical_purge_state_after_parent_failure": "done",
+    "later_prerequisites_authenticated_without_clock_backfill": true,
+    "old_parent_replayed": false,
+    "original_worker_receipt_status": "completed",
+    "parent_error": "PHASE_MEDIA_CLEANUP_NOT_ACKNOWLEDGED",
+    "parent_media_phase_wall_seconds": null,
+    "parent_phase_reason": "PHASE_CLEANUP_ACK_TIMEOUT",
+    "parent_status": "failed",
+    "purge_ack_seconds_after_completed_job_update": 61.973626,
+    "purge_ack_seconds_after_parent_failure": 1.04582,
+    "purge_attempts": 1,
+    "purge_last_error_class": null,
+    "unknown_clock_backfilled": false,
+    "worker_local_wall_seconds": 443.959475787
+  },
+  "owned_postgresql_controls": {
+    "actual_cleanup_sql_and_transactions_used": true,
+    "covers": [
+      "one original pending row and exact job context",
+      "only boolean True marks done; failed/exception route retries same original",
+      "old done rows retained without rewriting",
+      "attempt-count queue rotation",
+      "two real concurrent connections skip the held row and a third poll does not wait or duplicate",
+      "BaseException rolls back without fabricated acknowledgement"
+    ],
+    "elapsed_seconds": 17.11,
+    "exact_owned_container_removed": true,
+    "exact_owned_network_removed": true,
+    "exact_owned_volume_removed": true,
+    "failed": 0,
+    "loaded_queue_latency_qualified": false,
+    "main_database_touched": false,
+    "native_payload_deletion_qualified": false,
+    "passed": 11,
+    "route_purger_is_labelled_synthetic": true,
+    "skipped": 0
+  },
+  "public_artifact_contains_private_paths_credentials_payloads_or_media": false,
+  "quality_qualified": false,
+  "release_qualified": false,
+  "retained_proofs_sha256": {
+    "author_source_and_cpu": "25edd5f6cfd23041b4821e9d8262046780c6dd02e0ac2905d7ad9123a3f287af",
+    "independent_source_and_cpu": "61808b1f81989771300c7977e7c4b56a23679e256bb12c893e764587bae01d59",
+    "merged_cpu_log": "25a128aa987adb65ab83c8e04adda3c2c1a7f8158b9950dac02c854ac80118bf",
+    "metadata_registration": "e1d14519cb420369be7f75b693876f417e37095106b49be79db11e5e82c5e0b2",
+    "operator_late_purge_ack_diagnosis": "344e5892ba6973e600228a6f4d8678007ca8103a02f527e5a878218333d26820",
+    "operator_original_worker_and_parent_phase_diagnosis": "8a64a4ad36176739ac829fa9deaa6a13d9a0e142c971f163fb0d2d1bce1379d6",
+    "operator_service_start": "3cfcdb6b96d9f23eb1fdc99c38a41695d6f965c1e00266ad8350deea106d7554",
+    "owned_postgresql_custody": "ad3afbd41e3da4467c6d65036493775a0e31ba2c53476a29674469d097ec075b",
+    "owned_postgresql_log": "0321ffb8cce3751a8116a75914a387cecc2bbc212e18a330327d44c140511434"
+  },
+  "scheduler": {
+    "actual_positive_acknowledgement_required": true,
+    "batch_rows": 1,
+    "creates_or_backfills_intents": false,
+    "forced_interruption_or_native_job_replay_added": false,
+    "general_cleanup_backfill_preserved": true,
+    "general_cleanup_fallback_rows": 1,
+    "loaded_queue_deadline_guaranteed": false,
+    "original_cleanup_wait_maximum_seconds": 60,
+    "route_purger_logic_changed": false,
+    "seconds_wait_after_each_attempt": 5,
+    "service": "runtime-purge",
+    "supervised_default_and_all_startup": true,
+    "worker_or_native_cleanup_fences_weakened": false
+  },
+  "schema_version": "runtime-purge-scheduler-verification-v1",
+  "scientific_campaign_or_budget_qualified": false,
+  "scope": "Independent canonical purge scheduling and CPU/owned-PostgreSQL controls; no fresh complete native workflow or model-quality qualification.",
+  "source_closures": {
+    "media_agent_phase_sha256": "1ef1b706ed8d6b239c3ae1aacf405fd3a014033bf20225c51db8065f22cd6608",
+    "private_api_sha256": "4643e73c3a2ffbaa55752a3b32d71033730930b6515c1433baaddbd607ad1b71",
+    "private_video_image_sources": {
+      "files": 82,
+      "source_sha256": "80e12c4bc1fa3da5a513b4bca9428f8b8bd864a72ddbbc78bc3dbc3e05400bdf",
+      "unchanged": true
+    },
+    "training_probe_image_sources": {
+      "files": 34,
+      "source_sha256": "d1c5e62c9967dfe4f88090222ea978486552b4e28a9092b6d5d6dfd9acd7b4f0",
+      "unchanged": true
+    }
+  },
+  "source_commit": "6e645b7259d0825af76e1a51172760ea066562a3"
+}
