@@ -3,24 +3,25 @@ import {APIError,requestContext} from '../api';
 import {storeAccountValue} from '../localPrivacy';
 import {campaignExecutionAPI,definiteCampaignExecutionRejection} from './campaignExecutionAPI';
 import {blocksCampaignAdmission,campaignBudgetError,campaignExecutionKey,restoreCampaignExecutionPending} from './campaignExecution';
-import type {CampaignBudget,CampaignExecution as Execution,CampaignExecutionPending,CampaignRun} from './campaignExecution';
+import type {CampaignBudget,CampaignExecution as Execution,CampaignExecutionPending,CampaignRun,EngineeringProgress as Engineering} from './campaignExecution';
 import {readable} from './helpers';
 import EngineeringProgress from './EngineeringProgress';
 
 export default function CampaignExecution({campaignID,userID,workspaceID,onError}:{campaignID:string;userID:string;workspaceID:string;onError:(error:unknown)=>void}){
  const [data,setData]=useState<Execution|null>(null),[run,setRun]=useState<CampaignRun|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState<CampaignExecutionPending|null>(null);
+ const [engineering,setEngineering]=useState<Engineering|null>(null);
  const [device,setDevice]=useState(0),[selected,setSelected]=useState<string[]>([]),[budget,setBudget]=useState<CampaignBudget>({max_wall_seconds:7200,max_native_operations:30,max_storage_bytes:24*1024**3,max_credits:500});
  const epoch=useRef(0),reads=useRef(0),locked=useRef(false),failure=useRef(onError);failure.current=onError;
  const key=campaignExecutionKey(userID,workspaceID,campaignID);
  const current=(generation:number)=>epoch.current===generation&&requestContext().userID===userID&&requestContext().workspaceID===workspaceID;
- function fail(e:unknown){setError(e instanceof Error?e.message:'Campaign execution is unavailable.');if(e instanceof APIError&&[401,403].includes(e.status)){setData(null);setRun(null);if(e.status===401||e.code==='workspace_access_removed')failure.current(e);}}
+ function fail(e:unknown){setError(e instanceof Error?e.message:'Campaign execution is unavailable.');if(e instanceof APIError&&[401,403].includes(e.status)){setData(null);setEngineering(null);setRun(null);if(e.status===401||e.code==='workspace_access_removed')failure.current(e);}}
  async function load(){const generation=epoch.current,read=++reads.current,valid=()=>current(generation)&&reads.current===read;try{
-  const value=await campaignExecutionAPI.get(campaignID);if(!valid())return;setData(value);setError('');
+  const value=await campaignExecutionAPI.get(campaignID);if(!valid())return;setData(value);setEngineering(null);setError('');
   const original=restoreCampaignExecutionPending(sessionStorage.getItem(key),{userID,workspaceID,campaignID});setPending(original);
   if(original){try{const found=await campaignExecutionAPI.byRequest(campaignID,original.body.request_id);if(!valid())return;sessionStorage.removeItem(key);setPending(null);setRun(found);}catch(e){if(valid()&&!(e instanceof APIError&&e.status===404))fail(e);}}
   else{const latest=value.runs.find(r=>blocksCampaignAdmission(r.status))??value.runs[0];if(latest){const detail=await campaignExecutionAPI.detail(campaignID,latest.id);if(valid())setRun(detail);}}
- }catch(e){if(valid())fail(e);}}
- useEffect(()=>{epoch.current++;setData(null);setRun(null);setPending(null);setError('');setSelected([]);locked.current=false;void load();return()=>{epoch.current++;};},[campaignID,userID,workspaceID]);
+ }catch(e){if(!valid())return;if(e instanceof APIError&&e.status===404){setData(null);setRun(null);setSelected([]);try{const value=await campaignExecutionAPI.engineering(campaignID);if(!valid())return;setEngineering(value);setError('');setPending(restoreCampaignExecutionPending(sessionStorage.getItem(key),{userID,workspaceID,campaignID}));return;}catch(fallback){if(valid())fail(fallback);return;}}fail(e);}}
+ useEffect(()=>{epoch.current++;setData(null);setEngineering(null);setRun(null);setPending(null);setError('');setSelected([]);locked.current=false;void load();return()=>{epoch.current++;};},[campaignID,userID,workspaceID]);
  useEffect(()=>{if(!run||!blocksCampaignAdmission(run.status)||run.status==='uncertain')return;const timer=setInterval(()=>{if(!locked.current)void load();},5000);return()=>clearInterval(timer);},[run?.id,run?.status,campaignID,userID,workspaceID]);
  async function submit(){if(locked.current||busy||pending||!data?.ready||!data.authorization.can_setup||!data.matrix_digest||!selected.length||campaignBudgetError(budget,data.budget_limits,data.registered_budget)||run&&blocksCampaignAdmission(run.status))return;
   locked.current=true;reads.current++;setBusy(true);setError('');const generation=epoch.current;
@@ -32,7 +33,8 @@ export default function CampaignExecution({campaignID,userID,workspaceID,onError
  const budgetError=data?campaignBudgetError(budget,data.budget_limits,data.registered_budget):null;
  const labels:Record<string,string>={independent_source_reviews:'Independent source, caption and timing reviews are required.',metric_qualification:'The camera evaluator still needs qualification.',model_lab_matrix_required:'The verified experiment plan must be frozen.',model_lab_powered_cohort_required:'The powered evaluation cohort must be frozen.',native_activation:'Activate the verified native recipes.'};
  return <section className="lab-budget" aria-label="Full campaign execution"><div className="model-lab-header"><h4>Full campaign execution</h4><button className="secondary-button" disabled={busy} onClick={()=>void load()}>Refresh execution</button></div>
-  {error&&<p role="alert">{error}</p>}{!data&&!error&&<p role="status">Loading campaign execution…</p>}
+  {error&&<p role="alert">{error}</p>}{!data&&!engineering&&!error&&<p role="status">Loading campaign execution…</p>}
+  {!data&&engineering&&<><p>Campaign training awaits verified activation.</p><EngineeringProgress value={engineering}/></>}
   {pending&&<p role="status">The original execution request is unconfirmed. Refresh execution to check it. Another submission remains blocked.</p>}
   {data&&<><p>{data.ready?'Registered prerequisites are ready.':'Training waits for the following verified prerequisites.'}</p>{!!data.blockers.length&&<ul>{data.blockers.map(code=><li key={code}>{labels[code]??readable(code)}</li>)}</ul>}
    <p>Independent source reviews: {data.source_review_counts.approve} approved · {data.source_review_counts.needs_correction} need correction · {data.source_review_counts.reject} rejected.</p>

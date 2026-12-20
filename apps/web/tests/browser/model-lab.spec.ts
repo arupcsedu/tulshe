@@ -211,6 +211,19 @@ test('full campaign controls expose seven agents and preserve real prerequisite 
  await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toBeDisabled();
  expect(f.executionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
+test('engineering-only activation preserves verified records and removes unavailable dispatch controls',async({page})=>{
+ const f=await studio(page,{reviewPacket:true,executionReady:true});const panel=page.getByRole('region',{name:'Full campaign execution'});
+ await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toBeVisible();
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/execution',route=>route.fulfill({status:404,json:{detail:'Not Found'}}));
+ const engineering=campaignExecutionFixture().engineering!;
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/engineering',route=>route.fulfill({json:{campaign_id:'campaign_synthetic',head_epoch:1,...engineering}}));
+ await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel).toContainText('Campaign training awaits verified activation.');
+ await expect(panel.getByRole('button',{name:'Start selected comparisons'})).toHaveCount(0);
+ await panel.getByText('Recorded engineering verification',{exact:true}).click();await expect(panel.getByRole('table',{name:'Verified native operations by GPU'})).toContainText('A100 0');
+ await page.route('**/v1/model-lab/curriculum/campaigns/campaign_synthetic/engineering',route=>route.fulfill({status:403,json:{detail:{code:'forbidden',message:'Access revoked'}}}));
+ await panel.getByRole('button',{name:'Refresh execution'}).click();await expect(panel.getByRole('table')).toHaveCount(0);await expect(panel).toContainText('Access revoked');
+ expect(f.executionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
 test('full campaign lost acknowledgement uses status-only recovery and cancellation stays on the same run',async({page})=>{
  const f=await studio(page,{reviewPacket:true,executionReady:true,lostExecutionACK:true});let panel=page.getByRole('region',{name:'Full campaign execution'});
  await panel.getByText('Registered comparisons (0 selected)',{exact:true}).click();await panel.getByRole('checkbox',{name:/S02/}).check();
