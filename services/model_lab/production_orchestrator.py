@@ -42,7 +42,8 @@ def agent_packet(role,slot,packet):
  safety=bool(cfg.get('campaign_safety'))
  base_only=bool(cfg.get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only')
  variants=['candidate']if safety else['baseline']if base_only else['baseline','candidate']
- projected={'schema_version':AGENT_PACKET_SCHEMA,'slot':slot,
+ projected={'schema_version':AGENT_PACKET_SCHEMA,'slot':slot,'operation':cfg['operation'],
+  **_take(packet,('goal',)),
   'experiment_id':packet['experiment_id'],'config_sha256':packet['config_sha256'],
   'full_packet_digest':digest(packet),
   'scope':'candidate-only critical safety case'if safety else'baseline-only control'if base_only else'matched base/adapter engineering pair',
@@ -57,8 +58,13 @@ def agent_packet(role,slot,packet):
   'base':_take(cfg.get('base',{}),('model_id','upstream_revision','checkpoint_digest')),
   'runtime':_take(pair.get('runtime',cfg.get('runtime',{})),('runtime_image_digest','executor_digest','physical_device','gpu_uuid')),
   'parameters':_take(pair.get('parameters',{}),('duration_seconds','resolution','aspect_ratio','seed','num_inference_steps','width','height')),
+  'budgets':_take(cfg.get('parameters',{}),('max_credits','max_execution_seconds','max_storage_bytes')),
+  'delivery':_take(pair.get('settings',{}),('frame_rate','output_frames','native_frames')),
   'policy':_take(cfg.get('policy',{}),('purpose','production_eligible','devices','agent_call_limit','quality_qualified','release_qualified')),
   'preflight':deepcopy(packet.get('preflight',{}))}
+ # Role skills branch on the operation enum. Preserve it separately from the
+ # coordinator's stage-specific prose, without changing policy or model veto.
+ if 'operation'in packet:projected['stage_request']=deepcopy(packet['operation'])
  if cfg.get('campaign_pair'):projected['campaign_scope']=deepcopy(pair.get('campaign_scope',{}))
  if safety:
   projected['campaign_safety']=deepcopy(cfg['campaign_safety'])

@@ -129,6 +129,41 @@ def test_only_nine_original_production_slots_are_accepted():
   flow.agent_packet('master','master-final-retry',full)
 
 
+@pytest.mark.parametrize('kind',['pair','base-only','safety'])
+@pytest.mark.parametrize('role,slot',SLOTS)
+def test_role_skill_operation_goal_stage_and_exact_limits_are_preserved(kind,role,slot):
+ full=packet(kind);cfg=full['config'];pair=cfg['production']
+ full['goal']='Verify only private fixed serving of an existing approved adapter. No training, quality winner, release, scientific closure or human-review waiver.'
+ full['operation']='Check only original canonical serving and delivery evidence; block actual missing authority, failed tests or invalid safety proof.'
+ cfg['parameters']={'max_credits':630,'max_execution_seconds':1200,'max_storage_bytes':16*1024**2,
+  'unrelated_internal_metadata':'not projected'}
+ from services.workers.media.native import story_video_spec
+ pair['parameters']=story_video_spec.settings('video-ltx25',pair['prompt'],pair['parameters'])
+ pair['settings'].update(frame_rate=24,output_frames=120,native_frames=121)
+ cfg['policy'].update(quality_qualified=False,release_qualified=False)
+ full['config_sha256']=digest(cfg);before=deepcopy(full)
+ if role in flow.VERIFIERS:full['role_tests']=flow.verifier(role,full);before=deepcopy(full)
+ view=flow.agent_packet(role,slot,full)
+ assert view['operation']=='production_evaluation' and view['stage_request']==full['operation']
+ assert view['goal']==full['goal'] and view['policy']['production_eligible']is False
+ assert view['policy']['quality_qualified']is False and view['policy']['release_qualified']is False
+ assert view['budgets']=={k:cfg['parameters'][k]for k in('max_credits','max_execution_seconds','max_storage_bytes')}
+ assert view['delivery']=={'frame_rate':24,'output_frames':120,'native_frames':121}
+ assert view['parameters']['width']==854 and view['parameters']['height']==480
+ assert 'unrelated_internal_metadata'not in view['budgets']
+ assert full==before and len(prompt(role,view).encode())<=12000
+ if kind=='safety':assert view['expected_variants']==['candidate']and view['campaign_safety']==cfg['campaign_safety']
+ elif kind=='base-only':assert view['expected_variants']==['baseline']
+ else:assert view['expected_variants']==['baseline','candidate']
+
+
+@pytest.mark.parametrize('field',['goal','operation'])
+def test_oversize_coordinator_prose_is_rejected_not_silently_dropped(field):
+ full=packet();full[field]='essential coordinator scope '*5000
+ with pytest.raises(AgentFailure,match='AGENT_PACKET_TOO_LARGE'):
+  flow.agent_packet('master','master-final',full)
+
+
 def test_historical_pair_read_does_not_reload_current_projection_or_profile(monkeypatch):
  full=packet();original=row();original['config']=full['config']
  monkeypatch.setattr(production,'_document',lambda:pytest.fail('Historical pair reloaded current authority'))

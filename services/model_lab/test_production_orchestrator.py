@@ -69,6 +69,23 @@ def test_master_block_creates_no_media_or_optimizer(api):
  assert children.create_calls==0 and api[-1][1][1]=='blocked'
 
 
+def test_developer_block_is_binding_even_when_master_execute_accepts(api):
+ client=Calls();original=client.call
+ def evaluation_block(role,slot,round,packet):
+  decision=original(role,slot,round,packet)
+  if slot=='develop-evaluation_developer':decision.update(verdict='block',next_task='block')
+  return decision
+ client.call=evaluation_block;children=Children();value=row()
+ value['config']['agent_capability_id']='text-qwen35-9b';value['config_sha256']=digest(value['config'])
+ class Lane:
+  def acquire(self,cycle):pass
+  def cleanup(self):pass
+ flow.ProductionOrchestrator(value,lambda:None,client=client,children=children,lane=Lane()).run()
+ assert children.create_calls==0 and len(client.log)==5
+ assert next(packet for role,slot,round,packet in client.log if slot=='develop-evaluation_developer')['operation']=='production_evaluation'
+ assert api[-1][0]=='finish'and api[-1][1][1]=='blocked'
+
+
 def test_failed_original_child_cancels_only_existing_jobs_and_never_replaces(api):
  children=Children();children.failed=True
  with pytest.raises(flow.AgentFailure):flow.ProductionOrchestrator(row(),lambda:None,client=Calls(),children=children,pause=lambda _:None).run()
