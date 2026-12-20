@@ -402,6 +402,9 @@ def finish(ticket,*,job=None):
 
 
 def finish_output(job,*,cleanup_failed=False):
+ if job.get('_critical_scanner_clock')is not None:
+  from .model_lab_critical_bootstrap import finish_output as engineering_finish
+  return engineering_finish(job,cleanup_failed=cleanup_failed)
  ticket=job.pop('_scoped_scanner_clock',None)
  if cleanup_failed:
   if ticket:

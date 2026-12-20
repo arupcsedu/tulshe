@@ -91,7 +91,7 @@ def _pair(conn, row):
     if scope is not None:
         from services.workers.media.native.private_ltx_profile import campaign_scope
         campaign_scope(scope,seed=pair['parameters']['seed'])
-        if not row['config'].get('campaign_pair')and not row['config'].get('campaign_safety')and not pair.get('evaluation_sample'):
+        if not row['config'].get('campaign_pair')and not row['config'].get('campaign_safety')and not row['config'].get('engineering_comparison')and not pair.get('evaluation_sample'):
             fail(409,'model_lab_production_binding','An explicit frozen evaluation scope is required.')
     seed=pair['parameters']['seed']if scope is not None else 42
     if (row['config'].get('operation') != 'production_evaluation' or digest(row['config']) != row['config_sha256']

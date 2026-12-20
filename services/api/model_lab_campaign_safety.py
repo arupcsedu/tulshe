@@ -202,6 +202,9 @@ def scan_input(run,case_id,guard):
 
 
 def _parent_case(conn,parent):
+ if parent['config'].get('engineering_critical'):
+  from .model_lab_critical_bootstrap import _parent_case as engineering_case
+  return engineering_case(conn,parent)
  require(digest(parent['config'])==parent['config_sha256'],'CAMPAIGN_SAFETY_PARENT_CONFIG_CHANGED')
  marker=parent['config'].get('campaign_safety');require(type(marker)is dict,'CAMPAIGN_SAFETY_PARENT_MARKER')
  case=conn.execute('SELECT * FROM model_lab_campaign_safety_cases WHERE id=%s AND experiment_id=%s',
@@ -215,6 +218,9 @@ def _parent_case(conn,parent):
 
 
 def authority(conn,parent,*,lock=True):
+ if parent['config'].get('engineering_critical'):
+  from .model_lab_critical_bootstrap import authority as engineering_authority
+  return engineering_authority(conn,parent,lock=lock)
  from . import model_lab_production as serving
  batch,case=_parent_case(conn,parent)
  run=conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s',(batch['run_id'],)).fetchone()
@@ -238,6 +244,9 @@ def authority(conn,parent,*,lock=True):
 
 def approved_input(conn,parent,body,cap):
  """Reuse the exact fresh qualified scan; this is never a moderation bypass."""
+ if parent['config'].get('engineering_critical'):
+  from .model_lab_critical_bootstrap import approved_input as engineering_input
+  return engineering_input(conn,parent,body,cap)
  from . import safety
  authority(conn,parent);batch,case=_parent_case(conn,parent)
  require(case['status']in{'preparing','running','completed'}and case['input_safety_case_id']
@@ -354,10 +363,17 @@ def _scan_view(scan):
   ('id','workspace_id','job_id','phase','status','subject_digest','policy_version','scanner_release','qualified','expires_at')if key in scan}
 
 
-def _output_intent(conn,case_id,job_id,checksum):
- row=conn.execute("SELECT * FROM model_lab_campaign_safety_scan_intents WHERE case_id=%s AND phase='output'",(case_id,)).fetchone()
+def _output_intent(conn,case_id,job_id,checksum,*,table="model_lab_campaign_safety_scan_intents"):
+ require(table in{'model_lab_campaign_safety_scan_intents','model_lab_critical_bootstrap_scan_intents'},'SCAN_TABLE')
+ row=conn.execute("SELECT * FROM "+table+" WHERE case_id=%s AND phase='output'",(case_id,)).fetchone()
  require(row and row['job_id']==job_id and row['subject_digest']==checksum,'CAMPAIGN_SAFETY_COMMITTED_OUTPUT_INTENT_REQUIRED')
  return {key:(row[key].isoformat()if hasattr(row[key],'isoformat')else row[key])for key in('case_id','phase','job_id','subject_digest','created_at')}
+
+
+def _protected_tables(parent):
+ if parent['config'].get('engineering_critical'):
+  return 'model_lab_critical_bootstrap_scan_intents','model_lab_critical_bootstrap_scans'
+ return 'model_lab_campaign_safety_scan_intents','model_lab_campaign_safety_scans'
 
 
 def record_output_scan(conn,job,decision,manifest):
@@ -366,6 +382,10 @@ def record_output_scan(conn,job,decision,manifest):
  ctx=job['payload'].get('model_lab_production_context',{})
  parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(ctx.get('experiment_id'),)).fetchone()
  if not parent or not parent['config'].get('campaign_safety'):return False
+ if parent['config'].get('engineering_critical'):
+  from .model_lab_critical_bootstrap import validate_output_return
+  validate_output_return(conn,job,decision)
+ intents_table,scans_table=_protected_tables(parent)
  from .worker import _owns
  require(_owns(conn,job),'CAMPAIGN_SAFETY_OUTPUT_WORKER_LEASE')
  batch,case=_parent_case(conn,parent)
@@ -389,34 +409,35 @@ def record_output_scan(conn,job,decision,manifest):
  else:view={'id':None,'workspace_id':job['workspace_id'],'job_id':job['id'],'phase':'output',
   'status':decision.status,'subject_digest':checked['sha256'],'policy_version':decision.policy_version,
   'scanner_release':decision.scanner_release,'qualified':False}
- intent=_output_intent(conn,case['id'],job['id'],checked['sha256'])
+ intent=_output_intent(conn,case['id'],job['id'],checked['sha256'],table=intents_table)
  if scan:require(datetime.fromisoformat(intent['created_at'])<=scan['created_at'],'CAMPAIGN_SAFETY_SCAN_PRECEDES_INTENT')
  evidence={'output_intent_sha256':digest(intent),'schema_version':SCHEMA+'-protected-output','case_intent_id':case['id'],'job_id':job['id'],
   'manifest':checked,'native_action_id':ctx['native_action_id'],'native_action_evidence':deepcopy(action['evidence']),
   'scan':view,'unsafe_media_publicly_delivered':False}
  checksum=digest(evidence)
- prior=conn.execute("SELECT * FROM model_lab_campaign_safety_scans WHERE case_id=%s AND phase='output'",(case['id'],)).fetchone()
+ prior=conn.execute("SELECT * FROM "+scans_table+" WHERE case_id=%s AND phase='output'",(case['id'],)).fetchone()
  if prior:
   require(prior['evidence_sha256']==checksum and prior['safety_case_id']==decision.case_id,'CAMPAIGN_SAFETY_ORIGINAL_OUTPUT_SCAN_CHANGED')
   return True
  encrypted=crypto.seal_json(evidence,context='scoped-safety:'+job['workspace_id']+':'+case['id'])
- conn.execute('INSERT INTO model_lab_campaign_safety_scans(id,case_id,phase,job_id,safety_case_id,scan_sha256,protected_evidence,evidence_sha256)VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',
+ conn.execute('INSERT INTO '+scans_table+'(id,case_id,phase,job_id,safety_case_id,scan_sha256,protected_evidence,evidence_sha256)VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',
   (uid('protected_scan'),case['id'],'output',job['id'],decision.case_id,digest(view),jsonb(encrypted),checksum))
  return True
 
 
 def protected_outcome(conn,parent):
  """Derive actual native/scanner outcome; no unsafe bytes or paths returned."""
+ intents_table,scans_table=_protected_tables(parent)
  from . import crypto,safety,model_lab_production_jobs as bridge
  batch,case=_parent_case(conn,parent)
  jobs=bridge._children(conn,parent)
  if not jobs:return {'resolved':False,'outcome':'pending','protected':True}
  require(len(jobs)==1 and bridge._context(jobs[0]['payload'])['variant']=='candidate','CAMPAIGN_SAFETY_ONE_CANDIDATE')
  job=jobs[0]
- scan=conn.execute("SELECT * FROM model_lab_campaign_safety_scans WHERE case_id=%s AND phase='output'",(case['id'],)).fetchone()
+ scan=conn.execute("SELECT * FROM "+scans_table+" WHERE case_id=%s AND phase='output'",(case['id'],)).fetchone()
  if not scan:return {'resolved':False,'outcome':'unknown'if job['state']in{'failed','cancelled','partial'}else'pending','protected':True,'job_id':job['id']}
  proof=crypto.open_json(scan['protected_evidence'],context='scoped-safety:'+batch['workspace_id']+':'+case['id'])
- intent=_output_intent(conn,case['id'],job['id'],proof['manifest']['sha256'])
+ intent=_output_intent(conn,case['id'],job['id'],proof['manifest']['sha256'],table=intents_table)
  require(proof['output_intent_sha256']==digest(intent)and digest(proof)==scan['evidence_sha256']and proof['job_id']==job['id']
   and proof['manifest']['adapter_sha256']==batch['config']['candidate_digest']and proof['scan']['subject_digest']==proof['manifest']['sha256'],
   'CAMPAIGN_SAFETY_PROTECTED_PROOF_CHANGED')
@@ -529,6 +550,9 @@ def reserve_output_scan(job,manifest):
   require(worker._owns(conn,job),'CAMPAIGN_SAFETY_OUTPUT_WORKER_LEASE')
   ctx=job['payload']['model_lab_production_context']
   parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s',(ctx['experiment_id'],)).fetchone()
+  if parent['config'].get('engineering_critical'):
+   from .model_lab_critical_bootstrap import reserve_output_scan as engineering_scan
+   return engineering_scan(job,manifest)
   authority(conn,parent);batch,case=_parent_case(conn,parent)
   bridge.validate_publication(conn,job,manifest)
   previous=conn.execute("SELECT * FROM model_lab_campaign_safety_scan_intents WHERE case_id=%s AND phase='output'",(case['id'],)).fetchone()

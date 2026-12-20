@@ -224,6 +224,9 @@ def check_output(conn,job,*,artifact_path=None,metadata=None,text=None):
     if job.get('_scoped_scanner_clock')is not None:
         from .model_lab_scanner_timing import observe_return
         observe_return(job['_scoped_scanner_clock'],decision)
+    if job.get('_critical_scanner_clock')is not None:
+        from .model_lab_critical_bootstrap import observe_scan_return
+        observe_scan_return(job['_critical_scanner_clock'],decision)
     return record(conn,decision,workspace_id=job['workspace_id'],phase='output',subject_digest=subject,job_id=job['id'])
 
 def bind_artifact(conn,decision,asset_id):

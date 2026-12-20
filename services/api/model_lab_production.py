@@ -62,6 +62,9 @@ def source_digest():
   'services/api/model_lab_phase_timing.py','services/api/execution_accounting.py','services/api/crypto.py','services/api/safety.py']
  names += ['agents/model_lab_private_serving_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  names += ['services/api/model_lab_coordinator_timing.py','services/api/migrations/062_coordinator_clocks.sql']
+ names += ['services/api/model_lab_critical_bootstrap.py','services/model_lab/critical_bootstrap.py',
+  'services/api/migrations/065_critical_engineering_bootstrap.sql','services/api/model_lab_bootstrap_authority.py']
+ names += ['agents/model_lab_engineering_calibration_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -251,6 +254,14 @@ def _binding(conn,row,pair):
 
 
 def _matches(conn,row,*,lock):
+ markers={'engineering_critical','engineering_comparison'}&set(row['config'])
+ if markers:
+  if len(markers)!=1 or row.get('operation')!=OPERATION:raise ValueError('PRODUCTION_ENGINEERING_MARKER')
+  if 'engineering_critical'in markers:
+   from .model_lab_critical_bootstrap import authority as engineering_authority
+  else:
+   from .model_lab_comparison_bootstrap import authority as engineering_authority
+  return engineering_authority(conn,row,lock=lock)
  if row['config'].get('agents',{}).get('scope')==PRIVATE_AGENT_SCOPE and{'campaign_safety','campaign_pair'}&set(row['config']):
   raise ValueError('PRODUCTION_PRIVATE_AGENT_SCOPE')
  if row['config'].get('campaign_safety'):

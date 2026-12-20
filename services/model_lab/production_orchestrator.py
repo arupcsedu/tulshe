@@ -102,6 +102,10 @@ def agent_packet(role,slot,packet):
 
 def preflight(configuration):
  pair=configuration.get('production',{});policy=configuration.get('policy',{})
+ engineering={'engineering_comparison','engineering_critical'}&set(configuration)
+ explicit=bool(engineering)and len(engineering)==1 and configuration.get('agents',{}).get('scope')=='engineering-calibration-v1'
+ if engineering and not explicit:raise AgentFailure('MODEL_LAB_ENGINEERING_SCOPE')
+ if explicit and(configuration['agents'].get('manifest')!=lab.role_manifest(required=True,scope='engineering-calibration-v1')or configuration['agents'].get('digest')!=digest(configuration['agents']['manifest'])):raise AgentFailure('MODEL_LAB_ENGINEERING_SKILLS')
  from services.workers.media.native import story_video_spec
  try:
   seed=pair['parameters'].get('seed')if configuration.get('campaign_pair')or pair.get('evaluation_sample')and pair.get('campaign_scope')else 42
@@ -113,8 +117,8 @@ def preflight(configuration):
   'approved_fixed_controls':fixed,
   'both_command_controls':pair.get('command_schema_version')==2 and set(pair.get('command_digests',{}))==
     ({'baseline'}if configuration.get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}),
-  'private_noncommercial_scope':policy.get('purpose')=='noncommercial_research'and policy.get('production_eligible')is False,
-  'only_two_physical_devices':policy.get('devices')==[0,4],
+  'private_noncommercial_scope':policy.get('purpose')==('noncommercial_engineering_calibration'if explicit else'noncommercial_research')and policy.get('production_eligible')is False,
+  'only_two_physical_devices':policy.get('devices')==([pair.get('runtime',{}).get('physical_device')]if explicit else[0,4])and(not explicit or pair.get('runtime',{}).get('physical_device')in{0,4}),
   'fixed_nine_agent_calls':policy.get('agent_call_limit')==9,
   'no_quality_or_release_waiver':pair.get('quality_qualified')is False and pair.get('release_qualified')is False}
  if not all(checks.values()):raise AgentFailure('MODEL_LAB_PRODUCTION_PREFLIGHT_FAILED')

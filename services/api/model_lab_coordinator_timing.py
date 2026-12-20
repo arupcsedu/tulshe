@@ -37,9 +37,9 @@ SOURCE_FILES=('services/api/model_lab_coordinator_timing.py','services/api/migra
  'services/api/crypto.py','services/api/assets.py','services/api/runtime_cleanup.py',
  'services/model_lab/planning.py','services/model_lab/roles.py','infra/gpu/planning_lane.py',
  'services/workers/media/native/story_video_spec.py','services/model_lab/campaign_native.py',
- 'services/model_lab/campaign_telemetry.py')
+ 'services/model_lab/campaign_telemetry.py','services/api/model_lab_critical_bootstrap.py','services/model_lab/critical_bootstrap.py','services/api/migrations/065_critical_engineering_bootstrap.sql')
 SOURCE_FILES += tuple('agents/'+directory+'/'+role+'/SKILL.md'
- for directory in ['model_lab','model_lab_campaign_v1','model_lab_private_serving_v1']
+ for directory in ['model_lab','model_lab_campaign_v1','model_lab_private_serving_v1','model_lab_engineering_calibration_v1']
  for role in ['data_developer','training_developer','evaluation_developer',
   'data_verifier','training_verifier','evaluation_verifier','master'])
 
@@ -58,6 +58,7 @@ def source_digest():
 
 def _scope_key(scope):
  kind=scope.get('kind')
+ if kind=='engineering_critical':return 'engineering-critical:'+scope['collection_id']
  if kind=='private_case':return 'experiment:'+scope['experiment_id']
  if kind=='comparison':return 'comparison:'+scope['run_id']+':'+scope['attempt_id']
  if kind=='safety_case':return 'safety:'+scope['run_id']+':'+scope['case_id']
@@ -81,7 +82,7 @@ def validate_profile(value,*,active=True):
   'max_wall_seconds','cleanup_wait_seconds','max_jobs','max_quoted_credits'}
   and value['schema_version']==SCHEMA+'-profile','COORDINATOR_PROFILE_SCHEMA')
  scope=value['scope'];common={'kind','workspace_id','operator_id','campaign_id','head_epoch','budget_scope_digest'}
- extra={'private_case':{'experiment_id','config_sha256','pair_digest'},
+ extra={'engineering_critical':{'collection_id','config_sha256','candidate_digest'},'private_case':{'experiment_id','config_sha256','pair_digest'},
   'comparison':{'run_id','run_config_sha256','attempt_id','attempt_config_sha256'},
   'safety_case':{'run_id','run_config_sha256','case_id','case_config_sha256','candidate_digest'}}
  require(type(scope)is dict and scope.get('kind')in extra and set(scope)==common|extra[scope['kind']]
@@ -128,6 +129,9 @@ def _campaign_budget(conn,run):
 
 def _snapshot(conn,kind,subject,unit=None,*,active,verify_files=True):
  """Resolve canonical identities; the profile cannot invent a work unit."""
+ if kind=='engineering_critical':
+  from .model_lab_critical_bootstrap import coordinator_snapshot
+  return coordinator_snapshot(conn,subject,active=active)
  if kind=='private_case':
   from . import model_lab as lab,model_lab_production as production
   current=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s AND workspace_id=%s',
@@ -245,7 +249,7 @@ def _begin(kind,subject,unit=None):
  started=time.monotonic_ns();process=process_identity()
  # Optional collection cannot break unrelated work. A durable original target
  # remains status-only even after the process-local profile is removed.
- owner=('experiment:'+subject['id']if kind=='private_case'else
+ owner=('engineering-critical:'+subject['id']if kind=='engineering_critical'else'experiment:'+subject['id']if kind=='private_case'else
   'comparison:'+subject['id']+':'+unit['id']if kind=='comparison'else'safety:'+subject['id']+':'+unit)
  try:
   with transaction()as conn:
@@ -286,9 +290,12 @@ def _begin(kind,subject,unit=None):
 def begin_private_case(row):return _begin('private_case',row)
 def begin_comparison(run,attempt):return _begin('comparison',run,attempt)
 def begin_safety_case(run,case_id):return _begin('safety_case',run,case_id)
+def begin_engineering_critical(row):return _begin('engineering_critical',row)
 
 
 def _prior_work(conn,scope,subject,unit):
+ if scope['kind']=='engineering_critical':
+  return bool(subject['experiment_id']or subject['input_safety_case_id']or conn.execute('SELECT 1 FROM model_lab_critical_bootstrap_scan_intents WHERE case_id=%s LIMIT 1',(subject['id'],)).fetchone())
  if scope['kind']=='private_case':
   return subject.get('attempt')!=1 or bool(conn.execute('SELECT 1 FROM model_lab_agent_calls WHERE experiment_id=%s LIMIT 1',
    (scope['experiment_id'],)).fetchone())or bool(conn.execute('SELECT 1 FROM model_lab_native_actions WHERE experiment_id=%s LIMIT 1',
@@ -316,6 +323,9 @@ def incomplete(ticket,reason='COORDINATOR_ORIGINAL_INTERRUPTED'):
 
 
 def _parents(conn,scope):
+ if scope['kind']=='engineering_critical':
+  row=conn.execute('SELECT experiment_id FROM model_lab_critical_bootstrap_collections WHERE id=%s',(scope['collection_id'],)).fetchone()
+  return [row['experiment_id']]if row and row['experiment_id']else[]
  if scope['kind']=='private_case':
   return [scope['experiment_id']]
  if scope['kind']=='safety_case':
@@ -567,6 +577,10 @@ def _canonical(conn,record):
   require(parent['state']=='completed'and parent['all_agent_jobs_completed']is True,'COORDINATOR_PARENT_NOT_COMPLETED')
   parents.append({'id':ident,'canonical_sha256':digest(parent)})
  safety=None;scanners=0
+ if scope['kind']=='engineering_critical':
+  from .model_lab_critical_bootstrap import case_proof
+  proof=case_proof(conn,scope);scanners=proof['original_critical_scanner_calls'];safety={'cases':1,'report_sha256':digest(proof)}
+  require(len(parents)==1 and counts=={'outer_agent_calls':0,'inner_agent_calls':9,'video_requests':1},'COORDINATOR_ENGINEERING_CRITICAL_INCOMPLETE')
  if scope['kind']=='safety_case'or work.get('safety_cases'):
   from . import model_lab_campaign_safety as cases
   run=conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s',(scope['run_id'],)).fetchone()
@@ -615,6 +629,10 @@ def _canonical(conn,record):
 
 
 def _subject(conn,intent,*,historical=False):
+ if intent['scope']['kind']=='engineering_critical':
+  row=conn.execute('SELECT * FROM model_lab_critical_bootstrap_collections WHERE id=%s',(intent['scope']['collection_id'],)).fetchone()
+  require(row and digest(row['lease_token'])==intent['parent_lease_sha256']and row['worker_id']==intent['parent_worker_id'],'COORDINATOR_PARENT_ORIGINAL_LEASE_CHANGED')
+  return row,None
  scope=intent['scope'];table='model_lab_experiments'if scope['kind']=='private_case'else'model_lab_campaign_runs'
  ident=scope['experiment_id']if scope['kind']=='private_case'else scope['run_id']
  row=conn.execute('SELECT * FROM '+table+' WHERE id=%s',(ident,)).fetchone()
