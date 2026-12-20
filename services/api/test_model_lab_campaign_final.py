@@ -31,6 +31,8 @@ def world(tmp_path,monkeypatch):
         'limits':{'max_wall_seconds':604800,'max_native_operations':100000,
                   'max_storage_bytes':2*1024**4,'max_credits':1000000}}));caps.chmod(0o600)
     monkeypatch.setenv('TULSHE_MODEL_LAB_CAMPAIGN_CAPS_FILE',str(caps))
+    from . import model_lab_campaign_safety as scoped_safety
+    monkeypatch.setattr(scoped_safety,'preflight',lambda *a,**k:{'synthetic_scope_only':True})
     row={'id':'campaign_A','workspace_id':'workspace_A','operator_id':'operator_A','head_epoch':3,'dataset_id':'kubric5d-tiny-v1'}
     groups=[f'scn{i:05d}'for i in range(9800,10000)]
     archive_sha=official.SPLITS['test']['sha256']
@@ -139,7 +141,7 @@ def world(tmp_path,monkeypatch):
             raise AssertionError('Unexpected SQL: '+sql)
     w.conn=Connection()
     monkeypatch.setattr(final.core,'require_current',lambda *args:None)
-    monkeypatch.setattr(final.core,'_find',lambda *args:row)
+    monkeypatch.setattr(final.core,'_find',lambda *args,**kwargs:row)
     monkeypatch.setattr(final.flow,'_matrix',lambda *args:matrix_record)
     monkeypatch.setattr(final.flow,'scientific_scope',lambda *args,**kwargs:{'canonical_fixture':True})
     monkeypatch.setattr(final.flow,'authority',lambda conn,run,**kwargs:run)

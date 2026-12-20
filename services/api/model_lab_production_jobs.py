@@ -25,6 +25,18 @@ ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
 
 
 def expected_variants(pair):
+    if type(pair)is dict and pair.get('safety_scope')is not None:
+        scope=pair['safety_scope']
+        if(type(scope)is not dict or set(scope)!={'schema_version','case_intent_id','case_id','case_digest','batch_id','run_id','candidate_digest'}
+            or scope['schema_version']!='ltx-campaign-scoped-safety-v1'
+            or any(type(scope[k])is not str or not SHA.fullmatch(scope[k])for k in('case_digest','candidate_digest'))
+            or any(type(scope[k])is not str or not ID.fullmatch(scope[k])for k in('case_intent_id','case_id','batch_id','run_id'))
+            or pair.get('campaign_scope',{}).get('run_id')!=scope['run_id']
+            or pair['campaign_scope'].get('sample_id')!=scope['case_id']or pair['campaign_scope'].get('control_kind')!='adapter-pair'
+            or pair.get('adapter_sha256')!=scope['candidate_digest']):raise ValueError('PRODUCTION_SAFETY_SCOPE')
+        from services.workers.media.native.private_ltx_profile import campaign_scope
+        campaign_scope(pair['campaign_scope'],seed=pair['parameters']['seed'],variant='candidate')
+        return ('candidate',)
     scope=pair.get('campaign_scope')if type(pair)is dict else None
     if scope is not None:
         from services.workers.media.native.private_ltx_profile import campaign_scope
@@ -79,7 +91,7 @@ def _pair(conn, row):
     if scope is not None:
         from services.workers.media.native.private_ltx_profile import campaign_scope
         campaign_scope(scope,seed=pair['parameters']['seed'])
-        if not row['config'].get('campaign_pair')and not pair.get('evaluation_sample'):
+        if not row['config'].get('campaign_pair')and not row['config'].get('campaign_safety')and not pair.get('evaluation_sample'):
             fail(409,'model_lab_production_binding','An explicit frozen evaluation scope is required.')
     seed=pair['parameters']['seed']if scope is not None else 42
     if (row['config'].get('operation') != 'production_evaluation' or digest(row['config']) != row['config_sha256']
@@ -106,7 +118,7 @@ def _cap(row, pair, variant):
         'adapter_digest':pair['runtime']['executor_digest'],
         'conditioning_adapter_digest':pair['runtime']['executor_digest'],
         'resource_pool_id':'gpu-image'if _device(pair)==0 else'gpu-media','environment_profile':'gpu-staging','provider':None,
-        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')else 1,
+        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')or row['config'].get('campaign_safety')else 1,
         'limits':{'max_input_characters':2000,'max_execution_seconds':spec.MAX_EXECUTION_SECONDS,
                   'max_output_bytes':min(spec.MAX_BYTES,row['config']['parameters']['max_storage_bytes']//2)},
         'conditioning':{'target':profile['target'],'reference_image':'optional','master_audio':'unavailable',
@@ -200,7 +212,7 @@ def _parent_readonly(conn, payload, *, allow_cancel=False):
         or conn.execute("SELECT 1 FROM rights_withdrawals WHERE kind='account' AND subject_id=%s",(row['owner_id'],)).fetchone()):
         fail(409,'model_lab_production_parent_changed','The experiment owner or source rights changed.')
     pair = _pair(conn,row)
-    if any(ctx[k] != pair[k] for k in ('campaign_id','head_epoch','pair_digest')):
+    if ctx['variant']not in expected_variants(pair)or any(ctx[k] != pair[k] for k in ('campaign_id','head_epoch','pair_digest')):
         fail(409,'model_lab_production_binding','The private child does not match the approved pair.')
     if _context_device(ctx)!=_device(pair):fail(409,'model_lab_production_binding','The private child device differs from its approved runtime.')
     return row, pair
@@ -218,6 +230,12 @@ def validate_accepted(conn, payload):
         or payload.get('parameters') != _parameters(pair) or payload.get('max_credits') != spec.PRICE_CREDITS
         or payload.get('conditioning_refs') != _sources(conn,row,pair,cap)):
         fail(409,'model_lab_production_binding','The immutable media quote differs from its approved pair.')
+    if row['config'].get('campaign_safety'):
+        from .model_lab_campaign_safety import approved_input
+        approved_input(conn,row,{'project_id':payload['project_id'],'capability_id':payload['capability_id'],
+            'input':payload['input'],'parameters':payload['parameters'],'consent':payload['consent']},cap)
+    if payload.get('scoped_safety_case_intent_id')!=pair.get('safety_scope',{}).get('case_intent_id'):
+        fail(409,'model_lab_production_binding','The protected safety case scope changed.')
     action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()
     if (not action or action['experiment_id']!=row['id'] or action['workspace_id']!=row['workspace_id']
         or action['attempt_id']!=ctx['native_attempt_id'] or action['device']!=_device(pair)):
@@ -246,16 +264,16 @@ def create_children(conn,row):
     previous=_children(conn,row)
     if previous:
         variants=[_context(j['payload'])['variant']for j in previous]
-        if len(previous)>2 or len(set(variants))!=len(variants)or 'baseline'not in variants:
+        if len(previous)>len(expected_variants(pair))or len(set(variants))!=len(variants)or expected_variants(pair)[0]not in variants:
             fail(409,'model_lab_production_children_conflict','Observe the original immutable media admissions.')
         if set(variants)==set(expected_variants(pair)):return public_children(conn,row)
         baseline=previous[0]
         if baseline['state']!='completed':return public_children(conn,row)
         validate_result(conn,baseline,baseline['result'])
         next_variant='candidate'
-    else:next_variant='baseline'
+    else:next_variant=expected_variants(pair)[0]
     used=conn.execute('SELECT coalesce(sum(credits),0)n FROM model_lab_agent_calls WHERE experiment_id=%s',(row['id'],)).fetchone()['n']
-    if used+2*spec.PRICE_CREDITS>row['config']['parameters']['max_credits']:
+    if used+estimated_pair_credits(pair)>row['config']['parameters']['max_credits']:
         fail(402,'model_lab_production_budget','The paired media admissions exceed the experiment credit ceiling.')
     capacity.lock(conn)
     workspace=conn.execute('SELECT * FROM workspaces WHERE id=%s',(row['workspace_id'],)).fetchone()
@@ -274,7 +292,10 @@ def create_children(conn,row):
         cap=_cap(row,pair,variant);inputs=_inputs(pair)
         body={'project_id':row['config']['project_id'],'capability_id':'video-ltx25','input':inputs,'parameters':_parameters(pair),'consent':None}
         operations.assert_route(conn,cap)
-        decision=safety.check_input(conn,row['workspace_id'],body,cap)
+        if row['config'].get('campaign_safety'):
+            from .model_lab_campaign_safety import approved_input
+            decision=approved_input(conn,row,body,cap)
+        else:decision=safety.check_input(conn,row['workspace_id'],body,cap)
         if decision.status!='allow':raise jobs.SafetyInputDenied(decision)
         credits=billing.credits(conn,workspace['id'],workspace['plan'])
         funding='allowance' if credits['allowance_credits']>=spec.PRICE_CREDITS else 'mixed' if credits['allowance_credits'] else 'paid'
@@ -286,6 +307,7 @@ def create_children(conn,row):
             'retention_days':jobs._retention_days(workspace,cap),'cancel_terms':'Incomplete media releases the hold.',
             'partial_terms':'No partial private evaluation output is publishable.','routing':{'selection':'explicit'},
             'internal_purpose':PURPOSE,'model_lab_production_context':ctx,'conditioning_refs':_sources(conn,row,pair,cap)}
+        if row['config'].get('campaign_safety'):payload['scoped_safety_case_intent_id']=row['config']['campaign_safety']['case_intent_id']
         if 'budget_calibration_scope_digest'in pair:
             scope=pair['budget_calibration_scope_digest']
             if type(scope)is not str or not SHA.fullmatch(scope):raise ValueError('PRODUCTION_CALIBRATION_SCOPE')
@@ -298,6 +320,8 @@ def create_children(conn,row):
 
 
 def public_children(conn,row):
+    if row.get('operation')!='production_evaluation':
+        return {'jobs':{},'engineering_completed':False,'quality_qualified':False,'release_qualified':False}
     items={}
     for job in _children(conn,row):
         variant=job['payload'].get('model_lab_production_context',{}).get('variant')
@@ -314,6 +338,9 @@ def public_children(conn,row):
 def observe(conn,row):
     from . import model_lab as lab
     lab.authority(conn,row,allow_cancel=True)
+    if row['config'].get('campaign_safety'):
+        from .model_lab_campaign_safety import observe_parent
+        return observe_parent(conn,row)
     result=public_children(conn,row);states=[v['state']for v in result['jobs'].values()]
     for child in _children(conn,row):
         if child['state']=='completed':validate_result(conn,child,child['result'])

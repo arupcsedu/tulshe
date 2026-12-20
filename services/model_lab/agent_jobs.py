@@ -41,7 +41,7 @@ class Client:
   # Stable project ID is private to this workspace/operator, with no chat binding.
   project_id='labproj_'+digest({'workspace':row['workspace_id'],'operator':row['operator_id']})[:32]
   capability=lab.agent_capability(row)
-  body={'project_id':project_id,'capability_id':capability,'input':{'prompt':prompt(role,packet),'asset_ids':[]},'parameters':{'max_output_tokens':512},'mode_group':'text','task_type':'text','difficulty':'standard','selection':'explicit'}
+  body={'project_id':project_id,'capability_id':capability,'input':{'prompt':prompt(role,packet,scope=row['config'].get('agents',{}).get('scope')),'asset_ids':[]},'parameters':{'max_output_tokens':512},'mode_group':'text','task_type':'text','difficulty':'standard','selection':'explicit'}
   with transaction()as conn:
    lab.authority(conn,row)
    call=lab.agent_call_intent(conn,row,slot,role,round,digest(body))

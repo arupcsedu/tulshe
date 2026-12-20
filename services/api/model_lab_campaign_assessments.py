@@ -186,6 +186,14 @@ def prepare_design_target(conn,campaign_id,*,workspace_id,operator_id,kind,docum
             'generation_seeds':request['generation_seeds'],'camera_ids':request['camera_ids'],
             'resource_time_scopes':deepcopy(power.RESOURCE_TIME_SCOPES),
             'gpu_reservation_includes_cpu_and_idle_time':True,'kernel_busy_time_claimed':False}
+    elif kind=='critical_safety'and document.get('schema_version')=='ltx-campaign-scoped-safety-v1-report':
+        from .model_lab_campaign_safety import report
+        run=conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s AND campaign_id=%s',(document['final_run_id'],campaign_id)).fetchone()
+        require(run,'CAMPAIGN_DESIGN_SAFETY_RUN')
+        actual=report(conn,run)
+        supplied={key:value for key,value in document.items()if key not in{'dataset_digest','assessment_ids'}}
+        require(actual==supplied and actual['all_cases_resolved']is True,'CAMPAIGN_DESIGN_SAFETY_CANONICAL_REPORT')
+        binding=digest(actual);review=actual
     elif kind=='critical_safety':
         fields=['inventory_sha256','cases','policy_version','scanner_release']
         if 'final_run_id'in document:fields+=['final_run_id','candidate_digest']

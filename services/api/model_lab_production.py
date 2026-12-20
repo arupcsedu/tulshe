@@ -231,12 +231,15 @@ def _binding(conn,row,pair):
 
 
 def _matches(conn,row,*,lock):
+ if row['config'].get('campaign_safety'):
+  from .model_lab_campaign_safety import authority as scoped_authority
+  return scoped_authority(conn,row,lock=lock)
  if row['config'].get('campaign_pair'):
   from services.model_lab.campaign_pairs import authority as campaign_authority
   return campaign_authority(conn,row,lock=lock)
  pair=get_pair(conn,row);document,authority_sha,license_sha=_document()
  _binding(conn,row,pair)
- if digest(lab.role_manifest(required=True))!=row['config']['agents']['digest']:raise ValueError('PRODUCTION_AGENT_SKILLS_CHANGED')
+ if digest(lab.role_manifest(required=True,scope=row['config']['agents'].get('scope')))!=row['config']['agents']['digest']:raise ValueError('PRODUCTION_AGENT_SKILLS_CHANGED')
  if authority_sha!=row['config']['production_authority_sha256']or license_sha!=row['config']['license_attestation_digest']:raise ValueError('PRODUCTION_AUTHORITY_CHANGED')
  matches=[p for p in document['approved_pairs']if p['id']==pair['approved_pair_id']and p['workspace_id']==row['workspace_id']]
  if len(matches)!=1 or _resolved_pair(conn,matches[0],document,lock=lock)!=pair:raise ValueError('PRODUCTION_PAIR_CHANGED')

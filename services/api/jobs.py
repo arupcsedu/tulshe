@@ -635,7 +635,9 @@ def admit(conn,workspace,user,quote_id,key):
         fail(409,'release_withdrawn','The accepted workspace document snapshot or pipeline changed. Request a fresh quote.')
     if cap['route']!='editor-export':
         from .safety import check_input
-        decision=check_input(conn,workspace['id'],immutable,cap)
+        from .model_lab_campaign_safety import input_for_quote
+        decision=input_for_quote(conn,q,immutable,cap)if production_child and q.get('scoped_safety_case_intent_id')else None
+        if decision is None:decision=check_input(conn,workspace['id'],immutable,cap)
         if decision.status!='allow':raise SafetyInputDenied(decision)
     active=conn.execute("SELECT count(*) AS n FROM jobs WHERE workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled')",(workspace["id"],)).fetchone()["n"]
     if active>=config.PLANS[workspace["plan"]]["active_jobs"]: fail(429,"concurrency_limit","Your workspace has reached its active-job limit. Wait or cancel an active job.")

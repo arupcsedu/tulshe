@@ -272,14 +272,14 @@ def _create_parent(conn,run,attempt,sample_id,seed,pair,authority_sha,license_sh
     prior_native=conn.execute('SELECT count(*)n FROM model_lab_campaign_dispatches WHERE run_id=%s',(run['id'],)).fetchone()['n']
     prior_pairs=conn.execute('SELECT pair FROM model_lab_campaign_pairs WHERE run_id=%s',(run['id'],)).fetchall()
     require(prior_native+sum(len(media.expected_variants(value['pair']))for value in prior_pairs)+len(media.expected_variants(pair))<=run['config']['budget']['max_native_operations'],'CAMPAIGN_PAIR_NATIVE_BUDGET')
-    roles=lab.role_manifest(required=True);pair_id=pair['campaign_scope']['campaign_pair_id'];ident=uid('lab')
+    roles=lab.role_manifest(required=True,scope='campaign-v1');pair_id=pair['campaign_scope']['campaign_pair_id'];ident=uid('lab')
     request={'request_id':pair_id,'approved_pair_id':pair['approved_pair_id'],'expected_head_epoch':run['head_epoch']}
     config={'schema_version':'ltx-model-lab-production-evaluation-v1','operation':'production_evaluation',
         'project_id':'campaign_pair_'+digest({'workspace':run['workspace_id'],'operator':run['operator_id']})[:24],
         'parameters':{**pair['budgets'],'mode':'production_evaluation','sample_count':1},'production':pair,
         'production_authority_sha256':authority_sha,'license_attestation_digest':license_sha,
         'baseline_version_id':lab.BASE_VERSION,'base':lab.base_pins(),'runtime':pair['runtime'],
-        'agents':{'manifest':roles,'digest':digest(roles)},'dataset':{'id':'kubric5d-tiny-v1','digest':pair['dataset_digest']},
+        'agents':{'manifest':roles,'digest':digest(roles),'scope':'campaign-v1'},'dataset':{'id':'kubric5d-tiny-v1','digest':pair['dataset_digest']},
         'evaluation':{'samples':[{'id':sample_id,'source_sample_id':sample_id,'seed':seed,'prompt_digest':pair['prompt_digest']}],
             'settings':pair['settings'],'settings_digest':pair['settings_digest'],'cohort_digest':run['config']['scientific_scope']['cohort_digest']},
         'request':{**request,'request_body_digest':digest(request)},'agent_capability_id':run['config']['agent_capability_id'],

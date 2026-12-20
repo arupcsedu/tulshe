@@ -53,10 +53,10 @@ def dataset_manifest():
 def base_pins():
  return {**base.snapshot_manifest(),'native_source_revision':base.NATIVE_SOURCE_REVISION,'license':'LTX-2.x community / approved noncommercial pilot; no commercial release grant'}
 
-def role_manifest(*,required=False):
+def role_manifest(*,required=False,scope=None):
  try:
   from services.model_lab.roles import manifest
-  rows=manifest()
+  rows=manifest()if scope is None else manifest(scope)
   if len(rows)!=7 or {r['id']for r in rows}!=ROLE_IDS or any(not SHA.fullmatch(r['skill_sha256'])for r in rows):raise ValueError('MODEL_LAB_ROLE_MANIFEST')
   return rows
  except (ImportError,OSError,ValueError):
@@ -265,7 +265,7 @@ def authority(conn,row,*,allow_cancel=False):
  else:
   ready=readiness()
   if ready.get('enabled')is not True or runtime_pins(ready)!=current['config']['runtime']:fail(409,'model_lab_runtime_changed','The reviewed runtime, dataset or rights record changed.')
- if digest(role_manifest(required=True))!=current['config']['agents']['digest']:fail(409,'model_lab_skills_changed','The reviewed application-agent skills changed after admission.')
+ if digest(role_manifest(required=True,scope=current['config']['agents'].get('scope')))!=current['config']['agents']['digest']:fail(409,'model_lab_skills_changed','The reviewed application-agent skills changed after admission.')
  operations.assert_route(conn,{'capability_id':base.CAPABILITY_ID,'model_id':base.MODEL_ID,'provider':'local'},accepted=True)
  return current
 
@@ -458,7 +458,7 @@ def child_live(conn,job_id,payload):
   else:
    available=readiness()
    if available.get('enabled')is not True or runtime_pins(available)!=row['config']['runtime']:return False
-  if digest(role_manifest(required=True))!=row['config']['agents']['digest']:return False
+  if digest(role_manifest(required=True,scope=row['config']['agents'].get('scope')))!=row['config']['agents']['digest']:return False
   operations.assert_route(conn,{'capability_id':base.CAPABILITY_ID,'model_id':base.MODEL_ID,'provider':'local'},accepted=True)
  except (HTTPException,ValueError,OSError,KeyError,TypeError):return False
  return True
@@ -552,7 +552,7 @@ def finish(row,status,error_code=None):
     from . import model_lab_production_jobs
     evidence=model_lab_production_jobs.observe(conn,current)
     base_only=current['config'].get('production',{}).get('campaign_scope',{}).get('control_kind')=='base-only'
-    expected_flag='baseline_control_completed'if base_only else'paired_native_completed'
+    expected_flag='safety_candidate_completed'if current['config'].get('campaign_safety')else'baseline_control_completed'if base_only else'paired_native_completed'
     if evidence.get('state')!='completed'or evidence.get('evidence',{}).get(expected_flag)is not True:fail(409,'model_lab_production_incomplete','Both original canonical media jobs require verified completed native production receipts.')
    elif not conn.execute('SELECT 1 FROM model_lab_versions WHERE experiment_id=%s',(row['id'],)).fetchone():fail(409,'model_lab_native_incomplete','A completed experiment requires its actual native-trained candidate version.')
   else:cancel_child_jobs(conn,row['id'])

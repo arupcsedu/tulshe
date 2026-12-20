@@ -18,8 +18,8 @@ def head(conn,row,*,lock=False):
         (row['workspace_id'],row['dataset_id'])).fetchone()
 
 
-def require_current(conn,row):
-    current=head(conn,row,lock=True)
+def require_current(conn,row,*,lock=True):
+    current=head(conn,row,lock=lock)
     if not current or current['campaign_id']!=row['id']or current['epoch']!=row['head_epoch']:
         fail(409,'campaign_superseded','This campaign is archived or its canonical head changed. Use the current revision.')
     if conn.execute('SELECT 1 FROM model_lab_campaigns WHERE workspace_id=%s AND dataset_id=%s AND revision>%s LIMIT 1',

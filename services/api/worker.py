@@ -663,6 +663,10 @@ def _publish(job,result,path,mime,metadata):
     object_key=f'{workspace}/{asset_id}';target=None;published=False
     try:
         from . import safety
+        prior_scoped_scan=None
+        if q.get('scoped_safety_case_intent_id'):
+            from .model_lab_campaign_safety import reserve_output_scan
+            prior_scoped_scan=reserve_output_scan(job,manifest)
         with transaction() as conn:
             conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(workspace,))
             current=jobs.internal_job(conn,workspace,ident,True)
@@ -695,7 +699,12 @@ def _publish(job,result,path,mime,metadata):
                 manifest['expires_at']=min(now()+timedelta(days=q['retention_days']),source_expiry(q)).isoformat()
             if q.get('chat_context_expires_at'):
                 manifest['expires_at']=min(datetime.fromisoformat(manifest['expires_at'].replace('Z','+00:00')),datetime.fromisoformat(q['chat_context_expires_at'].replace('Z','+00:00'))).isoformat()
-            decision=safety.check_output(conn,job,artifact_path=path,metadata=manifest)
+            decision=prior_scoped_scan or safety.check_output(conn,job,artifact_path=path,metadata=manifest)
+            if q.get('internal_purpose')=='model_lab_production'and q.get('scoped_safety_case_intent_id'):
+                from .model_lab_campaign_safety import record_output_scan
+                scoped_safety=True if prior_scoped_scan else record_output_scan(conn,job,decision,manifest)
+                if scoped_safety and(decision.qualified is not True or decision.status not in{'allow','block'}):
+                    jobs.terminal(conn,workspace,ident,'failed',error={'code':'scoped_safety_unknown','message':'The original scoped safety scan was unqualified or undecided; output is protected.'},**_terminal_options(job));return
             if decision.status=='block':
                 jobs.terminal(conn,workspace,ident,'failed',error={'code':'safety_blocked','message':'The result could not be published. Your hold was released.','details':decision.public()},**_terminal_options(job));return
         row={'id':asset_id,'workspace_id':workspace,'object_key':object_key,'mime_type':mime,'size_bytes':manifest['size_bytes'],'checksum':manifest['sha256'],'metadata':{'manifest':manifest,'storage_backend':'s3' if object_store.enabled() else 'local'}}

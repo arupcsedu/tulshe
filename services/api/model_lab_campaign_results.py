@@ -448,6 +448,9 @@ def _final_economics(conn,row,reference,pairs,authority):
 
 
 def _final_safety(conn,row,record,run,candidate_digest,authority):
+ if record['content'].get('schema_version')=='ltx-campaign-scoped-safety-v1-report':
+  from .model_lab_campaign_safety import verify_report
+  return verify_report(conn,row,record['content'],run,candidate_digest,authority)
  from . import model_lab_campaign_evidence as evidence,model_lab_campaigns as flow,model_lab_power_registration as power
  from .safety import _required_binding
  from .model_lab_production import canonical_parent_receipt
@@ -649,6 +652,11 @@ def design_record(conn,row,kind,payload,authority):
  require(type(document)is dict and document.get('dataset_digest')==dataset,'SCIENTIFIC_DESIGN_CURRENT_DATASET')
  content={key:value for key,value in document.items()if key not in{'dataset_digest','request_sha256'}}
  if kind=='critical_safety_evaluation_record':
+  if content.get('schema_version')=='ltx-campaign-scoped-safety-v1-report':
+   from . import model_lab_campaign_final as stage
+   bound=stage.resolve_final_evaluation(conn,row,content['final_run_id'])
+   _final_safety(conn,row,{'content':content},bound['run'],bound['candidate_digest'],authority)
+   return {'dataset_digest':dataset,**deepcopy(content)}
   common={'inventory_sha256','cases','policy_version','scanner_release','assessment_ids'}
   final={'final_run_id','candidate_digest'}
   require(set(content)in(common,common|final),'SCIENTIFIC_SAFETY_RECORD_FIELDS')

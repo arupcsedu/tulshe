@@ -55,16 +55,16 @@ def _receipts(conn, ident):
     return conn.execute('SELECT kind,slot,source,content,content_sha256 FROM model_lab_curriculum_receipts WHERE campaign_id=%s ORDER BY created_at,id', (ident,)).fetchall()
 
 
-def _find(conn, ident, workspace):
-    row = conn.execute('SELECT c.*,h.campaign_id AS current_campaign_id,h.epoch AS current_head_epoch,p.entry AS bound_packet_entry,p.zip_sha256 AS bound_packet_sha,(SELECT max(newer.revision)FROM model_lab_campaigns newer WHERE newer.workspace_id=c.workspace_id AND newer.dataset_id=c.dataset_id)AS latest_revision FROM model_lab_campaigns c LEFT JOIN model_lab_curriculum_heads h ON h.workspace_id=c.workspace_id AND h.dataset_id=c.dataset_id LEFT JOIN model_lab_campaign_packets p ON p.campaign_id=c.id WHERE c.id=%s AND c.workspace_id=%s FOR UPDATE OF c', (ident, workspace)).fetchone()
+def _find(conn, ident, workspace, *, lock=True):
+    row = conn.execute('SELECT c.*,h.campaign_id AS current_campaign_id,h.epoch AS current_head_epoch,p.entry AS bound_packet_entry,p.zip_sha256 AS bound_packet_sha,(SELECT max(newer.revision)FROM model_lab_campaigns newer WHERE newer.workspace_id=c.workspace_id AND newer.dataset_id=c.dataset_id)AS latest_revision FROM model_lab_campaigns c LEFT JOIN model_lab_curriculum_heads h ON h.workspace_id=c.workspace_id AND h.dataset_id=c.dataset_id LEFT JOIN model_lab_campaign_packets p ON p.campaign_id=c.id WHERE c.id=%s AND c.workspace_id=%s'+(' FOR UPDATE OF c'if lock else''), (ident, workspace)).fetchone()
     if not row: fail(404, 'model_lab_campaign_not_found', 'This campaign is unavailable in the current workspace.')
     row['is_current']=row['current_campaign_id']==row['id']and row['current_head_epoch']==row['head_epoch']and row['revision']==row['latest_revision']
     return row
 
 
-def require_current(conn,row):
+def require_current(conn,row,*,lock=True):
     from .model_lab_revisions import require_current as check
-    return check(conn,row)
+    return check(conn,row,lock=lock)
 
 
 def _packet_cache(row,checksum):

@@ -89,10 +89,10 @@ def _protocol(row,matrix,cohort,inventory):
     from services.workers.media.native.story_video_spec import PRICE_CREDITS
     from ml.ltx_lab.kubric_official import CAPS
     require(budget['max_native_operations']>=2*len(schedule)+len(safety)
-            and budget['max_credits']>=16*20+len(schedule)*9*20+(2*len(schedule)+len(safety))*PRICE_CREDITS,
+            and budget['max_credits']>=16*20+(len(schedule)+len(safety))*9*20+(2*len(schedule)+len(safety))*PRICE_CREDITS,
             'FINAL_COMPLETE_WORK_BUDGET')
     require(budget['max_storage_bytes']>=CAPS['retained_bytes']+len(schedule)*(
-        4*matrix['pair_budget']['max_storage_bytes']+2*1024**2)+517*1024**2+len(sample_ids)*33*1024**2,
+        4*matrix['pair_budget']['max_storage_bytes']+2*1024**2)+len(safety)*(4*matrix['pair_budget']['max_storage_bytes']+2*1024**2)+517*1024**2+len(sample_ids)*33*1024**2,
         'FINAL_COMPLETE_STORAGE_BUDGET')
     return deepcopy(value)
 
@@ -176,6 +176,8 @@ def metadata_plan(conn,row,*,matrix=None):
     settings=evidence._ref(conn,row,content['inference_settings'],kinds={'inference_settings'})['content']
     local_matrix={**content,'inference_settings_digest':settings['settings_digest'],'generation_seeds':settings['generation_seeds']}
     protocol=_protocol(row,local_matrix,cohort,inventory)
+    from .model_lab_campaign_safety import preflight as safety_preflight
+    safety_preflight(conn,row,protocol)
     safety_inventory_digest=_safety_inventory(conn,row,content,protocol)
     records,results=_canonical_results(conn,row,content)
     screened={ident:value for ident,value in results.items()if ident.startswith('S')}
@@ -287,11 +289,11 @@ def _create(conn,request,campaign_id,body):
     return flow._public(conn,run)
 
 
-def _current(conn,run):
-    current=flow.authority(conn,run)
+def _current(conn,run,*,lock=True):
+    current=flow.authority(conn,run,lock=lock)
     require(current['config'].get('operation')=='final_heldout'and digest(current['config'])==current['config_sha256'],
         'FINAL_ACTIVE_AUTHORITY_REQUIRED')
-    row=core._find(conn,current['campaign_id'],current['workspace_id'])
+    row=core._find(conn,current['campaign_id'],current['workspace_id'],lock=lock)
     selection=evidence._ref(conn,row,current['config']['selection_reference'],kinds={'final_selection'})
     require(selection['content']['training_seed']==42 and selection['content']['heldout_used_for_selection']is False,
         'FINAL_SELECTION_CHANGED')

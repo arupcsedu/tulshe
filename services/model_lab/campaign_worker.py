@@ -98,9 +98,13 @@ def execute(run,*,native=None,pairs=None,orchestrator=None,lane=None):
                         from services.api.model_lab_campaign_final import open_heldout
                         open_heldout(run,guard)
                     outputs=pairs(run,admitted,guard)
+                    safety_outputs=None
+                    if run['config'].get('operation')=='final_heldout':
+                        from .campaign_safety import execute as execute_safety
+                        safety_outputs=execute_safety(run,guard)
                     lane.acquire(original['comparison_id']+'-verify')
                     return {'schema_version':'ltx-campaign-executed-comparison-v1',
-                            'native_receipt':receipt,'inference_receipt':outputs,'quality_qualified':False,'release_qualified':False}
+                            'native_receipt':receipt,'inference_receipt':outputs,'safety_receipt':safety_outputs,'quality_qualified':False,'release_qualified':False}
                 result=orchestrator(run,original,guard).execute(fixed_execution)
                 lane.release()
                 with transaction()as conn:

@@ -186,7 +186,10 @@ def test_additive045_allows_exact11_pairs_and_one_media_execution_ceiling():
     sql=(prep.ROOT/'services/api/migrations/045_model_preparations_story_video.sql').read_text()
     clause=sql.split('-- One physical')[0]
     import re
-    assert set(re.findall("'([^']+)'",clause))==set(prep.PROFILES)
+    historical={'text-qwen35-9b','image-flux-klein-pair-edit','text-qwen38-27b-64k-bf16','image-flux-klein','song-acestep15','video-kandinsky6-lite','video-kandinsky-native720','video-wan22-performer','video-ltx25-audio','video-ltx25','video-wan22'}
+    assert set(re.findall("'([^']+)'",clause))==historical
+    reference=(prep.ROOT/'services/api/migrations/048_model_preparations_image_reference.sql').read_text()
+    assert set(re.findall("'([^']+)'",reference))==historical|{'image-flux-klein-edit'}
     assert '21600000'in sql and "WHERE id='gpu-media'"in sql
     assert prep.PreparationCreate(capability_id='video-ltx25').capability_id=='video-ltx25'
     assert prep.PreparationCreate(capability_id='video-wan22').capability_id=='video-wan22'

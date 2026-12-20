@@ -28,6 +28,9 @@ def preflight(configuration):
 
 
 def verifier(role,packet):
+ if packet['config'].get('campaign_safety'):
+  from .campaign_safety import verifier as safety_verifier
+  return safety_verifier(role,packet)
  pair=packet['config']['production'];evidence=packet.get('production_receipt',{});jobs=packet.get('production_jobs',{})
  variants={'baseline'}if packet['config'].get('campaign_pair')and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}
  done=evidence.get('baseline_control_completed')is True if len(variants)==1 else evidence.get('paired_native_completed')is True
@@ -87,15 +90,15 @@ class ProductionOrchestrator(Orchestrator):
   try:return self._run()
   finally:self.lane.cleanup()
  def _run(self):
-  self.guard();row=self.row
+  self.guard();row=self.row;safety_mode=bool(row['config'].get('campaign_safety'))
   packet={'experiment_id':row['id'],'config':row['config'],'config_sha256':row['config_sha256'],
    'preflight':preflight(row['config']),'training_executed':False,'sealed_test_accessed':False,'primary_metric_qualified':False,
-   'goal':'Verify private serving of one approved existing adapter with matched real production videos. No training, quality improvement, curriculum completion or release is performed.'}
+   'goal':('Verify one protected candidate-only safety case using its frozen input and current qualified moderation. No baseline generation, intrinsic model-safety claim, quality approval or release.'if safety_mode else'Verify private serving of one approved existing adapter with matched real production videos. No training, quality improvement, curriculum completion or release is performed.')}
   master=self.call('master','master-plan',0,packet)
   if master['verdict']!='accept':self.decision('block',master['summary'],master);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   developers=self.wave(DEVELOPERS,'develop',0,{**packet,'master':master})
   ready=self.call('master','master-execute',0,{**packet,'developers':developers,
-   'operation':'Approve only the frozen production_evaluation pair of existing adapter and base. This performs no training. Verifier agents run only after canonical native media receipts exist.'})
+   'operation':('Approve only the frozen candidate-only safety case. The baseline command is never admitted. Verifiers inspect protected native and moderation proof after the original job finishes, including expected policy blocks.'if safety_mode else'Approve only the frozen production_evaluation pair of existing adapter and base. This performs no training. Verifier agents run only after canonical native media receipts exist.')})
   if ready['verdict']!='accept'or ready['next_task']!='execute'or any(x['verdict']=='block'for x in developers.values()):
    self.decision('block',ready['summary'],ready);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   self.decision('proceed',ready['summary'],ready)
@@ -106,7 +109,7 @@ class ProductionOrchestrator(Orchestrator):
    'operation':'Review actual paired serving receipts. Check source, adapter, exact controls, original canonical jobs, output integrity and drained GPU custody. Do not infer model quality or training from completed videos.'}
   verifiers=self.wave(VERIFIERS,'verify',1,evidence)
   final=self.call('master','master-final',1,{**evidence,'verifiers':verifiers,
-   'operation':'Complete only this private serving engineering qualification if both canonical outputs and all deterministic checks pass. A revise decision requires a separate future approved pair. No quality or release waiver.'})
+   'operation':('Complete only this original safety case if the candidate-only native custody and qualified moderation outcome match its frozen expectation and every deterministic verifier passes. Blocked unsafe media stays private. No intrinsic safety, quality or release approval.'if safety_mode else'Complete only this private serving engineering qualification if both canonical outputs and all deterministic checks pass. A revise decision requires a separate future approved pair. No quality or release waiver.')})
   if final['verdict']!='accept'or final['next_task']!='complete'or any(x['verdict']!='accept'or x.get('tests_passed')is not True for x in verifiers.values()):
    self.decision('block',final['summary'],final,1);return lab.finish(row,'blocked','MODEL_LAB_PRODUCTION_VERIFICATION_BLOCKED')
   self.decision('complete',final['summary'],final,1);return lab.finish(row,'completed')

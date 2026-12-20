@@ -66,9 +66,10 @@ def _matrix(conn, row):
     return matrix
 
 
-def scientific_scope(conn, row, *, matrix=None):
+def scientific_scope(conn, row, *, matrix=None, lock=True):
     """Actual canonical human records and immutable metadata, never flags."""
-    core.require_current(conn,row)
+    if lock:core.require_current(conn,row)
+    else:core.require_current(conn,row,lock=False)
     reviews = _source_reviews(conn,row)
     if reviews['approve']<MIN_SOURCE_REVIEWERS or reviews['reject'] or reviews['needs_correction']:
         fail(409,'model_lab_source_reviews_required','Current-packet independent human approval is required; objections must be resolved in a new revision.')
@@ -323,8 +324,8 @@ def authority(conn, run,*,lock=True):
     if (not current or digest(current['config'])!=current['config_sha256']
             or _timestamp(current['config']['execution_expires_at'])<=now()):
         fail(409,'model_lab_campaign_authority_changed','The bounded delegation, lease or operator authority changed.')
-    row=core._find(conn,current['campaign_id'],current['workspace_id'])
-    scope=scientific_scope(conn,row)
+    row=core._find(conn,current['campaign_id'],current['workspace_id'],lock=lock)
+    scope=scientific_scope(conn,row,lock=lock)
     if server_caps()[1]!=current['config']['server_caps_sha256']:fail(409,'model_lab_campaign_caps_changed','The operator server caps changed; the original budget was not increased.')
     if dispatch_profile()['raw_sha256']!=current['config']['native_profile_sha256']:fail(409,'model_lab_campaign_dispatcher_changed','The exact bounded native dispatcher profile changed.')
     if row['head_epoch']!=current['head_epoch']or scope!=current['config']['scientific_scope']or role_manifest('campaign-v1')!=current['config']['agents']:
@@ -552,7 +553,10 @@ def validate_dispatch(dispatch,matrix,runtime,device):
 def credit_commitments(conn,run):
     agents=conn.execute('SELECT coalesce(sum(credits),0)n FROM model_lab_campaign_agent_calls WHERE run_id=%s',(run['id'],)).fetchone()['n']
     pairs=conn.execute("SELECT coalesce(sum((e.config->'parameters'->>'max_credits')::numeric),0)n FROM model_lab_campaign_pairs p JOIN model_lab_experiments e ON e.id=p.experiment_id WHERE p.run_id=%s",(run['id'],)).fetchone()['n']
-    return agents+pairs
+    batches=conn.execute('SELECT config,config_sha256 FROM model_lab_campaign_safety_batches WHERE run_id=%s',(run['id'],)).fetchall()
+    for batch in batches:
+        if digest(batch['config'])!=batch['config_sha256']:raise ValueError('CAMPAIGN_SAFETY_BUDGET_CHANGED')
+    return agents+pairs+sum(len(batch['config']['inputs']['cases'])*batch['config']['per_case_credit_reservation']for batch in batches)
 
 
 def reserve_storage(conn,run,scope,amount,detail):

@@ -118,6 +118,11 @@ def create_campaign_final_run(campaign_id:str,request:Request,body:dict[str,Any]
   from .errors import fail
   fail(409,'model_lab_final_prerequisites_required','Canonical validation, sealed final protocol and complete bounded evidence are required.')
 
+@router.get('/curriculum/campaigns/{campaign_id}/runs/{run_id}/safety')
+def campaign_safety_status(campaign_id:str,run_id:str,request:Request):
+ from . import model_lab_campaign_safety
+ with transaction()as conn:return model_lab_campaign_safety.status(conn,request,campaign_id,run_id)
+
 @router.get('/schema')
 def schema(request:Request):
  with transaction()as conn:return model_lab.schema(conn,request)

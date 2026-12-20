@@ -31,12 +31,13 @@ def require(value,code):
 def source_digest():
     root=Path(__file__).resolve().parents[2]
     names=['services/api/model_lab_campaign_evidence.py','services/api/model_lab_campaigns.py',
-           'services/api/model_lab_curriculum.py','services/api/model_lab_cohorts.py',
+           'services/api/model_lab_curriculum.py','services/api/model_lab_revisions.py','services/api/model_lab_cohorts.py',
            'services/api/model_lab_source_reviews.py','services/model_lab/curriculum.py',
            'services/api/model_lab_power_registration.py','services/api/model_lab_engineering_calibration.py',
            'services/api/model_lab_campaign_results.py','services/api/model_lab_campaign_assessments.py',
            'services/api/model_lab_official_review.py',
            'services/api/model_lab_campaign_economics.py','services/api/model_lab_campaign_final.py',
+           'services/api/model_lab_campaign_safety.py','services/model_lab/campaign_safety.py',
            'services/model_lab/campaign_native.py','services/model_lab/campaign_native_v1.py',
            'services/model_lab/campaign_telemetry.py',
            'services/model_lab/campaign_matrix.py','services/model_lab/campaign_pairs.py',

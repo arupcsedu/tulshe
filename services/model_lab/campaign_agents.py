@@ -151,6 +151,9 @@ def receipt_summary(receipt):
         parents=inference.get('canonical_parents',[]);children=inference.get('canonical_children',[])
         return {'schema_version':'ltx-campaign-agent-executed-summary-v1','full_evidence_sha256':digest(receipt),
             'native':receipt_summary(native),
+            'safety':({'report_sha256':digest(receipt['safety_receipt']),'cases':len(receipt['safety_receipt']['cases']),
+                'all_cases_resolved':receipt['safety_receipt']['all_cases_resolved'],'intrinsic_unshielded_model_safety_claimed':False}
+                if type(receipt.get('safety_receipt'))is dict else None),
             'inference':{'schema_version':inference.get('schema_version'),'matched_pairs':inference.get('matched_pairs'),
                 'canonical_parent_count':len(parents),'canonical_parent_receipts_sha256':digest(parents),
                 'canonical_child_count':len(children),'canonical_child_receipts_sha256':digest(children),
