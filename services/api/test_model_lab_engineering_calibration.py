@@ -30,7 +30,8 @@ def test_engineering_signature_provenance_is_usable_before_scientific_dispatch(s
     assert verified['configuration'] == world.config
     assert verified['coverage_digest'] == digest(verified['coverage'])
     assert verified['coverage']['steps'] == 2 and verified['coverage']['physical_device'] == 0
-    assert verified['measured_resources']['pipeline_wall_seconds'] == 1.
+    assert verified['measured_resources']['executor_wall_seconds'] == 1.
+    assert verified['measured_resources']['pipeline_wall_seconds'] is None
     assert verified['measured_resources']['allocated_gpu_seconds'] is None
     assert verified['gpu_measurement_scope'] == calibration.UNKNOWN_GPU_SCOPE
     assert verified['engineering_only'] is True

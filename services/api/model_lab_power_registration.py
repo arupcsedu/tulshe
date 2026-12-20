@@ -187,7 +187,7 @@ def _case_settings(settings_record, seed):
     return digest(expected)
 
 
-def _unit_resolver(conn, row, request, metric_record, settings_record):
+def _unit_resolver(conn, row, request, metric_record, settings_record, *, source_kinds=None):
     def resolve(checksum, **scope):
         record = conn.execute('SELECT * FROM model_lab_measurement_units WHERE content_sha256=%s AND campaign_id=%s AND workspace_id=%s',
                               (checksum, row['id'], row['workspace_id'])).fetchone()
@@ -197,7 +197,10 @@ def _unit_resolver(conn, row, request, metric_record, settings_record):
         require(unit.get('schema_version') == UNIT_SCHEMA and unit.get('campaign_id') == row['id']
             and unit.get('workspace_id') == row['workspace_id'] and unit.get('head_epoch') == row['head_epoch']
             and all(unit.get(k) == v for k, v in scope.items()), 'POWER_CANONICAL_UNIT_SCOPE')
-        source = _record(conn, row, record['source_receipt_id'], kinds={'validation_measurements'})
+        source = _record(conn, row, record['source_receipt_id'], kinds=source_kinds or {'validation_measurements','human_measurements'})
+        if not source_kinds:
+            require(source['content'].get('evaluation_split','validation')=='validation'
+                and unit.get('evaluation_split','validation')=='validation','POWER_NO_FINAL_TEST_VARIANCE_LEAKAGE')
         require(checksum in source['content'].get('unit_digests', [])
             and source['content'].get('dataset_digest') == row['_dataset_digest'], 'POWER_UNIT_SOURCE_RECEIPT')
         baseline = _child(conn, row, unit['baseline_job_id']); candidate = _child(conn, row, unit['candidate_job_id'])
@@ -342,6 +345,10 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                 and cost.get('scope_digest') == scope_digest and cost.get('phase') == component['phase']
                 and cost.get('resource') == component['resource'] and type(cost.get('value')) in {int, float}
                 and math.isfinite(cost['value']) and cost['value'] >= 0, 'POWER_BUDGET_MEASURED_SOURCE')
+            if source['kind']=='budget_calibration' and cost.get('calibration_evidence_id'):
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest')==scope_digest,'POWER_BUDGET_MEASURED_SOURCE')
+                source=_record(conn,row,cost['calibration_evidence_id'],kinds={'engineering_calibration'})
             if source['kind'] == 'engineering_calibration':
                 from .model_lab_engineering_calibration import validate_calibration
                 verified = validate_calibration(conn, row,

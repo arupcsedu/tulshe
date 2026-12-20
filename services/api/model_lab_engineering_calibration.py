@@ -123,7 +123,7 @@ def verify_engineering_result(result, *, profile_path=None):
         'host_receipt_sha256':result['receipt_sha256'], 'intent_sha256':receipt['intent_sha256'],
         'container_id':receipt['container_id'], 'configuration':deepcopy(config), 'coverage':coverage,
         'proof_sha256':original_hashes,
-        'coverage_digest':digest(coverage), 'measured_resources':{'pipeline_wall_seconds':float(elapsed),
+        'coverage_digest':digest(coverage), 'measured_resources':{'executor_wall_seconds':float(elapsed), 'pipeline_wall_seconds':None,
             'output_storage_bytes':size, 'allocated_gpu_seconds':None},
         'gpu_measurement_scope':UNKNOWN_GPU_SCOPE,
         'engineering_only':True, 'scientific_training_admitted':False,
