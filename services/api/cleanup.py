@@ -22,7 +22,9 @@ def cleanup():
     cleanup_previous()
     from .runtime_cleanup import cleanup as purge_runtime_payloads,backfill
     backfill()
-    purge_runtime_payloads()
+    # Compatibility fallback. Do not reserve a 20-row batch away from the
+    # independently scheduled canonical purge consumer during remote I/O.
+    purge_runtime_payloads(limit=1)
     from . import safety
     from .worker import resolve_quarantined
     safety.set_resolution_handler(resolve_quarantined)

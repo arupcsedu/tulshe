@@ -20,3 +20,18 @@ def test_scientific_consumer_requires_its_exact_flag():
     command,root,environment=services.SERVICES['model-lab-campaign']
     assert command==[str(services.PY),'-m','services.model_lab.campaign_worker']
     assert root==services.ROOT and environment=={}
+
+
+def test_purge_only_consumer_is_supervised_without_model_or_campaign_flags():
+    command,root,environment=services.SERVICES['runtime-purge']
+    assert command==[str(services.PY),'-m','services.api.runtime_cleanup_worker','--watch']
+    assert root==services.ROOT and environment=={}
+    assert 'runtime-purge'in services.enabled_services({})
+    # The default start list is also wired, without executing the CLI or
+    # reading the real runtime settings/process ownership files.
+    import ast
+    module=ast.parse(path.read_text())
+    defaults=next(node for node in ast.walk(module)if isinstance(node,ast.Assign)
+        and any(isinstance(target,ast.Name)and target.id=='names'for target in node.targets)
+        and isinstance(node.value,ast.BoolOp))
+    assert 'runtime-purge'in ast.literal_eval(defaults.value.values[1])

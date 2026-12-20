@@ -29,6 +29,7 @@ SERVICES={
     "model-lab":([str(PY),"-m","services.model_lab.worker"],ROOT,{}),
     "model-lab-campaign":([str(PY),"-m","services.model_lab.campaign_worker"],ROOT,{}),
     "cleanup":([str(PY),"-m","services.api.cleanup","--watch"],ROOT,{}),
+    "runtime-purge":([str(PY),"-m","services.api.runtime_cleanup_worker","--watch"],ROOT,{}),
     "admin-worker":([str(PY),"-m","services.api.admin"],ROOT,{}),
     "web":([str(NODE/"node"),"node_modules/vite/bin/vite.js","--host","127.0.0.1"],ROOT/"apps"/"web",{}),
     "temporal-interactive":([str(PY),"-m","services.worker_control.temporal_worker","worker","--queue","interactive"],ROOT,{}),
@@ -88,7 +89,7 @@ def stop(name):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("action",choices=["start","stop","restart","status"]);p.add_argument("services",nargs="*",choices=list(SERVICES)+["all"])
-    args=p.parse_args();names=args.services or ["api","worker","worker-media","worker-image","worker-short-media","worker-long-media","worker-research","worker-provider","worker-encoding","cleanup","admin-worker","web"]
+    args=p.parse_args();names=args.services or ["api","worker","worker-media","worker-image","worker-short-media","worker-long-media","worker-research","worker-provider","worker-encoding","cleanup","runtime-purge","admin-worker","web"]
     if "all" in names:names=enabled_services(runtime_settings()) if args.action in {"start","restart"} else list(SERVICES)
     for name in names:
         if args.action in {"stop","restart"}:stop(name)
