@@ -43,13 +43,18 @@ must predate or match the final record and remain unexpired at that time.
 Current expiry separately blocks any new release permission; the original
 quality thresholds are unchanged.
 
-The current first-budget full-comparison and standalone-case calibration
+The first-budget full-comparison and critical-case coordinator calibration
 bootstraps remain developer gaps: collectors behind funded scientific work
-cannot establish their own first budget. The baseline implementation also
-labels independent first-budget scanner calibration unavailable. When a
-separately reviewed scanner bootstrap lands, replace that software blocker
-with its authentic operator inventory/profile/receipt prerequisites; supplying
-a profile alone must never satisfy a missing producer. Qualified applicable
+cannot establish their own first budget. The separately approved private-pair
+coordinator and independent scanner bootstrap are implemented. They still need
+authentic matching approved inputs, exact prospective budget/profile scopes,
+current required provider and canonical receipts; a profile alone never counts.
+The scanner bridge also requires `budget_calibration` authority. Paired and
+critical-safety case coverage remain distinct; both are needed for the complete
+campaign case phase. Before a first budget exists, progress uses only one
+unambiguous scope among current typed calibration/statistical-design records.
+Unknown or conflicting scopes are explicit blockers, and progress grants no
+funding. Qualified applicable
 primary, prompt and temporal measurement implementations remain separate
 requirements. Engineering videos, diagnostic camera gains and decoded unknown-K
 observations cannot supply those qualifications.

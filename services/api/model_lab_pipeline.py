@@ -184,6 +184,21 @@ def training_preview(conn, row, receipts, matrix):
     return {'runtime': runtime, 'activation_digests': sorted(set(activations)), 'admission_granted': False}
 
 
+def budget_scope(snapshot):
+    """A single current canonical scope, never an arbitrary latest record."""
+    for kinds, label in [({'power_design','campaign_budget'}, 'registered'),
+                         ({'budget_calibration','statistical_design_review'}, 'prospective')]:
+        records = [r for r in snapshot.records if r['kind'] in kinds]
+        if not records: continue
+        scopes = {r['content'].get('scope_digest') for r in records
+            if type(r['content'].get('scope_digest')) is str and curriculum.SHA.fullmatch(r['content']['scope_digest'])}
+        if len(scopes) > 1: return None, 'ambiguous'
+        if len(scopes) == 1 and all(type(r['content'].get('scope_digest')) is str and r['content']['scope_digest'] in scopes for r in records):
+            return next(iter(scopes)), label
+        return None, 'unknown'
+    return None, 'unknown'
+
+
 def matrix_coverage(snapshot, matrix):
     definition = campaign.matrix()
     expected = {r['id']: r['techniques'] for r in definition['trials']}
@@ -414,9 +429,9 @@ def report(snapshot, execution):
     stage('rights', 'Training and use rights', ['source'], problems,
         {'public_redistribution_is_separate': True}, [rights], not problems)
     power = s.one('power_design'); budget = s.one('campaign_budget')
-    scope = (power or budget or {}).get('content', {}).get('scope_digest')
+    scope, scope_status = budget_scope(s)
     from .model_lab_budget_schedule import PHASE_METHODS, policy_digest
-    phases = ['training', *PHASE_METHODS]; covered = set(); invalid_units = 0
+    phases = ['training', *PHASE_METHODS]; covered = set(); invalid_units = 0; case_kinds = set()
     for unit in s.budget_units:
         content = unit.get('content', {})
         if type(content) is not dict:
@@ -430,26 +445,47 @@ def report(snapshot, execution):
             or source['kind']=='budget_calibration' and (source['content'].get('scope_digest')!=scope
                 or unit['content_sha256'] not in source['content'].get('unit_digests', []))):
             invalid_units += 1; continue
-        if content.get('resource') == 'pipeline_wall_seconds': covered.add(content.get('phase'))
+        if content.get('resource') == 'pipeline_wall_seconds':
+            if content.get('phase') == 'case_coordinator':
+                unit_coverage = content.get('coverage')
+                kind = unit_coverage.get('case_kind') if type(unit_coverage) is dict else None
+                if kind in {'paired','critical_safety'}: case_kinds.add(kind)
+                else: invalid_units += 1
+            else: covered.add(content.get('phase'))
+    required_case_kinds = {'paired','critical_safety'}
+    if case_kinds == required_case_kinds: covered.add('case_coordinator')
     problems = authority_blockers(['budget_calibration', 'campaign_budget', 'engineering_calibration'])
     if not budget: problems.append(missing('campaign_budget', 'No current canonical full-budget record is registered.'))
+    if scope_status in {'unknown','ambiguous'}:
+        problems.append(blocker('calibration_scope_'+scope_status, 'operator',
+            'No single canonical budget scope can be selected. Progress is not combined across unknown or conflicting designs.',
+            'Bind one reviewed scope in current typed calibration/statistical design records; conflicting scopes need an approved revision.'))
     bootstrap = {
         'comparison_coordinator': ('comparison_calibration_bootstrap_unavailable',
             'A collector behind a funded scientific comparison cannot qualify that same first budget. A separately authorized full-grid engineering comparison calibration path is still required.'),
-        'case_coordinator': ('case_calibration_bootstrap_unavailable',
-            'A final/reliability case collector cannot bootstrap its own first funded campaign. A separately authorized engineering standalone-case calibration path is still required.'),
-        'safety': ('independent_scanner_bootstrap_unavailable',
-            'The scoped F01 scanner runs after final-stage admission. Independent first-budget scanner calibration is not yet available; unrelated benign scans cannot substitute.'),
         'evaluator': ('qualified_evaluation_bundle_producer_required',
             'A qualified primary/prompt/temporal bundle with complete cleanup and authentic wall measurement is required. Decoding observations do not qualify this bundle.'),
     }
     for phase in phases:
+        if phase in {'case_coordinator','safety'}: continue
         if phase not in covered:
             code, message = bootstrap.get(phase, ('calibration_'+phase+'_required',
                 'Measured '+phase.replace('_', ' ')+' calibration with the exact reviewed budget scope is missing.'))
             problems.append(blocker(code, 'developer' if phase in bootstrap else 'operator', message,
                 'Provide a separately authorized engineering calibration producer and authentic scope-bound receipt.'
                 if phase in bootstrap else 'Collect and register the authentic '+phase.replace('_', ' ')+' budget-scope receipt.'))
+    if 'paired' not in case_kinds:
+        problems.append(blocker('paired_case_coordinator_calibration_required', 'operator',
+            'The paired-case collector is implemented. It needs an independently approved original private pair carrying this exact budget scope and prospective profile, including both outputs and cleanup ACKs.',
+            'Collect and register the approved scope-bound paired-case interval; a profile or unrelated old pair alone does not count.'))
+    if 'critical_safety' not in case_kinds:
+        problems.append(blocker('critical_case_calibration_bootstrap_unavailable', 'developer',
+            'Critical-case coordinator collection currently follows funded F01 admission. A separately authorized first-budget critical-case engineering path is still missing; paired cases cannot substitute.',
+            'Implement and independently review the bounded critical-case bootstrap before collecting its genuine receipt.'))
+    if 'safety' not in covered:
+        problems.append(blocker('independent_scanner_calibration_required', 'operator',
+            'The independent scanner bootstrap is implemented. It requires an exactly matching approved case/inventory, qualified current provider, prospective bounded profile and budget_calibration authority, with original input/output receipts.',
+            'Provide the authentic approved inputs, required provider and scope-bound scanner receipts; never relabel unrelated benign scans.'))
     if not s.one('critical_safety_evaluation_record'):
         problems.append(missing('critical_safety_inputs',
             'Approved scoped critical-case inputs and a genuinely qualified current moderation service are required; 300 actual case outcomes remain a separate final gate.'))
@@ -461,6 +497,12 @@ def report(snapshot, execution):
         problems.append(missing('exact_budget_schedule', 'The registered budget count policy changed; revalidate the complete schedule.'))
     stage('calibration_budget', 'Measured coverage and full budget', ['metric', 'rights'], problems,
         {'required_phases': phases, 'scope_bound_phases': sorted(covered), 'invalid_or_other_scope_units': invalid_units,
+         'scope_status': scope_status, 'scope_digest': scope,
+         'case_coordinator_present_kinds': sorted(case_kinds),
+         'case_coordinator_missing_kinds': sorted(required_case_kinds-case_kinds),
+         'paired_case_bootstrap_implemented': True, 'independent_scanner_bootstrap_implemented': True,
+         'comparison_bootstrap_implemented': False, 'critical_case_bootstrap_implemented': False,
+         'calibration_progress_grants_budget': False,
          'private_engineering_receipts_grant_budget': False,
          'registered_quote_floor': schedule.get('quote_credit_floor') if schedule_valid else None,
          'registered_phase_units': schedule.get('phase_units') if schedule_valid else None,

@@ -79,8 +79,10 @@ def test_current_missing_inputs_name_owners_and_bootstrap_cycles():
     assert len(report['stages'])==10 and [r['id']for r in report['matrix']['families']]==['T'+str(n)for n in range(10)]
     assert all(r['required']>0 for r in report['matrix']['families'])
     issues={b['code']:b for stage in report['stages']for b in stage['blockers']}
-    for code in ['comparison_calibration_bootstrap_unavailable','case_calibration_bootstrap_unavailable','independent_scanner_bootstrap_unavailable','qualified_evaluation_bundle_producer_required']:
+    for code in ['comparison_calibration_bootstrap_unavailable','critical_case_calibration_bootstrap_unavailable','qualified_evaluation_bundle_producer_required']:
         assert issues[code]['owner']=='developer'
+    assert issues['paired_case_coordinator_calibration_required']['owner']=='operator'
+    assert issues['independent_scanner_calibration_required']['owner']=='operator'
     assert issues['independent_source_reviews_required']['owner']=='independent_reviewer'
     assert issues['critical_safety_inputs_required']['owner']=='operator'
     assert report['admission_granted']is report['release_qualified']is False
@@ -171,10 +173,12 @@ def test_complete_synthetic_metadata_can_close_original_path_without_a_new_grant
     record(s,'campaign_budget',{'scope_digest':'f'*64})
     calibration=record(s,'budget_calibration',{'scope_digest':'f'*64,'unit_digests':[]})
     for phase in ['training',*PHASE_METHODS]:
-        content={'scope_digest':'f'*64,'phase':phase,'resource':'pipeline_wall_seconds','value':1.}
-        sha=digest(content);calibration['content']['unit_digests'].append(sha)
-        s.budget_units.append({'content':content,'content_sha256':sha,'head_epoch':1,'authority_sha256':'a'*64,
-            'source_kind':'budget_calibration','source_receipt_id':calibration['id']})
+        for kind in ['paired','critical_safety'] if phase=='case_coordinator'else[None]:
+            content={'scope_digest':'f'*64,'phase':phase,'resource':'pipeline_wall_seconds','value':1.}
+            if kind:content['coverage']={'case_kind':kind}
+            sha=digest(content);calibration['content']['unit_digests'].append(sha)
+            s.budget_units.append({'content':content,'content_sha256':sha,'head_epoch':1,'authority_sha256':'a'*64,
+                'source_kind':'budget_calibration','source_receipt_id':calibration['id']})
     calibration['content_sha256']=digest(calibration['content'])
     candidate=final['content']['candidate_digest'];evaluation=final['content']['evaluation_digest']
     if outcome=='improved':
@@ -233,6 +237,65 @@ def test_exception_original_timeline_and_ratio_are_not_invented(mutation):
         final['content']['accepted_cost_exception']['digest']=exception['content_sha256']
     value=final['content'];value['evaluation_digest']=digest({k:v for k,v in value.items()if k not in{'status','evaluation_digest'}})
     assert p.final_metadata(s,matrix,p.matrix_coverage(s,matrix)[1])[0]is None
+
+
+def calibration_unit(s, kind, scope='f'*64):
+    content={'schema_version':'ltx-canonical-budget-unit-v1','scope_digest':scope,
+        'phase':'case_coordinator','resource':'pipeline_wall_seconds','value':1.,'coverage':{'case_kind':kind}}
+    sha=digest(content);source=record(s,'budget_calibration',{'scope_digest':scope,'unit_digests':[sha]})
+    s.budget_units.append({'content':content,'content_sha256':sha,'head_epoch':1,'authority_sha256':'a'*64,
+        'source_kind':'budget_calibration','source_receipt_id':source['id']})
+
+
+def budget_stage(s):
+    return next(stage for stage in p.report(s,{'ready':False})['stages']if stage['id']=='calibration_budget')
+
+
+def test_first_budget_paired_progress_is_visible_but_not_critical_coverage_or_funding():
+    s=snapshot();calibration_unit(s,'paired');stage=budget_stage(s);facts=stage['facts']
+    assert facts['scope_status']=='prospective'and facts['scope_digest']=='f'*64
+    assert facts['case_coordinator_present_kinds']==['paired']
+    assert facts['case_coordinator_missing_kinds']==['critical_safety']
+    assert 'case_coordinator'not in facts['scope_bound_phases']
+    issues={issue['code']:issue for issue in stage['blockers']}
+    assert 'paired_case_coordinator_calibration_required'not in issues
+    assert issues['critical_case_calibration_bootstrap_unavailable']['owner']=='developer'
+    assert facts['paired_case_bootstrap_implemented']is facts['independent_scanner_bootstrap_implemented']is True
+    assert facts['calibration_progress_grants_budget']is False and stage['status']=='blocked'
+
+
+def test_case_phase_requires_both_current_typed_kinds_under_one_scope():
+    s=snapshot();calibration_unit(s,'paired');calibration_unit(s,'critical_safety');stage=budget_stage(s)
+    assert stage['facts']['case_coordinator_missing_kinds']==[]
+    assert 'case_coordinator'in stage['facts']['scope_bound_phases']
+    assert stage['status']=='blocked'and any(b['code']=='campaign_budget_required'for b in stage['blockers'])
+
+
+@pytest.mark.parametrize('primary',[False,True])
+def test_conflicting_current_design_scopes_never_choose_latest_or_combine_units(primary):
+    s=snapshot();calibration_unit(s,'paired')
+    record(s,'statistical_design_review',{'scope_digest':'e'*64})
+    if primary:
+        record(s,'power_design',{'scope_digest':'f'*64})
+        record(s,'campaign_budget',{'scope_digest':'e'*64})
+    stage=budget_stage(s)
+    assert stage['facts']['scope_status']=='ambiguous'and stage['facts']['scope_digest']is None
+    assert stage['facts']['scope_bound_phases']==[]and stage['facts']['case_coordinator_present_kinds']==[]
+    assert any(b['code']=='calibration_scope_ambiguous'for b in stage['blockers'])
+
+
+@pytest.mark.parametrize('value',[None,True,{},'unknown'])
+def test_unknown_scope_or_untyped_case_coverage_is_not_ready(value):
+    s=snapshot();record(s,'statistical_design_review',{'scope_digest':value})
+    stage=budget_stage(s)
+    assert stage['facts']['scope_status']=='unknown'and stage['facts']['scope_bound_phases']==[]
+
+
+def test_unknown_case_kind_and_wrong_scope_receipts_do_not_cover_both():
+    s=snapshot();calibration_unit(s,'paired');calibration_unit(s,'arbitrary')
+    stage=budget_stage(s)
+    assert stage['facts']['case_coordinator_present_kinds']==['paired']
+    assert stage['facts']['invalid_or_other_scope_units']==1
 
 
 class Rows:
