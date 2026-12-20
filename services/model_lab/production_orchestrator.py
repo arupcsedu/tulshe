@@ -102,7 +102,7 @@ def agent_packet(role,slot,packet):
 
 def preflight(configuration):
  pair=configuration.get('production',{});policy=configuration.get('policy',{})
- engineering={'engineering_comparison','engineering_critical'}&set(configuration)
+ engineering={'engineering_comparison','engineering_critical','engineering_qualification'}&set(configuration)
  explicit=bool(engineering)and len(engineering)==1 and configuration.get('agents',{}).get('scope')=='engineering-calibration-v1'
  if engineering and not explicit:raise AgentFailure('MODEL_LAB_ENGINEERING_SCOPE')
  if explicit and(configuration['agents'].get('manifest')!=lab.role_manifest(required=True,scope='engineering-calibration-v1')or configuration['agents'].get('digest')!=digest(configuration['agents']['manifest'])):raise AgentFailure('MODEL_LAB_ENGINEERING_SKILLS')

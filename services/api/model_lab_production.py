@@ -66,6 +66,7 @@ def source_digest():
   'services/api/migrations/065_critical_engineering_bootstrap.sql','services/api/model_lab_bootstrap_authority.py']
  names += ['services/api/model_lab_comparison_bootstrap.py','services/model_lab/comparison_bootstrap.py',
   'services/api/migrations/064_comparison_engineering_bootstrap.sql']
+ names += ['services/api/model_lab_qualification_enrollment.py','services/model_lab/qualification_enrollment.py','services/api/migrations/067_qualification_native_enrollment.sql']
  names += ['agents/model_lab_engineering_calibration_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
@@ -256,10 +257,12 @@ def _binding(conn,row,pair):
 
 
 def _matches(conn,row,*,lock):
- markers={'engineering_critical','engineering_comparison'}&set(row['config'])
+ markers={'engineering_critical','engineering_comparison','engineering_qualification'}&set(row['config'])
  if markers:
   if len(markers)!=1 or row.get('operation')!=OPERATION:raise ValueError('PRODUCTION_ENGINEERING_MARKER')
-  if 'engineering_critical'in markers:
+  if 'engineering_qualification'in markers:
+   from .model_lab_qualification_enrollment import authority as engineering_authority
+  elif 'engineering_critical'in markers:
    from .model_lab_critical_bootstrap import authority as engineering_authority
   else:
    from .model_lab_comparison_bootstrap import authority as engineering_authority

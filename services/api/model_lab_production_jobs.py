@@ -91,7 +91,7 @@ def _pair(conn, row):
     if scope is not None:
         from services.workers.media.native.private_ltx_profile import campaign_scope
         campaign_scope(scope,seed=pair['parameters']['seed'])
-        if not row['config'].get('campaign_pair')and not row['config'].get('campaign_safety')and not row['config'].get('engineering_comparison')and not pair.get('evaluation_sample'):
+        if not row['config'].get('campaign_pair')and not row['config'].get('campaign_safety')and not row['config'].get('engineering_comparison')and not row['config'].get('engineering_qualification')and not pair.get('evaluation_sample'):
             fail(409,'model_lab_production_binding','An explicit frozen evaluation scope is required.')
     seed=pair['parameters']['seed']if scope is not None else 42
     if (row['config'].get('operation') != 'production_evaluation' or digest(row['config']) != row['config_sha256']
@@ -118,7 +118,7 @@ def _cap(row, pair, variant):
         'adapter_digest':pair['runtime']['executor_digest'],
         'conditioning_adapter_digest':pair['runtime']['executor_digest'],
         'resource_pool_id':'gpu-image'if _device(pair)==0 else'gpu-media','environment_profile':'gpu-staging','provider':None,
-        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')or row['config'].get('campaign_safety')or row['config'].get('engineering_comparison')else 1,
+        'price_credits':spec.PRICE_CREDITS,'retention_days':row['config']['retention_days']if row['config'].get('campaign_pair')or row['config'].get('campaign_safety')or row['config'].get('engineering_comparison')or row['config'].get('engineering_qualification')else 1,
         'limits':{'max_input_characters':2000,'max_execution_seconds':spec.MAX_EXECUTION_SECONDS,
                   'max_output_bytes':min(spec.MAX_BYTES,row['config']['parameters']['max_storage_bytes']//2)},
         'conditioning':{'target':profile['target'],'reference_image':'optional','master_audio':'unavailable',
@@ -198,7 +198,7 @@ def _parent_readonly(conn, payload, *, allow_cancel=False):
       JOIN memberships m ON m.workspace_id=e.workspace_id AND m.user_id=u.id
       WHERE e.id=%s AND e.lease_token IS NOT NULL AND e.lease_until>clock_timestamp()
       AND e.status IN ('running','cancel_requested') AND u.is_staff=true AND u.deleted_at IS NULL
-      AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison')
+      AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison' OR e.config ? 'engineering_qualification')
       AND m.role IN ('owner','admin','editor')""",(ctx['experiment_id'],)).fetchone()
     from . import model_lab as lab, model_lab_production as production
     if (not row or row['cleanup_only'] or (not allow_cancel and (row['cancel_requested'] or row['status'] != 'running'))

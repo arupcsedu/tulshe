@@ -247,6 +247,9 @@ def delegation_valid(value,current_stepup_expiry,*,at=None,max_seconds=3600):
 
 def execution_delegation_valid(conn,row,current_stepup_expiry,*,max_seconds=3600):
  # The separately approved engineering service grant never renews step-up.
+ if row.get('config',{}).get('engineering_qualification'):
+  from . import model_lab_qualification_enrollment as enrollment
+  return enrollment.child_delegation(conn,row,current_stepup_expiry)
  if row.get('config',{}).get('engineering_comparison'):
   from . import model_lab_comparison_bootstrap as bootstrap
   return bootstrap.child_delegation(conn,row,current_stepup_expiry)
@@ -260,7 +263,7 @@ def authority(conn,row,*,allow_cancel=False):
  JOIN memberships m ON m.workspace_id=e.workspace_id AND m.user_id=u.id
  WHERE e.id=%s AND e.lease_token=%s AND e.worker_id=%s AND e.lease_until>clock_timestamp()
  AND e.status IN ('running','cancel_requested') AND u.is_staff=true AND u.deleted_at IS NULL
- AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison')
+ AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison' OR e.config ? 'engineering_qualification')
  AND m.role IN ('owner','admin','editor') FOR UPDATE OF e""",(row['id'],row['lease_token'],row['worker_id'])).fetchone()
  if not current:fail(409,'model_lab_lease_lost','This experiment no longer has current execution authority.')
  if not execution_delegation_valid(conn,current,current.pop('delegation_stepup_expires_at'),max_seconds=7200 if current.get('operation')=='production_evaluation'else 3600):fail(409,'model_lab_delegation_changed','The bounded execution delegation expired or its original strong-authentication record changed.')
@@ -451,7 +454,7 @@ def child_live(conn,job_id,payload):
  JOIN workspaces w ON w.id=e.workspace_id
  WHERE c.job_id=%s AND c.experiment_id=%s AND e.status='running' AND e.cancel_requested=false
  AND e.cleanup_only=false AND e.lease_token IS NOT NULL AND e.lease_until>clock_timestamp()
- AND u.is_staff=true AND u.deleted_at IS NULL AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison')
+ AND u.is_staff=true AND u.deleted_at IS NULL AND s.revoked_at IS NULL AND (s.expires_at>clock_timestamp() OR e.config ? 'engineering_comparison' OR e.config ? 'engineering_qualification')
  AND m.role IN ('owner','admin','editor')""",(job_id,context['experiment_id'])).fetchone()
  if not row:return False
  expected={'experiment_id':row['id'],'slot':row['child_slot'],'role':row['child_role'],'round':row['child_round'],'config_sha256':row['config_sha256']}
