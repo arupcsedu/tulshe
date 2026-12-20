@@ -34,13 +34,31 @@ def selected(value):
 
 def _context(value):
     ctx = value.get('model_lab_production_context')
-    if (not selected(value) or type(ctx) is not dict or set(ctx) != CONTEXT_FIELDS
+    if (not selected(value) or type(ctx) is not dict or set(ctx) not in (CONTEXT_FIELDS,CONTEXT_FIELDS|{'physical_device'})
         or ctx['variant'] not in VARIANTS or type(ctx['head_epoch']) is not int or ctx['head_epoch'] < 1
         or any(type(ctx[k]) is not str or not SHA.fullmatch(ctx[k]) for k in ('config_sha256','pair_digest'))
         or any(type(ctx[k]) is not str or not ID.fullmatch(ctx[k]) for k in
                ('experiment_id','campaign_id','native_action_id','native_attempt_id','parent_lease_token','parent_worker_id'))):
         fail(409, 'model_lab_production_binding', 'The private media child context is invalid.')
+    if 'physical_device'in ctx and(type(ctx['physical_device'])is not int or ctx['physical_device']not in{0,4}):
+        fail(409,'model_lab_production_binding','The private media child device is invalid.')
     return ctx
+
+
+def _device(pair):
+    from .model_lab_production import runtime_device
+    return runtime_device(pair['runtime'])
+
+
+def _device_metadata(pair):
+    if 'physical_device' not in pair['runtime']:return {}
+    return {'physical_device':_device(pair),'physical_uuid':pair['runtime']['gpu_uuid']}
+
+
+def _context_device(ctx):
+    value=ctx.get('physical_device',4)
+    if type(value)is not int or value not in{0,4}:raise ValueError('PRODUCTION_CONTEXT_DEVICE')
+    return value
 
 
 def _pair(conn, row):
@@ -69,7 +87,7 @@ def _cap(row, pair, variant):
         'runtime_image_digest':pair['runtime']['runtime_image_digest'],
         'adapter_digest':pair['runtime']['executor_digest'],
         'conditioning_adapter_digest':pair['runtime']['executor_digest'],
-        'resource_pool_id':'gpu-media','environment_profile':'gpu-staging','provider':None,
+        'resource_pool_id':'gpu-image'if _device(pair)==0 else'gpu-media','environment_profile':'gpu-staging','provider':None,
         'price_credits':spec.PRICE_CREDITS,'retention_days':1,
         'limits':{'max_input_characters':2000,'max_execution_seconds':spec.MAX_EXECUTION_SECONDS,
                   'max_output_bytes':min(spec.MAX_BYTES,row['config']['parameters']['max_storage_bytes']//2)},
@@ -166,6 +184,7 @@ def _parent_readonly(conn, payload, *, allow_cancel=False):
     pair = _pair(conn,row)
     if any(ctx[k] != pair[k] for k in ('campaign_id','head_epoch','pair_digest')):
         fail(409,'model_lab_production_binding','The private child does not match the approved pair.')
+    if _context_device(ctx)!=_device(pair):fail(409,'model_lab_production_binding','The private child device differs from its approved runtime.')
     return row, pair
 
 
@@ -183,7 +202,7 @@ def validate_accepted(conn, payload):
         fail(409,'model_lab_production_binding','The immutable media quote differs from its approved pair.')
     action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()
     if (not action or action['experiment_id']!=row['id'] or action['workspace_id']!=row['workspace_id']
-        or action['attempt_id']!=ctx['native_attempt_id'] or action['device']!=4):
+        or action['attempt_id']!=ctx['native_attempt_id'] or action['device']!=_device(pair)):
         fail(409,'model_lab_production_binding','The private media intent is unavailable.')
     return cap
 
@@ -227,12 +246,13 @@ def create_children(conn,row):
     jobs.project(conn,row['workspace_id'],row['config']['project_id'])
     for variant in [next_variant]:
         action_id=uid('lprod_native');attempt_id=uid('lprod_attempt')
-        conn.execute('INSERT INTO model_lab_native_actions(action_id,experiment_id,attempt_id,workspace_id,device,lease_token)VALUES(%s,%s,%s,%s,4,%s)',
-            (action_id,row['id'],attempt_id,row['workspace_id'],row['lease_token']))
+        conn.execute('INSERT INTO model_lab_native_actions(action_id,experiment_id,attempt_id,workspace_id,device,lease_token)VALUES(%s,%s,%s,%s,%s,%s)',
+            (action_id,row['id'],attempt_id,row['workspace_id'],_device(pair),row['lease_token']))
         ctx={'experiment_id':row['id'],'config_sha256':row['config_sha256'],'campaign_id':pair['campaign_id'],
             'head_epoch':pair['head_epoch'],'pair_digest':pair['pair_digest'],'variant':variant,
             'native_action_id':action_id,'native_attempt_id':attempt_id,
             'parent_lease_token':row['lease_token'],'parent_worker_id':row['worker_id']}
+        if 'physical_device'in pair['runtime']:ctx['physical_device']=_device(pair)
         cap=_cap(row,pair,variant);inputs=_inputs(pair)
         body={'project_id':row['config']['project_id'],'capability_id':'video-ltx25','input':inputs,'parameters':_parameters(pair),'consent':None}
         operations.assert_route(conn,cap)
@@ -353,6 +373,7 @@ def native_state(job,state,evidence=None):
     from .worker import _owns,LeaseLost
     from . import capacity
     ctx=_context(job['payload'])
+    selected_device=_context_device(ctx)
     with transaction()as conn:
         conn.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(job['workspace_id'],))
         current=jobs.internal_job(conn,job['workspace_id'],job['id'],True)
@@ -362,16 +383,16 @@ def native_state(job,state,evidence=None):
         if state in {'preparing','running'}:
             if current['cancel_requested']or current['state']in config.TERMINAL:raise InterruptedError('Private production cancelled')
             validate_accepted(conn,current['payload'])
-            if conn.execute("SELECT 1 FROM model_lab_native_actions WHERE device=4 AND action_id<>%s AND execution_state IN('preparing','running','uncertain','restoring')LIMIT 1",(ctx['native_action_id'],)).fetchone() or conn.execute("SELECT 1 FROM native_training_actions WHERE device=4 AND execution_state IN('preparing','running','uncertain')LIMIT 1").fetchone():
-                fail(409,'model_lab_production_busy','Another native action owns physical GPU4.')
+            if conn.execute("SELECT 1 FROM model_lab_native_actions WHERE device=%s AND action_id<>%s AND execution_state IN('preparing','running','uncertain','restoring')LIMIT 1",(selected_device,ctx['native_action_id'])).fetchone() or conn.execute("SELECT 1 FROM native_training_actions WHERE device=%s AND execution_state IN('preparing','running','uncertain')LIMIT 1",(selected_device,)).fetchone():
+                fail(409,'model_lab_production_busy','Another native action owns the selected physical GPU.')
             from services.workers.gpu_policy import physical_device
             for accepted in conn.execute("SELECT id,payload,state FROM jobs WHERE state NOT IN('completed','partial','failed','cancelled')AND id<>%s",(job['id'],)).fetchall():
                 try:device=physical_device(accepted['payload'])
-                except ValueError:device=4
-                if device==4:
-                    fail(409,'model_lab_production_busy','An unrelated admitted workload owns physical GPU4.')
+                except ValueError:device=selected_device
+                if device==selected_device:
+                    fail(409,'model_lab_production_busy','An unrelated admitted workload owns the selected physical GPU.')
         action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s FOR UPDATE',(ctx['native_action_id'],)).fetchone()
-        if not action or action['experiment_id']!=ctx['experiment_id']or action['attempt_id']!=ctx['native_attempt_id']or action['workspace_id']!=job['workspace_id']:raise ValueError('PRODUCTION_NATIVE_INTENT')
+        if not action or action['experiment_id']!=ctx['experiment_id']or action['attempt_id']!=ctx['native_attempt_id']or action['workspace_id']!=job['workspace_id']or action['device']!=selected_device:raise ValueError('PRODUCTION_NATIVE_INTENT')
         allowed={'planned':{'preparing','done','uncertain'},'preparing':{'running','uncertain','restoring'},
                  'running':{'uncertain','restoring'},'uncertain':{'uncertain','restoring'},'restoring':{'restoring','uncertain','done'},'done':{'done'}}
         if state not in allowed[action['execution_state']]:raise ValueError('PRODUCTION_NATIVE_TRANSITION')
@@ -407,7 +428,7 @@ def validate_cleanup_scope(conn,active_job_id,training_action_id):
     action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(training_action_id,)).fetchone()
     parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s AND workspace_id=%s',(ctx['experiment_id'],job['workspace_id'])).fetchone()
     if (training_action_id!=ctx['native_action_id']or not action or action['execution_state']not in {'planned','preparing','running','uncertain','restoring'}
-        or action['experiment_id']!=ctx['experiment_id']or action['attempt_id']!=ctx['native_attempt_id']or action['device']!=4
+        or action['experiment_id']!=ctx['experiment_id']or action['attempt_id']!=ctx['native_attempt_id']or action['device']!=_context_device(ctx)
         or not parent or parent.get('operation')!='production_evaluation'or parent['config_sha256']!=ctx['config_sha256']or digest(parent['config'])!=parent['config_sha256']
         or not conn.execute('SELECT 1 FROM inference_attempts WHERE job_id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
         or not conn.execute('SELECT 1 FROM outbox WHERE job_id=%s AND done=false AND lease_token IS NOT NULL AND lease_until>clock_timestamp()',(job['id'],)).fetchone()):
@@ -425,7 +446,7 @@ def validate_publication(conn,job,metadata):
         'executor_digest':pair['runtime']['executor_digest'],'prior_profile_restored':True,
         'native_execution_verified':True,'native_process_drained':True,'synthetic':False,
         'duration_ms':5000,'frame_count':120,'frame_rate':24,'codec':'h264+aac',
-        **spec.geometry('video-ltx25',pair['parameters']),**_source_lineage(payload)}
+        **spec.geometry('video-ltx25',pair['parameters']),**_source_lineage(payload),**_device_metadata(pair)}
     if (any(type(metadata.get(k))is not type(v)or metadata[k]!=v for k,v in expected.items())
         or metadata.get('decode_sandbox',{}).get('full_decode')is not True
         or metadata.get('command_digest')!=pair['command_digests'][ctx['variant']]
@@ -475,9 +496,9 @@ def recovery_claimable(conn,job,outbox):
     try:ctx=_context(job['payload'])
     except HTTPException:return False
     if (not conn.execute('SELECT 1 FROM inference_attempts WHERE job_id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
-        or not conn.execute("SELECT 1 FROM job_capacity WHERE job_id=%s AND pool_id='gpu-media'",(job['id'],)).fetchone()):return False
+        or not conn.execute("SELECT 1 FROM job_capacity WHERE job_id=%s AND pool_id=%s",(job['id'],'gpu-image'if _context_device(ctx)==0 else'gpu-media')).fetchone()):return False
     action=conn.execute("SELECT * FROM model_lab_native_actions WHERE action_id=%s AND execution_state IN('planned','preparing','running','uncertain','restoring')",(ctx['native_action_id'],)).fetchone()
-    if not action or action['experiment_id']!=ctx['experiment_id']or action['attempt_id']!=ctx['native_attempt_id']or action['workspace_id']!=job['workspace_id']or action['device']!=4:return False
+    if not action or action['experiment_id']!=ctx['experiment_id']or action['attempt_id']!=ctx['native_attempt_id']or action['workspace_id']!=job['workspace_id']or action['device']!=_context_device(ctx):return False
     parent=conn.execute('SELECT * FROM model_lab_experiments WHERE id=%s AND workspace_id=%s',(ctx['experiment_id'],job['workspace_id'])).fetchone()
     if not parent or parent.get('operation')!='production_evaluation'or parent['config_sha256']!=ctx['config_sha256']or digest(parent['config'])!=parent['config_sha256']:return False
     from . import capacity
@@ -485,7 +506,7 @@ def recovery_claimable(conn,job,outbox):
     from services.workers.gpu_policy import physical_device
     for other in conn.execute("SELECT j.payload FROM jobs j JOIN outbox o ON o.job_id=j.id WHERE j.id<>%s AND o.done=false AND o.lease_until>clock_timestamp()AND j.state NOT IN('completed','partial','failed','cancelled')",(job['id'],)).fetchall():
         try:
-            if physical_device(other['payload'])==4:return False
+            if physical_device(other['payload'])==_context_device(ctx):return False
         except ValueError:return False
     return True
 
@@ -529,7 +550,7 @@ def canonical_child_receipt(conn,job_id,workspace_id):
         'adapter_sha256':pair['adapter_sha256']if ctx['variant']=='candidate'else None,
         'runtime_image_digest':pair['runtime']['runtime_image_digest'],'executor_digest':pair['runtime']['executor_digest'],
         'command_digest':pair['command_digests'][ctx['variant']],'canonical_job_id':job_id,
-        'native_execution_verified':True,'native_process_drained':True,'prior_profile_restored':True,**lineage}
+        'native_execution_verified':True,'native_process_drained':True,'prior_profile_restored':True,**lineage,**_device_metadata(pair)}
     if (any(type(manifest.get(k))is not type(v)or manifest[k]!=v for k,v in expected.items())
         or not asset or asset['checksum']!=manifest['sha256']or asset['metadata'].get('manifest')!=manifest
         or not attempt or not action or action['execution_state']!='done'

@@ -31,8 +31,10 @@ def requirements(q):
     route=q['route'];mode=q['mode'];limits=q['limits'];params=q.get('parameters',{})
     if route=='native-conditioned-video'and q.get('conditioning',{}).get('target')=='ltx25-audio'and device!=4:
         fail(503,'capacity_unavailable','The accepted LTX profile is admitted only on physical GPU4.')
-    if route=='native-story-video'and(device!=4 or q.get('resource_pool_id')!='gpu-media'):
-        fail(503,'capacity_unavailable','The accepted native video profile requires physical GPU4 and the media pool.')
+    private_story_zero=(route=='native-story-video'and q.get('internal_purpose')=='model_lab_production'
+                        and device==0 and q.get('resource_pool_id')=='gpu-image')
+    if route=='native-story-video'and not private_story_zero and(device!=4 or q.get('resource_pool_id')!='gpu-media'):
+        fail(503,'capacity_unavailable','The accepted public video profile requires physical GPU4 and the media pool.')
     tokens=0;gpu=0
     if route in {'trained-smollm-cpu','trained-private-smollm-cpu'}:pool='cpu-trained'
     elif route in {'native-vllm-text','native-dedicated-text'}:pool='gpu-text'
@@ -42,7 +44,7 @@ def requirements(q):
     elif route=='native-private-adapter':
         pool=q.get('resource_pool_id')
         if pool not in {'gpu-text','gpu-image','gpu-media'}:fail(503,'capacity_unavailable','This private model has no admitted GPU pool.')
-    elif route=='native-story-video':pool='gpu-media'
+    elif route=='native-story-video':pool='gpu-image'if private_story_zero else'gpu-media'
     elif route=='native-conditioned-video':
         pool=q.get('resource_pool_id','gpu-media')
         if pool not in {'gpu-media','gpu-image'}:fail(503,'capacity_unavailable','This conditioned worker has no approved physical device pool.')
@@ -63,7 +65,10 @@ def requirements(q):
     elif pool=='gpu-text':gpu=180000
     elif pool=='gpu-research':gpu=180000 if route=='native-sglang-text' else 600000 # text or two research stages
     elif pool=='gpu-image':
-        if route=='native-diffusers-pair-image':
+        if route=='native-story-video':
+            from .story_video import accepted_execution_seconds
+            gpu=accepted_execution_seconds(q)*1000
+        elif route=='native-diffusers-pair-image':
             if type(limits.get('max_execution_seconds'))is not int or limits['max_execution_seconds']!=180:
                 fail(503,'capacity_unavailable','The exact pair-image execution budget changed.')
             gpu=180000
@@ -162,7 +167,7 @@ def live_reservations(conn):
     # Existing reservations need placement only. Do not materialize private
     # prompts/source pins across every workspace just to arbitrate GPU lanes.
     # Pre-migration rows still need the full envelope for one bounded backfill.
-    rows=conn.execute(f"SELECT j.id,j.workspace_id,CASE WHEN c.job_id IS NULL THEN j.payload ELSE jsonb_build_object('route',j.payload->'route','environment_profile',j.payload->'environment_profile','resource_pool_id',j.payload->'resource_pool_id') END payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
+    rows=conn.execute(f"SELECT j.id,j.workspace_id,CASE WHEN c.job_id IS NULL THEN j.payload ELSE jsonb_build_object('route',j.payload->'route','environment_profile',j.payload->'environment_profile','resource_pool_id',j.payload->'resource_pool_id','internal_purpose',j.payload->'internal_purpose','model_lab_production_context',j.payload->'model_lab_production_context') END payload,w.plan,o.created_at,o.task_queue,o.virtual_finish,o.lease_until,o.done,c.pool_id,c.capability_id,c.context_tokens,c.estimated_gpu_millis,c.work_units,c.released_at FROM jobs j JOIN workspaces w ON w.id=j.workspace_id JOIN outbox o ON o.job_id=j.id LEFT JOIN job_capacity c ON c.job_id=j.id WHERE j.state NOT IN {TERMINAL_SQL}").fetchall()
     for row in rows:
         if row['pool_id'] is None:row.update(requirements(row['payload']))
     return rows

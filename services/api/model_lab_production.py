@@ -24,6 +24,14 @@ PAIR_FIELDS={'id','label','workspace_id','campaign_id','head_epoch','dataset_dig
 RUNTIME_FIELDS={'runtime_image_digest','executor_digest','source_digest'}
 
 
+def runtime_device(runtime):
+ if type(runtime)is not dict or set(runtime)not in (RUNTIME_FIELDS,RUNTIME_FIELDS|{'physical_device','gpu_uuid'}):raise ValueError('PRODUCTION_RUNTIME_DEVICE')
+ device=runtime.get('physical_device',4)
+ if type(device)is not int or device not in{0,4}:raise ValueError('PRODUCTION_RUNTIME_DEVICE')
+ if 'physical_device'in runtime and not re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',str(runtime['gpu_uuid'])):raise ValueError('PRODUCTION_RUNTIME_UUID')
+ return device
+
+
 def canonical_parameters(pair):
  from services.workers.media.native import story_video_spec
  return story_video_spec.settings('video-ltx25',pair['prompt'],pair['parameters'])
@@ -50,12 +58,14 @@ def _document():
  if (set(value)!={'schema_version','enabled','adapter_store','license_attestation','runtime','approved_pairs','authority_source_digest'}
   or value['schema_version']!=SCHEMA or value['enabled']is not True or value['authority_source_digest']!=source_digest()
   or type(value['adapter_store'])is not str or not Path(value['adapter_store']).is_absolute()
-  or type(value['runtime'])is not dict or set(value['runtime'])!=RUNTIME_FIELDS
+  or type(value['runtime'])is not dict or set(value['runtime'])not in (RUNTIME_FIELDS,RUNTIME_FIELDS|{'physical_device','gpu_uuid'})
   or type(value['approved_pairs'])is not list or not 1<=len(value['approved_pairs'])<=16):raise ValueError('PRODUCTION_AUTHORITY_INVALID')
  native=native_readiness();runtime=value['runtime']
+ device=runtime_device(runtime)
  if (type(native)is not dict or native.get('available')is not True or any(runtime[k]!=native.get(k)for k in RUNTIME_FIELDS)
   or not lab.SHA.fullmatch(str(runtime['executor_digest']))or not lab.SHA.fullmatch(str(runtime['source_digest']))
   or not re.fullmatch(r'sha256:[0-9a-f]{64}',str(runtime['runtime_image_digest']))):raise ValueError('PRODUCTION_NATIVE_CHANGED')
+ if 'physical_device'in runtime and(native.get('physical_device')!=device or native.get('physical_uuid',native.get('gpu_uuid'))!=runtime['gpu_uuid']):raise ValueError('PRODUCTION_NATIVE_DEVICE_CHANGED')
  license_record,license_sha=curriculum._private_record(value['license_attestation'])
  if (license_record.get('purpose')!='noncommercial_research'or license_record.get('user_attested')is not True
   or license_record.get('base_revision')!=lab.base.UPSTREAM_REVISION

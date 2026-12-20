@@ -42,6 +42,8 @@ def world(environment,monkeypatch,request):
         session=__import__('services.api.identity',fromlist=['token_hash']).token_hash(env['sessions']['operator']['token'])
         stepup=conn.execute('SELECT expires_at FROM session_stepups WHERE token_hash=%s',(session,)).fetchone()['expires_at']
         options=getattr(request,'param',{})
+        if isinstance(options,dict)and 'physical_device'in options:
+            pair['runtime'].update(physical_device=options['physical_device'],gpu_uuid='GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f')
         if isinstance(options,dict)and options.get('reference'):
             from PIL import Image
             conn.execute("INSERT INTO projects(id,workspace_id,name)VALUES('synthetic-production-project','workspaceA','Reference fixture')")
@@ -81,7 +83,7 @@ def metadata(env,job):
         'executor_digest':pair['runtime']['executor_digest'],'prior_profile_restored':True,'native_receipt_sha256':'6'*64,
         'native_process_drained':True,'synthetic':False,'duration_ms':5000,'frame_count':120,'frame_rate':24,
         'codec':'h264+aac','decode_sandbox':{'full_decode':True},'command_digest':pair['command_digests'][ctx['variant']],
-        'size_bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),**spec.geometry('video-ltx25',pair['parameters'])}
+        'size_bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),**spec.geometry('video-ltx25',pair['parameters']),**bridge._device_metadata(pair)}
     return bridge.canonical_metadata(job,value)
 
 
@@ -290,3 +292,31 @@ def test_native_cannot_rebind_server_source_lineage(world):
     job=claim_base(world)
     with pytest.raises(ValueError):bridge.canonical_metadata(job,{'source_assets':[{'asset_id':'foreign'}]})
     with pytest.raises(ValueError):bridge.canonical_metadata(job,{'conditioning_refs':{'reference':{'asset_id':'foreign'}}})
+
+
+@pytest.mark.parametrize('world',[{'physical_device':0}],indirect=True)
+def test_private_zero_uses_exact_canonical_device_pool_and_receipt(world):
+    env=world;job=claim_base(env)
+    assert job['payload']['resource_pool_id']=='gpu-image'
+    assert job['payload']['model_lab_production_context']['physical_device']==0
+    from services.workers.gpu_policy import physical_device
+    assert physical_device(job['payload'])==0
+    meta=complete_native(env,job)
+    assert meta['physical_device']==0 and meta['physical_uuid']==env['pair']['runtime']['gpu_uuid']
+    with db.transaction()as conn:
+        action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(job['payload']['model_lab_production_context']['native_action_id'],)).fetchone()
+        assert action['device']==0
+        assert conn.execute('SELECT pool_id FROM job_capacity WHERE job_id=%s',(job['id'],)).fetchone()['pool_id']=='gpu-image'
+        assert bridge.validate_publication(conn,job,meta)==meta
+        for field,value in [('physical_device',4),('physical_device',False),('physical_uuid','GPU-00000000-0000-0000-0000-000000000000')]:
+            with pytest.raises(HTTPException):bridge.validate_publication(conn,job,{**meta,field:value})
+
+
+@pytest.mark.parametrize('world',[{'physical_device':0}],indirect=True)
+def test_private_zero_context_cannot_be_relabelled_to_four(world):
+    job=claim_base(world)
+    bad=deepcopy(job['payload']);bad['model_lab_production_context']['physical_device']=4
+    with pytest.raises(HTTPException),db.transaction()as conn:bridge.validate_accepted(conn,bad)
+    with db.transaction()as conn:
+        conn.execute('UPDATE model_lab_native_actions SET device=4 WHERE action_id=%s',(job['payload']['model_lab_production_context']['native_action_id'],))
+    with pytest.raises(HTTPException),db.transaction()as conn:bridge.validate_accepted(conn,job['payload'])
