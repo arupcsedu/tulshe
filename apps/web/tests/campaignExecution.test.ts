@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {APIError} from '../src/api';
-import {blocksCampaignAdmission,canResumeCampaign,campaignBudgetError,restoreCampaignExecutionPending,restoreCampaignFinalPending,restoreCampaignResumePending,validateCampaignExecution,validateCampaignRun} from '../src/modelLab/campaignExecution';
+import {blocksCampaignAdmission,canResumeCampaign,campaignBudgetError,restoreCampaignExecutionPending,restoreCampaignFinalPending,restoreCampaignResumePending,validateCampaignExecution,validateCampaignRun,validateCampaignSafety} from '../src/modelLab/campaignExecution';
 import {definiteCampaignExecutionRejection} from '../src/modelLab/campaignExecutionAPI';
 import {campaignExecutionFixture} from './campaignExecutionFixture';
 const scope={userID:'u1',workspaceID:'w1',campaignID:'campaign_synthetic'};
@@ -55,4 +55,9 @@ it('rejects wrong original run acknowledgements and leaves uncertainty for statu
  const run={id:'original_run',campaign_id:scope.campaignID,head_epoch:1,request_id:'original_request',config_sha256:'b'.repeat(64),operation:'final_heldout' as const,status:'queued',device:0,budget:pending().body.budget,cancel_requested:false,error_code:null,attempts:[{id:'original_attempt',comparison_id:'F01',status:'pending',error_code:null}]};
  const expected={runID:run.id,requestID:run.request_id,configSHA:run.config_sha256,operation:run.operation};expect(validateCampaignRun(run,scope.campaignID,expected)).toEqual(run);
  for(const change of [{id:'replacement'},{request_id:'replacement'},{campaign_id:'another'},{config_sha256:'c'.repeat(64)},{operation:'validation' as const},{attempts:[]},{device:1},{budget:{...run.budget,max_credits:NaN}}])expect(()=>validateCampaignRun({...run,...change},scope.campaignID,expected)).toThrow('identity');
+});
+it('shows only canonical protected safety operation counts without converting them to quality approval',()=>{
+ const absent={run_id:'original',admitted:false,cases:[],quality_qualified:false as const};expect(validateCampaignSafety(absent,'original')).toEqual(absent);
+ const value={run_id:'original',admitted:true,protected_outputs:true,quality_qualified:false as const,release_qualified:false as const,cases:Array.from({length:300},(_,i)=>({case_id:`case-${i}`,status:i?'pending':'unknown',error_code:null}))};expect(validateCampaignSafety(value,'original')).toEqual(value);
+ for(const change of [{run_id:'replacement'},{protected_outputs:false},{quality_qualified:true},{release_qualified:true},{cases:value.cases.slice(1)},{cases:Array(300).fill(value.cases[0])},{cases:[{...value.cases[0],status:'approved'},...value.cases.slice(1)]}])expect(()=>validateCampaignSafety({...value,...change} as typeof value,'original')).toThrow('status');
 });
