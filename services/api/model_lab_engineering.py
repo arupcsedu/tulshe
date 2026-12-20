@@ -54,7 +54,7 @@ def register_host_result_from_files(conn,campaign_id,result_path,profile_path,*,
         and type(execution.get('new_updates'))is int and 0<execution['new_updates']<=execution['updates']
         and execution.get('all_finite')is True and positive(execution.get('adapter_delta_l2'))
         and type(execution.get('trainable_parameters'))is int and execution['trainable_parameters']>0
-        and type(execution.get('grad_norms'))is list and len(execution['grad_norms'])==execution['new_updates']
+        and type(execution.get('grad_norms'))is list and len(execution['grad_norms'])==execution['updates']
         and all(positive(value)for value in execution['grad_norms'])
         and type(execution.get('peak_vram_bytes'))is int and 0<execution['peak_vram_bytes']<=80*1024**3,
         'HOST_ENGINEERING_FINITE_UPDATES')

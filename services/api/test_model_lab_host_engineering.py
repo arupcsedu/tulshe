@@ -80,6 +80,34 @@ def test_replay_is_identical_and_preserves_all_existing_28_resource_records(regi
     assert sum(value['content']['updates']for value in r.records[1:29])==66
 
 
+def test_full_gradient_history_matches_actual_host_resume_contract(registry,monkeypatch):
+    """Actual host result validator, then a labelled post-verifier API double.
+
+    This is a unit contract check, not an authenticated resumed host action.
+    Fresh signed proof authentication is covered separately above.
+    """
+    from pathlib import Path
+    from services.model_lab import campaign_native as host
+    from . import model_lab_engineering_calibration as calibration
+    r=registry;verified=calibration.verify_engineering_result(r.result,profile_path=r.world.path)
+    output=Path(r.result['training_directory']).parent
+    training=host._json(output/'training/result.json');intent=host._json(Path(r.result['intent_path']))
+    intent['resume_checkpoint']={'step':1,'manifest_sha256':'0'*64}
+    training['resumed_from']=deepcopy(intent['resume_checkpoint']);training['training']['new_updates']=1
+    (output/'training/result.json').write_bytes(host.spec.packed(training))
+    child=host._json(output/'child-receipt.json');child['result_sha256']=host._sha(output/'training/result.json')
+    actual=host._verify_result(training,child,host._json(output/'container-receipt.json'),
+        intent,r.world.config,output,r.result['intent_sha256'])
+    assert actual['updates']==len(actual['grad_norms'])==2 and actual['new_updates']==1
+    r.result['execution']={**actual,'all_finite':True}
+    r.result_path.write_bytes(host.spec.packed(r.result))
+    # Only this post-verifier return is doubled; no false signature claim is
+    # made for the deliberately modified unit-contract fixture.
+    monkeypatch.setattr(calibration,'verify_engineering_result',lambda *_args,**_kwargs:deepcopy(verified))
+    response=r.register(expected_result_sha256=host._sha(r.result_path))
+    assert response['new_updates']==1 and r.writes[0]['updates']==2
+
+
 @pytest.mark.parametrize('damage',['slot','proof','action'])
 def test_same_action_or_proof_in_a_different_slot_never_creates_another_operation(registry,damage):
     r=registry;r.register();saved=r.records[-1]
