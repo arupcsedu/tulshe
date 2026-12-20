@@ -716,6 +716,15 @@ def design_record(conn,row,kind,payload,authority):
      require(actual['gpu_measurement_scope']in{'allocated_gpu_lease',power.RESERVATION_SCOPE},'SCIENTIFIC_UNMEASURED_GPU_CALIBRATION')
     measured=actual['measured_resources'].get(field)
     unit.update(calibration_evidence_id=source['id'],calibration_content_sha256=source['content_sha256'],coverage_digest=actual['coverage_digest'])
+   elif 'bootstrap_scanner_reference'in case:
+    require(set(case)=={'phase','resource','bootstrap_scanner_reference'}and case['phase']=='safety'
+     and case['resource']=='pipeline_wall_seconds','SCIENTIFIC_BOOTSTRAP_SCANNER_CALIBRATION_CASE')
+    from .model_lab_scanner_bootstrap import resolve
+    actual=resolve(conn,case['bootstrap_scanner_reference'],row=row,scope_digest=scope)
+    unit.update(bootstrap_scanner_reference=actual['reference'],bootstrap_scanner_profile_sha256=actual['profile_sha256'],
+     bootstrap_scanner_scope=actual['scope'],bootstrap_scanner_coverage=actual['coverage'],
+     bootstrap_scanner_phase_wall_seconds=actual['phase_wall_seconds'],unit_scope=actual['unit_scope'])
+    measured=actual['value']
    elif 'scanner_reference'in case:
     require(set(case)=={'phase','resource','scanner_reference'}and case['phase']=='safety'
      and case['resource']=='pipeline_wall_seconds','SCIENTIFIC_SCANNER_CALIBRATION_CASE')

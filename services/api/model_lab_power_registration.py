@@ -417,6 +417,19 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                 measured = resources.get(field)if field in{'pipeline_wall_seconds','allocated_gpu_seconds'}else signed.get(field)
                 if field == 'allocated_gpu_seconds':
                     _budget_gpu_scope(content,resources.get('gpu_measurement_scope'))
+            elif cost.get('bootstrap_scanner_reference') is not None:
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest')==scope_digest
+                    and component['phase']=='safety'and component['resource']=='pipeline_wall_seconds',
+                    'POWER_BUDGET_BOOTSTRAP_SCANNER_SOURCE')
+                from .model_lab_scanner_bootstrap import resolve
+                actual=resolve(conn,cost['bootstrap_scanner_reference'],row=row,scope_digest=scope_digest)
+                require(cost['bootstrap_scanner_profile_sha256']==actual['profile_sha256']
+                    and cost['bootstrap_scanner_scope']==actual['scope']
+                    and cost['bootstrap_scanner_coverage']==actual['coverage']
+                    and cost['bootstrap_scanner_phase_wall_seconds']==actual['phase_wall_seconds']
+                    and cost['unit_scope']==actual['unit_scope'],'POWER_BUDGET_BOOTSTRAP_SCANNER_BINDING')
+                measured=actual['value']
             elif cost.get('scanner_receipt_id') is not None:
                 require(ref['unit_digest'] in source['content'].get('unit_digests', [])
                     and source['content'].get('scope_digest')==scope_digest
