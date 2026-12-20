@@ -86,7 +86,7 @@ def _inputs(conn,p):
  request=power._bound_request(auth,p['budget_request_sha256'])
  require(power._scope(request)==p['scope']['budget_scope_digest']and request['training']['manifest_digest']==p['scope']['dataset_digest'],'BUDGET_SCOPE')
  imported=evidence._ref(conn,row,p['validation_import'],kinds={'official_evaluation_import'})['content']
- require(imported['official_split']=='validation'and imported['import_id']==request['evaluation']['import_id']
+ require(imported['dataset_digest']==p['scope']['dataset_digest']and imported['official_split']=='validation'and imported['import_id']==request['evaluation']['import_id']
   and imported['manifest_digest']==request['evaluation']['manifest_digest'],'NO_SEALED_TEST_OR_DIFFERENT_IMPORT')
  from .model_lab_grounded_qualification import require_unreserved_groups,_source_groups
  groups=sorted({case['sample_id'].split('-')[0]for case in p['grid']})
@@ -177,7 +177,7 @@ def approved_inputs_current(conn,row,p):
  request=power._bound_request(auth,p['budget_request_sha256'])
  require(power._scope(request)==p['scope']['budget_scope_digest'],'CURRENT_BUDGET_SCOPE')
  imported=evidence._ref(conn,campaign,p['validation_import'],kinds={'official_evaluation_import'})['content']
- require(imported['official_split']=='validation'and imported['import_id']==request['evaluation']['import_id']
+ require(imported['dataset_digest']==p['scope']['dataset_digest']and imported['official_split']=='validation'and imported['import_id']==request['evaluation']['import_id']
   and imported['manifest_digest']==row['config']['inputs']['validation_manifest_digest']==request['evaluation']['manifest_digest'],'CURRENT_VALIDATION_IMPORT')
  from .model_lab_grounded_qualification import require_unreserved_groups,_source_groups
  groups=sorted({c['sample_id'].split('-')[0]for c in row['config']['inputs']['samples']})
