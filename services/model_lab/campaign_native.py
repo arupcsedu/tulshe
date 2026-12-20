@@ -19,9 +19,11 @@ import secrets
 import shutil
 import stat
 import time
+import sys
 
 from ml.ltx_lab import campaign, campaign_inputs, spec
 from infra.gpu import ltx_campaign_probe as probe, ltx_probe_inputs
+from . import campaign_telemetry as telemetry
 
 SCHEMA = 'ltx-campaign-native-v1'
 ADAPTER_FILENAME = 'adapter_model.safetensors'
@@ -32,7 +34,10 @@ PROFILE_FIELDS = {'schema_version','deployment_root','operation_root','dataset_r
     'dataset_digest','weights','ffmpeg','ffmpeg_sha256','ffmpeg_size_bytes','image_record',
     'image_record_sha256','source_sha256','host_source_sha256','executor_digest','engine_digest',
     'device','gpu_uuid','signing_private_key_file','signing_public_key_file','public_key_sha256',
-    'max_steps','max_wall_seconds','max_output_bytes','max_snapshot_bytes','max_agent_calls'}
+    'max_steps','max_wall_seconds','max_output_bytes','max_snapshot_bytes','max_agent_calls',
+    'max_pipeline_wall_seconds','telemetry_source_sha256'}
+LEGACY_HOST_SHA256='bddb2d870632396213d36df522c6dc64ddfe90e9553370a4a9274d6b64e546e4'
+VERIFY_PROFILES_ENV='TULSHE_MODEL_LAB_CAMPAIGN_VERIFY_PROFILES_FILE'
 
 
 class NativeUncertain(ValueError):
@@ -86,7 +91,7 @@ def load_profile(path):
             and value['schema_version'] == SCHEMA+'-profile', 'CAMPAIGN_HOST_PROFILE')
     probe.device_custody({'device':value['device'],'gpu_uuid':value['gpu_uuid']})
     for key in ['dataset_digest','ffmpeg_sha256','image_record_sha256','host_source_sha256',
-                'executor_digest','engine_digest','public_key_sha256']:
+                'executor_digest','engine_digest','public_key_sha256','telemetry_source_sha256']:
         require(type(value[key]) is str and SHA.fullmatch(value[key]), 'CAMPAIGN_HOST_PIN')
     require(type(value['import_id']) is str and SHA.fullmatch(value['import_id']), 'CAMPAIGN_HOST_IMPORT')
     for key in ['deployment_root','dataset_root','weights']:
@@ -100,6 +105,10 @@ def load_profile(path):
             ('max_agent_calls',1,16),('ffmpeg_size_bytes',1,256*1024**2)]:
         require(type(value[key]) is int and low <= value[key] <= high, 'CAMPAIGN_HOST_CAP')
     require(value['max_agent_calls']==16,'CAMPAIGN_AGENT_CAP_CONTRACT')
+    require(type(value['max_pipeline_wall_seconds'])is int
+            and value['max_wall_seconds']<=value['max_pipeline_wall_seconds']<=18000,
+            'CAMPAIGN_PIPELINE_CAP')
+    require(value['telemetry_source_sha256']==spec.file_sha(telemetry.__file__),'CAMPAIGN_TELEMETRY_SOURCE')
     require(value['host_source_sha256'] == spec.file_sha(__file__)
             and value['source_sha256'] == probe.source_files()
             and value['executor_digest'] == spec.source_digest()
@@ -129,6 +138,92 @@ def load_profile(path):
         and hashlib.sha256(public).hexdigest() == value['public_key_sha256'],'CAMPAIGN_HOST_KEY')
     return {'value':value,'path':path,'raw_sha256':hashlib.sha256(raw).hexdigest(),
             'image':image,'key':key,'public_key':public}
+
+
+def verification_host(profile_path):
+    """Fixed version selection for read-only verification, never execution."""
+    value=_json(profile_path);source=value.get('host_source_sha256')
+    if source==LEGACY_HOST_SHA256:
+        from . import campaign_native_v1
+        require(spec.file_sha(campaign_native_v1.__file__)==LEGACY_HOST_SHA256,'CAMPAIGN_ARCHIVED_HOST_CHANGED')
+        return campaign_native_v1
+    require(source==spec.file_sha(__file__),'CAMPAIGN_VERIFICATION_HOST_UNSUPPORTED')
+    return sys.modules[__name__]
+
+
+def verification_profile(result, profile_path=None):
+    """Resolve only operator-owned profile files; no HTTP-selected module/path."""
+    if profile_path is not None:
+        _canonical(str(profile_path),private=True)
+        return Path(profile_path)
+    candidates=[Path(os.environ[CONFIG_ENV])]
+    registry=os.environ.get(VERIFY_PROFILES_ENV)
+    if registry:
+        document=_json(registry)
+        require(type(document)is dict and set(document)=={'schema_version','profiles'}
+                and document['schema_version']=='ltx-campaign-verification-profiles-v1'
+                and type(document['profiles'])is list and len(document['profiles'])<=16,
+                'CAMPAIGN_VERIFICATION_PROFILE_REGISTRY')
+        seen=set()
+        for item in document['profiles']:
+            require(type(item)is dict and set(item)=={'path','sha256'}and SHA.fullmatch(str(item['sha256']))
+                    and item['sha256']not in seen,'CAMPAIGN_VERIFICATION_PROFILE_REGISTRY')
+            seen.add(item['sha256']);path=_canonical(item['path'],private=True)
+            require(_sha(path)==item['sha256'],'CAMPAIGN_VERIFICATION_PROFILE_CHANGED')
+            verification_host(path);candidates.append(path)
+    action=result.get('native_action_id')
+    require(type(action)is str and ID.fullmatch(action),'CAMPAIGN_HOST_ACTION')
+    matches=[]
+    for path in candidates:
+        value=_json(path)
+        if result.get('receipt_path')==str(Path(value['operation_root'])/action/'receipt.json'):
+            verification_host(path);matches.append(path)
+    require(matches and len({str(path.resolve())for path in matches})==1,'CAMPAIGN_VERIFICATION_PROFILE_UNAVAILABLE')
+    return matches[0]
+
+
+def authenticated_telemetry(receipt,loaded,directory):
+    """Validate signed typed resources; legacy receipts remain unmeasured."""
+    require(type(receipt.get('host_receipt_version'))is int and receipt['host_receipt_version']==2
+            and receipt.get('host_source_sha256')==loaded['value']['host_source_sha256']
+            and receipt.get('telemetry_source_sha256')==loaded['value']['telemetry_source_sha256']
+            and receipt.get('resource_telemetry_sha256')==_sha(Path(directory)/'resource-telemetry.json'),
+            'CAMPAIGN_RESOURCE_TELEMETRY_PROOF')
+    intent_path=Path(directory)/'inputs/intent.json';intent=_json(intent_path)
+    require(_sha(intent_path)==receipt['intent_sha256']
+            and intent.get('host_source_sha256')==loaded['value']['host_source_sha256']
+            and intent.get('telemetry_source_sha256')==loaded['value']['telemetry_source_sha256']
+            and intent.get('max_pipeline_wall_seconds')==loaded['value']['max_pipeline_wall_seconds']
+            and intent.get('config_digest')==receipt['config_digest'], 'CAMPAIGN_RESOURCE_INTENT_CONTRACT')
+    value=_json(Path(directory)/'resource-telemetry.json')
+    require(value==receipt.get('resource_telemetry'),'CAMPAIGN_RESOURCE_TELEMETRY_CHANGED')
+    measured=telemetry.validate(value,intent_sha256=receipt['intent_sha256'],config_digest=receipt['config_digest'],
+        profile_sha256=loaded['raw_sha256'],device=loaded['value']['device'],
+        maximum_seconds=loaded['value']['max_pipeline_wall_seconds'])
+    executor=receipt.get('elapsed_seconds')
+    require(type(executor)in{int,float}and math.isfinite(executor)and executor>0
+        and measured['allocated_gpu_seconds']>=executor and measured['pipeline_wall_seconds']>=executor,
+        'CAMPAIGN_RESOURCE_EXECUTOR_INTERVAL')
+    return measured
+
+
+def verified_resource_measurements(result, *, profile_path=None):
+    """Authenticate resource fields; legacy signatures never acquire telemetry."""
+    path=verification_profile(result,profile_path);host=verification_host(path);loaded=host.load_profile(path)
+    action=result.get('native_action_id');require(type(action)is str and ID.fullmatch(action),'CAMPAIGN_HOST_ACTION')
+    directory=Path(loaded['value']['operation_root'])/action;receipt_path=directory/'receipt.json'
+    require(result.get('receipt_path')==str(receipt_path)and result.get('receipt_sha256')==_sha(receipt_path),
+        'CAMPAIGN_RESOURCE_RECEIPT_PATH')
+    receipt=_verified_signature(_json(receipt_path),loaded['public_key'])
+    require(all(type(result.get(key))is type(value)and result[key]==value for key,value in receipt.items())
+        and receipt.get('state')=='completed'
+        and all(receipt.get('custody',{}).get(key)is True for key in
+            ['drain_confirmed','mutex_held_through_cuda_drain','prior_profile_restored']),
+        'CAMPAIGN_RESOURCE_RECEIPT_STATE')
+    if host is sys.modules[__name__]:return authenticated_telemetry(receipt,loaded,directory)
+    require('resource_telemetry'not in receipt and 'host_receipt_version'not in receipt,'CAMPAIGN_LEGACY_TELEMETRY_FORBIDDEN')
+    return {'pipeline_wall_seconds':None,'allocated_gpu_seconds':None,
+        'gpu_measurement_scope':'unmeasured_no_allocated_gpu_lease_telemetry','kernel_busy_seconds':None}
 
 
 def _signed(value, key):
@@ -290,7 +385,8 @@ class _GuardedDocker:
     def stop(self,*args,**kwargs):self.guard();return self.docker.stop(*args,**kwargs)
 
 
-def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_record_ids=None,resume_from=None):
+def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_record_ids=None,resume_from=None,_meter=None):
+    meter=_meter or telemetry.Meter()
     guard();loaded=load_profile(profile_path);p=loaded['value'];image=loaded['image']
     require(type(config)is dict and config.get('physical_device')==p['device']
             and type(config.get('physical_device'))is int
@@ -311,6 +407,7 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
     require(not directory.exists()and not directory.is_symlink(),'CAMPAIGN_ORIGINAL_STATUS_ONLY')
     def checked():
         guard()
+        meter.check_deadline(p['max_pipeline_wall_seconds'])
         require(load_profile(profile_path)['raw_sha256']==loaded['raw_sha256'],'CAMPAIGN_HOST_PROFILE_CHANGED')
     checked();_mkdir(directory)
     inputs=directory/'inputs';output=directory/'output'
@@ -338,7 +435,9 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
             'ffmpeg_sha256':p['ffmpeg_sha256'],'ffmpeg_size_bytes':p['ffmpeg_size_bytes'],
             'base_revision':spec.base.UPSTREAM_REVISION,'resume_checkpoint':resume,
             'resume_source_path':str(Path(resume_from).resolve())if resume is not None else None,
-            'authorization':None}
+            'authorization':None,'host_source_sha256':p['host_source_sha256'],
+            'telemetry_source_sha256':p['telemetry_source_sha256'],
+            'max_pipeline_wall_seconds':p['max_pipeline_wall_seconds']}
         if not engineering:
             now=time.time();claims={'schema_version':SCHEMA+'-authorization',
                 'intent_digest':spec.digest({k:v for k,v in intent.items()if k!='authorization'}),
@@ -353,6 +452,7 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
                 checked();probe.verify_physical_uuid(p['device'],p['gpu_uuid'])
                 deployed=gpu.applied(docker);gpu.assert_activation_faults_clear(p['device'])
                 with probe.maintained(gpu,state):
+                    meter.reserve(gpu.STATE,p['device'])
                     checked();identity=probe.prepare_peer(gpu,_GuardedDocker(docker,checked),directory,deployed,intent,state)
                     body=_body(p,image,inputs,output,selected['snapshot_root'],gpu.STATE,intent,intent['resume_source_path'])
                     inspected=docker.call('GET','/images/'+image['image_digest']+'/json')
@@ -421,10 +521,7 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
                         'output_bytes':_bytes(output),'custody':{'drain_confirmed':True,
                             'mutex_held_through_cuda_drain':True,'prior_profile_restored':True},
                         'quality_qualified':False,'release_qualified':False}
-                    signed=_signed(receipt,loaded['key']);persist(directory/'receipt.json',signed)
-                    return {**receipt,'receipt_path':str(directory/'receipt.json'),
-                        'receipt_sha256':spec.file_sha(directory/'receipt.json'),'intent_path':str(inputs/'intent.json'),
-                        'training_directory':str(output/'training'),'public_key_sha256':p['public_key_sha256']}
+                    meter.release(gpu.STATE,p['device'],drained=state['drained'],restored=state['restored'])
         except BaseException as error:
             try:
                 probe.write(directory/'failure.json',{'schema_version':SCHEMA+'-host-failure',
@@ -437,10 +534,25 @@ def _execute(profile_path,config,scope,guard,progress,*,engineering,approved_rec
                 raise NativeUncertain('CAMPAIGN_NATIVE_UNCERTAIN')from error
             raise
         finally:docker.client.close()
+    # The input context has now removed its private snapshot and both actual
+    # controller/admission contexts have exited. Self-report signing/persistence
+    # is explicitly excluded; executor wall time is never substituted here.
+    resources=meter.finish(intent_sha256=intent_sha,config_digest=config['config_digest'],
+        profile_sha256=loaded['raw_sha256'],maximum_seconds=p['max_pipeline_wall_seconds'])
+    persist(directory/'resource-telemetry.json',resources)
+    receipt.update(host_receipt_version=2,host_source_sha256=p['host_source_sha256'],
+        telemetry_source_sha256=p['telemetry_source_sha256'],resource_telemetry=resources,
+        resource_telemetry_sha256=spec.file_sha(directory/'resource-telemetry.json'))
+    authenticated_telemetry(receipt,loaded,directory)
+    signed=_signed(receipt,loaded['key']);persist(directory/'receipt.json',signed)
+    return {**receipt,'receipt_path':str(directory/'receipt.json'),
+        'receipt_sha256':spec.file_sha(directory/'receipt.json'),'intent_path':str(inputs/'intent.json'),
+        'training_directory':str(output/'training'),'public_key_sha256':p['public_key_sha256']}
 
 
 def execute(run, attempt, guard, progress=None):
     """Only the trusted coordinator calls this with an authority-renewing guard."""
+    meter=telemetry.Meter()
     guard();require(type(run)is dict and type(attempt)is dict,'CAMPAIGN_HOST_SCOPE')
     require(run.get('id')==attempt.get('run_id')and run.get('campaign_id')==attempt.get('campaign_id')
         and spec.digest(run['config'])==run.get('config_sha256')
@@ -457,7 +569,7 @@ def execute(run, attempt, guard, progress=None):
         'native_action_id':attempt['native_action_id'],'campaign_matrix_digest':run['config']['matrix_digest'],
         'runtime':deepcopy(run['config']['runtime']),'max_storage_bytes':run['config']['budget']['max_storage_bytes']}
     return _execute(os.environ[CONFIG_ENV],config,scope,guard,progress,engineering=False,
-                    resume_from=attempt['config'].get('resume_from'))
+                    resume_from=attempt['config'].get('resume_from'),_meter=meter)
 
 
 def _verified_signature(envelope,public):
@@ -480,7 +592,8 @@ def verify_host_receipt(result,run,attempt):
     dataset media, nor grants scientific or release qualification by itself.
     """
     require(type(result)is dict and type(run)is dict and type(attempt)is dict,'CAMPAIGN_RECEIPT_SCOPE')
-    loaded=load_profile(os.environ[CONFIG_ENV]);p=loaded['value'];image=loaded['image']
+    profile_path=verification_profile(result);host=verification_host(profile_path)
+    loaded=host.load_profile(profile_path);p=loaded['value'];image=loaded['image']
     action=attempt.get('native_action_id');require(type(action)is str and ID.fullmatch(action),'CAMPAIGN_HOST_ACTION')
     directory=Path(p['operation_root'])/action;path=directory/'receipt.json'
     require(result.get('receipt_path')==str(path)and result.get('receipt_sha256')==_sha(path),
@@ -531,7 +644,7 @@ def verify_host_receipt(result,run,attempt):
         'adapter_manifest_sha256':output/'training/adapter.json'}
     for key,file in files.items():
         require(_sha(file)==receipt.get(key),'CAMPAIGN_RECEIPT_FILES_CHANGED')
-    training=_verify_result(_json(output/'training/result.json'),_json(output/'child-receipt.json'),
+    training=host._verify_result(_json(output/'training/result.json'),_json(output/'child-receipt.json'),
         _json(output/'container-receipt.json'),intent,config,output,receipt['intent_sha256'])
     require(receipt.get('execution')=={**training,'all_finite':True}
             and receipt.get('adapter_sha256')==_json(output/'training/adapter.json')['adapter_sha256'],
@@ -547,6 +660,8 @@ def verify_host_receipt(result,run,attempt):
             and all(custody.get(k)is True for k in ['drain_confirmed','mutex_held_through_cuda_drain','prior_profile_restored'])
             and (p['device']==4 or custody.get('prior_profile')is None and custody.get('prior_record')is None),
             'CAMPAIGN_RECEIPT_CUSTODY')
+    if host is sys.modules[__name__]:authenticated_telemetry(receipt,loaded,directory)
+    else:require('resource_telemetry'not in receipt and 'host_receipt_version'not in receipt,'CAMPAIGN_LEGACY_TELEMETRY_FORBIDDEN')
     return deepcopy(receipt)
 
 
@@ -557,10 +672,11 @@ def execute_engineering(profile_path, config, approved_record_ids=None, *, nativ
     This function is never an HTTP route and grants no scientific registration.
     Reusing an action identifier, even after failure, is always status-only.
     """
+    meter=telemetry.Meter()
     scope={'run_id':None,'attempt_id':None,'campaign_id':None,'head_epoch':None,'workspace_id':None,
         'run_config_sha256':None,'attempt_config_sha256':None,
         'native_action_id':native_action_id or 'campaign_'+secrets.token_hex(16),
         'campaign_matrix_digest':None,'runtime':None,
         'max_storage_bytes':config['max_output_bytes']+load_profile(profile_path)['value']['max_snapshot_bytes']+2*1024**2}
     return _execute(profile_path,config,scope,lambda:None,progress,engineering=True,
-                    approved_record_ids=approved_record_ids,resume_from=resume_from)
+                    approved_record_ids=approved_record_ids,resume_from=resume_from,_meter=meter)

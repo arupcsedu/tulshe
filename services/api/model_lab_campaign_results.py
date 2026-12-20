@@ -677,7 +677,9 @@ def design_record(conn,row,kind,payload,authority):
   require(set(content)=={'scope_digest','independence_model','cases','assessment_ids'},'SCIENTIFIC_OPERATIONAL_DESIGN_FIELDS')
   power._reliability(conn,row,{'content':content},scope)
  elif kind=='campaign_budget':
-  require(set(content)=={'scope_digest','declared_ceilings','components','assessment_ids'},'SCIENTIFIC_CAMPAIGN_BUDGET_FIELDS')
+  required={'scope_digest','declared_ceilings','components','assessment_ids'}
+  require(set(content)in(required,required|{'resource_time_scopes'}),'SCIENTIFIC_CAMPAIGN_BUDGET_FIELDS')
+  if 'resource_time_scopes'in content:require(content['resource_time_scopes']==power.RESOURCE_TIME_SCOPES,'SCIENTIFIC_RESOURCE_TIME_SCOPES')
   proposal=power.recompute_proposal(conn,row,document['request_sha256'],authority)
   coverage={};estimate=power._budget(conn,dict(row,_authority=authority),{'content':content},request,proposal,scope,coverage)
   # Keep the actual derived resources, without making caller editable totals
@@ -700,7 +702,8 @@ def design_record(conn,row,kind,payload,authority):
     actual=validate_calibration(conn,row,{'host_result_sha256':source['content']['host_result_sha256']},authority)
     require(source['content']=={'status':'verified',**actual},'SCIENTIFIC_ENGINEERING_CALIBRATION_SOURCE')
     field='pipeline_wall_seconds'if case['resource']=='pipeline_wall_seconds'else'allocated_gpu_seconds'
-    if field=='allocated_gpu_seconds':require(actual['gpu_measurement_scope']=='allocated_gpu_lease','SCIENTIFIC_UNMEASURED_GPU_CALIBRATION')
+    if field=='allocated_gpu_seconds':
+     require(actual['gpu_measurement_scope']in{'allocated_gpu_lease',power.RESERVATION_SCOPE},'SCIENTIFIC_UNMEASURED_GPU_CALIBRATION')
     measured=actual['measured_resources'].get(field)
     unit.update(calibration_evidence_id=source['id'],calibration_content_sha256=source['content_sha256'],coverage_digest=actual['coverage_digest'])
    else:

@@ -11,6 +11,7 @@ import math
 import statistics
 
 from .db import digest, now
+from services.model_lab.campaign_telemetry import PIPELINE_SCOPE,RESERVATION_SCOPE
 
 SCHEMA = 'ltx-canonical-power-registration-v1'
 UNIT_SCHEMA = 'ltx-canonical-validation-unit-v1'
@@ -23,6 +24,7 @@ GLOBAL_KINDS = {'qualified_metric_receipt': 'metric_qualification',
     'operational_design_record': 'operational_design_record',
     'critical_safety_evaluation_record': 'critical_safety_evaluation_record'}
 PROSPECTIVE_POLICY = 'publisher_metadata_preregister_no_read_no_reselection_final_fingerprint_audit_required'
+RESOURCE_TIME_SCOPES={'pipeline_wall_seconds':PIPELINE_SCOPE,'training_gpu_seconds':RESERVATION_SCOPE}
 
 
 def publisher_group_identity(archive_sha256, repository_revision, group_id):
@@ -150,7 +152,13 @@ def _scope(request):
         | {'training': {k: request['training'][k] for k in ['import_id', 'manifest_digest']},
            'evaluation': {k: request['evaluation'][k] for k in ['import_id', 'manifest_digest']},
            'critical_safety_inventory_sha256': request['critical_safety_inventory']['sha256'],
-           'prospective_final_test_policy': PROSPECTIVE_POLICY})
+           'prospective_final_test_policy': PROSPECTIVE_POLICY,'resource_time_scopes':RESOURCE_TIME_SCOPES})
+
+
+def _budget_gpu_scope(content,scope):
+    if scope==RESERVATION_SCOPE:
+        require(content.get('resource_time_scopes')==RESOURCE_TIME_SCOPES,'POWER_REVIEWED_RESERVATION_TIME_SCOPE_REQUIRED')
+    else:require(scope=='allocated_gpu_lease','POWER_GPU_TIME_SCOPE_UNQUALIFIED')
 
 
 def _child(conn, row, ident):
@@ -358,6 +366,7 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                     and cost.get('calibration_content_sha256') == source['content_sha256']
                     and cost.get('coverage_digest') == verified['coverage_digest'], 'POWER_ENGINEERING_CALIBRATION_BINDING')
                 pins = verified['coverage']; envelope = {key:pins[key] for key in ['steps','max_wall_seconds','max_output_bytes']}
+                if 'max_pipeline_wall_seconds'in pins:envelope['max_pipeline_wall_seconds']=pins['max_pipeline_wall_seconds']
                 coverage = {'calibration_evidence_id':source['id'], 'calibration_content_sha256':source['content_sha256'],
                     'exact_native_config':verified['configuration'], 'envelope':envelope,
                     **{key:pins[key] for key in ['dataset_digest','records_digest','recipe_digest','runtime','physical_device','gpu_uuid']}}
@@ -366,13 +375,13 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                     require(previous == coverage, 'POWER_ENGINEERING_COVERAGE_CONFLICT')
                 field = 'pipeline_wall_seconds' if component['resource'] == 'pipeline_wall_seconds' else 'allocated_gpu_seconds'
                 if field == 'allocated_gpu_seconds':
-                    require(verified.get('gpu_measurement_scope') == 'allocated_gpu_lease', 'POWER_GPU_TIME_SCOPE_UNQUALIFIED')
+                    _budget_gpu_scope(content,verified.get('gpu_measurement_scope'))
                 measured = verified['measured_resources'].get(field)
             elif cost.get('native_action_id') is not None:
                 require(ref['unit_digest'] in source['content'].get('unit_digests', [])
                     and source['content'].get('scope_digest') == scope_digest, 'POWER_BUDGET_MEASURED_SOURCE')
                 require(component['phase'] == 'training', 'POWER_BUDGET_NATIVE_TRAINING_PHASE')
-                from services.model_lab.campaign_native import verify_host_receipt
+                from services.model_lab.campaign_native import verify_host_receipt,verified_resource_measurements
                 dispatch = conn.execute('SELECT * FROM model_lab_campaign_dispatches WHERE action_id=%s',
                                         (cost['native_action_id'],)).fetchone()
                 require(dispatch and dispatch['status'] == 'completed'
@@ -390,11 +399,12 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                     and all(signed.get('custody', {}).get(key) is True for key in
                         ['drain_confirmed', 'mutex_held_through_cuda_drain', 'prior_profile_restored']),
                     'POWER_BUDGET_DISPATCH_CUSTODY')
-                field = {'pipeline_wall_seconds': 'elapsed_seconds', 'training_gpu_seconds': 'allocated_gpu_seconds',
+                field = {'pipeline_wall_seconds': 'pipeline_wall_seconds', 'training_gpu_seconds': 'allocated_gpu_seconds',
                          'video_storage_bytes': 'output_bytes', 'virtual_credits': 'charged_credits'}[component['resource']]
-                measured = signed.get(field)
+                resources=verified_resource_measurements(dispatch['receipt'])
+                measured = resources.get(field)if field in{'pipeline_wall_seconds','allocated_gpu_seconds'}else signed.get(field)
                 if field == 'allocated_gpu_seconds':
-                    require(signed.get('gpu_measurement_scope') == 'allocated_gpu_lease', 'POWER_GPU_TIME_SCOPE_UNQUALIFIED')
+                    _budget_gpu_scope(content,resources.get('gpu_measurement_scope'))
             else:
                 require(ref['unit_digest'] in source['content'].get('unit_digests', [])
                     and source['content'].get('scope_digest') == scope_digest, 'POWER_BUDGET_MEASURED_SOURCE')

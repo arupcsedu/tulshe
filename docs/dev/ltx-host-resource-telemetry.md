@@ -1,0 +1,107 @@
+# Training-host resource telemetry
+
+The current host emits `host_receipt_version: 2` only after successful native
+execution, physical drain, original-profile restoration and private input
+snapshot cleanup. The signed host receipt binds `resource-telemetry.json` by its
+SHA-256. The frozen ML runtime and training image do not change.
+
+Two independent monotonic intervals are retained:
+
+* `host_entry_through_post_cleanup_before_telemetry_persistence` starts at entry
+  to the public host operation, before profile/base/input preparation. It ends
+  after controller/admission contexts, Docker client and input cleanup finish.
+  Final telemetry validation, signing and persistence are explicitly excluded.
+* `controller_admission_reserved_device_seconds` starts inside both the real
+  controller exclusion and selected-device admission maintenance context, before
+  peer preparation. It ends inside those same contexts after confirmed native
+  drain, original-profile restoration and result verification. It includes CPU,
+  setup and idle time while the device is reserved. It is not kernel busy time,
+  a utilization integral, NVIDIA hardware exclusive mode, or USD cost.
+
+The host verifies ownership of the exact controller flock using its own PID in
+`/proc/locks` and a competing nonblocking flock. The selected-device maintenance
+marker must be private, unchanged, and have the same owner and inode at both
+boundaries. A missing lock, another PID, replaced marker, invalid/reversed clock,
+failed drain/restore, input-cleanup failure or expired pipeline cap cannot produce
+a completed resource receipt. All ambiguous original namespaces remain
+status-only; they are never restarted by telemetry recovery.
+
+The native `elapsed_seconds` field remains the signed executor measurement.
+Consumers must use the authenticated resource telemetry for whole-operation or
+reservation measurements. They must not rename the executor field.
+
+## Current profiles
+
+Execution profiles must additionally contain:
+
+* `telemetry_source_sha256`: SHA-256 of
+  `services/model_lab/campaign_telemetry.py`;
+* `max_pipeline_wall_seconds`: an explicit integer between the profile's
+  `max_wall_seconds` and 18,000 seconds.
+
+The profile's `host_source_sha256` must match the current
+`services/model_lab/campaign_native.py`. Reuse the existing image, ML executor,
+engine, component and FFmpeg pins. Prepare a new private profile and operation
+directory; preserve all previous profile bytes, action directories and receipts.
+Select a pipeline cap within the already authorized execution/stage budget.
+Changing a cap is not an implicit budget increase.
+
+The private-engineering API verifies the original signed host, child, native,
+adapter, input and custody proofs before exposing resource fields. A new
+reservation measurement is accepted as `training_gpu_seconds` only when the
+independently reviewed campaign budget explicitly supplies:
+
+```json
+{
+  "resource_time_scopes": {
+    "pipeline_wall_seconds": "host_entry_through_post_cleanup_before_telemetry_persistence",
+    "training_gpu_seconds": "controller_admission_reserved_device_seconds"
+  }
+}
+```
+
+These scope names are also part of the statistical-design scope digest and the
+human review document. Exact training configuration, records, recipe, runtime,
+physical device, UUID and execution envelopes remain required. A two-update
+engineering measurement does not qualify a longer or different configuration.
+Kernel time and actual operating cost require their separate genuine producers.
+
+## Historical verification
+
+`campaign_native_v1.py` is the byte-exact historical host with SHA-256
+`bddb2d870632396213d36df522c6dc64ddfe90e9553370a4a9274d6b64e546e4`.
+Read-only version selection permits only that fixed archived hash or the
+current host hash; an operator-supplied module name or Python path is rejected.
+Current execution does not select the archive.
+
+An operator's read-only verification may supply its original private profile
+path explicitly. After a deployment-profile rollover, the optional private
+`TULSHE_MODEL_LAB_CAMPAIGN_VERIFY_PROFILES_FILE` registry retains original profiles:
+
+```json
+{
+  "schema_version": "ltx-campaign-verification-profiles-v1",
+  "profiles": [
+    {"path": "/absolute/private/original-profile.json", "sha256": "<original-profile-byte-sha256>"}
+  ]
+}
+```
+
+The registry and profiles must be operator-owned private regular files. At most
+16 hash-pinned historical profiles are accepted. The original receipt path must
+match exactly one operation namespace. Unsupported source hashes, changed
+profile bytes or ambiguous namespaces fail closed. Verification never changes
+the active execution environment or imports a caller-selected module.
+
+The original `ac55…` engineering receipt still records **22.529646611772478
+executor wall seconds**. Its whole-host pipeline and GPU reservation time stay
+unknown. Archival verification never creates those missing measurements.
+
+## Verification scope
+
+CPU tests use synthetic signed native files and real temporary Linux file
+locks. They check clock/lease/measurement tampering, failure cleanup, explicit
+budget scopes and the actual retained historical `ac55…` proof when present.
+They do not qualify native execution or model quality. A fresh bounded GPU0 run
+with the new pinned profile is still required; a foreign allocation blocks that
+run without stopping or signalling its processes.

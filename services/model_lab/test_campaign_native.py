@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import fcntl
 from types import SimpleNamespace
 
 import pytest
@@ -86,7 +87,8 @@ def world(tmp_path,monkeypatch):
         'gpu_uuid':'GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
         'signing_private_key_file':str(private_key),'signing_public_key_file':str(public_key),
         'public_key_sha256':spec.file_sha(public_key),'max_steps':4,'max_wall_seconds':300,
-        'max_output_bytes':4*1024**2,'max_snapshot_bytes':1024**2,'max_agent_calls':16}
+        'max_output_bytes':4*1024**2,'max_snapshot_bytes':1024**2,'max_agent_calls':16,
+        'max_pipeline_wall_seconds':600,'telemetry_source_sha256':spec.file_sha(n.telemetry.__file__)}
     path=json_file(tmp_path/'profile.json',p)
     records=[record(0),record(1),record(2,split='validation'),record(3,split='validation')]
     for row in records:row['video']='videos/'+row['sample_id']+'.mp4'
@@ -110,13 +112,20 @@ def world(tmp_path,monkeypatch):
     monkeypatch.setattr(n,'_inputs',inputs)
     monkeypatch.setattr(spec,'verify_base',lambda path:w.calls.append(('verify_base',str(path))))
     @contextmanager
-    def exclusive():yield
+    def exclusive():
+        descriptor=os.open(dirs['state']/'controller.lock',os.O_CREAT|os.O_RDWR,0o600)
+        try:
+            fcntl.flock(descriptor,fcntl.LOCK_EX|fcntl.LOCK_NB);yield
+        finally:os.close(descriptor)
     @contextmanager
     def maintained(gpu,state):
+        parent=dirs['state']/'maintenance';parent.mkdir(mode=0o700,exist_ok=True)
+        marker=json_file(parent/(str(state['device'])+'.json'),{'owner':'1'*32,'device':state['device'],'profile':'synthetic-controller-fixture'})
         try:yield
         except BaseException:
             if state.get('start_sent')and not state.get('drained'):w.fences.append(state['device'])
             raise
+        finally:marker.unlink()
     monkeypatch.setattr(n.probe,'maintained',maintained)
     def prepare(gpu,docker,directory,deployed,intent,state):
         w.calls.append(('prepare',intent['device']));assert intent['device']==0
@@ -157,7 +166,7 @@ def world(tmp_path,monkeypatch):
                 'adapter_sha256':manifest['adapter_sha256'],'resumed_from':None,
                 'training':{'updates':2,'optimizer_steps':2,'new_updates':2,'grad_norms':[.5,.4],
                     'losses':[1.,.9],'trainable_parameters':256,
-                    'adapter_delta_l2':.2,'peak_vram_bytes':1024},'timing':{'executor_wall_seconds':1.}}
+                    'adapter_delta_l2':.2,'peak_vram_bytes':1024},'timing':{'executor_wall_seconds':.000001}}
             if w.mutation:w.mutation(result)
             json_file(training/'result.json',result)
             shared={'state':'completed','native_action_id':intent['native_action_id'],'device':intent['device'],
@@ -196,7 +205,9 @@ def test_namespace_and_cancel_parent_entries_are_fsynced(tmp_path,monkeypatch):
     ('device',True),('device',1),('gpu_uuid','GPU-unbound'),('max_steps',True),
     ('max_wall_seconds',7201),('max_agent_calls',15),('host_source_sha256','0'*64),
     ('executor_digest','0'*64),('source_sha256',{}),('image_record_sha256','0'*64),
-    ('public_key_sha256','0'*64),('ffmpeg_sha256','0'*64),('unknown',0)])
+    ('public_key_sha256','0'*64),('ffmpeg_sha256','0'*64),('unknown',0),
+    ('telemetry_source_sha256','0'*64),('max_pipeline_wall_seconds',True),
+    ('max_pipeline_wall_seconds',299),('max_pipeline_wall_seconds',18001)])
 def test_profile_corruption_blocks_before_dataset_or_docker(world,field,value):
     p=deepcopy(world.p);p[field]=value;json_file(world.path,p)
     with pytest.raises(ValueError):n.load_profile(world.path)
@@ -217,6 +228,37 @@ def test_engineering_uses_real_host_path_signs_and_preserves_cold0(world):
     assert world.docker.body['HostConfig']['DeviceRequests'][0]['DeviceIDs']==['0']
     assert not any(call[0]=='stop'for call in world.calls)and world.fences==[]
     assert not world.snapshots[0].exists()
+    resources=n.verified_resource_measurements(result,profile_path=world.path)
+    assert result['host_receipt_version']==2
+    assert resources['pipeline_wall_seconds']>=resources['allocated_gpu_seconds']>=result['elapsed_seconds']
+    assert resources['gpu_measurement_scope']=='controller_admission_reserved_device_seconds'
+    assert resources['kernel_busy_seconds']is None
+    assert not(world.dirs['state']/'maintenance/0.json').exists()
+
+
+def test_empty_fake_controller_context_cannot_produce_reserved_gpu_telemetry(world,monkeypatch):
+    @contextmanager
+    def no_exclusion():yield
+    world_gpu=n.probe._deployment(world.dirs['deployment'])
+    world_gpu.exclusive=no_exclusion
+    with pytest.raises((ValueError,OSError)):
+        n.execute_engineering(world.path,world.config,native_action_id='missing_real_controller_lock')
+    assert not any(call[0]in{'create','start'}for call in world.calls)
+    assert not(world.dirs['operations']/'missing_real_controller_lock/receipt.json').exists()
+
+
+def test_input_cleanup_failure_never_gets_a_completed_resource_receipt(world,monkeypatch):
+    original=n._inputs
+    @contextmanager
+    def failed_cleanup(*args,**kwargs):
+        with original(*args,**kwargs)as value:yield value
+        raise ValueError('synthetic input cleanup failure')
+    monkeypatch.setattr(n,'_inputs',failed_cleanup)
+    with pytest.raises(ValueError,match='input cleanup failure'):
+        n.execute_engineering(world.path,world.config,native_action_id='cleanup_failed')
+    path=world.dirs['operations']/'cleanup_failed'
+    assert not(path/'receipt.json').exists()and not(path/'resource-telemetry.json').exists()
+    assert not world.snapshots[0].exists()and not(world.dirs['state']/'maintenance/0.json').exists()
 
 
 @pytest.mark.parametrize('preexisting',['empty','partial'])

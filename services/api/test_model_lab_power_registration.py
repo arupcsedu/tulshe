@@ -314,6 +314,9 @@ def synthetic_budget(conn, row, monkeypatch):
         assert attempt is conn.attempts[run['id']]
         return receipt
     monkeypatch.setattr(campaign_native, 'verify_host_receipt', verify)
+    monkeypatch.setattr(campaign_native,'verified_resource_measurements',lambda receipt:{
+        'pipeline_wall_seconds':receipt.get('elapsed_seconds'),'allocated_gpu_seconds':receipt.get('allocated_gpu_seconds'),
+        'gpu_measurement_scope':receipt.get('gpu_measurement_scope')})
     monkeypatch.setattr(power, '_child', lambda *_: {'output_size_bytes': 4.})
     return request, proposal, {'content': content}, scope
 
@@ -398,6 +401,24 @@ def test_first_campaign_engineering_budget_needs_no_scientific_dispatch_and_reta
     assert actual['exact_native_config'] == verified['configuration'] and actual['envelope']['steps'] == 2
     assert actual['calibration_evidence_id'] == 'engineering-calibration'
     assert not any('model_lab_campaign_dispatches' in sql or 'model_lab_native_actions' in sql for sql,_ in conn.calls)
+
+
+def test_new_reservation_time_requires_explicit_reviewed_scope_not_a_kernel_time_relabel(row,monkeypatch):
+    conn,request,proposal,budget,scope,verified=engineering_budget_fixture(row,monkeypatch)
+    verified['measured_resources']['allocated_gpu_seconds']=3.
+    verified['gpu_measurement_scope']=power.RESERVATION_SCOPE
+    source=conn.records['engineering-calibration'];source['content']={'status':'verified',**deepcopy(verified)}
+    source['content_sha256']=digest(source['content'])
+    for component in budget['content']['components']:
+        old=component['measurement_refs'][0]['unit_digest'];unit=conn.units[old]
+        if unit['source_receipt_id']!='engineering-calibration':continue
+        del conn.units[old];unit['content']['calibration_content_sha256']=source['content_sha256']
+        checksum=digest(unit['content']);unit['content_sha256']=checksum
+        conn.units[checksum]=unit;component['measurement_refs'][0]['unit_digest']=checksum
+    with pytest.raises(ValueError,match='REVIEWED_RESERVATION_TIME_SCOPE_REQUIRED'):
+        power._budget(conn,row,budget,request,proposal,scope,{})
+    budget['content']['resource_time_scopes']=deepcopy(power.RESOURCE_TIME_SCOPES)
+    assert power._budget(conn,row,budget,request,proposal,scope,{})['training_gpu_seconds']==6.
 
 
 @pytest.mark.parametrize('damage',['edited_resource','changed_config','wrong_source_kind'])

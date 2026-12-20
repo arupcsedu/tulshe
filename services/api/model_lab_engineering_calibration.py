@@ -24,9 +24,10 @@ def require(value, code):
 
 def verify_engineering_result(result, *, profile_path=None):
     """Return measured engineering facts, never scientific completion flags."""
-    from services.model_lab import campaign_native as host
+    from services.model_lab import campaign_native as current_host
     from ml.ltx_lab import campaign, spec
-    profile_path = profile_path or os.environ[host.CONFIG_ENV]
+    profile_path = current_host.verification_profile(result,profile_path)
+    host = current_host.verification_host(profile_path)
     loaded = host.load_profile(profile_path)
     profile, image = loaded['value'], loaded['image']
     require(type(result) is dict and type(result.get('native_action_id')) is str
@@ -115,6 +116,11 @@ def verify_engineering_result(result, *, profile_path=None):
                     'engine_digest':profile['engine_digest']},
         'physical_device':profile['device'], 'gpu_uuid':profile['gpu_uuid'], 'steps':config['steps'],
         'max_wall_seconds':config['max_wall_seconds'], 'max_output_bytes':config['max_output_bytes']}
+    resources=current_host.verified_resource_measurements(result,profile_path=profile_path)
+    if host is current_host:
+        coverage.update(max_pipeline_wall_seconds=profile['max_pipeline_wall_seconds'],
+            measurement_contract={'pipeline_wall_seconds':current_host.telemetry.PIPELINE_SCOPE,
+                'training_gpu_seconds':resources['gpu_measurement_scope'],'kernel_busy_time_measured':False})
     require(host.load_profile(profile_path)['raw_sha256'] == loaded['raw_sha256']
         and all(host._sha(path) == original_hashes[name] for name,path in originals.items()),
         'CALIBRATION_ORIGINALS_CHANGED_DURING_VERIFICATION')
@@ -123,9 +129,10 @@ def verify_engineering_result(result, *, profile_path=None):
         'host_receipt_sha256':result['receipt_sha256'], 'intent_sha256':receipt['intent_sha256'],
         'container_id':receipt['container_id'], 'configuration':deepcopy(config), 'coverage':coverage,
         'proof_sha256':original_hashes,
-        'coverage_digest':digest(coverage), 'measured_resources':{'executor_wall_seconds':float(elapsed), 'pipeline_wall_seconds':None,
-            'output_storage_bytes':size, 'allocated_gpu_seconds':None},
-        'gpu_measurement_scope':UNKNOWN_GPU_SCOPE,
+        'coverage_digest':digest(coverage), 'measured_resources':{'executor_wall_seconds':float(elapsed),
+            'pipeline_wall_seconds':resources['pipeline_wall_seconds'],
+            'output_storage_bytes':size, 'allocated_gpu_seconds':resources['allocated_gpu_seconds']},
+        'gpu_measurement_scope':resources['gpu_measurement_scope'],
         'engineering_only':True, 'scientific_training_admitted':False,
         'techniques_completed':False, 'quality_qualified':False, 'release_qualified':False}
 

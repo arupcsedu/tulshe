@@ -30,10 +30,10 @@ def test_engineering_signature_provenance_is_usable_before_scientific_dispatch(s
     assert verified['configuration'] == world.config
     assert verified['coverage_digest'] == digest(verified['coverage'])
     assert verified['coverage']['steps'] == 2 and verified['coverage']['physical_device'] == 0
-    assert verified['measured_resources']['executor_wall_seconds'] == 1.
-    assert verified['measured_resources']['pipeline_wall_seconds'] is None
-    assert verified['measured_resources']['allocated_gpu_seconds'] is None
-    assert verified['gpu_measurement_scope'] == calibration.UNKNOWN_GPU_SCOPE
+    assert verified['measured_resources']['executor_wall_seconds'] == .000001
+    assert verified['measured_resources']['pipeline_wall_seconds'] > .000001
+    assert verified['measured_resources']['allocated_gpu_seconds'] > .000001
+    assert verified['gpu_measurement_scope'] == 'controller_admission_reserved_device_seconds'
     assert verified['engineering_only'] is True
     assert all(verified[key] is False for key in ['scientific_training_admitted','techniques_completed','quality_qualified','release_qualified'])
 
@@ -92,3 +92,21 @@ def test_signing_an_engineering_receipt_cannot_assert_scientific_scope(synthetic
     path.write_bytes(host.spec.packed(host._signed(envelope['claims'], world.key)))
     result['campaign_id'] = 'pretended-scientific-campaign'; result['receipt_sha256'] = host._sha(path)
     with pytest.raises(ValueError, match='ENGINEERING_SCOPE_ONLY'):calibration.verify_engineering_result(result)
+
+
+@pytest.mark.parametrize('damage',['clock_arithmetic','kernel_scope','wrong_lease_device','lost_lease','profile_binding'])
+def test_even_resigned_measurement_tampering_fails_scope_and_interval_recomputation(synthetic,damage):
+    from services.model_lab import campaign_native as host
+    world,result=synthetic;directory=Path(result['receipt_path']).parent
+    telemetry_path=directory/'resource-telemetry.json';value=host._json(telemetry_path)
+    if damage=='clock_arithmetic':value['pipeline']['duration_ns']+=1
+    elif damage=='kernel_scope':value['reservation']['scope']='kernel_busy_seconds'
+    elif damage=='wrong_lease_device':value['reservation']['lease_begin']['physical_device']=4
+    elif damage=='lost_lease':value['reservation']['lease_end']['admission_marker']['sha256']='0'*64
+    else:value['profile_sha256']='0'*64
+    telemetry_path.write_bytes(host.spec.packed(value))
+    receipt=host._json(Path(result['receipt_path']))['claims']
+    receipt['resource_telemetry']=value;receipt['resource_telemetry_sha256']=host._sha(telemetry_path)
+    Path(result['receipt_path']).write_bytes(host.spec.packed(host._signed(receipt,world.key)))
+    result.update(receipt,receipt_sha256=host._sha(Path(result['receipt_path'])))
+    with pytest.raises(ValueError):calibration.verify_engineering_result(result)

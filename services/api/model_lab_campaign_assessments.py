@@ -183,7 +183,9 @@ def prepare_design_target(conn,campaign_id,*,workspace_id,operator_id,kind,docum
         review={'request_sha256':document['request_sha256'],'scope_digest':binding,
             'power':request['power'],'design_method':request['design_method'],'workload':request['workload'],
             'declared_ceilings':request['declared_ceilings'],'final_group_ids':request['final_group_ids'],
-            'generation_seeds':request['generation_seeds'],'camera_ids':request['camera_ids']}
+            'generation_seeds':request['generation_seeds'],'camera_ids':request['camera_ids'],
+            'resource_time_scopes':deepcopy(power.RESOURCE_TIME_SCOPES),
+            'gpu_reservation_includes_cpu_and_idle_time':True,'kernel_busy_time_claimed':False}
     elif kind=='critical_safety':
         fields=['inventory_sha256','cases','policy_version','scanner_release']
         if 'final_run_id'in document:fields+=['final_run_id','candidate_digest']
