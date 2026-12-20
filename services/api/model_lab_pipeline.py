@@ -284,6 +284,44 @@ def final_preview(snapshot, matrix):
     return {'ready': True, 'blocker': None}
 
 
+def final_thresholds(snapshot, matrix, value):
+    """Read approved canonical protocol metadata; never trust result margins."""
+    from . import model_lab_endpoint_protocol as endpoints
+    fields={'endpoint_protocol','statistical_protocol_sha256','endpoint_thresholds','thresholds_source'}
+    selected=value.get('endpoint_protocol')
+    if selected is None:
+        _require(not fields & set(value) and matrix['content'].get('endpoint_protocol') is None)
+        metric=snapshot.one('metric_qualification')
+        _require(not metric or metric['content'].get('schema_version')!=endpoints.PERCEIVED_CERT)
+        return {'primary':.05,'blinded_preference':.5,'prompt_adherence':-.05,'temporal_stability':-.05,'visual_quality':-.05}
+    selected=endpoints.validate_selection(selected)
+    dependencies=matrix['content']['scientific_dependencies']
+    def bound(kind):
+        return next(r for r in snapshot.matching(kind) if r['content_sha256']==dependencies[kind])
+    power=bound('power_design');content=power['content'];refs=content['canonical_refs']
+    metric=snapshot.reference(refs['qualified_metric_receipt'],'metric_qualification')
+    settings=snapshot.reference(matrix['content']['inference_settings'],'inference_settings')
+    _require(metric and metric['content_sha256']==dependencies['metric_qualification']
+        and settings and endpoints.qualified(metric['content'])
+        and endpoints.require_selection(metric['content'],selected)==endpoints.PERCEIVED)
+    _require(snapshot.reference(refs['inference_settings_record'],'inference_settings')==settings)
+    review=snapshot.reference(refs['statistical_design_review'],'statistical_design_review')
+    _require(review and review['content']['scope_digest']==content['scope_digest'])
+    for current in [matrix['content'],content,settings['content'],review['content']]:
+        _require(current.get('endpoint_protocol')==selected
+            and current.get('statistical_protocol_sha256')==selected['statistical_protocol_sha256'])
+    from tools.ltx_cohort_proposal import validate_statistical_protocol
+    protocol=validate_statistical_protocol(content['statistical_protocol'])
+    _require(review['content']['statistical_protocol']==protocol)
+    thresholds={endpoint:spec['margin']for endpoint,spec in protocol['endpoint_designs'].items()}
+    supplied=value['endpoint_thresholds']
+    _require(type(supplied)is dict and set(supplied)==set(thresholds)
+        and all(type(x)in(int,float)and math.isfinite(x)for x in supplied.values())
+        and supplied==thresholds and value['statistical_protocol_sha256']==selected['statistical_protocol_sha256']
+        and value['thresholds_source']=='approved_perceived_statistical_protocol')
+    return thresholds
+
+
 def final_metadata(snapshot, matrix, results):
     """Check retained canonical links only; never replay media/issuer services."""
     final = snapshot.one('final_evaluation')
@@ -323,7 +361,7 @@ def final_metadata(snapshot, matrix, results):
         reviewers = value['independent_reviewer_ids']
         require(type(reviewers) is list and all(type(v) is str for v in reviewers)
             and len(set(reviewers)) == len(reviewers) == value['reviewer_count'] and len(reviewers) >= 3)
-        thresholds = {'primary':.05,'blinded_preference':.5,'prompt_adherence':-.05,'temporal_stability':-.05,'visual_quality':-.05}
+        thresholds = final_thresholds(snapshot,matrix,value)
         require(set(value['endpoint_results']) == set(thresholds) == set(value['endpoint_gates']))
         gates = {}
         for key, threshold in thresholds.items():
@@ -355,7 +393,7 @@ def final_metadata(snapshot, matrix, results):
         require(value.get('accepted_cost_exception') is None or exception_valid)
         improved = all(gates.values()) and (economics['within_ten_percent'] or exception_valid)
         primary = value['endpoint_results']['primary']['ci95']
-        outcome = 'improved' if improved else 'no_gain' if primary is not None and primary[1] <= .05 else 'inconclusive'
+        outcome = 'improved' if improved else 'no_gain' if primary is not None and primary[1] <= thresholds['primary'] else 'inconclusive'
         require(value['outcome'] == outcome and value['all_release_gates_passed'] is improved and value['quality_qualified'] is improved)
     except (ValueError, KeyError, TypeError, StopIteration):
         return None, 'canonical_final_evaluation_metadata_changed'

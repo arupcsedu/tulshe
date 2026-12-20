@@ -4,6 +4,12 @@ The dashboard separates executable engineering software from qualified
 measurements, independent approvals, funding and scientific experiments. A
 passing code test does not provide any of those approvals.
 
+Use **Qualification dependencies** to inspect current canonical records and
+download an unsigned handoff. This read-only view starts no work and exports no
+credential values. See the [intake runbook](../runbooks/ltx-dependency-intake.md).
+The user confirmed on December 20 that independent review/issuer, moderation and
+finance/compute approval inputs have not yet been provisioned.
+
 ## Independent people and evidence
 
 Three independent current workspace reviewers must inspect the existing source
@@ -34,8 +40,17 @@ Ordinary 2D LTX video does not itself supply independently known 3D geometry.
 Human reviewers typing coordinates, copying source Kubric poses, or reconstructing
 the same clip cannot establish that missing ground truth. Without an independent
 same-generated-scene static-world reference, this geometric camera endpoint
-remains unavailable. A perceived-camera-motion endpoint would need its own
-declared method and independent qualification; it is not implied by this one.
+remains unavailable. The separately implemented `perceived_camera_adherence`
+method measures apparent cinematic motion, with its own prospective protocol,
+blind trained measurement coders and independent criterion judges. It requires
+separate qualification and explicit campaign endpoint selection. Existing
+physical certificates cannot select it. See the
+[method](../ltx-perceived-camera-method.md) and
+[original human record requirements](../ltx-perceived-review-records.md).
+Its private issuer profile uses `TULSHE_MODEL_LAB_PERCEIVED_ISSUER_FILE` and its
+`_SHA256` companion. Numerical bounds, margins and effect assumptions must be
+independently approved for this endpoint; no legacy physical thresholds are
+silently inherited.
 
 The protocol freezes the method source, numerical runtime, applicability,
 original parent IDs and independent source groups before generation. Its finite
@@ -64,9 +79,18 @@ protocol reserves independent source groups before generation; each real queued
 parent is bound to its frozen slots before any agent or native job. Only one
 parent is active at a time. This preserves the ordinary 16-pair approval limit
 and does not require an already qualified metric. Generating the cohort issues
-no metric certificate. A feasible 30-calibration/80-assessment layout would
-reserve 110 validation groups and leave at most 90 for tuning; it is not an
-observed or automatically funded cohort.
+no metric certificate. A physical-method count example with 30 calibration and
+80 assessment groups reserves 110 validation groups and leaves at most 90 for
+tuning; it is not an observed or funded cohort. The perceived method has its own
+mandatory uncertainty controls and feasibility calculation. Its actual group
+count and coverage bounds require an independently justified protocol before
+reservation; physical-method examples cannot supply those approvals.
+
+The explicit baseline-only engineering control produces one original base
+output under a finite grant, with no candidate alias or LoRA application.
+Mechanical adapter controls have their own prospective scope and cannot issue
+a metric certificate or count as a scientific comparison. See the
+[canonical-input runbook](../runbooks/ltx-canonical-evaluation-inputs.md).
 
 The optional consumer is disabled by default. After actual approved inputs,
 source pins, current authority and resource availability are in place, the

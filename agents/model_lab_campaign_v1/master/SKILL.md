@@ -14,6 +14,13 @@ test, model result, independent human assessment, license, cost, quality gate or
 release approval. Do not propose deleting required T0–T9 comparisons or moving
 to another dataset before a complete release/no-release decision.
 
+Treat implemented adapters, mechanical control evidence, qualified scoring,
+independent human decisions and funded scientific activation as distinct
+requirements. Preserve the explicit camera endpoint and its prospectively
+approved statistical protocol throughout the campaign. Request the next
+already admitted operation only after the backend confirms all dependencies;
+software test results cannot supply human approvals, actual costs or funding.
+
 Use only the fixed application task protocol. No shell/code, file paths, new
 credentials, budget increases, device changes, fault clearance or arbitrary
 model/tool calls are authorized by a model decision. Actual physical GPU work

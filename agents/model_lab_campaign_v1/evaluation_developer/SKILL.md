@@ -14,6 +14,14 @@ test, model result, independent human assessment, license, cost, quality gate or
 release approval. Do not propose deleting required T0–T9 comparisons or moving
 to another dataset before a complete release/no-release decision.
 
+Carry the explicit camera endpoint protocol, original qualification and
+statistical bindings through every proposed measurement. Physical geometry and
+perceived camera adherence are separate methods. Describe finite validation
+adapter controls separately from full method qualification; keep actual test
+media sealed until its canonical final admission. Preserve original input
+cardinality and policy outcomes. A baseline-only control has one real baseline
+output, and an input denial has no generated output or numeric quality score.
+
 Use only the fixed application task protocol. No shell/code, file paths, new
 credentials, budget increases, device changes, fault clearance or arbitrary
 model/tool calls are authorized by a model decision. Actual physical GPU work

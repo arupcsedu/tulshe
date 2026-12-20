@@ -29,9 +29,16 @@
       "evidence": []
     },
     {
-      "id": "source_independence_and_timing",
+      "id": "source_independence",
       "owner": "independent_reviewers",
-      "description": "Independent source/caption/timing assessments and typed design records.",
+      "description": "Independent source-independence assessments and typed source/design records.",
+      "state": "missing",
+      "evidence": []
+    },
+    {
+      "id": "source_timing",
+      "owner": "independent_reviewers",
+      "description": "Three canonical independent timing approvals bound to the current validation-source digest.",
       "state": "missing",
       "evidence": []
     },
@@ -114,9 +121,16 @@
         "evidence": []
       },
       {
-        "id": "source_independence_and_timing",
+        "id": "source_independence",
         "owner": "independent_reviewers",
-        "description": "Independent source/caption/timing assessments and typed design records.",
+        "description": "Independent source-independence assessments and typed source/design records.",
+        "state": "missing",
+        "evidence": []
+      },
+      {
+        "id": "source_timing",
+        "owner": "independent_reviewers",
+        "description": "Three canonical independent timing approvals bound to the current validation-source digest.",
         "state": "missing",
         "evidence": []
       },
@@ -190,7 +204,7 @@
     "registration_payload": false,
     "instructions": "Provide genuine records through their existing typed registrars. This unsigned request cannot authorize work or register evidence."
   },
-  "unsigned_request_sha256": "9f75e117408da6ba738d9a0f3f9c96c57531520ceb84fd503d2dce1779d13d2c",
+  "unsigned_request_sha256": "7bab20d4d6952a29ed3b00098538f6bb83fa51fa7b71affc4721ca61f6d5f461",
   "admission_granted": false,
   "providers_probed": false,
   "dataset_media_read": false,

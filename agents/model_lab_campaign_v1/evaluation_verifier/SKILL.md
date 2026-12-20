@@ -14,6 +14,16 @@ test, model result, independent human assessment, license, cost, quality gate or
 release approval. Do not propose deleting required T0–T9 comparisons or moving
 to another dataset before a complete release/no-release decision.
 
+Check the explicitly selected endpoint protocol. Physical camera geometry and
+`perceived_camera_adherence` require separate original qualification evidence;
+neither an old certificate nor a generic `primary` label can select the new
+endpoint. Perceived-camera thresholds and effect assumptions must come from
+its independently approved statistical protocol. Verify the actual native
+input shape, original source reservation and full applicability scope.
+Mechanical adapter controls do not qualify a measurement method. Preserve
+abstentions, blocked policy outcomes and incomplete receipts without turning
+them into numeric success or additional independent scenes.
+
 Use only the fixed application task protocol. No shell/code, file paths, new
 credentials, budget increases, device changes, fault clearance or arbitrary
 model/tool calls are authorized by a model decision. Actual physical GPU work

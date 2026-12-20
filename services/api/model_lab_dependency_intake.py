@@ -50,7 +50,22 @@ def profile_headers(row, protocol, dataset_digest):
     }
 
 
-def assemble(snapshot, known, profiles, accounts, protocol, source_sha256):
+def timing_approvals(conn, snapshot):
+    """Reuse canonical human decision checks, bound to current source metadata."""
+    source = snapshot.one('official_evaluation_import')
+    if not source:
+        return False
+    ids = conn.execute("SELECT id FROM model_lab_campaign_assessments WHERE campaign_id=%s AND workspace_id=%s AND head_epoch=%s AND kind='source_timing' AND evidence_digest=%s ORDER BY id LIMIT 33",
+                       (snapshot.row['id'],snapshot.row['workspace_id'],snapshot.row['head_epoch'],source['content_sha256'])).fetchall()
+    from .model_lab_power_registration import _assessments
+    try:
+        _assessments(conn,snapshot.row,[r['id'] for r in ids],kind='source_timing',binding=source['content_sha256'])
+        return True
+    except (ValueError,KeyError,TypeError):
+        return False
+
+
+def assemble(snapshot, known, profiles, accounts, protocol, source_sha256, source_timing_approved=False):
     from . import model_lab_endpoint_protocol as endpoints
     from .model_lab_grounded_qualification import require_input_shapes, CAMPAIGN_INPUT_SHAPES
     row = snapshot.row
@@ -68,10 +83,13 @@ def assemble(snapshot, known, profiles, accounts, protocol, source_sha256):
     source_ok = reviews['approve'] >= 3 and not reviews['reject'] and not reviews['needs_correction']
     need('source_reviews', 'independent_reviewers',
          'Three current-packet independent human approvals; unresolved objections require correction.', ready=source_ok)
-    need('source_independence_and_timing', 'independent_reviewers',
-         'Independent source/caption/timing assessments and typed design records.',
+    need('source_independence', 'independent_reviewers',
+         'Independent source-independence assessments and typed source/design records.',
          ('split_audit', 'statistical_design_review'),
          bool(snapshot.one('split_audit') and snapshot.one('statistical_design_review')))
+    need('source_timing', 'independent_reviewers',
+         'Three canonical independent timing approvals bound to the current validation-source digest.',
+         ('official_evaluation_import',), source_timing_approved)
     metric = snapshot.one('metric_qualification')
     content = (metric or {}).get('content', {})
     proposed = endpoints.PHYSICAL if protocol == 'physical_v1' else endpoints.PERCEIVED
@@ -151,4 +169,4 @@ def get(conn, request, campaign_id, method_protocol='physical_v1'):
     accounts = conn.execute("SELECT count(*) n FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=%s AND m.user_id<>%s AND m.role IN('owner','admin','editor') AND u.deleted_at IS NULL",
                             (row['workspace_id'], row['operator_id'])).fetchone()['n']
     return assemble(snapshot, planning.inventory(conn, row), profile_headers(row, method_protocol, state.get('dataset_manifest_digest')),
-                    accounts, method_protocol, evidence.source_digest())
+                    accounts, method_protocol, evidence.source_digest(), timing_approvals(conn,snapshot))

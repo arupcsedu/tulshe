@@ -62,3 +62,20 @@ def test_configured_headers_do_not_establish_qualification(monkeypatch):
     assert status['finance']['state'] == 'configured_unverified'
     assert '/not-exported' not in json.dumps(status)
     assert intake.profile_headers(snapshot().row, 'physical_v1', 'd'*64)['metric_issuer']['state'] == 'invalid'
+
+
+def test_timing_counts_do_not_replace_current_canonical_human_decisions(monkeypatch):
+    from . import model_lab_power_registration as power
+    state=snapshot();source=record(state,'official_evaluation_import',{})
+    state.assessment_counts={'source_timing':30}
+    class Connection:
+        def execute(self,sql,args):
+            assert args[-1]==source['content_sha256']
+            return SimpleNamespace(fetchall=lambda:[{'id':'review1'},{'id':'review2'},{'id':'review3'}])
+    calls=[]
+    def objection(conn,row,ids,**scope):
+        calls.append((ids,scope));raise ValueError('POWER_HUMAN_OBJECTION_OR_BINDING')
+    monkeypatch.setattr(power,'_assessments',objection)
+    assert intake.timing_approvals(Connection(),state) is False
+    assert calls[0][1]=={'kind':'source_timing','binding':source['content_sha256']}
+    assert {r['id']:r['state']for r in report(state)['requirements']}['source_timing']=='missing'

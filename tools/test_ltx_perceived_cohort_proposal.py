@@ -16,6 +16,19 @@ def statistical_document():
             'value_range':[0.,1.]if k=='blinded_preference'else[-1.,1.]}for k,(a,b)in values.items()}}
 
 
+@pytest.mark.parametrize('endpoint,margin', [('primary',-.01),('blinded_preference',.49),
+    ('prompt_adherence',-.051),('temporal_stability',-.051),('visual_quality',-.051)])
+def test_new_design_cannot_release_negative_gain_chance_or_weaken_unchanged_quality(endpoint,margin):
+    document=statistical_document();document['endpoint_designs'][endpoint]['margin']=margin
+    with pytest.raises(ValueError,match='RELEASE_MARGIN_FLOOR'):
+        p.validate_statistical_protocol(document)
+
+
+def test_explicit_new_primary_margin_does_not_inherit_physical_five_point_default():
+    document=statistical_document();document['endpoint_designs']['primary']['margin']=.01
+    assert p.validate_statistical_protocol(document)['endpoint_designs']['primary']['margin']==.01
+
+
 def perceived_request(case):
     request,doc,path,_=case;protocol=statistical_document()
     protocolpath=path.parent/'synthetic-statistical-protocol.json'

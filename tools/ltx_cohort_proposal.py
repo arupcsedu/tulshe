@@ -64,6 +64,12 @@ def validate_statistical_protocol(doc):
             and spec['value_range']==domain,'COHORT_STATISTICAL_ENDPOINT_DESIGN')
         for key in ['expected_mean','margin']:
             design._number(spec[key], 'STATISTICAL_'+key.upper(),lower=domain[0],upper=domain[1],inclusive=True)
+        # Explicitly approved margins may be stricter, but a new primary cannot
+        # redefine loss as improvement, chance as preference, or weaken the
+        # unchanged content-quality regression policy. These are admissibility
+        # floors, never defaults substituted into the supplied design.
+        floor=0. if name=='primary'else .5 if name=='blinded_preference'else -.05
+        require(spec['margin']>=floor,'COHORT_RELEASE_MARGIN_FLOOR')
         require(spec['expected_mean']>spec['margin'],'COHORT_STATISTICAL_POSITIVE_EFFECT')
     return doc
 
