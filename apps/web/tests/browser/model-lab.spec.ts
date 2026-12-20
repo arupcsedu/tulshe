@@ -151,6 +151,39 @@ test('private production failed parent leaves an absent candidate explicitly not
  const f=await studio(page,{productionMP4:true});f.experiment.status='failed';f.experiment.artifacts=[];f.experiment.production_jobs={jobs:{baseline:{id:'job_failed_original',state:'failed',charge_state:'released',charged_credits:0,released_credits:225}},engineering_completed:false,quality_qualified:false,release_qualified:false};
  await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Canonical video jobs'});await expect(panel.getByRole('article',{name:'Baseline video job'})).toContainText('failed');await expect(panel.getByRole('status',{name:'Candidate video status'})).toHaveText('Not admitted');await expect(panel).not.toContainText('Waiting for baseline');await expect(panel.locator('.processing-orbit')).toHaveCount(0);await expect(panel.getByRole('article',{name:'Candidate video job'}).locator('code')).toHaveCount(0);expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
+const phaseTimingFixture=()=>({schema_version:'tulshe-model-lab-phase-summary-v1',status:'recorded',records:[
+ {phase:'media',label:'Baseline video',role:null,variant:'baseline',status:'measured',wall_seconds:143.25,scope:'one_video_request_with_ordinary_moderation_and_cleanup',budget_qualified:false},
+ {phase:'agent',label:'Data verifier',role:'data_verifier',variant:null,status:'pending',wall_seconds:null,scope:'one_canonical_model_agent_call_with_cleanup',budget_qualified:false}],
+ quality_qualified:false,gpu_busy_measured:false,operating_cost_measured:false});
+test('prospective timing displays measured and pending work without generation or qualification',async({page})=>{
+ const f=await studio(page,{productionMP4:true});f.experiment.phase_timings=phaseTimingFixture();
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded execution time'});
+ await expect(panel.getByRole('table')).toContainText('143.25 s');await expect(panel.getByRole('row').filter({hasText:'Data verifier'})).toContainText('Waiting for confirmation');
+ await expect(panel.getByRole('row').filter({hasText:'Data verifier'})).toContainText('Not recorded');await expect(panel).toContainText('GPU busy time and operating cost are unmeasured');
+ await expect(panel).toContainText('does not qualify model quality');expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('prospective timing keeps historical unrecorded time distinct from zero',async({page})=>{
+ const f=await studio(page,{productionMP4:true});f.experiment.phase_timings={...phaseTimingFixture(),status:'unrecorded',records:[]};
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded execution time'});
+ await expect(panel).toContainText('No prospective timing was collected');await expect(panel.getByRole('table')).toHaveCount(0);await expect(panel).not.toContainText('0.00 s');expect(f.productionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('prospective timing withholds an unsupported scope instead of labelling it wall time',async({page})=>{
+ const f=await studio(page,{productionMP4:true}),summary=phaseTimingFixture();summary.records[0].scope='kernel_gpu_seconds';f.experiment.phase_timings=summary;
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded execution time'});
+ await expect(panel).toContainText('unavailable or unsupported');await expect(panel.getByRole('table')).toHaveCount(0);await expect(panel).not.toContainText('143.25');expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('prospective timing clears measured rows when a refreshed summary claims unsupported qualification',async({page})=>{
+ const f=await studio(page,{productionMP4:true});f.experiment.status='running';f.experiment.phase_timings=phaseTimingFixture();
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded execution time'});await expect(panel.getByRole('table')).toContainText('143.25 s');
+ f.experiment.phase_timings={...phaseTimingFixture(),gpu_busy_measured:true};
+ await expect(panel.getByRole('table')).toHaveCount(0,{timeout:12000});await expect(panel).toContainText('unavailable or unsupported');await expect(panel).not.toContainText('143.25');expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('prospective timing disappears when its workspace changes',async({page})=>{
+ const f=await studio(page,{productionMP4:true});f.experiment.phase_timings=phaseTimingFixture();
+ await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();await expect(page.getByRole('region',{name:'Recorded execution time'})).toContainText('143.25 s');
+ await page.getByRole('button',{name:'Choose workspace',exact:true}).click();await page.getByLabel('Switch workspace',{exact:true}).selectOption('workspace_beta');
+ await expect(page.getByText('Beta has no experiments.',{exact:false})).toBeVisible();await expect(page.getByRole('region',{name:'Recorded execution time'})).toHaveCount(0);await expect(page.getByText('143.25 s',{exact:true})).toHaveCount(0);expect(f.productionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
 test('private production measurements fetch only completed jobs and bind actual pipeline observations',async({page})=>{
  const f=await studio(page,{productionMP4:true}),{child}=measuredVideo(f);f.experiment.production_jobs!.jobs.candidate={id:'job_candidate_processing',state:'processing',charge_state:'reserved',charged_credits:0,released_credits:0};
  await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Recorded video measurements'});
