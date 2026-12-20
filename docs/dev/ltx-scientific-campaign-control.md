@@ -17,6 +17,48 @@ The existing dashboard execution endpoint exposes actual blockers, the immutable
 
 `python -m services.model_lab.campaign_worker --worker-id UNIQUE_ID` claims persisted once-only runs. The optional managed service is enabled explicitly by the deployment operator. A lost coordinator lease is status-only uncertainty, not permission to replay model calls.
 
+## Dashboard controls
+
+Open **Model lab → Dataset campaigns → Kubric-5D Tiny → Full campaign execution**.
+The registered engineering table remains visible when scientific admission is
+blocked. Seven role instructions, qualified comparisons and finite validation
+budgets come from the authenticated execution endpoint.
+
+**Continue pending comparisons** appears only for an original blocked run
+awaiting typed results or validation selection. It submits the exact original
+configuration digest; the server rechecks its deadline, completed results,
+unresolved actions and authority. It does not restart completed native actions.
+An uncertain continuation keeps its own account/workspace-scoped identity and
+uses GET-only status recovery.
+
+**Start frozen held-out evaluation** requires separately computed server
+readiness, all thirty canonical comparison records, matched final training
+seeds and the frozen final protocol. Its request contains only a stable request
+ID, matrix digest and the already registered final budget. The server selects
+the validation winner and held-out schedule. Lost acknowledgements retain the
+same original request; recovery verifies the run ID, request identity and final
+operation before removing that uncertainty.
+
+Open **Independent campaign assessments** with each independent reviewer's own
+account. Choose a server-created immutable assignment, inspect the bound design
+evidence or load the blinded A/B previews, then enter your own decision and
+attestation. Blinded scores begin blank and accept equal values. Preview bytes
+are bounded and checked against canonical MIME, size and SHA-256 metadata.
+Downloads stay on the configured API origin, reject redirects and abort when
+account/workspace context changes. Revoked reviewer eligibility removes notes,
+private evidence and object URLs immediately.
+
+Human notes, scores, prompts and media URLs are not stored in browser session
+storage. Only the original assignment/request identity is retained while its
+acknowledgement is uncertain. A successful POST is confirmed through the
+account-scoped canonical assessment receipt before the UI clears that marker.
+Refreshing after a lost acknowledgement never resubmits a human assessment.
+The campaign operator cannot self-review. Source-packet reviews remain under
+their separate **Independent source review** control and do not substitute for
+later design, output-quality, safety or release decisions.
+
+These controls do not supply missing reviewers or qualified scientific results.
+
 ## Frozen work and budgets
 
 A matrix contains all four baseline controls, 24 technique recipes and two conditional repeats. Every validation sample and registered inference seed appears in the complete Cartesian schedule. Controls generate baseline outputs without applying an adapter. Repeats select the largest independent-scene validation mean primary gain, with lexicographic trial ties, then train the selected recipe with seeds 43 and 44; the original screened candidate remains seed 42. Selection never uses heldout outcomes.
