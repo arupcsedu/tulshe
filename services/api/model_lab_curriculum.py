@@ -32,7 +32,8 @@ def _public(row, receipts):
     return {key: row[key] for key in ('id', 'request_id', 'dataset_id', 'config_sha256', 'created_at','revision','head_epoch','supersedes_campaign_id','revision_reason','is_current')} | state | {
         'dataset_counts': imported.get('splits') if imported else None,
         'review_packet': packet,
-        'resource_profiles': [{key:r['content'][key] for key in ('config_digest','image_digest','executor_digest','engine_digest','trial_id','recipe_digest','matrix_digest','updates','measurements') if key in r['content']}
+        'resource_profiles': [{key:r['content'][key] for key in ('config_digest','image_digest','executor_digest','engine_digest','trial_id','recipe_digest','matrix_digest','updates','new_updates','measurements') if key in r['content']} |
+            {'physical_device':r['content'].get('device'),'native_action_id':r['content'].get('native_action_id'),'receipt_sha256':r['content_sha256']}
             for r in receipts if r['kind']=='resource_profile' and r['source']=='native_controller' and r['content'].get('status')=='verified'],
         'receipts': [{key: r[key] for key in ('kind', 'slot', 'content_sha256')} for r in receipts]}
 
@@ -303,7 +304,7 @@ def _private_record(path):
     """Read an operator-owned proof without following symlinks or public files."""
     path = Path(path).absolute()
     if path.resolve() != path: raise ValueError('CURRICULUM_PRIVATE_PROOF_PATH')
-    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         metadata = os.fstat(descriptor)
         if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid()
@@ -349,12 +350,13 @@ def register_native_profile_from_files(conn, campaign_id, intent_path, receipt_p
         or any(key not in intent or proof.get(key) != intent[key] for key in keys)
         or intent.get('dataset_digest') != imported['manifest_digest']
         or intent.get('base_revision') != definitions.POLICY['base_revision']
-        or type(intent.get('device')) is not int or intent['device'] != 4
+        or type(intent.get('device')) is not int or intent['device'] not in {0,4}
+        or type(proof.get('device')) is not int
         or not re.fullmatch(r'GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', str(intent.get('gpu_uuid', '')))
         or not ID.fullmatch(str(intent.get('native_action_id', '')))
         or not re.fullmatch(r'sha256:[0-9a-f]{64}', str(intent.get('image_digest', '')))
         or any(not definitions.SHA.fullmatch(str(intent.get(key, ''))) for key in ('dataset_digest','config_digest','executor_digest','engine_digest'))):
-        fail(409, 'model_lab_profile_unverified', 'The completed native proof must match the admitted intent, dataset, runtime and physical A100 4.')
+        fail(409, 'model_lab_profile_unverified', 'The completed native proof must match the admitted intent, dataset, runtime and selected physical A100 0 or 4.')
     qualification = proof.get('qualification', {}); measurements = proof.get('measurements', {}); custody = proof.get('custody', {})
     if any(type(value) is not dict for value in (qualification,measurements,custody)):
         fail(409, 'model_lab_profile_unverified', 'The native qualification proof is incomplete.')
@@ -373,9 +375,13 @@ def register_native_profile_from_files(conn, campaign_id, intent_path, receipt_p
         'intent_sha256': intent_sha, 'proof_sha256': proof_sha,
         'config_digest': intent['config_digest'], 'image_digest': intent['image_digest'],
         'executor_digest': intent['executor_digest'], 'engine_digest': intent['engine_digest'],
-        'device': 4, 'native_action_id': intent['native_action_id'],
+        'device': intent['device'], 'gpu_uuid':intent['gpu_uuid'], 'native_action_id': intent['native_action_id'],
         'updates': qualification['updates'], 'measurements': {key: measurements[key] for key in ('elapsed_seconds','peak_vram_bytes')},
         'production_qualified': False, 'matrix_completed': False}
+    if 'new_updates' in qualification:
+        if type(qualification['new_updates']) is not int or not 0<qualification['new_updates']<=qualification['updates']:
+            fail(409,'model_lab_profile_unverified','New optimizer updates must be positive and bounded by the cumulative checkpoint step.')
+        content['new_updates']=qualification['new_updates']
     for key in ('recipe_digest','matrix_digest'):
         if key in intent:
             if not definitions.SHA.fullmatch(str(intent[key])): fail(409, 'model_lab_profile_unverified', 'The native recipe identity is invalid.')
@@ -385,7 +391,12 @@ def register_native_profile_from_files(conn, campaign_id, intent_path, receipt_p
         content['trial_id'] = intent['trial_id']
     if _private_record(intent_path)[1] != intent_sha or _private_record(receipt_path)[1] != proof_sha:
         fail(409, 'model_lab_profile_changed', 'The private native proof changed during registration.')
-    slot = 'native-qualification:' + intent['config_digest']
+    # Distinct fresh/resumed actions may share the exact configuration. Preserve
+    # legacy config slots and their bytes; new actions receive distinct slots.
+    legacy = conn.execute("SELECT * FROM model_lab_curriculum_receipts WHERE campaign_id=%s AND kind='resource_profile' AND slot=%s",(row['id'],'native-qualification:'+intent['config_digest'])).fetchone()
+    if legacy and legacy['content'].get('intent_sha256')==intent_sha and legacy['content'].get('proof_sha256')==proof_sha:
+        return _public(row,_receipts(conn,row['id']))
+    slot = 'native-qualification:' + str(intent['device']) + ':' + intent['native_action_id']
     prior = conn.execute("SELECT * FROM model_lab_curriculum_receipts WHERE campaign_id=%s AND kind='resource_profile' AND slot=%s", (row['id'],slot)).fetchone()
     if prior:
         if prior['content_sha256'] != digest(content): fail(409, 'model_lab_profile_conflict', 'This campaign already records a different immutable qualification proof.')

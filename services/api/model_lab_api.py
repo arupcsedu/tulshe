@@ -51,6 +51,11 @@ def curriculum_review_packet(campaign_id:str,request:Request):
 def curriculum(request:Request):
  with transaction()as conn:return model_lab_curriculum.listing(conn,request)
 
+@router.get('/curriculum/campaigns/{campaign_id}/engineering')
+def campaign_engineering(campaign_id:str,request:Request):
+ from . import model_lab_engineering
+ with transaction()as conn:return model_lab_engineering.public(conn,request,campaign_id)
+
 @router.post('/curriculum/campaigns',status_code=201)
 def create_campaign(request:Request,body:dict[str,Any]=Body(...)):
  with transaction()as conn:return model_lab_curriculum.create(conn,request,body)
