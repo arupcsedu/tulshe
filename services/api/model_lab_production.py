@@ -42,7 +42,8 @@ def source_digest():
  names=['services/api/model_lab.py','services/api/model_lab_artifacts.py','services/api/model_lab_api.py','services/api/model_lab_production.py','services/api/model_lab_production_jobs.py',
   'services/api/model_lab_curriculum.py','services/api/model_lab_revisions.py','services/api/jobs.py','services/api/worker.py','services/api/assets.py','services/api/runtime_cleanup.py',
   'services/model_lab/orchestrator.py','services/model_lab/production_orchestrator.py','services/model_lab/worker.py',
-  'services/model_lab/agent_jobs.py','services/model_lab/roles.py','services/model_lab/production.py']
+  'services/model_lab/agent_jobs.py','services/model_lab/roles.py','services/model_lab/production.py',
+  'services/api/model_lab_phase_timing.py','services/api/execution_accounting.py','services/api/crypto.py']
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 

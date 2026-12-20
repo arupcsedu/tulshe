@@ -190,6 +190,8 @@ def public(conn,row):
   result['credit_usage']['held']+=sum(max(0,j['max_credits']-j['charged_credits']-j['released_credits'])for j in model_lab_production_jobs._children(conn,row)if j['charge_state']=='reserved')
   result['release_gate']={'qualified':False,'production_eligible':False,'missing':['curriculum_technique_matrix','qualified_primary_metric','independent_quality_reviews','release_rights'],
    'reason':'Private serving engineering qualification does not perform training, qualify model quality, close the curriculum or authorize release.'}
+ from .model_lab_phase_timing import public_summary
+ result['phase_timings']=public_summary(conn,row)
  return result
 
 def artifact(conn,request,ident,filename):

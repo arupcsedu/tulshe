@@ -70,18 +70,32 @@ class ProductionOrchestrator(Orchestrator):
    return {**decision,'tests_passed':tests['passed'],'executed_tests':tests}
   return self.client.call(role,slot,round,packet)
  def observe(self):
-  previous=None
+  from services.api import model_lab_phase_timing as timing
+  previous=None;tickets={}
   try:
    while True:
     self.guard()
+    if tickets:
+     with transaction()as conn:
+      lab.authority(conn,self.row);ready=self.children.observe(conn,self.row)
+     timing.finish_media(tickets,ready,self.guard)
+    timing.before_media_admission(self.row)
+    ticket=timing.begin_media(self.row)
+    if ticket:tickets[ticket.intent['expected']['variant']]=ticket
     with transaction()as conn:
      lab.authority(conn,self.row);self.children.create_children(conn,self.row);value=self.children.observe(conn,self.row)
      progress={variant:job['state']for variant,job in value['jobs'].items()}
      if progress!=previous:lab.event(conn,self.row['id'],'evaluation_developer','production_progress',{'jobs':progress,'training_executed':False});previous=progress
+    # Wait only on original acknowledged cleanup, without holding DB locks.
+    # Candidate admission is deferred to the NEXT loop after baseline cleanup.
+    timing.finish_media(tickets,value,self.guard)
     if value['state']=='completed':return value
     if value['state']in {'failed','cancelled'}:raise AgentFailure('MODEL_LAB_PRODUCTION_CHILD_FAILED')
     self.pause(.5)
   except BaseException:
+   for ticket in tickets.values():
+    try:timing.incomplete(ticket)
+    except Exception:pass
    with transaction()as conn:self.children.cancel_for_experiment(conn,self.row['id'])
    raise
  def run(self):

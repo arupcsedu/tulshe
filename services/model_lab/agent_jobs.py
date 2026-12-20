@@ -1,5 +1,6 @@
 """Bounded real local LLM calls through the ordinary quote/job/credit pipeline."""
 import json
+import os
 import time
 from fastapi import HTTPException
 from services.api import jobs,model_lab as lab
@@ -35,13 +36,17 @@ def parse(text,role):
 
 class Client:
  def __init__(self,row,guard):self.row=row;self.guard=guard
+ def _body(self,role,packet):
+  row=self.row
+  project_id='labproj_'+digest({'workspace':row['workspace_id'],'operator':row['operator_id']})[:32]
+  return {'project_id':project_id,'capability_id':lab.agent_capability(row),'input':{'prompt':prompt(role,packet,scope=row['config'].get('agents',{}).get('scope')),'asset_ids':[]},'parameters':{'max_output_tokens':512},'mode_group':'text','task_type':'text','difficulty':'standard','selection':'explicit'}
  def _admit(self,role,slot,round,packet):
   row=self.row
   context={key:row[key]for key in ('config_sha256',)}|{'experiment_id':row['id'],'slot':slot,'role':role,'round':round}
   # Stable project ID is private to this workspace/operator, with no chat binding.
   project_id='labproj_'+digest({'workspace':row['workspace_id'],'operator':row['operator_id']})[:32]
   capability=lab.agent_capability(row)
-  body={'project_id':project_id,'capability_id':capability,'input':{'prompt':prompt(role,packet,scope=row['config'].get('agents',{}).get('scope')),'asset_ids':[]},'parameters':{'max_output_tokens':512},'mode_group':'text','task_type':'text','difficulty':'standard','selection':'explicit'}
+  body=self._body(role,packet)
   with transaction()as conn:
    lab.authority(conn,row)
    call=lab.agent_call_intent(conn,row,slot,role,round,digest(body))
@@ -56,6 +61,18 @@ class Client:
    lab.agent_call_bind(conn,row,slot,quote['id'],job['id'],quote['max_credits'])
    return job['id']
  def call(self,role,slot,round,packet):
+  from services.api import model_lab_phase_timing as timing
+  ticket=timing.begin_agent(self.row,slot,role,round,digest(self._body(role,packet)))if os.getenv('TULSHE_MODEL_LAB_PHASE_PROFILE')else None
+  try:
+   result=self._call(role,slot,round,packet)
+   timing.finish(ticket,result['evidence']['canonical_job_id'],self.guard)
+   return result
+  except BaseException:
+   if ticket:
+    try:timing.incomplete(ticket)
+    except Exception:pass
+   raise
+ def _call(self,role,slot,round,packet):
   self.guard();lab.record_task(self.row,role,'running','Waiting for one admitted local model pass.',round=round)
   admission_deadline=time.monotonic()+180
   while True:

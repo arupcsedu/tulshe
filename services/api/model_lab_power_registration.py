@@ -412,6 +412,20 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                 measured = resources.get(field)if field in{'pipeline_wall_seconds','allocated_gpu_seconds'}else signed.get(field)
                 if field == 'allocated_gpu_seconds':
                     _budget_gpu_scope(content,resources.get('gpu_measurement_scope'))
+            elif cost.get('phase_receipt_id') is not None:
+                require(ref['unit_digest'] in source['content'].get('unit_digests', [])
+                    and source['content'].get('scope_digest') == scope_digest
+                    and component['phase'] in {'media','agent'} and component['resource']=='pipeline_wall_seconds',
+                    'POWER_BUDGET_CANONICAL_PHASE_SOURCE')
+                from .model_lab_phase_timing import resolve
+                actual=resolve(conn,cost['job_id'],phase=component['phase'],scope_digest=scope_digest,
+                    campaign_id=row['id'],head_epoch=row['head_epoch'])
+                require(cost['phase_receipt_id']==actual['receipt_id']
+                    and cost['phase_receipt_sha256']==actual['receipt_sha256']
+                    and cost['phase_profile_sha256']==actual['profile_sha256']
+                    and cost['canonical_context']==actual['context']and cost['unit_scope']==actual['unit_scope'],
+                    'POWER_BUDGET_CANONICAL_PHASE_BINDING')
+                measured=actual['value']
             else:
                 require(ref['unit_digest'] in source['content'].get('unit_digests', [])
                     and source['content'].get('scope_digest') == scope_digest, 'POWER_BUDGET_MEASURED_SOURCE')
@@ -423,6 +437,8 @@ def _budget(conn, row, record, request, proposal, scope_digest, engineering_cove
                 if component['resource'] == 'virtual_credits': measured = job['max_credits']
                 elif component['resource'] == 'video_storage_bytes': measured = _child(conn, row, job['id'])['output_size_bytes']
                 else:
+                    require(not(component['resource']=='pipeline_wall_seconds'and component['phase']in{'media','agent'}),
+                        'POWER_BUDGET_PHASE_RECEIPT_REQUIRED:'+component['phase'])
                     context = job['payload'].get('model_lab_production_context', {})
                     require(context.get('experiment_id') == cost['experiment_id'], 'POWER_BUDGET_JOB_MEASUREMENT_BINDING')
                     measurement = _measurement(conn, cost['experiment_id'], cost['sample_id'], cost['variant'], metrics[component['resource']])

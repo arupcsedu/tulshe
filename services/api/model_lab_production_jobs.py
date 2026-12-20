@@ -261,6 +261,8 @@ def _children(conn,row):
 def create_children(conn,row):
     from . import model_lab as lab, capacity, billing, safety, operations
     row=lab.authority(conn,row); pair=_pair(conn,row)
+    from .model_lab_phase_timing import before_media_admission
+    before_media_admission(row,conn=conn)
     previous=_children(conn,row)
     if previous:
         variants=[_context(j['payload'])['variant']for j in previous]

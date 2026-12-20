@@ -48,6 +48,10 @@ def api(monkeypatch):
  @contextmanager
  def tx():yield None
  monkeypatch.setattr(flow,'transaction',tx)
+ # These explicit orchestration stubs have no canonical database. The real
+ # persisted admission/cleanup boundary is tested in owned PostgreSQL.
+ from services.api import model_lab_phase_timing
+ monkeypatch.setattr(model_lab_phase_timing,'before_media_admission',lambda _:None)
  return log
 
 

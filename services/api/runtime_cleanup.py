@@ -60,7 +60,7 @@ def cleanup(limit=20):
                     profile={'native-qwen3-tts':'speech','native-acestep-music':'music','native-kandinsky6-video':'video','native-moss-effects':'effects'}[row['route']]
                     acknowledged=purge_media(row['job_id'],row['workspace_id'],profile=profile)
                 if acknowledged is not True:raise ValueError('Private runtime did not acknowledge payload deletion')
-                conn.execute("UPDATE runtime_purges SET state='done',attempts=attempts+1,last_error_class=NULL,updated_at=now() WHERE job_id=%s",(row['job_id'],));processed+=1
+                conn.execute("UPDATE runtime_purges SET state='done',attempts=attempts+1,last_error_class=NULL,updated_at=clock_timestamp() WHERE job_id=%s",(row['job_id'],));processed+=1
             except Exception as error:
                 conn.execute('UPDATE runtime_purges SET attempts=attempts+1,last_error_class=%s,updated_at=now() WHERE job_id=%s',(type(error).__name__[:80],row['job_id']))
     return processed

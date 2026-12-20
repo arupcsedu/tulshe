@@ -193,6 +193,11 @@ def _token(ident,piece,job=None):
 def execute(job):
     """Renew a fenced lease while slow engine or codec calls are in flight."""
     stop=threading.Event();lost=threading.Event()
+    from . import model_lab_phase_timing as phase_timing
+    phase_intent=None
+    try:phase_intent=phase_timing.worker_begin(job)
+    except Exception:pass # An unavailable collector never manufactures a receipt or changes job success.
+    phase_failed=True
     from observability.telemetry import job_started,job_finished
     job['_telemetry']=job_started(job)
     job['_hold_text']=os.getenv('TULSHE_SAFETY_MODE','development' if config.PROFILE=='cpu-dev' else 'required')!='development'
@@ -208,7 +213,9 @@ def execute(job):
             except Exception:lost.set();return
     heartbeat=threading.Thread(target=renew,daemon=True)
     if job.get('_lease_token'):heartbeat.start()
-    try:return _execute(job,lost)
+    try:
+        value=_execute(job,lost);phase_failed=False
+        return value
     except LeaseLost:
         from .fixed_tools import selected
         if not selected(job['payload']) and not job['payload'].get('route','').startswith('live-provider-text-') and job['payload'].get('mode') not in {'research_brief','deep_research'} and job['payload'].get('route') not in {'native-maya-tts','native-diffusers-pair-image','native-story-video'}:raise
@@ -221,6 +228,8 @@ def execute(job):
             with transaction() as conn:current=jobs.internal_job(conn,job['workspace_id'],job['id'])
             job_finished(job['_telemetry'],current['state'],charged_credits=current['charged_credits'],usage=(current['result'] or {}).get('usage'))
         except Exception:pass # Observability never becomes an alternate financial authority.
+        try:phase_timing.worker_finish(job,phase_intent,lost=lost.is_set(),heartbeat_alive=heartbeat.is_alive(),failed=phase_failed)
+        except Exception:pass # Last finally boundary; a missing ACK is never backfilled.
 
 def _execute(job,lost):
     ident=job["id"];workspace=job["workspace_id"];q=job["payload"]

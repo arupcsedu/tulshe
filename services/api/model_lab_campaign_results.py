@@ -716,6 +716,17 @@ def design_record(conn,row,kind,payload,authority):
      require(actual['gpu_measurement_scope']in{'allocated_gpu_lease',power.RESERVATION_SCOPE},'SCIENTIFIC_UNMEASURED_GPU_CALIBRATION')
     measured=actual['measured_resources'].get(field)
     unit.update(calibration_evidence_id=source['id'],calibration_content_sha256=source['content_sha256'],coverage_digest=actual['coverage_digest'])
+   elif 'phase_receipt_id'in case:
+    require(set(case)=={'phase','resource','job_id','phase_receipt_id','phase_receipt_sha256'}
+     and case['phase']in{'media','agent'}and case['resource']=='pipeline_wall_seconds','SCIENTIFIC_PHASE_CALIBRATION_CASE')
+    from .model_lab_phase_timing import resolve
+    actual=resolve(conn,case['job_id'],phase=case['phase'],scope_digest=scope,campaign_id=row['id'],head_epoch=row['head_epoch'])
+    require(actual['receipt_id']==case['phase_receipt_id']and actual['receipt_sha256']==case['phase_receipt_sha256'],
+     'SCIENTIFIC_PHASE_CALIBRATION_ORIGINAL_RECEIPT')
+    unit.update(job_id=case['job_id'],phase_receipt_id=actual['receipt_id'],
+     phase_receipt_sha256=actual['receipt_sha256'],phase_profile_sha256=actual['profile_sha256'],
+     canonical_context=actual['context'],unit_scope=actual['unit_scope'])
+    measured=actual['value']
    else:
     require(set(case)=={'phase','resource','job_id','experiment_id','sample_id','variant'},'SCIENTIFIC_JOB_CALIBRATION_CASE')
     job=conn.execute('SELECT * FROM jobs WHERE id=%s AND workspace_id=%s',(case['job_id'],row['workspace_id'])).fetchone()
@@ -726,6 +737,8 @@ def design_record(conn,row,kind,payload,authority):
     if case['resource']=='virtual_credits':measured=job['max_credits']
     elif case['resource']=='video_storage_bytes':measured=_child(conn,row,job['id'])['output_size_bytes']
     else:
+     require(not(case['resource']=='pipeline_wall_seconds'and case['phase']in{'media','agent'}),
+      'POWER_BUDGET_PHASE_RECEIPT_REQUIRED:'+case['phase'])
      require(job['payload'].get('model_lab_production_context',{}).get('experiment_id')==case['experiment_id'],
       'SCIENTIFIC_CALIBRATION_MEASUREMENT_JOB')
      metric='latency_seconds'if case['resource']=='pipeline_wall_seconds'else'gpu_seconds'

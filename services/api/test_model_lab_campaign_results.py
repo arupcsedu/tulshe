@@ -462,20 +462,29 @@ def test_budget_unit_boundary_is_derived_from_retained_measurement_not_document_
   'sample_id':'synthetic-clock-sample','variant':'baseline'}
  doc={'dataset_digest':'b'*64,'request_sha256':request_sha,'scope_digest':scope,'units':[unit]}
  document_sha=proof(doc)
+ # The old retained label is insufficient even when it is correct-looking.
+ with pytest.raises(ValueError,match='PHASE_RECEIPT_REQUIRED:agent'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+ from . import model_lab_phase_timing as clock
+ # Labelled CPU canonical-resolver stub; real encrypted producer is owned-PG tested.
+ actual_phase={'receipt_id':'phase-original','receipt_sha256':'5'*64,'profile_sha256':'6'*64,
+  'context':{'experiment_id':experiment},'unit_scope':exact.PHASE_METHODS['agent'][1],'value':2.}
+ seen=[]
+ def resolve(*args,**kwargs):seen.append(kwargs);return deepcopy(actual_phase)
+ monkeypatch.setattr(clock,'resolve',resolve)
+ unit={'phase':'agent','resource':'pipeline_wall_seconds','job_id':job_id,
+  'phase_receipt_id':'phase-original','phase_receipt_sha256':'5'*64}
+ doc['units']=[unit];document_sha=proof(doc)
  actual=results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
  assert actual['_unit_documents'][0]['unit_scope']==exact.PHASE_METHODS['agent'][1]
- assert 'unit_scope'not in unit
- # Putting a correct-looking label into the signed draft is not a producer.
+ assert actual['_unit_documents'][0]['canonical_context']=={'experiment_id':experiment}
+ assert 'sample_id'not in actual['_unit_documents'][0]and seen[-1]['campaign_id']==row['id']
  forged=deepcopy(doc);forged['units'][0]['unit_scope']=exact.PHASE_METHODS['agent'][1]
- with pytest.raises(ValueError,match='JOB_CALIBRATION_CASE'):
+ with pytest.raises(ValueError,match='PHASE_CALIBRATION_CASE'):
   results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
- measurement['method_id']='old-unspecified-latency';conn.measurements[key]['measurement_sha256']=digest(measurement)
- with pytest.raises(ValueError,match='PHASE_SCOPE_REQUIRED:agent'):
-  results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
- measurement['method_id']=exact.PHASE_METHODS['agent'][0];conn.measurements[key]['measurement_sha256']=digest(measurement)
- conn.jobs[job_id]['payload']['internal_purpose']='model_lab_production'
- with pytest.raises(ValueError,match='PHASE_CONTEXT_REQUIRED:agent'):
-  results.validate(conn,row,'budget_calibration',{'document_sha256':document_sha},authority)
+ forged=deepcopy(doc);forged['units'][0]['phase_receipt_sha256']='f'*64
+ with pytest.raises(ValueError,match='ORIGINAL_RECEIPT'):
+  results.validate(conn,row,'budget_calibration',{'document_sha256':proof(forged)},authority)
 
 
 def final_safety_fixture(monkeypatch):

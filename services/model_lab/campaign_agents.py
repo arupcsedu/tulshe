@@ -1,6 +1,7 @@
 """Seven actual bounded model roles using canonical quote/job/credit records."""
 from concurrent.futures import ThreadPoolExecutor
 import time
+import os
 
 from fastapi import HTTPException
 from services.api import jobs, model_lab_campaigns as campaign
@@ -15,15 +16,19 @@ class Client:
     def __init__(self,run,attempt,guard,*,clock=time.monotonic,sleep=time.sleep):
         self.run=run;self.attempt=attempt;self.guard=guard;self.clock=clock;self.sleep=sleep
 
-    def admit(self,role,slot,round,packet):
-        run=self.run;attempt=self.attempt
-        if role not in {*DEVELOPERS,*VERIFIERS,'master'}or type(round)is not int or not 0<=round<=2:
-            raise AgentFailure('CAMPAIGN_AGENT_SCOPE')
-        body={'project_id':'campaign_agents_'+digest({'workspace':run['workspace_id'],'operator':run['operator_id']})[:24],
+    def _body(self,role,packet):
+        run=self.run
+        return {'project_id':'campaign_agents_'+digest({'workspace':run['workspace_id'],'operator':run['operator_id']})[:24],
               'capability_id':run['config']['agent_capability_id'],
               'input':{'prompt':prompt(role,packet,scope='campaign-v1'),'asset_ids':[]},
               'parameters':{'max_output_tokens':512},'mode_group':'text','task_type':'text',
               'difficulty':'standard','selection':'explicit'}
+
+    def admit(self,role,slot,round,packet):
+        run=self.run;attempt=self.attempt
+        if role not in {*DEVELOPERS,*VERIFIERS,'master'}or type(round)is not int or not 0<=round<=2:
+            raise AgentFailure('CAMPAIGN_AGENT_SCOPE')
+        body=self._body(role,packet)
         if len(body['input']['prompt'])>32000:raise AgentFailure('CAMPAIGN_AGENT_PACKET_LIMIT')
         with transaction()as conn:
             campaign.authority(conn,run)
@@ -57,6 +62,19 @@ class Client:
             return job['id']
 
     def call(self,role,slot,round,packet):
+        from services.api import model_lab_phase_timing as timing
+        ticket=timing.begin_agent(self.run,slot,role,round,digest(self._body(role,packet)),attempt=self.attempt)if os.getenv('TULSHE_MODEL_LAB_PHASE_PROFILE')else None
+        try:
+            result=self._call(role,slot,round,packet)
+            timing.finish(ticket,result['canonical_job_id'],self.guard)
+            return result
+        except BaseException:
+            if ticket:
+                try:timing.incomplete(ticket)
+                except Exception:pass
+            raise
+
+    def _call(self,role,slot,round,packet):
         self.guard();deadline=self.clock()+180
         while True:
             try:job_id=self.admit(role,slot,round,packet);break

@@ -314,11 +314,29 @@ def synthetic_budget(conn, row, monkeypatch, *, actual_request=None, actual_scop
             if resource=='pipeline_wall_seconds':content['unit_scope']=exact.PHASE_METHODS[phase][1]
             conn.measurements[(ident, 'synthetic-calibration', 'baseline', 'latency_seconds')] = {
                 'measurement': measured, 'measurement_sha256': digest(measured)}
+            if phase in {'media','agent'}and resource=='pipeline_wall_seconds':
+                # Explicit synthetic CLOSED phase receipt. Actual authenticated
+                # parent/worker/purge/decision resolution is covered by owned PG.
+                for field in ['experiment_id','sample_id','variant']:content.pop(field)
+                content.update(phase_receipt_id='phase-'+ident,phase_receipt_sha256='5'*64,
+                    phase_profile_sha256='6'*64,canonical_context={'experiment_id':ident,'campaign_id':row['id'],'head_epoch':1})
+                conn.jobs[ident]['payload']['internal_purpose']='model_lab_production'if phase=='media'else'model_lab'
         checksum = digest(content); units.append(checksum)
         conn.units[checksum] = {'head_epoch': 1, 'content': content, 'content_sha256': checksum, 'source_receipt_id': 'budget-source'}
         components.append({'phase': phase, 'resource': resource, 'measurement_refs': [{'unit_digest': checksum}]})
     record(conn, row, 'budget-source', 'budget_calibration', {'dataset_digest': 'a'*64, 'scope_digest': scope,
         'unit_digests': units, 'native_action_ids': actions})
+    from . import model_lab_phase_timing as phase_clock
+    def synthetic_phase(_conn,job_id,*,phase,scope_digest,**_):
+        original=conn.jobs[job_id]
+        require=power.require
+        require(original['payload']['model_lab_campaign_budget_scope_digest']==scope_digest,'POWER_BUDGET_ACCEPTED_CALIBRATION_SCOPE')
+        require(original['payload'].get('internal_purpose')==('model_lab_production'if phase=='media'else'model_lab'),
+            'POWER_BUDGET_PHASE_CONTEXT_REQUIRED:'+phase)
+        return {'receipt_id':'phase-'+job_id,'receipt_sha256':'5'*64,'profile_sha256':'6'*64,
+            'context':{'experiment_id':job_id,'campaign_id':row['id'],'head_epoch':1},
+            'unit_scope':exact.PHASE_METHODS[phase][1],'value':2.}
+    monkeypatch.setattr(phase_clock,'resolve',synthetic_phase)
     ids = ['budget-human-0', 'budget-human-1', 'budget-human-2']
     for ident in ids: assessment(conn, row, ident, kind='campaign_budget', binding=scope)
     content = {'scope_digest': scope, 'declared_ceilings': request['declared_ceilings'], 'components': components, 'assessment_ids': ids}
@@ -378,7 +396,14 @@ def test_unknown_phase_or_coordinator_coverage_is_not_treated_as_zero(row,monkey
         key=('calibration-0','synthetic-calibration','baseline','latency_seconds')
         measurement=conn.measurements[key]['measurement'];measurement['method_id']='unscoped-historical-latency'
         if damage=='caller-label-only':measurement['unit_scope']='one_video_request_with_ordinary_moderation_and_cleanup'
-        conn.measurements[key]['measurement_sha256']=digest(measurement);expected='PHASE_SCOPE_REQUIRED:media'
+        conn.measurements[key]['measurement_sha256']=digest(measurement)
+        component=budget['content']['components'][0];old=component['measurement_refs'][0]['unit_digest'];unit=conn.units.pop(old)
+        for field in ['phase_receipt_id','phase_receipt_sha256','phase_profile_sha256','canonical_context']:unit['content'].pop(field)
+        unit['content'].update(experiment_id='calibration-0',sample_id='synthetic-calibration',variant='baseline')
+        new=digest(unit['content']);unit['content_sha256']=new;conn.units[new]=unit
+        source=conn.records['budget-source']['content'];source['unit_digests'].remove(old);source['unit_digests'].append(new)
+        conn.records['budget-source']['content_sha256']=digest(source);component['measurement_refs'][0]['unit_digest']=new
+        expected='PHASE_RECEIPT_REQUIRED:media'
     with pytest.raises(ValueError,match=expected):power._budget(conn,row,budget,request,proposal,scope)
 
 
@@ -389,7 +414,7 @@ def test_nontraining_budget_unit_boundary_must_match_reopened_canonical_measurem
     new=digest(unit['content']);unit['content_sha256']=new;conn.units[new]=unit
     source=conn.records['budget-source']['content'];source['unit_digests'].remove(old);source['unit_digests'].append(new)
     conn.records['budget-source']['content_sha256']=digest(source);component['measurement_refs'][0]['unit_digest']=new
-    with pytest.raises(ValueError,match='PHASE_SCOPE_REQUIRED:media'):
+    with pytest.raises(ValueError,match='CANONICAL_PHASE_BINDING'):
         power._budget(conn,row,budget,request,proposal,scope)
 
 
