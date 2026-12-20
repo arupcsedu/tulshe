@@ -1,6 +1,6 @@
 """Trusted original whole-critical-case engineering entrypoint; never a SCI run."""
 import argparse,json
-from services.api.model_lab_critical_bootstrap import run_from_profile
+from services.api.model_lab_critical_bootstrap import execute, run_from_profile
 
 def main(argv=None):
  parser=argparse.ArgumentParser(description=__doc__)

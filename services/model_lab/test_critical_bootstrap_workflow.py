@@ -18,6 +18,11 @@ def engineering():
     value['config_sha256']=digest(cfg);return value
 
 
+def test_shared_worker_executor_exports_actual_original_critical_backend():
+    from . import critical_bootstrap
+    assert critical_bootstrap.execute is critical.execute and callable(critical_bootstrap.execute)
+
+
 class ProtectedChild:
     def __init__(self):self.created=0;self.cancelled=[]
     def create_children(self,conn,parent):self.created+=1
