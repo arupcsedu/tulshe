@@ -102,44 +102,46 @@ def scientific_scope(conn, row, *, matrix=None, lock=True):
 
 
 def readiness(conn, request, campaign_id):
-    user, workspace = lab.scope(conn,request)
-    row = core._find(conn,campaign_id,workspace['id'])
+    from . import model_lab_pipeline as pipeline
+    user, workspace = pipeline.readonly_scope(conn,request)
+    row = core._find(conn,campaign_id,workspace['id'],lock=False)
     receipts = core._receipts(conn,row['id']); state = curriculum.derive(receipts)
     blockers = [item['id'] for item in state['prerequisites'] if item['status']!='completed']
     reviews = _source_reviews(conn,row)
     if reviews['approve']<MIN_SOURCE_REVIEWERS or reviews['reject'] or reviews['needs_correction']:blockers.append('independent_source_reviews')
     matrix = None; scope = None
     try:
-        matrix = _matrix(conn,row); scope = scientific_scope(conn,row,matrix=matrix)
+        matrix = _matrix(conn,row); scope = scientific_scope(conn,row,matrix=matrix,lock=False)
     except HTTPException as error:
         blockers.append(error.detail['code'])
     comparisons = (matrix or {}).get('content',{}).get('comparisons',[])
+    training = None
     if matrix and not blockers:
-        for comparison in comparisons:
-            try:
-                core.require_training_ready(conn,row['id'],workspace_id=workspace['id'],comparison_id=comparison['id'],
-                    dataset_digest=matrix['content']['dataset_digest'],matrix_digest=matrix['content']['matrix_digest'],recipe_digest=comparison['recipe_digest'])
-            except HTTPException as error:
-                blockers.append(error.detail['code']);break
+        try:training = pipeline.training_preview(conn,row,receipts,matrix)
+        except HTTPException as error:blockers.append(error.detail['code'])
     try:
-        dispatch_profile()
+        dispatcher = dispatch_profile()
+        if matrix and training:
+            validate_dispatch(dispatcher,matrix['content'],training['runtime'],matrix['content']['execution_envelope']['physical_devices'][0])
         from .model_lab_production import planning_preflight
         planning_preflight(conn,workspace,'text-qwen35-9b')
     except (OSError,ValueError,KeyError,HTTPException):blockers.append('model_lab_campaign_dispatcher_unavailable')
     try:limits=budget_limits()
     except(OSError,ValueError,KeyError,TypeError):
         limits={key:list(value)for key,value in BUDGETS.items()};blockers.append('model_lab_campaign_caps_unavailable')
+    snapshot = pipeline.collect(conn,row,receipts,state,reviews)
+    if snapshot.invalid_records or snapshot.truncated:
+        blockers.append('model_lab_pipeline_metadata_unavailable')
     final_ready={'ready':False,'blocker':blockers[0]if blockers else'model_lab_final_prerequisites_required'}
     if not blockers and matrix:
-        from . import model_lab_campaign_final
         try:
-            model_lab_campaign_final.metadata_plan(conn,row,matrix=matrix)
-            final_ready={'ready':True,'blocker':None}
-        except(HTTPException,ValueError,KeyError,TypeError,OSError):pass
+            final_ready=pipeline.final_preview(snapshot,matrix)
+        except(HTTPException,ValueError,KeyError,TypeError,OSError):
+            final_ready={'ready':False,'blocker':'model_lab_final_metadata_unavailable'}
     authorization = core._authorization(conn,user,workspace)
     runs = conn.execute('SELECT * FROM model_lab_campaign_runs WHERE campaign_id=%s AND workspace_id=%s ORDER BY created_at DESC LIMIT 20',
                         (campaign_id,workspace['id'])).fetchall()
-    return {'schema_version':SCHEMA,'campaign_id':campaign_id,'head_epoch':row['head_epoch'],
+    result = {'schema_version':SCHEMA,'campaign_id':campaign_id,'head_epoch':row['head_epoch'],
             'authorization':authorization,'ready':not blockers and authorization['can_setup'],
             'blockers':list(dict.fromkeys(blockers)),'source_review_counts':{key:reviews[key]for key in ('approve','reject','needs_correction')},
             'cohort':scope,'matrix_digest':(matrix or {}).get('content',{}).get('matrix_digest'),
@@ -150,7 +152,10 @@ def readiness(conn, request, campaign_id):
             'agents':role_manifest('campaign-v1'),
             'runs':[_public(conn,run,include_events=False)for run in runs],
             'engineering':engineering(conn,row),
-            'engineering_receipts_grant_admission':False,'release_qualified':False}
+            'engineering_receipts_grant_admission':False,'release_qualified':False,
+            'claim_scope':'canonical_metadata_preflight','admission_granted':False}
+    result['pipeline']=pipeline.report(snapshot,result)
+    return result
 
 
 def _budget(value):

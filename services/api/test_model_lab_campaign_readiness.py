@@ -1,7 +1,7 @@
 """Synthetic read-only readiness transport; no scientific approval is created."""
 from types import SimpleNamespace
 import pytest
-from . import model_lab_campaigns as flow,model_lab_campaign_final as final,model_lab_production as production
+from . import model_lab_campaigns as flow,model_lab_campaign_final as final,model_lab_production as production,model_lab_pipeline as pipeline
 
 class Empty:
  def fetchall(self):return []
@@ -10,9 +10,10 @@ class Connection:
 
 @pytest.fixture
 def world(monkeypatch):
- row={'id':'synthetic-campaign','head_epoch':1};matrix={'content':{'comparisons':[],'matrix_digest':'a'*64}}
+ row={'id':'synthetic-campaign','head_epoch':1};matrix={'content':{'comparisons':[],'matrix_digest':'a'*64,'execution_envelope':{'physical_devices':[0]}}}
  monkeypatch.setattr(flow.lab,'scope',lambda *a,**k:({'user_id':'synthetic-operator'},{'id':'synthetic-workspace'}))
- monkeypatch.setattr(flow.core,'_find',lambda *a:row)
+ monkeypatch.setattr(pipeline,'readonly_scope',lambda *a:({'user_id':'synthetic-operator'},{'id':'synthetic-workspace'}))
+ monkeypatch.setattr(flow.core,'_find',lambda *a,**k:row)
  monkeypatch.setattr(flow.core,'_receipts',lambda *a:[])
  monkeypatch.setattr(flow.curriculum,'derive',lambda *a:{'prerequisites':[]})
  monkeypatch.setattr(flow,'_source_reviews',lambda *a:{'approve':3,'reject':0,'needs_correction':0,'review_ids':[]})
@@ -22,16 +23,21 @@ def world(monkeypatch):
  monkeypatch.setattr(production,'planning_preflight',lambda *a:None)
  monkeypatch.setattr(flow.core,'_authorization',lambda *a:{'can_setup':True})
  monkeypatch.setattr(flow,'engineering',lambda *a:{})
+ monkeypatch.setattr(pipeline,'training_preview',lambda *a:{'runtime':{}})
+ monkeypatch.setattr(flow,'validate_dispatch',lambda *a:None)
+ monkeypatch.setattr(pipeline,'collect',lambda *a:SimpleNamespace(invalid_records=0,truncated=False))
+ monkeypatch.setattr(pipeline,'report',lambda *a:{'synthetic_transport_only':True})
  return SimpleNamespace(conn=Connection(),row=row,matrix=matrix,calls=[])
 
 
-def test_final_readiness_recomputes_full_canonical_metadata_not_run_status(world,monkeypatch):
+def test_final_readiness_uses_only_metadata_preview_not_media_revalidation(world,monkeypatch):
  w=world
- monkeypatch.setattr(final,'metadata_plan',lambda conn,row,*,matrix:w.calls.append((conn,row,matrix))or{'synthetic_only':True})
+ monkeypatch.setattr(final,'metadata_plan',lambda *a,**k:pytest.fail('GET cannot reopen retained media.'))
+ monkeypatch.setattr(pipeline,'final_preview',lambda snapshot,matrix:w.calls.append(matrix)or{'ready':True,'blocker':None})
  result=flow.readiness(w.conn,None,w.row['id'])
  assert result['final_evaluation']=={'ready':True,'blocker':None}
- assert w.calls==[(w.conn,w.row,w.matrix)]
- monkeypatch.setattr(final,'metadata_plan',lambda *a,**k:(_ for _ in()).throw(ValueError('ACTUAL_FULL_RESULTS_MISSING')))
+ assert w.calls==[w.matrix]
+ monkeypatch.setattr(pipeline,'final_preview',lambda *a,**k:(_ for _ in()).throw(ValueError('ACTUAL_FULL_RESULTS_MISSING')))
  assert flow.readiness(w.conn,None,w.row['id'])['final_evaluation']['ready']is False
 
 
