@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import re
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 METHOD = 'ltx-decoded-video-observations-cpu-v1'
@@ -80,6 +81,15 @@ def _camera(frames, intrinsics):
     _require(isinstance(intrinsics, np.ndarray) and intrinsics.shape in [(3, 3), (len(frames), 3, 3)]
              and intrinsics.dtype.kind in 'fi' and np.isfinite(intrinsics).all(), 'INTRINSICS')
     from ml.ltx_lab import kubric_track_evaluation as camera
+    from ml.ltx_lab import kubric_evaluation as original_camera
+    # A cached import from another checkout must not execute while this report
+    # claims source hashes from ROOT. Check before even validating K there.
+    modules = [(camera, SOURCES[1]), (getattr(camera, 'v3', None), SOURCES[2]),
+               (getattr(camera, 'geometry', None), SOURCES[3]), (original_camera, SOURCES[4])]
+    for module, name in modules:
+        _require(type(module) is ModuleType and type(getattr(module, '__file__', None)) is str
+                 and Path(module.__file__).resolve() == (ROOT/name).resolve(), 'CAMERA_SOURCE_ORIGIN')
+    _require(getattr(camera.v3, 'geometry', None) is camera.geometry, 'CAMERA_SOURCE_DEPENDENCY')
     matrices = (np.repeat(intrinsics[None], len(frames), axis=0) if intrinsics.shape == (3, 3) else intrinsics)
     _require(all(camera.geometry._valid_k(k) for k in matrices), 'INTRINSICS')
     import cv2

@@ -1,5 +1,6 @@
 """Original in-memory numerical controls; no corpus, generated media or GPU."""
 from copy import deepcopy
+from types import ModuleType
 import numpy as np
 import pytest
 
@@ -155,6 +156,34 @@ def test_two_fixed_camera_prefixes_are_not_chosen_by_better_result(monkeypatch):
     assert all(c[2] == {'intrinsics_known': True, 'seed': 191219} for c in calls)
     assert [row['status'] for row in report['camera_diagnostic']['windows']] == ['failed', 'failed']
     unknown_endpoints(report)
+
+
+@pytest.mark.parametrize('name', ['v4', 'v3', 'geometry', 'v1'])
+def test_cached_camera_module_from_another_checkout_cannot_execute(name, monkeypatch):
+    import ml.ltx_lab as package
+    from ml.ltx_lab import kubric_track_evaluation as camera
+    actual = {'v4': camera, 'v3': camera.v3, 'geometry': camera.geometry,
+              'v1': package.kubric_evaluation}[name]
+    foreign = ModuleType(actual.__name__)
+    foreign.__dict__.update(actual.__dict__)
+    foreign.__file__ = '/different-checkout/'+actual.__name__.split('.')[-1]+'.py'
+    if name == 'v4': monkeypatch.setattr(package, 'kubric_track_evaluation', foreign)
+    elif name == 'v1': monkeypatch.setattr(package, 'kubric_evaluation', foreign)
+    else: monkeypatch.setattr(camera, 'v3' if name == 'v3' else 'geometry', foreign)
+    monkeypatch.setattr(camera.geometry, '_valid_k', lambda *_: pytest.fail('Wrong-origin geometry executed'))
+    monkeypatch.setattr(camera, 'recover_sequence', lambda *a, **k: pytest.fail('Wrong-origin recovery executed'))
+    with pytest.raises(ValueError, match='CAMERA_SOURCE_ORIGIN'):
+        observations.observe_frames(solid([0]*17), binding(), intrinsics=np.diag([50., 50., 1.]))
+
+
+def test_camera_dependency_alias_must_be_same_pinned_geometry_module(monkeypatch):
+    from ml.ltx_lab import kubric_track_evaluation as camera
+    alias = ModuleType(camera.geometry.__name__)
+    alias.__dict__.update(camera.geometry.__dict__)
+    monkeypatch.setattr(camera.v3, 'geometry', alias)
+    monkeypatch.setattr(camera.geometry, '_valid_k', lambda *_: pytest.fail('Unbound dependency executed'))
+    with pytest.raises(ValueError, match='CAMERA_SOURCE_DEPENDENCY'):
+        observations.observe_frames(solid([0]*17), binding(), intrinsics=np.diag([50., 50., 1.]))
 
 
 @pytest.mark.parametrize('k', [np.eye(4), np.diag([-1., 1., 1.]), np.ones((3, 3))*np.nan, True])

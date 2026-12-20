@@ -55,6 +55,10 @@ The remaining work includes the trusted canonical artifact/decode bridge and
 bounded evaluator dispatch, independently established background/axis/anchor
 and unknown-K applicability, executable qualified prompt/temporal methods,
 independent labels, and actual calibration/runtime/budget measurements.
+Imported camera modules must be actual modules at the exact pinned checkout
+paths, with the same shared geometry dependency, before any geometry call.
+A module cached from another checkout is rejected rather than attributed to
+this tool's source pins.
 
 Run original in-memory controls only:
 
