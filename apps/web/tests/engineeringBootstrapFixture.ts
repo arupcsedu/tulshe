@@ -1,0 +1,7 @@
+import type {BootstrapCatalog,BootstrapOriginal,BootstrapStatus} from '../src/modelLab/engineeringBootstrap';
+export const engineeringOriginal:BootstrapOriginal={userID:'user_alice',workspaceID:'workspace_alpha',campaignID:'campaign_synthetic',kind:'comparison',requestID:'engineering_fixture',headEpoch:1};
+export function engineeringCatalog(enabled=true):BootstrapCatalog{
+ const flags={scientific_training_admitted:false,quality_qualified:false,release_qualified:false}as const;
+ return {schema_version:'ltx-engineering-bootstrap-ui-v1',execution_enabled:enabled,...flags,paths:{comparison:{...flags,profiles:enabled?[{id:'synthetic_grant',campaign_id:'campaign_synthetic',head_epoch:1,limits:{max_credits:1000,max_wall_seconds:30000,max_storage_bytes:2*1024**3},planned_pairs:1,coverage_mode:'partial',preflight_only:true,profile_is_not_admission:true}]:[]},critical:{...flags,profiles:[]}},limitations:['Synthetic UI fixture only. No native operation or scientific approval is created.']};
+}
+export function engineeringStatus(original=engineeringOriginal):BootstrapStatus&{schema_version:string}{return {schema_version:'ltx-comparison-engineering-bootstrap-v1-status',id:'engineering_original',campaign_id:original.campaignID,head_epoch:original.headEpoch,request_id:original.requestID,config_sha256:'a'.repeat(64),status:'queued',cancel_requested:false,scientific_training_admitted:false,quality_qualified:false,release_qualified:false};}

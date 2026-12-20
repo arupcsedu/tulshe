@@ -79,8 +79,10 @@ def test_current_missing_inputs_name_owners_and_bootstrap_cycles():
     assert len(report['stages'])==10 and [r['id']for r in report['matrix']['families']]==['T'+str(n)for n in range(10)]
     assert all(r['required']>0 for r in report['matrix']['families'])
     issues={b['code']:b for stage in report['stages']for b in stage['blockers']}
-    for code in ['comparison_calibration_bootstrap_unavailable','critical_case_calibration_bootstrap_unavailable','qualified_evaluation_bundle_producer_required']:
-        assert issues[code]['owner']=='developer'
+    for code in ['comparison_calibration_receipt_required','critical_case_calibration_receipt_required']:
+        assert issues[code]['owner']=='operator'
+    assert issues['qualified_evaluation_bundle_producer_required']['owner']=='independent_reviewer'
+    assert issues['applicable_primary_evaluator_required']['owner']=='independent_reviewer'
     assert issues['paired_case_coordinator_calibration_required']['owner']=='operator'
     assert issues['independent_scanner_calibration_required']['owner']=='operator'
     assert issues['independent_source_reviews_required']['owner']=='independent_reviewer'
@@ -93,7 +95,7 @@ def test_distinct_work_codes_survive_identical_action_labels_but_same_code_merge
     actions=p.report(s,{'ready':False})['next_actions']
     codes=[issue['code']for issue in actions]
     assert 'qualified_evaluation_bundle_producer_required'in codes
-    assert 'comparison_calibration_bootstrap_unavailable'in codes
+    assert 'comparison_calibration_receipt_required'in codes
     assert codes.count('approved_authority_scope_required')==1
 
 
@@ -278,8 +280,9 @@ def test_first_budget_paired_progress_is_visible_but_not_critical_coverage_or_fu
     assert 'case_coordinator'not in facts['scope_bound_phases']
     issues={issue['code']:issue for issue in stage['blockers']}
     assert 'paired_case_coordinator_calibration_required'not in issues
-    assert issues['critical_case_calibration_bootstrap_unavailable']['owner']=='developer'
+    assert issues['critical_case_calibration_receipt_required']['owner']=='operator'
     assert facts['paired_case_bootstrap_implemented']is facts['independent_scanner_bootstrap_implemented']is True
+    assert facts['comparison_bootstrap_implemented']is facts['critical_case_bootstrap_implemented']is True
     assert facts['calibration_progress_grants_budget']is False and stage['status']=='blocked'
 
 

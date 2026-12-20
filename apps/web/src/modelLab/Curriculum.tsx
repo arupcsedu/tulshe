@@ -5,6 +5,7 @@ import {saveBlob} from '../artifacts';
 import SourceReview from './SourceReview';
 import CampaignExecution from './CampaignExecution';
 import PlanningPreview from './PlanningPreview';
+import EngineeringBootstrap from './EngineeringBootstrap';
 import CampaignAssessments from './CampaignAssessments';
 import ResourceProfiles from './ResourceProfiles';
 import {curriculumPendingKey,restoreCurriculumPending} from './curriculum';
@@ -76,6 +77,7 @@ export default function Curriculum({userID,workspaceID,onError}:{userID:string;w
    {stage.campaign?.review_packet&&stage.campaign.dataset_manifest_digest&&<SourceReview key={stage.campaign.id+':'+stage.campaign.review_packet.packet_digest} campaignID={stage.campaign.id} packetDigest={stage.campaign.review_packet.packet_digest} datasetDigest={stage.campaign.dataset_manifest_digest} userID={userID} workspaceID={workspaceID}/>}
    {!!stage.campaign?.resource_profiles?.length&&<ResourceProfiles profiles={stage.campaign.resource_profiles}/>}
    {!stage.locked&&stage.campaign?.is_current&&<PlanningPreview key={stage.campaign.id+':planning'} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID}/>}
+   {!stage.locked&&stage.campaign?.is_current&&<EngineeringBootstrap key={stage.campaign.id+':engineering-bootstrap'} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID}/>}
    {!stage.locked&&stage.campaign?.is_current&&<CampaignExecution key={stage.campaign.id} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID} onError={onError}/>}
    {!stage.locked&&stage.campaign?.is_current&&<CampaignAssessments key={stage.campaign.id+':assessments'} campaignID={stage.campaign.id} userID={userID} workspaceID={workspaceID}/>}
    {!stage.locked&&<><h4>Prerequisites</h4><ul>{stage.prerequisites.map(check=><li key={check.id}><strong>{check.label}</strong>: {readable(check.status)}{check.reason&&<> — {check.reason}</>}</li>)}</ul><details><summary>Required techniques ({stage.techniques.filter(technique=>technique.status==='completed').length}/10 completed)</summary><ul>{stage.techniques.map(technique=><li key={technique.id}><strong>{technique.id}: {technique.label}</strong> · {readable(technique.status)}{technique.reason&&<> — {technique.reason}</>}</li>)}</ul></details></>}

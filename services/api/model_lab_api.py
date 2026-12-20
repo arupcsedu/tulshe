@@ -6,6 +6,37 @@ from . import model_lab,model_lab_curriculum
 
 router=APIRouter(prefix='/v1/model-lab',tags=['Model lab'])
 
+@router.get('/engineering-bootstrap/schema')
+def engineering_bootstrap_schema(request:Request):
+ from . import model_lab_bootstrap_api as api
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return api.catalog(conn,request)
+
+@router.post('/engineering-bootstrap/{kind}',status_code=202)
+def admit_engineering_bootstrap(kind:str,request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_bootstrap_api as api
+ return api.admit(request,kind,body)
+
+@router.get('/engineering-bootstrap/{kind}/by-request/{request_id}')
+def engineering_bootstrap_by_request(kind:str,request_id:str,request:Request):
+ from . import model_lab_bootstrap_api as api
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return api.status(conn,request,kind,request_id=request_id)
+
+@router.get('/engineering-bootstrap/{kind}/{collection_id}')
+def engineering_bootstrap_status(kind:str,collection_id:str,request:Request):
+ from . import model_lab_bootstrap_api as api
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return api.status(conn,request,kind,collection_id=collection_id)
+
+@router.post('/engineering-bootstrap/{kind}/{collection_id}/cancel')
+def cancel_engineering_bootstrap(kind:str,collection_id:str,request:Request,body:dict[str,Any]=Body(default={})):
+ from . import model_lab_bootstrap_api as api
+ with transaction()as conn:return api.cancel(conn,request,kind,collection_id,body)
+
 @router.get('/production-evaluation/schema')
 def production_evaluation_schema(request:Request):
  from . import model_lab_production

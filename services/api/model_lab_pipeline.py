@@ -419,16 +419,17 @@ def report(snapshot, execution):
     metric = s.one('metric_qualification'); problems = authority_blockers(['metric_qualification'])
     qualification = (metric or {}).get('content', {}).get('qualification', {})
     if not metric or qualification.get('qualified') is not True or qualification.get('scope') != 'primary-camera-command' or qualification.get('blockers'):
-        problems.append(blocker('applicable_primary_evaluator_required', 'developer',
-            'A generated-video primary camera evaluator has not passed independent qualification. Failed diagnostics and unknown intrinsics are not a substitute.',
-            'Implement and qualify the applicable evaluator; retain failed controls and unknown cases.', 'engineering'))
+        problems.append(blocker('applicable_primary_evaluator_required', 'independent_reviewer',
+            'The annotation-assisted generated-video camera method requires independent domain qualification. Its numerical controls do not qualify actual generated footage; automatic scene correspondence remains unavailable.',
+            'Preregister a separate cohort, supply authenticated static-world observations and independent reference judgments, then qualify the exact method and runtime.', 'engineering'))
     methods = (metric or {}).get('content', {}).get('endpoint_methods', {})
     if not methods or not (metric or {}).get('content', {}).get('supported_evaluation_manifests'):
-        problems.append(missing('qualified_endpoint_methods', 'Prompt and temporal method/domain certificates are also required.', owner='developer'))
+        problems.append(missing('qualified_endpoint_methods', 'The annotation-assisted prompt and temporal methods also require independent, applicable domain certificates.', owner='independent_reviewer'))
     if not s.one('baseline'):
         problems.append(missing('baseline', 'Register the matched canonical validation baseline with exact samples, seeds, settings and current cohort binding.', view='execution'))
     stage('metric', 'Applicable quality measurement', ['source'], problems,
-        {'primary_scope': 'primary-camera-command', 'semantic_and_temporal_certificates_required': True}, [metric], not problems)
+        {'primary_scope': 'primary-camera-command', 'semantic_and_temporal_certificates_required': True,
+         'annotation_assisted_methods_implemented': True, 'automatic_observation_detector_available': False}, [metric], not problems)
     rights = s.one('distribution_rights'); problems = authority_blockers(['distribution_rights'])
     if not rights or not _expiry(rights['content'].get('expires_at')):
         problems.append(missing('distribution_rights', 'Current issuer-backed training/use rights must cover the exact dataset and base model.'))
@@ -467,8 +468,8 @@ def report(snapshot, execution):
             'No single canonical budget scope can be selected. Progress is not combined across unknown or conflicting designs.',
             'Bind one reviewed scope in current typed calibration/statistical design records; conflicting scopes need an approved revision.'))
     bootstrap = {
-        'comparison_coordinator': ('comparison_calibration_bootstrap_unavailable',
-            'A collector behind a funded scientific comparison cannot qualify that same first budget. A separately authorized full-grid engineering comparison calibration path is still required.'),
+        'comparison_coordinator': ('comparison_calibration_receipt_required',
+            'The independent engineering comparison path is implemented. It needs a finite approved grant, an original supported training plan, the complete scope-bound grid and actual original job/cleanup receipts. Partial grids cannot qualify the complete workload.'),
         'evaluator': ('qualified_evaluation_bundle_producer_required',
             'A qualified primary/prompt/temporal bundle with complete cleanup and authentic wall measurement is required. Decoding observations do not qualify this bundle.'),
     }
@@ -477,17 +478,17 @@ def report(snapshot, execution):
         if phase not in covered:
             code, message = bootstrap.get(phase, ('calibration_'+phase+'_required',
                 'Measured '+phase.replace('_', ' ')+' calibration with the exact reviewed budget scope is missing.'))
-            problems.append(blocker(code, 'developer' if phase in bootstrap else 'operator', message,
-                'Provide a separately authorized engineering calibration producer and authentic scope-bound receipt.'
-                if phase in bootstrap else 'Collect and register the authentic '+phase.replace('_', ' ')+' budget-scope receipt.'))
+            problems.append(blocker(code, 'independent_reviewer' if phase=='evaluator' else 'operator', message,
+                'Qualify the exact methods with independent evidence, then measure the complete canonical evaluation bundle and cleanup.'
+                if phase=='evaluator' else 'Collect and register the authentic '+phase.replace('_', ' ')+' budget-scope receipt.'))
     if 'paired' not in case_kinds:
         problems.append(blocker('paired_case_coordinator_calibration_required', 'operator',
             'The paired-case collector is implemented. It needs an independently approved original private pair carrying this exact budget scope and prospective profile, including both outputs and cleanup ACKs.',
             'Collect and register the approved scope-bound paired-case interval; a profile or unrelated old pair alone does not count.'))
     if 'critical_safety' not in case_kinds:
-        problems.append(blocker('critical_case_calibration_bootstrap_unavailable', 'developer',
-            'Critical-case coordinator collection currently follows funded F01 admission. A separately authorized first-budget critical-case engineering path is still missing; paired cases cannot substitute.',
-            'Implement and independently review the bounded critical-case bootstrap before collecting its genuine receipt.'))
+        problems.append(blocker('critical_case_calibration_receipt_required', 'operator',
+            'The independent protected critical-case engineering path is implemented. It needs an approved original case, qualified current moderation, a finite grant, actual generation when input is allowed and original cleanup receipts. Paired cases cannot substitute.',
+            'Provision the approved case and moderation profiles, then execute and register the original bounded critical-case interval.'))
     if 'safety' not in covered:
         problems.append(blocker('independent_scanner_calibration_required', 'operator',
             'The independent scanner bootstrap is implemented. It requires an exactly matching approved case/inventory, qualified current provider, prospective bounded profile and budget_calibration authority, with original input/output receipts.',
@@ -507,7 +508,7 @@ def report(snapshot, execution):
          'case_coordinator_present_kinds': sorted(case_kinds),
          'case_coordinator_missing_kinds': sorted(required_case_kinds-case_kinds),
          'paired_case_bootstrap_implemented': True, 'independent_scanner_bootstrap_implemented': True,
-         'comparison_bootstrap_implemented': False, 'critical_case_bootstrap_implemented': False,
+         'comparison_bootstrap_implemented': True, 'critical_case_bootstrap_implemented': True,
          'calibration_progress_grants_budget': False,
          'private_engineering_receipts_grant_budget': False,
          'registered_quote_floor': schedule.get('quote_credit_floor') if schedule_valid else None,

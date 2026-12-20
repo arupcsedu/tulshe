@@ -7,6 +7,7 @@ import {curriculumFixture} from '../curriculumFixture';
 import {campaignExecutionFixture} from '../campaignExecutionFixture';
 import {campaignPipelineFixture} from '../campaignPipelineFixture';
 import planningFixture from '../planningPreviewFixture.json' with {type:'json'};
+import {engineeringCatalog,engineeringOriginal,engineeringStatus} from '../engineeringBootstrapFixture';
 import type {CampaignRun} from '../../src/modelLab/campaignExecution';
 import type {CurriculumCampaign} from '../../src/modelLab/curriculum';
 import type {ProductionSchema} from '../../src/modelLab/productionEvaluation';
@@ -473,4 +474,29 @@ test('planning preview checks explicit hypotheses and clears a stale or authorit
  await panel.getByRole('button',{name:'Calculate planning preview'}).click();await expect(panel).toContainText('Conditional primary groups required: 283');await expect(panel).toContainText('below the enumerated quote floor');await expect(panel).toContainText('Other endpoints and joint power remain unqualified');
  mode='head';await panel.getByRole('button',{name:'Calculate planning preview'}).click();await expect(panel.getByRole('alert')).toContainText('disagrees');await expect(panel.getByLabel('Draft cohort planning result')).toHaveCount(0);
  mode='authority';await panel.getByRole('button',{name:'Calculate planning preview'}).click();await expect(panel.getByRole('alert')).toContainText('unsupported authority');expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('engineering controls stay disabled without an approved input catalog',async({page})=>{
+ const f=await studio(page,{reviewPacket:true});let reads=0;
+ await page.route('**/v1/model-lab/engineering-bootstrap/schema',route=>{reads++;return route.fulfill({json:engineeringCatalog(false)});});
+ expect(reads).toBe(0);await page.getByText('Engineering calibration operations',{exact:true}).first().click();
+ const panel=page.getByRole('region',{name:'Engineering calibration operations'});
+ await expect(panel).toContainText('engineering consumer is disabled');await expect(panel).toContainText('No approved engineering grant');await expect(panel.getByRole('button',{name:'Start approved engineering operation'})).toHaveCount(0);
+ expect(reads).toBe(1);expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('lost engineering admission ACK recovers the same original without a second operation',async({page})=>{
+ const f=await studio(page,{reviewPacket:true});let creates=0,lookups=0,original=engineeringOriginal,finished=false;const catalog=engineeringCatalog();catalog.paths.critical.profiles.push({id:'synthetic_critical_grant',campaign_id:'campaign_synthetic',head_epoch:1,limits:{max_credits:405,max_wall_seconds:7200,max_storage_bytes:1024**3},planned_cases:1,preflight_only:true,profile_is_not_admission:true});
+ await page.route('**/v1/model-lab/engineering-bootstrap/**',route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  if(path.endsWith('/schema'))return route.fulfill({json:catalog});
+  if(req.method()==='POST'){
+   creates++;const body=req.postDataJSON();expect(Object.keys(body).sort()).toEqual(['expected_head_epoch','profile_id','request_id']);expect(body.profile_id).toBe('synthetic_grant');expect(req.headers()['idempotency-key']).toBe(body.request_id);expect(req.headers()['x-csrf-token']).toBe(session.csrf_token);
+   original={...original,requestID:body.request_id};return route.abort('failed');
+  }
+  lookups++;expect(path).toContain('/by-request/'+original.requestID);return route.fulfill({json:{...engineeringStatus(original),status:finished?'completed':'queued'}});
+ });
+ await page.getByText('Engineering calibration operations',{exact:true}).first().click();let panel=page.getByRole('region',{name:'Engineering calibration operations'});
+ await panel.getByLabel('Approved engineering grant').selectOption('comparison:synthetic_grant');await expect(panel).toContainText('1 pairs; partial coverage');await panel.getByRole('button',{name:'Start approved engineering operation'}).click();await expect(panel.getByRole('alert')).toContainText('Recover the original status');expect(creates).toBe(1);
+ await page.reload();await page.getByText('Engineering calibration operations',{exact:true}).first().click();panel=page.getByRole('region',{name:'Engineering calibration operations'});await expect(panel.getByLabel('Original engineering status')).toContainText('queued');await expect(panel).toContainText(original.requestID);await expect(panel.getByRole('button',{name:'Start approved engineering operation'})).toHaveCount(0);
+ const stored=await page.evaluate(()=>Object.entries(sessionStorage).filter(([key])=>key.includes(':engineering-bootstrap:')).map(([,value])=>value).join(' '));expect(stored).not.toContain('synthetic_grant');expect(stored).not.toContain('profile_path');expect(stored).not.toContain('prompt');expect(creates).toBe(1);expect(lookups).toBe(1);expect(f.executionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+ await expect(panel.getByRole('button',{name:'Choose another engineering grant'})).toHaveCount(0);finished=true;await panel.getByRole('button',{name:'Recover original engineering status'}).click();await expect(panel.getByLabel('Original engineering status')).toContainText('completed');await panel.getByRole('button',{name:'Choose another engineering grant'}).click();await panel.getByLabel('Approved engineering grant').selectOption('critical:synthetic_critical_grant');await expect(panel.getByRole('button',{name:'Start approved engineering operation'})).toBeEnabled();expect(creates).toBe(1);
 });
