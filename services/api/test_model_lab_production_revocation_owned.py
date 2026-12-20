@@ -13,7 +13,7 @@ def intent(job):
    (job['id'],job['workspace_id'],job['payload']['route'],'a'*64,job['_lease_token']))
 
 
-@pytest.mark.parametrize('world',[{'reference':True}],indirect=True)
+@pytest.mark.parametrize('world',[{'reference':True},{'reference':True,'physical_device':0}],indirect=True)
 @pytest.mark.parametrize('state',['planned','preparing','running','uncertain','restoring'])
 def test_active_or_durable_intent_reference_withdrawal_keeps_original_lease_hold(world,state):
  job=claim_base(world);intent(job)
@@ -32,7 +32,7 @@ def test_active_or_durable_intent_reference_withdrawal_keeps_original_lease_hold
   assert bridge.validate_cleanup_scope(conn,job['id'],job['payload']['model_lab_production_context']['native_action_id'])
 
 
-@pytest.mark.parametrize('world',[{'reference':True}],indirect=True)
+@pytest.mark.parametrize('world',[{'reference':True},{'reference':True,'physical_device':0}],indirect=True)
 def test_queued_never_dispatched_reference_withdrawal_refunds_normally(world):
  admitted=children(world);ident=admitted['jobs']['baseline']['id']
  with db.transaction()as conn:
@@ -44,7 +44,7 @@ def test_queued_never_dispatched_reference_withdrawal_refunds_normally(world):
   assert conn.execute('SELECT done FROM outbox WHERE job_id=%s',(ident,)).fetchone()['done']is True
 
 
-@pytest.mark.parametrize('world',[{'reference':True}],indirect=True)
+@pytest.mark.parametrize('world',[{'reference':True},{'reference':True,'physical_device':0}],indirect=True)
 def test_planned_intent_without_private_journal_stays_status_only_and_fenced(world,monkeypatch):
  from services.workers.media.native import private_ltx_client
  job=claim_base(world);intent(job)
@@ -68,7 +68,7 @@ def test_planned_intent_without_private_journal_stays_status_only_and_fenced(wor
   assert conn.execute('SELECT count(*)n FROM inference_attempts WHERE job_id=%s',(job['id'],)).fetchone()['n']==1
 
 
-@pytest.mark.parametrize('world',[{'reference':True}],indirect=True)
+@pytest.mark.parametrize('world',[{'reference':True},{'reference':True,'physical_device':0}],indirect=True)
 def test_reference_withdrawal_refunds_only_after_original_worker_drain_and_restore(world,monkeypatch):
  from services.workers.media.native import private_ltx_client
  job=claim_base(world);intent(job);bridge.native_state(job,'preparing');bridge.native_state(job,'running');bridge.native_state(job,'uncertain')
@@ -89,3 +89,31 @@ def test_reference_withdrawal_refunds_only_after_original_worker_drain_and_resto
   assert current['state']=='cancelled'and current['charged_credits']==0 and current['released_credits']==225
   assert not bridge.native_unresolved(conn,current)
   assert conn.execute('SELECT count(*)n FROM jobs').fetchone()['n']==1
+
+
+@pytest.mark.parametrize('world',[{'reference':True},{'reference':True,'physical_device':0}],indirect=True)
+def test_completed_original_drain_allows_reference_withdrawal_on_canonical_device(world):
+ job=claim_base(world);intent(job)
+ bridge.native_state(job,'preparing');bridge.native_state(job,'running');bridge.native_state(job,'restoring')
+ bridge.native_state(job,'done',{'native_process_drained':True,'prior_profile_restored':True})
+ with db.transaction()as conn:
+  assert assets._production_requires_drain(conn,job)is False
+  assets.tombstone(conn,'workspaceA','original-reference')
+  current=jobs.internal_job(conn,'workspaceA',job['id'])
+  assert current['state']=='cancelled'and current['released_credits']==225 and current['charged_credits']==0
+
+
+@pytest.mark.parametrize('world',[{'reference':True,'physical_device':0}],indirect=True)
+@pytest.mark.parametrize('damage',['action_device','context_device','missing_context_device'])
+def test_mismatched_device_never_releases_a_withdrawn_private_reference(world,damage):
+ from copy import deepcopy
+ job=claim_base(world);intent(job)
+ bridge.native_state(job,'preparing');bridge.native_state(job,'running');bridge.native_state(job,'restoring')
+ bridge.native_state(job,'done',{'native_process_drained':True,'prior_profile_restored':True})
+ supplied=deepcopy(job)
+ with db.transaction()as conn:
+  if damage=='action_device':
+   conn.execute('UPDATE model_lab_native_actions SET device=4 WHERE action_id=%s',(job['payload']['model_lab_production_context']['native_action_id'],))
+  elif damage=='context_device':supplied['payload']['model_lab_production_context']['physical_device']=4
+  else:supplied['payload']['model_lab_production_context'].pop('physical_device')
+  assert assets._production_requires_drain(conn,supplied)is True

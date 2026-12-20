@@ -80,7 +80,7 @@ def _production_requires_drain(conn,job):
     Stock Story jobs retain their existing cancellation behavior.
     """
     if job['payload'].get('internal_purpose')!='model_lab_production':return False
-    from .model_lab_production_jobs import _context
+    from .model_lab_production_jobs import _context,_context_device,_device
     from fastapi import HTTPException
     try:ctx=_context(job['payload'])
     except HTTPException:return True
@@ -88,8 +88,14 @@ def _production_requires_drain(conn,job):
     action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()
     attempt=conn.execute('SELECT 1 FROM inference_attempts WHERE job_id=%s AND workspace_id=%s',(job['id'],job['workspace_id'])).fetchone()
     if(not parent or parent.get('operation')!='production_evaluation'or parent['config_sha256']!=ctx['config_sha256']
-        or digest(parent['config'])!=ctx['config_sha256']or not action or action['experiment_id']!=parent['id']
-        or action['workspace_id']!=job['workspace_id']or action['attempt_id']!=ctx['native_attempt_id']or action['device']!=4):return True
+        or digest(parent['config'])!=ctx['config_sha256']):return True
+    try:
+        device=_device(parent['config']['production'])
+        if _context_device(ctx)!=device:return True
+    except (KeyError,TypeError,ValueError):return True
+    if(not action or action['experiment_id']!=parent['id']or action['workspace_id']!=job['workspace_id']
+        or action['attempt_id']!=ctx['native_attempt_id']or type(action['device'])is not int
+        or action['device']!=device):return True
     if action['execution_state']=='done':
         proof=action['evidence']
         return not((proof.get('native_process_drained')is True and proof.get('prior_profile_restored')is True)
