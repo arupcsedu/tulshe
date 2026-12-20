@@ -22,6 +22,18 @@ GLOBAL_KINDS = {'qualified_metric_receipt': 'metric_qualification',
     'statistical_design_review': 'statistical_design_review',
     'operational_design_record': 'operational_design_record',
     'critical_safety_evaluation_record': 'critical_safety_evaluation_record'}
+PROSPECTIVE_POLICY = 'publisher_metadata_preregister_no_read_no_reselection_final_fingerprint_audit_required'
+
+
+def publisher_group_identity(archive_sha256, repository_revision, group_id):
+    """Publisher archive/scene identity, explicitly not a pixel/metadata hash."""
+    from ml.ltx_lab import kubric_official as official
+    pin = official.SPLITS['test']
+    require(archive_sha256 == pin['sha256'] and repository_revision == official.tiny.REPOSITORY_REVISION
+        and type(group_id) is str and group_id in {f'scn{i:05d}' for i in range(pin['first'], pin['last']+1)},
+        'POWER_PUBLISHER_GROUP_IDENTITY')
+    return digest({'schema_version': 'kubric5d-publisher-archive-scene-v1', 'archive_sha256': archive_sha256,
+        'repository_revision': repository_revision, 'group_id': group_id})
 
 
 def require(value, code):
@@ -137,7 +149,8 @@ def _scope(request):
         'generation_seeds', 'final_group_ids', 'power', 'design_method', 'workload', 'declared_ceilings']}
         | {'training': {k: request['training'][k] for k in ['import_id', 'manifest_digest']},
            'evaluation': {k: request['evaluation'][k] for k in ['import_id', 'manifest_digest']},
-           'critical_safety_inventory_sha256': request['critical_safety_inventory']['sha256']})
+           'critical_safety_inventory_sha256': request['critical_safety_inventory']['sha256'],
+           'prospective_final_test_policy': PROSPECTIVE_POLICY})
 
 
 def _child(conn, row, ident):
@@ -332,18 +345,30 @@ def _budget(conn, row, record, request, proposal, scope_digest):
                 and cost.get('resource') == component['resource'] and type(cost.get('value')) in {int, float}
                 and math.isfinite(cost['value']) and cost['value'] >= 0, 'POWER_BUDGET_MEASURED_SOURCE')
             if cost.get('native_action_id') is not None:
-                action = conn.execute('''SELECT a.*,t.campaign_id AS bound_campaign_id,t.status AS attempt_status
-                  FROM model_lab_native_actions a JOIN model_lab_campaign_attempts t ON t.native_action_id=a.action_id
-                  WHERE a.action_id=%s AND a.workspace_id=%s''', (cost['native_action_id'], row['workspace_id'])).fetchone()
-                require(action and action['bound_campaign_id'] == row['id'] and action['attempt_status'] == 'completed'
-                    and action['execution_state'] == 'done' and action['evidence'].get('native_process_drained') is True
-                    and action['evidence'].get('calibration_scope_digest') == scope_digest
-                    and cost['native_action_id'] in source['content'].get('native_action_ids', []), 'POWER_BUDGET_NATIVE_ACTION_REQUIRED')
-                field = {'pipeline_wall_seconds': 'executor_wall_seconds', 'training_gpu_seconds': 'allocated_gpu_seconds',
-                         'video_storage_bytes': 'artifact_storage_bytes', 'virtual_credits': 'charged_credits'}[component['resource']]
-                measured = action['evidence'].get(field)
+                require(component['phase'] == 'training', 'POWER_BUDGET_NATIVE_TRAINING_PHASE')
+                from services.model_lab.campaign_native import verify_host_receipt
+                dispatch = conn.execute('SELECT * FROM model_lab_campaign_dispatches WHERE action_id=%s',
+                                        (cost['native_action_id'],)).fetchone()
+                require(dispatch and dispatch['status'] == 'completed'
+                    and digest(dispatch['intent']) == dispatch['intent_sha256']
+                    and digest(dispatch['receipt']) == dispatch['receipt_sha256'], 'POWER_BUDGET_CANONICAL_DISPATCH')
+                run = conn.execute('SELECT * FROM model_lab_campaign_runs WHERE id=%s AND campaign_id=%s AND workspace_id=%s',
+                                   (dispatch['run_id'], row['id'], row['workspace_id'])).fetchone()
+                attempt = conn.execute('SELECT * FROM model_lab_campaign_attempts WHERE id=%s AND run_id=%s AND campaign_id=%s',
+                                       (dispatch['attempt_id'], dispatch['run_id'], row['id'])).fetchone()
+                require(run and attempt and run['head_epoch'] == row['head_epoch']
+                    and attempt['native_action_id'] == cost['native_action_id']
+                    and cost['native_action_id'] in source['content'].get('native_action_ids', []), 'POWER_BUDGET_DISPATCH_SCOPE')
+                signed = verify_host_receipt(dispatch['receipt'], run, attempt)
+                require(signed.get('state') == 'completed' and signed.get('qualification_only') is False
+                    and all(signed.get('custody', {}).get(key) is True for key in
+                        ['drain_confirmed', 'mutex_held_through_cuda_drain', 'prior_profile_restored']),
+                    'POWER_BUDGET_DISPATCH_CUSTODY')
+                field = {'pipeline_wall_seconds': 'elapsed_seconds', 'training_gpu_seconds': 'allocated_gpu_seconds',
+                         'video_storage_bytes': 'output_bytes', 'virtual_credits': 'charged_credits'}[component['resource']]
+                measured = signed.get(field)
                 if field == 'allocated_gpu_seconds':
-                    require(action['evidence'].get('gpu_measurement_scope') == 'allocated_gpu_lease', 'POWER_GPU_TIME_SCOPE_UNQUALIFIED')
+                    require(signed.get('gpu_measurement_scope') == 'allocated_gpu_lease', 'POWER_GPU_TIME_SCOPE_UNQUALIFIED')
             else:
                 job = conn.execute('SELECT * FROM jobs WHERE id=%s AND workspace_id=%s', (cost['job_id'], row['workspace_id'])).fetchone()
                 require(job and job['state'] == 'completed', 'POWER_BUDGET_JOB_REQUIRED')
@@ -385,6 +410,25 @@ def recompute_proposal(conn, campaignrow, request_sha256, authority):
     metric = _typed_ref(conn, row, request['canonical_references']['qualified_metric_receipt'], 'metric_qualification')
     settings = _typed_ref(conn, row, request['canonical_references']['inference_settings_record'], 'inference_settings')
     return planner.build_proposal(request, verify_unit_evidence=_unit_resolver(conn, row, request, metric, settings))
+
+
+def _prospective_inventory(conn, row, request, recomputed, cohort, authority):
+    """Bind sealed group identities without importing or exposing test content."""
+    from ml.ltx_lab import kubric_official as official
+    records = conn.execute("SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s AND head_epoch=%s AND kind='official_evaluation_inventory' AND content->>'official_split'='test'",
+                           (row['id'], row['workspace_id'], row['head_epoch'])).fetchall()
+    require(len(records) == 1, 'POWER_PROSPECTIVE_TEST_INVENTORY_REQUIRED')
+    test = _record(conn, row, records[0]['id'], kinds={'official_evaluation_inventory'})['content']
+    validation = official.verify_manifest(authority['dataset_roots']['official_evaluation'],
+        request['evaluation']['import_id'], expected_manifest_digest=request['evaluation']['manifest_digest'])
+    inventory = official.test_inventory(validation['source']['documents'])
+    require(test.get('inventory_digest') == recomputed['official_test_inventory_digest'] == official.tiny.digest(inventory)
+        and test.get('dataset_digest') == row['_dataset_digest'] and test.get('publisher_inventory') == inventory,
+        'POWER_PROSPECTIVE_INVENTORY_SOURCE')
+    archive_sha = official.SPLITS['test']['sha256']; revision = official.tiny.REPOSITORY_REVISION
+    require(cohort['group_records'] and all(group.get('source_identity_kind') == 'publisher_archive_group'
+        and group['source_fingerprint'] == publisher_group_identity(archive_sha, revision, group['source_group_id'])
+        for group in cohort['group_records']), 'POWER_PROSPECTIVE_GROUP_IDENTITY')
 
 
 def validate_power(conn, campaignrow, payload, authority):
@@ -439,33 +483,18 @@ def validate_power(conn, campaignrow, payload, authority):
     budget = _budget(conn, row, budget_record, request, recomputed, scope)
     require(recomputed['release_schedule']['final_media_pairs_planned'] >= 200
         and safety['cases'] >= 300 and recomputed['release_constraints']['independent_reviewers'] >= 3, 'POWER_RELEASE_FLOORS')
-    # Test metadata verification/freshness remains an explicit canonical gate;
-    # no import, exposure or approval is created by this adapter.
-    test_records = conn.execute("SELECT * FROM model_lab_scientific_records WHERE campaign_id=%s AND workspace_id=%s AND head_epoch=%s AND kind='official_evaluation_import' AND content->>'official_split'='test'",
-                                (row['id'], row['workspace_id'], row['head_epoch'])).fetchall()
-    require(len(test_records) == 1 and digest(test_records[0]['content']) == test_records[0]['content_sha256'], 'POWER_OFFICIAL_TEST_SOURCE_UNVERIFIED')
-    test = test_records[0]['content']
-    require(test.get('inventory_digest') == recomputed['official_test_inventory_digest']
-        and test.get('dataset_digest') == row['_dataset_digest']
-        and all(test.get('source_fingerprints', {}).get(group['source_group_id']) == group['source_fingerprint']
-            for group in cohort['group_records']), 'POWER_FINAL_SOURCE_FINGERPRINTS')
-    from ml.ltx_lab import kubric_official as official
-    test_manifest = official.verify_manifest(authority['dataset_roots']['official_evaluation'],
-        test['import_id'], expected_manifest_digest=test['manifest_digest'])
-    require(test_manifest['official_split'] == 'test'
-        and test_manifest['source']['sha256'] == official.SPLITS['test']['sha256'], 'POWER_CURRENT_TEST_IMPORT')
-    actual_groups = {}
-    metadata_path = Path(authority['dataset_roots']['official_evaluation'])/test_manifest['evaluation']['records_file']
-    for line in official.read_private(metadata_path).splitlines():
-        imported_row = official.document(line)
-        fingerprint = imported_row['provenance']['metadata_sha256']; group = imported_row['group_id']
-        require(group not in actual_groups or actual_groups[group] == fingerprint, 'POWER_TEST_GROUP_ALIAS')
-        actual_groups[group] = fingerprint
-    require(actual_groups == test['source_fingerprints'], 'POWER_CURRENT_TEST_SOURCE_FINGERPRINTS')
+    # Power preregisters publisher identities before final test access. Actual
+    # archive/member/pixel identity audits are mandatory final-evaluation gates,
+    # never prerequisites that would force test exposure before this freeze.
+    _prospective_inventory(conn, row, request, recomputed, cohort, authority)
     return {'dataset_digest': row['_dataset_digest'], 'request_sha256': payload['request_sha256'],
         'proposal_sha256': payload['proposal_sha256'], 'recomputed_proposal_digest': recomputed['proposal_digest'],
         'canonical_refs': references, 'cohort_digest': cohort['cohort_digest'], 'groups_digest': cohort['groups_digest'],
         'independent_groups': len(cohort['group_records']), 'planned_groups': len(request['final_group_ids']),
         'source_review_ids': source_content['review_ids'], 'scope_digest': scope,
         'reliability': reliability, 'critical_safety': safety, 'verified_budget_estimate': budget,
+        'prospective_test_policy': PROSPECTIVE_POLICY, 'test_source_verification': 'publisher_metadata_only',
+        'test_archive_or_media_read_by_power_registration': False,
+        'final_source_audit_required': ['actual_archive_checksum_and_membership', 'predeclared_group_to_actual_metadata_identity',
+            'cross_import_exact_and_perceptual_overlap', 'object_asset_claim_limits', 'no_group_reselection'],
         'release_constraints': recomputed['release_constraints'], 'quality_qualified': False, 'release_qualified': False}
