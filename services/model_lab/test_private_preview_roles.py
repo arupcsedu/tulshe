@@ -35,6 +35,9 @@ def evidence(value):
 
 class PreviewCalls(Calls):
     """Explicit CPU decisions; no real LLM or forced production verdict."""
+    def preflight_packet(self,role,slot,packet):
+        return {'method':'synthetic_cpu_preflight_only','input_tokens':1,'output_tokens':512,
+                'request_sha256':digest(packet),'output_profile_sha256':'0'*64}
     def call(self,role,slot,round,packet):
         result=super().call(role,slot,round,packet)
         if result['verdict']=='accept':

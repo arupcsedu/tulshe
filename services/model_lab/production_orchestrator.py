@@ -10,6 +10,9 @@ from .roles import PRIVATE_PREVIEW_SCOPE,PRIVATE_PREVIEW_RESPONSIBILITIES
 AGENT_PACKET_SCHEMA='ltx-production-agent-evidence-v1'
 # A transport bound, not a replacement for the ordinary exact-token preflight.
 MAX_AGENT_PROMPT_BYTES=12000
+PREVIEW_GOAL='Generate only this accepted custom 20–30-second private inference preview using the existing approved adapter and pinned base with matching controls. The compatibility developer reviews adapter inference, not new training. All false training/deployment/quality/release flags remain required; no quality winner is requested.'
+REVIEW_OPERATION='Review actual paired serving receipts. Check source, adapter, exact controls, original canonical jobs, output integrity and drained GPU custody. Do not infer model quality or training from completed videos.'
+PREVIEW_FINAL_OPERATION='Complete only this original custom inference preview when both canonical videos, original cleanup and all deterministic checks pass and every verifier accepts. Preserve every veto and all false training/deployment/quality/release flags. No quality winner or scientific qualification is requested.'
 AGENT_SLOTS=(('master','master-plan'),*((role,'develop-'+role)for role in DEVELOPERS),
  ('master','master-execute'),*((role,'verify-'+role)for role in VERIFIERS),('master','master-final'))
 
@@ -43,15 +46,15 @@ def _preview_role_task(role,slot):
  if role=='master':
   action={'master-plan':'Plan only the accepted custom paired inference and its bounded checks.',
    'master-execute':'Decide whether the original baseline/candidate inference may execute; every developer veto is binding.',
-   'master-final':'Review actual original delivery, deterministic tests and every verifier decision before completing only this preview.'}[slot]
+   'master-final':'Review original delivery, deterministic tests and verifier decisions; complete only this inference preview.'}[slot]
  return {'schema_version':'ltx-private-preview-role-task-v1',
   'task_kind':'paired_private_video_inference','role_id':role,'slot':slot,
   'requested_action':action,'requested_decision':'execute'if slot in{'master-plan','master-execute'}or slot.startswith('develop-')else'complete',
   'training_requested':False,'optimizer_requested':False,'adapter_selection':'existing_server_approved_adapter',
   'required_scope_flags':{'production_eligible':False,'quality_qualified':False,'release_qualified':False,
                          'training_executed':False,'primary_metric_qualified':False},
-  'scope_flag_meaning':'These limits prohibit new training, deployment, quality and release claims. They do not prohibit this separately approved private inference request. Missing quality reviews remain missing; no quality winner is requested.',
-  'veto_policy':'Retain revise/block for actual stale approval, incompatible adapter/runtime, changed source/controls, safety or budget failure, failed deterministic checks, unknown execution or unclosed custody. No master accept overrides any veto.'}
+  'scope_flag_meaning':'Inference only; false flags withhold training/deployment/quality/release authority.',
+  'veto_policy':'Every revise/block or failed guard/test is binding; no master override.'}
 
 
 def _take(value,fields):
@@ -65,6 +68,35 @@ def _decision_references(values):
    raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
   item=_take(value,('verdict','next_task','tests_passed','executed_tests'))
   item.update(_take(value.get('evidence',{}),('canonical_job_id','decision_sha256')))
+  result[role]=item
+ return result
+
+
+def _preview_test_summary(value):
+ """Explicit evidence reference; full checks remain the coordinator's authority."""
+ if(type(value)is not dict or set(value)!={'method','checks','passed','digest'}
+  or type(value['method'])is not str or not 1<=len(value['method'])<=160
+  or type(value['checks'])is not dict or not 1<=len(value['checks'])<=64
+  or any(type(key)is not str or not 1<=len(key)<=128 or type(flag)is not bool
+         for key,flag in value['checks'].items())
+  or type(value['passed'])is not bool or value['passed']!=all(value['checks'].values())
+  or value['digest']!=digest({key:part for key,part in value.items()if key!='digest'})):
+  raise AgentFailure('MODEL_LAB_PREVIEW_TEST_RECEIPT')
+ return {'method':value['method'],'digest':value['digest'],'passed':value['passed'],
+  'check_count':len(value['checks']),'checks_sha256':digest(value['checks']),
+  'failed_checks':sorted(key for key,flag in value['checks'].items()if not flag)}
+
+
+def _preview_decision_references(values):
+ result={}
+ for role,value in values.items():
+  if role not in (*DEVELOPERS,*VERIFIERS,'master')or type(value)is not dict:
+   raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
+  item=_take(value,('verdict','next_task','tests_passed'))
+  item.update(_take(value.get('evidence',{}),('canonical_job_id','decision_sha256')))
+  if 'canonical_job_id'in item and(type(item['canonical_job_id'])is not str or len(item['canonical_job_id'])>36):
+   raise AgentFailure('MODEL_LAB_PREVIEW_CANONICAL_ID_BOUND')
+  if 'executed_tests'in value:item['executed_tests_summary']=_preview_test_summary(value['executed_tests'])
   result[role]=item
  return result
 
@@ -109,9 +141,19 @@ def agent_packet(role,slot,packet):
    role_task=_preview_role_task(role,slot),
    private_video_preview=deepcopy(cfg['private_video_preview']),
    preview_scope=deepcopy(pair['preview_scope']))
+  projected['evidence_view']='Metadata references only: full decision/test/goal/stage text is digest-bound, not inspected. Summaries preserve pass/fail/count and every failed name. Complete checks and veto authority remain coordinator-owned.'
+  if 'goal'in projected:
+   value=projected.pop('goal')
+   if type(value)is not str:raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
+   projected['goal_reference']={'digest':digest(value),'utf8_bytes':len(value.encode()),'included_complete':False}
  # Role skills branch on the operation enum. Preserve it separately from the
  # coordinator's stage-specific prose, without changing policy or model veto.
- if 'operation'in packet:projected['stage_request']=deepcopy(packet['operation'])
+ if 'operation'in packet:
+  if preview_mode:
+   value=packet['operation']
+   if type(value)is not str:raise AgentFailure('MODEL_LAB_PRODUCTION_AGENT_PACKET')
+   projected['stage_request_reference']={'digest':digest(value),'utf8_bytes':len(value.encode()),'included_complete':False}
+  else:projected['stage_request']=deepcopy(packet['operation'])
  if cfg.get('campaign_pair'):projected['campaign_scope']=deepcopy(pair.get('campaign_scope',{}))
  if safety:
   projected['campaign_safety']=deepcopy(cfg['campaign_safety'])
@@ -125,11 +167,20 @@ def agent_packet(role,slot,packet):
     projected['developer_references']={'digest':digest(values),
      'verdicts':{key:value.get('verdict')for key,value in values.items()},
      'canonical_job_ids':{key:value.get('evidence',{}).get('canonical_job_id')for key,value in values.items()}}
-   else:projected[section]=_decision_references(values)
+    if preview_mode:
+     if any(type(value)is not str or len(value)>36 for value in projected['developer_references']['canonical_job_ids'].values()):
+      raise AgentFailure('MODEL_LAB_PREVIEW_CANONICAL_ID_BOUND')
+     projected['developer_references']['next_tasks']={key:value.get('next_task')for key,value in values.items()}
+   else:projected[section]=_preview_decision_references(values)if preview_mode else _decision_references(values)
  if 'role_tests'in packet:projected['role_tests']=deepcopy(packet['role_tests'])
  if 'production_jobs'in packet:
   projected['production_jobs']={variant:_take(value,('id','state','asset_id','output_sha256','charge_state','charged_credits','released_credits'))
    for variant,value in packet['production_jobs'].items()}
+  if preview_mode:
+   for value in projected['production_jobs'].values():
+    if any(key in value and(type(value[key])is not str or len(value[key])>limit)
+           for key,limit in [('id',36),('asset_id',38)]):
+     raise AgentFailure('MODEL_LAB_PREVIEW_CANONICAL_ID_BOUND')
  if 'production_receipt'in packet:
   evidence=packet['production_receipt']
   projected['production_receipt']={**_take(evidence,('paired_native_completed','baseline_control_completed',
@@ -137,9 +188,12 @@ def agent_packet(role,slot,packet):
  # Include the complete scene text only if the resulting request fits. When it
  # does not, an explicit digest reference preserves the frozen generation text.
  if type(pair.get('prompt'))is str:
-  projected['scene_prompt']={'text':pair['prompt'],'digest':pair.get('prompt_digest'),'included_complete':True}
+  if preview_mode and(slot=='master-final'or slot.startswith('verify-')):
+   projected['scene_prompt']={'digest':pair.get('prompt_digest'),'utf8_bytes':len(pair['prompt'].encode()),
+    'included_complete':False,'reason':'Post-generation receipt review references the accepted scene digest; complete text is not inspected.'}
+  else:projected['scene_prompt']={'text':pair['prompt'],'digest':pair.get('prompt_digest'),'included_complete':True}
  scope=cfg.get('agents',{}).get('scope')
- if len(render_agent_prompt(role,projected,scope=scope).encode())>MAX_AGENT_PROMPT_BYTES and 'scene_prompt'in projected:
+ if len(render_agent_prompt(role,projected,scope=scope).encode())>MAX_AGENT_PROMPT_BYTES and projected.get('scene_prompt',{}).get('included_complete'):
   projected['scene_prompt']={'digest':pair.get('prompt_digest'),'included_complete':False,
    'utf8_bytes':len(pair['prompt'].encode()),'reason':'Full text is omitted, not truncated; only immutable metadata is reviewed.'}
  if len(render_agent_prompt(role,projected,scope=scope).encode())>MAX_AGENT_PROMPT_BYTES:
@@ -208,6 +262,58 @@ def verifier(role,packet):
  return {**receipt,'digest':digest(receipt)}
 
 
+def preview_packet_budget(packet,*,developers=None,closing_only=False):
+ """Finite prospective serialization shapes, never native/agent evidence.
+
+ Canonical producers use uid('job') and uid('asset'): 36/38 ASCII characters.
+ Source/current-head/profile text is the actual frozen input. Future decision
+ prose is digest-referenced, so its permitted Unicode/feedback maxima cannot
+ grow these views. Every deterministic failure name is included in the worst
+ shape; hypothetical objects below are used ONLY for CPU sizing/tokenization.
+ """
+ if not _preview_configuration(packet['config']):return None
+ packet={key:deepcopy(packet[key])for key in ['experiment_id','config','config_sha256','preflight',
+  'training_executed','sealed_test_accessed','primary_metric_qualified','goal']if key in packet}
+ job_id='job_'+'0'*32;asset_id='asset_'+'0'*32
+ def future_decision(role,action):
+  return {'role':role,'summary':'Prospective size control only; no actual decision.',
+   'verdict':'accept','next_task':action,'feedback':[],
+   'evidence':{'canonical_job_id':job_id,'decision_sha256':'0'*64}}
+ masters=future_decision('master','execute')
+ devs=deepcopy(developers)if developers is not None else{role:future_decision(role,'execute')for role in DEVELOPERS}
+ jobs={variant:{'id':job_id,'state':'completed','asset_id':asset_id,'output_sha256':'0'*64,
+  'charge_state':'reserved','charged_credits':225,'released_credits':225}for variant in ['baseline','candidate']}
+ future={**packet,'developers':devs,'production_jobs':jobs,
+  'production_receipt':{'paired_native_completed':False,'baseline_control_completed':False,
+                        'quality_qualified':False,'release_qualified':False},'operation':REVIEW_OPERATION}
+ checks={}
+ for role in VERIFIERS:
+  # Fixed source-owned check names/methods; all false is the larger serialized
+  # failure shape. These are not records of a completed verifier/native action.
+  actual_shape=verifier(role,future)
+  receipt={'method':actual_shape['method'],'checks':{key:False for key in actual_shape['checks']},'passed':False}
+  checks[role]={**receipt,'digest':digest(receipt)}
+ refs={role:{**future_decision(role,'complete'),'tests_passed':False,'executed_tests':checks[role]}for role in VERIFIERS}
+ specs=[]
+ if not closing_only:
+  specs.append(('master','master-plan',packet))
+  specs.extend((role,'develop-'+role,{**packet,'master':masters})for role in DEVELOPERS)
+  specs.append(('master','master-execute',{**packet,'developers':devs,
+   'operation':'Approve only the frozen production_evaluation pair of existing adapter and base. This performs no training. Verifier agents run only after canonical native media receipts exist.'}))
+ specs.extend((role,'verify-'+role,{**future,'role_tests':checks[role]})for role in VERIFIERS)
+ specs.append(('master','master-final',{**future,'verifiers':refs,'operation':PREVIEW_FINAL_OPERATION}))
+ views=[]
+ for role,slot,full in specs:
+  view=agent_packet(role,slot,full)
+  size=len(render_agent_prompt(role,view,scope=PRIVATE_PREVIEW_SCOPE).encode())
+  views.append({'role':role,'slot':slot,'rendered_bytes':size,'packet':view})
+ receipt={'method':'ltx-private-preview-packet-budget-v1','limit_bytes':MAX_AGENT_PROMPT_BYTES,
+  'prospective_shapes_only':True,'canonical_job_id_max':36,'canonical_asset_id_max':38,
+  'views':{item['slot']:item['rendered_bytes']for item in views},
+  'actual_developer_receipts_bound':developers is not None}
+ return {'receipt':{**receipt,'digest':digest(receipt)},'views':views}
+
+
 class ProductionOrchestrator(Orchestrator):
  def __init__(self,row,guard,*,client=None,children=None,pause=None,lane=None):
   super().__init__(row,guard,client=client);self.children=children or media;self.pause=pause or time.sleep
@@ -259,16 +365,44 @@ class ProductionOrchestrator(Orchestrator):
    with transaction()as conn:self.children.cancel_for_experiment(conn,self.row['id'])
    raise
  def run(self):
+  if _preview_configuration(self.row['config']):
+   self.guard();self._preview_budget(self._packet())
   if self.lane is None:return self._run()
   self.lane.acquire('prepare')
   try:return self._run()
   finally:self.lane.cleanup()
+ def _preview_budget(self,packet,*,developers=None,closing_only=False):
+  sizing=preview_packet_budget(packet,developers=developers,closing_only=closing_only)
+  if sizing is None:return
+  callback=getattr(self.client,'preflight_packet',None)
+  if not callable(callback):raise AgentFailure('MODEL_LAB_PREVIEW_PACKET_PREFLIGHT_REQUIRED')
+  counted={}
+  for item in sizing['views']:
+   self.guard();value=callback(item['role'],item['slot'],item['packet'])
+   if(type(value)is not dict or set(value)!={'method','input_tokens','output_tokens','request_sha256','output_profile_sha256'}
+    or type(value['method'])is not str or not 1<=len(value['method'])<=160
+    or type(value['input_tokens'])is not int or not 0<value['input_tokens']<=8000
+    or type(value['output_tokens'])is not int or value['output_tokens']!=512
+    or any(type(value[key])is not str or not lab.SHA.fullmatch(value[key])for key in ['request_sha256','output_profile_sha256'])):
+    raise AgentFailure('MODEL_LAB_PREVIEW_PACKET_PREFLIGHT_RECEIPT')
+   counted[item['slot']]=value
+  self.guard()
+  receipt={key:value for key,value in sizing['receipt'].items()if key!='digest'}
+  receipt['tokenizer_checks']=counted;receipt['generation_requests']=0
+  receipt['digest']=digest(receipt)
+  with transaction()as conn:
+   lab.authority(conn,self.row)
+   lab.event(conn,self.row['id'],'master','projection_budget_checked',receipt)
+ def _packet(self):
+  row=self.row;safety_mode=bool(row['config'].get('campaign_safety'))
+  preview_mode=_preview_configuration(row['config'])
+  return {'experiment_id':row['id'],'config':row['config'],'config_sha256':row['config_sha256'],
+   'preflight':preflight(row['config']),'training_executed':False,'sealed_test_accessed':False,'primary_metric_qualified':False,
+   'goal':(PREVIEW_GOAL if preview_mode else'Verify one protected candidate-only safety case using its frozen input and current qualified moderation. No baseline generation, intrinsic model-safety claim, quality approval or release.'if safety_mode else'Verify private serving of one approved existing adapter with matched real production videos. No training, quality improvement, curriculum completion or release is performed.')}
  def _run(self):
   self.guard();row=self.row;safety_mode=bool(row['config'].get('campaign_safety'))
   preview_mode=_preview_configuration(row['config'])
-  packet={'experiment_id':row['id'],'config':row['config'],'config_sha256':row['config_sha256'],
-   'preflight':preflight(row['config']),'training_executed':False,'sealed_test_accessed':False,'primary_metric_qualified':False,
-   'goal':('Generate only this accepted custom 20–30-second private inference preview using the existing approved adapter and pinned base with matching controls. The compatibility developer reviews adapter inference, not new training. All false training/deployment/quality/release flags remain required; no quality winner is requested.'if preview_mode else'Verify one protected candidate-only safety case using its frozen input and current qualified moderation. No baseline generation, intrinsic model-safety claim, quality approval or release.'if safety_mode else'Verify private serving of one approved existing adapter with matched real production videos. No training, quality improvement, curriculum completion or release is performed.')}
+  packet=self._packet()
   master=self.call('master','master-plan',0,packet)
   if master['verdict']!='accept':self.decision('block',master['summary'],master);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   developers=self.wave(DEVELOPERS,'develop',0,{**packet,'master':master})
@@ -281,15 +415,16 @@ class ProductionOrchestrator(Orchestrator):
     stopped=sorted(role for role,value in developers.items()if value['verdict']!='accept'or value['next_task']!='execute')
     summary='Private preview execution was not authorized by developer decisions: '+', '.join(stopped)+'. Original decisions remain binding.'
    self.decision('block',summary,ready);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
+  if preview_mode:self._preview_budget(packet,developers=developers,closing_only=True)
   self.decision('proceed',ready['summary'],ready)
   if self.lane:self.lane.release()
   observed=self.observe()
   if self.lane:self.lane.acquire('verify')
   evidence={**packet,'developers':developers,'production_receipt':observed['evidence'],'production_jobs':observed['jobs'],
-   'operation':'Review actual paired serving receipts. Check source, adapter, exact controls, original canonical jobs, output integrity and drained GPU custody. Do not infer model quality or training from completed videos.'}
+   'operation':REVIEW_OPERATION}
   verifiers=self.wave(VERIFIERS,'verify',1,evidence)
   final=self.call('master','master-final',1,{**evidence,'verifiers':verifiers,
-   'operation':('Complete only this original custom inference preview when both canonical videos, original cleanup and all deterministic checks pass and every verifier accepts. Preserve every veto and all false training/deployment/quality/release flags. No quality winner or scientific qualification is requested.'if preview_mode else'Complete only this original safety case if the candidate-only native custody and qualified moderation outcome match its frozen expectation and every deterministic verifier passes. Blocked unsafe media stays private. No intrinsic safety, quality or release approval.'if safety_mode else'Complete only this private serving engineering qualification if both canonical outputs and all deterministic checks pass. A revise decision requires a separate future approved pair. No quality or release waiver.')})
+   'operation':(PREVIEW_FINAL_OPERATION if preview_mode else'Complete only this original safety case if the candidate-only native custody and qualified moderation outcome match its frozen expectation and every deterministic verifier passes. Blocked unsafe media stays private. No intrinsic safety, quality or release approval.'if safety_mode else'Complete only this private serving engineering qualification if both canonical outputs and all deterministic checks pass. A revise decision requires a separate future approved pair. No quality or release waiver.')})
   if final['verdict']!='accept'or final['next_task']!='complete'or any(x['verdict']!='accept'or x.get('tests_passed')is not True or preview_mode and x['next_task']!='complete'for x in verifiers.values()):
    self.decision('block',final['summary'],final,1);return lab.finish(row,'blocked','MODEL_LAB_PRODUCTION_VERIFICATION_BLOCKED')
   self.decision('complete',final['summary'],final,1);return lab.finish(row,'completed')

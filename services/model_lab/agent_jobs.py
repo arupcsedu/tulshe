@@ -82,6 +82,23 @@ class Client:
     parameters['output_preset']=preview_decisions.registered_preset(contract)
    except preview_decisions.DecisionContractError as error:raise AgentFailure(str(error))from None
   return {'project_id':project_id,'capability_id':lab.agent_capability(row),'input':{'prompt':prompt(role,packet,scope=scope),'asset_ids':[]},'parameters':parameters,'mode_group':'text','task_type':'text','difficulty':'standard','selection':'explicit'}
+ def preflight_packet(self,role,slot,packet):
+  """Exact CPU full-request tokenization; no quote/hold or model generation."""
+  from services.workers import fixed_json,text_registry,text_client
+  self.guard();body=self._body(role,packet,slot=slot)
+  contract=preview_decisions.packet_contract(role,packet)
+  configuration=text_registry.configuration('interactive')
+  profile=fixed_json.native_output_profile(configuration,preset_id=contract['preset_id'])
+  expected=self.row['config']['private_video_preview_decision_profiles']['stages'][contract['expected_action']]
+  actual={key:contract[key]for key in ['preset_id','schema_sha256','tokenizer_policy_sha256']}
+  actual['output_profile_sha256']=fixed_json.digest(profile)
+  if actual!=expected:raise AgentFailure('MODEL_LAB_PREVIEW_PACKET_PROFILE_CHANGED')
+  result=text_client.preflight_fixed_json(body['input']['prompt'],body['parameters'],
+   workspace_id=self.row['workspace_id'],output_profile=profile,limits={'input_tokens':8000,'output_tokens':512})
+  self.guard()
+  return {'method':'ltx-private-preview-full-request-tokenizer-v1','input_tokens':result['input_tokens'],
+   'output_tokens':result['output_tokens'],'request_sha256':result['request_sha256'],
+   'output_profile_sha256':fixed_json.digest(profile)}
  def _admit(self,role,slot,round,packet):
   row=self.row
   context={key:row[key]for key in ('config_sha256',)}|{'experiment_id':row['id'],'slot':slot,'role':role,'round':round}
