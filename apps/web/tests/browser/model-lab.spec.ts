@@ -119,6 +119,7 @@ test('resource profiles distinguish exact host pipeline and GPU reservation from
 });
 test('custom comparison binds one prompt and 20–30 second editable duration to both models',async({page})=>{
  const f=await studio(page,{preview:true,empty:true}),panel=page.getByRole('region',{name:'Custom video comparison'}),start=panel.getByRole('button',{name:'Generate baseline and candidate'}),consent=panel.getByRole('checkbox');
+ await expect(panel.getByRole('heading',{name:'Private video comparison',exact:true})).toBeInViewport();
  await expect(start).toBeDisabled();await panel.getByLabel('Private candidate',{exact:true}).selectOption('private_preview_synthetic');
  await panel.getByLabel('Comparison scene prompt',{exact:true}).fill('Shot 1: a blue glass bird circles the tower.\nShot 2: a slow camera pan reveals the sea.');
  const duration=panel.getByRole('textbox',{name:'Comparison duration (seconds)',exact:true});await expect(duration).toHaveValue('20');

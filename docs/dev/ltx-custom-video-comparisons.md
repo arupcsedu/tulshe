@@ -8,6 +8,29 @@ native runtime are deployed. It does not establish that a deployment or a native
 long-video test has completed; measured results and source pins belong in the
 separate verification report.
 
+## Verification status
+
+The first live 30-second comparison remains **blocked**:
+
+- Parent: `lab_6518b8213a374381a252680d79071a55`.
+- Request: `88df7a9e-521e-467d-a1d1-f839a02861f0`.
+- Terminal observation: December 21, 2026, 18:14:24 UTC;
+  `MODEL_LAB_MASTER_BLOCKED`.
+- Five real agent calls completed: master plan, three developers and the
+  master execution decision. The compatibility developer interpreted the
+  inference request as new training because of its required false scope flags.
+  The coordinator honored that veto.
+- Zero native actions and zero media jobs were created. The run settled
+  100 test credits and left zero holds. It produced no 30-second video.
+
+The correction introduces the inference-specific `private-preview-v1` role
+scope described below. It keeps the required production, quality, release and
+training flags false and preserves all genuine vetoes and execution checks.
+Any subsequent comparison needs a fresh request and parent; the original
+blocked verdict is retained unchanged. **Completed native 30-second paired
+generation and browser verification remain pending.** Source tests do not
+establish those outcomes.
+
 ## Open the portal
 
 From your local machine, forward the existing private application ports:
@@ -69,7 +92,7 @@ requires complete codec, frame-count, duration, geometry and integrity checks.
 
 The baseline job runs first. The candidate is admitted after the baseline's
 original completion, decode, retained publication, native drain and restoration.
-Seven application roles participate through nine real text-agent calls, around
+Seven application roles participate through nine bounded text-agent calls, around
 the two video jobs. The only intended model difference is the additional private
 adapter in the candidate; prompt, seed and generation controls remain matched.
 
@@ -82,6 +105,46 @@ nine bounded agent calls. These are the application's local test accounting
 units, not measured GPU kernel time, an actual operating-cost invoice or USD.
 Admission checks the complete ceiling, available credits and workspace/member
 spending controls. Each child also checks its current controls when admitted.
+
+## Seven inference agents
+
+Custom comparisons use the versioned **`private-preview-v1`** agent scope and
+the explicit task kind `paired_private_video_inference`. Each role has its own
+repository instruction file. The application runs master planning, the three
+developer calls, the master's execution decision, the three verifier calls and
+the master's final decision: nine calls across seven roles. Developer and
+verifier waves each permit parallel requests; normal admission controls actual
+model execution concurrency.
+
+| Role and instruction file | Responsibility in this inference request |
+| --- | --- |
+| [Data developer](../../agents/model_lab_private_preview_v1/data_developer/SKILL.md) | Check the accepted prompt and immutable request/profile/source/rights bindings; preserve the same scene and controls for both models. |
+| [Adapter compatibility developer](../../agents/model_lab_private_preview_v1/training_developer/SKILL.md) | Check the existing approved adapter against the pinned base, runtime, device and generation controls. |
+| [Evaluation developer](../../agents/model_lab_private_preview_v1/evaluation_developer/SKILL.md) | Plan matching-control, output-grid, credit/time/storage and delivery checks. |
+| [Data verifier](../../agents/model_lab_private_preview_v1/data_verifier/SKILL.md) | Independently check original prompt/source bindings and the supplied safety/rights evidence. |
+| [Adapter and execution verifier](../../agents/model_lab_private_preview_v1/training_verifier/SKILL.md) | Verify both original inference jobs, approved adapter application evidence and acknowledged native/GPU cleanup. |
+| [Evaluation verifier](../../agents/model_lab_private_preview_v1/evaluation_verifier/SKILL.md) | Check actual completion, requested duration/frame grid, retained MP4 integrity/decode and deterministic delivery tests. |
+| [Master coordinator](../../agents/model_lab_private_preview_v1/master/SKILL.md) | Coordinate the bounded request, retain every genuine developer/verifier veto and complete it only after actual delivery and required checks pass. |
+
+The compatibility roles retain the stable IDs `training_developer` and
+`training_verifier`. In this scope their tasks concern existing-adapter
+compatibility and inference custody. No optimizer, new gradients/checkpoint,
+training run, adapter selection or model release is requested.
+
+The required flags `production_eligible:false`, `quality_qualified:false`,
+`release_qualified:false`, `training_executed:false` and
+`primary_metric_qualified:false` limit the actions and claims. Separately
+authorized private inference remains the requested task. Human ratings and
+qualified quality metrics stay unavailable unless genuine evidence is supplied;
+successful rendering selects no quality winner.
+
+A stale approval, incompatible adapter/runtime, changed prompt or controls,
+safety or budget failure, failed deterministic check, uncertain original
+acknowledgment or unclosed custody can still stop execution. Developer
+`revise`/`block` decisions prevent native admission, and every verifier must
+accept its applicable checks. A master acceptance cannot override them. Agent
+plans, metadata digests and computed temporal layouts do not prove inspection
+of pixels/tensors or individual native windows.
 
 ## Inspect outputs and recover the original request
 
@@ -158,7 +221,10 @@ the document's `authority_source_digest`.
 Each profile refers to an already registered ordinary private-serving pair in
 the same workspace. The source must use `private-serving-v1` agents,
 `text-qwen35-9b`, explicit physical GPU 0 plus UUID, no reference image and no
-scientific/evaluation scope. Merely choosing an adapter name or adding a model
+scientific/evaluation scope. Each fresh custom parent selects the separate
+`private-preview-v1` manifest and binds its exact digest into the immutable
+configuration. This does not rewrite the source pair's original agent scope.
+Merely choosing an adapter name or adding a model
 catalog label does not grant this authority. Existing settings
 `TULSHE_PRIVATE_LTX_RUNTIME_FILE` and `TULSHE_MODEL_LAB_PRODUCTION_CONFIG` must
 also resolve to their matching current staged runtime and serving authority.
