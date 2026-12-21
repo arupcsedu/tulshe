@@ -39,6 +39,31 @@ def parse(text,role):
      or value['verdict']=='accept'and value['next_task']not in {'execute','complete'}):raise AgentFailure('MODEL_LAB_AGENT_CONTRADICTORY_DECISION')
  return value
 
+
+def preview_output_decision(public,job,role,packet):
+ """Consume only the original published structured result, without fallback."""
+ from services.workers import fixed_json
+ try:
+  contract=preview_decisions.packet_contract(role,packet)
+  accepted=job['payload']['output_profile']
+  if(job['payload']['parameters'].get('output_preset')!=contract['preset_id']
+   or type(accepted)is not dict or accepted.get('synthetic')is not False
+   or accepted.get('preset_id')!=contract['preset_id']
+   or accepted.get('schema_sha256')!=contract['schema_sha256']
+   or accepted.get('tokenizer_policy_sha256')!=contract['tokenizer_policy_sha256']
+   or public.get('output_profile')!=accepted):
+   raise ValueError('Original output profile changed')
+  result=public['result']
+  value=fixed_json.validate_result(result['structured_output'],accepted)
+  canonical=fixed_json.canonical_text(value,preset_id=contract['preset_id'])
+  if public['output_text']!=canonical or result.get('text')!=canonical:
+   raise ValueError('Published JSON text and value differ')
+  decision=parse(public['output_text'],role)
+  if decision!=value:raise ValueError('Published decision changed')
+  return preview_decisions.validate_decision(decision,role,contract)
+ except(ValueError,TypeError,KeyError,AttributeError,UnicodeError):
+  raise AgentFailure('MODEL_LAB_PREVIEW_STRUCTURED_RESULT')from None
+
 class Client:
  def __init__(self,row,guard):self.row=row;self.guard=guard
  def _body(self,role,packet,*,slot=None):
@@ -123,9 +148,9 @@ class Client:
     conn.execute("UPDATE jobs SET cancel_requested=true WHERE id=%s AND workspace_id=%s AND state NOT IN ('completed','partial','failed','cancelled') AND EXISTS (SELECT 1 FROM model_lab_agent_calls c WHERE c.job_id=jobs.id AND c.experiment_id=%s AND c.slot=%s)",(job_id,self.row['workspace_id'],self.row['id'],slot))
    raise
   try:
-   decision=parse(public['output_text'],role)
    if self.row['config'].get('agents',{}).get('scope')==PRIVATE_PREVIEW_SCOPE:
-    preview_decisions.validate_decision(decision,role,preview_decisions.packet_contract(role,packet))
+    decision=preview_output_decision(public,row,role,packet)
+   else:decision=parse(public['output_text'],role)
   except preview_decisions.DecisionContractError as error:
    lab.record_task(self.row,role,'failed','The model completed, but its phase-specific structured decision was invalid. The original job is retained.',evidence={'canonical_job_id':job_id},round=round)
    raise AgentFailure(str(error))from None

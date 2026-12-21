@@ -10,6 +10,7 @@ import json
 import pytest
 
 from services.api.db import digest
+from services.api.db import now
 from services.workers import json_presets, fixed_json, text_client
 from services.workers.text_parsing import check_schema,validate
 from . import agent_jobs,preview_decisions as protocol,production_orchestrator as flow,roles
@@ -32,6 +33,31 @@ def packet(value,role,slot):
 def decision(role,action,verdict='accept'):
     return {'role':role,'summary':'Synthetic protocol decision, no model was called.',
         'verdict':verdict,'feedback':[],'next_task':action if verdict=='accept'else verdict}
+
+
+def published_row(value,preset_id):
+    """Synthetic native-shaped stored record, never an activated profile.
+
+    Inert pins let the real immutable-output identity validator run. No fixture
+    key/value is published to a runtime or treated as qualification evidence.
+    """
+    from services.workers import text_registry
+    from services.workers.text_parsing import PARSER
+    profile=fixed_json.fixture_output_profile(preset_id=preset_id)
+    profile.update(synthetic=False,engine='vllm',model_id=text_registry.MODEL_ID,
+        release_id=text_registry.RELEASE_ID,checkpoint_digest='a'*64,tokenizer_digest='b'*64,
+        template_digest='c'*64,image_digest='sha256:'+'d'*64,upstream_revision='e'*40,
+        parser_id=PARSER,parser_profile_id='synthetic_phase_output_only',
+        tokenizer_protocol=fixed_json.TOKENIZER_PROTOCOL,
+        tokenizer_policy_sha256=json_presets.get_preset(preset_id)['tokenizer_policy_sha256'])
+    text=fixed_json.canonical_text(value,preset_id=preset_id)
+    return {'id':'synthetic-completed-job','workspace_id':'workspaceA','user_id':'synthetic-operator',
+        'state':'completed','event_cursor':0,'created_at':now(),'error':None,
+        'output_text':text,'result':{'text':text,'structured_output':{'value':deepcopy(value),'output_profile':deepcopy(profile)}},
+        'payload':{'capability_id':'text-qwen35-9b','mode':'text','model_id':text_registry.MODEL_ID,
+            'route':'native-vllm-text','release_id':text_registry.RELEASE_ID,'price_version':'synthetic-only',
+            'limits':{'max_input_tokens':8000,'max_output_tokens':512},'retention_days':1,
+            'parameters':{'max_output_tokens':512,'output_preset':preset_id},'output_profile':profile}}
 
 
 def test_two_fixed_stage_formats_are_closed_detached_and_not_qualification():
@@ -151,7 +177,7 @@ def test_historical_scopes_keep_exact_plain_text_body_and_prompt(preview_row,mon
 
 @pytest.mark.parametrize('role,slot',flow.AGENT_SLOTS)
 @pytest.mark.parametrize('verdict',['accept','revise','block'])
-def test_actual_client_completion_retains_model_verdict_and_phase_action(preview_row,monkeypatch,role,slot,verdict):
+def test_actual_client_completion_retains_model_verdict_and_phase_action(preview_row,registered,monkeypatch,role,slot,verdict):
     projected=packet(preview_row,role,slot)
     value=decision(role,protocol.expected_action(role,slot),verdict);records=[]
     @contextmanager
@@ -159,8 +185,8 @@ def test_actual_client_completion_retains_model_verdict_and_phase_action(preview
     monkeypatch.setattr(agent_jobs,'transaction',inert_transaction)
     monkeypatch.setattr(agent_jobs.lab,'authority',lambda *a,**k:None)
     monkeypatch.setattr(agent_jobs.lab,'record_task',lambda *a,**k:records.append((a,k)))
-    monkeypatch.setattr(agent_jobs.jobs,'get_job',lambda *a,**k:{'state':'completed'})
-    monkeypatch.setattr(agent_jobs.jobs,'public_job',lambda *a,**k:{'output_text':json.dumps(value)})
+    stored=published_row(value,protocol.preset(protocol.expected_action(role,slot))['preset_id'])
+    monkeypatch.setattr(agent_jobs.jobs,'get_job',lambda *a,**k:stored)
     client=agent_jobs.Client(preview_row,lambda:None)
     monkeypatch.setattr(client,'_admit',lambda *a,**k:'synthetic-completed-job')
     returned=client._call(role,slot,0 if protocol.expected_action(role,slot)=='execute'else 1,projected)
@@ -170,7 +196,7 @@ def test_actual_client_completion_retains_model_verdict_and_phase_action(preview
     assert records[-1][0][2]=='completed'
 
 
-def test_actual_client_wrong_post_phase_task_is_retained_as_failure_not_normalized(preview_row,monkeypatch):
+def test_actual_client_wrong_post_phase_task_is_retained_as_failure_not_normalized(preview_row,registered,monkeypatch):
     projected=packet(preview_row,'master','master-final');records=[]
     original=decision('master','execute')
     @contextmanager
@@ -178,8 +204,13 @@ def test_actual_client_wrong_post_phase_task_is_retained_as_failure_not_normaliz
     monkeypatch.setattr(agent_jobs,'transaction',inert_transaction)
     monkeypatch.setattr(agent_jobs.lab,'authority',lambda *a,**k:None)
     monkeypatch.setattr(agent_jobs.lab,'record_task',lambda *a,**k:records.append((a,k)))
-    monkeypatch.setattr(agent_jobs.jobs,'get_job',lambda *a,**k:{'state':'completed'})
-    monkeypatch.setattr(agent_jobs.jobs,'public_job',lambda *a,**k:{'output_text':json.dumps(original)})
+    stored=published_row(decision('master','complete'),protocol.preset('complete')['preset_id'])
+    stored['id']='synthetic-original-job'
+    # Explicit malformed stored-output control; no worker could publish this
+    # under the healthy strict phase schema. Retain it unchanged on rejection.
+    stored['output_text']=stored['result']['text']=json.dumps(original)
+    stored['result']['structured_output']['value']=deepcopy(original)
+    monkeypatch.setattr(agent_jobs.jobs,'get_job',lambda *a,**k:stored)
     client=agent_jobs.Client(preview_row,lambda:None)
     monkeypatch.setattr(client,'_admit',lambda *a,**k:'synthetic-original-job')
     with pytest.raises(agent_jobs.AgentFailure):client._call('master','master-final',1,projected)
