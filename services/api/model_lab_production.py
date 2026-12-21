@@ -23,6 +23,7 @@ PAIR_FIELDS={'id','label','workspace_id','campaign_id','head_epoch','dataset_dig
  'reference_asset_id','reference_digest','parameters','settings','settings_digest','budgets','command_schema_version','command_digests'}
 RUNTIME_FIELDS={'runtime_image_digest','executor_digest','source_digest'}
 PRIVATE_AGENT_SCOPE='private-serving-v1'
+PRIVATE_PREVIEW_AGENT_SCOPE='private-preview-v1'
 PRIVATE_AGENT_FIELDS={'agent_scope','agent_manifest_digest'}
 
 
@@ -30,12 +31,13 @@ def agent_configuration(pair):
  """Only a fresh server-approved ordinary private pair can select this scope."""
  scoped=bool(PRIVATE_AGENT_FIELDS&set(pair))
  if scoped:
-  if(not PRIVATE_AGENT_FIELDS<=set(pair)or pair['agent_scope']!=PRIVATE_AGENT_SCOPE
+  if(not PRIVATE_AGENT_FIELDS<=set(pair)or pair['agent_scope']not in{PRIVATE_AGENT_SCOPE,PRIVATE_PREVIEW_AGENT_SCOPE}
    or {'evaluation_sample','campaign_scope','campaign_pair','campaign_safety'}&set(pair)
    or not lab.SHA.fullmatch(str(pair['agent_manifest_digest']))):raise ValueError('PRODUCTION_PRIVATE_AGENT_SCOPE')
-  roles=lab.role_manifest(required=True,scope=PRIVATE_AGENT_SCOPE)
+  if pair['agent_scope']==PRIVATE_PREVIEW_AGENT_SCOPE and 'preview_scope'not in pair:raise ValueError('PRODUCTION_PRIVATE_PREVIEW_SCOPE')
+  roles=lab.role_manifest(required=True,scope=pair['agent_scope'])
   if digest(roles)!=pair['agent_manifest_digest']:raise ValueError('PRODUCTION_PRIVATE_AGENT_MANIFEST_CHANGED')
-  return {'scope':PRIVATE_AGENT_SCOPE,'manifest':roles,'digest':digest(roles)}
+  return {'scope':pair['agent_scope'],'manifest':roles,'digest':digest(roles)}
  roles=lab.role_manifest(required=True)
  return {'manifest':roles,'digest':digest(roles)}
 
@@ -72,6 +74,7 @@ def source_digest():
  names += ['services/api/model_lab_perceived_plans.py','services/model_lab/campaign_pairs.py']
  names += ['agents/model_lab_engineering_calibration_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  names += ['services/api/model_lab_private_video_preview.py','services/api/migrations/068_private_video_previews.sql']
+ names += ['agents/model_lab_private_preview_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 

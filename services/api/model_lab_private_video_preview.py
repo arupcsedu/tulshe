@@ -127,6 +127,9 @@ def build_pair(source,profile,profile_sha256,request):
             and request['expected_head_epoch']==source['head_epoch']and lab.SHA.fullmatch(profile_sha256)
             and request['expected_profile_sha256']==profile_sha256,'PAIR_PROFILE')
     pair=deepcopy(source)
+    from . import model_lab_production as production
+    pair['agent_scope']=production.PRIVATE_PREVIEW_AGENT_SCOPE
+    pair['agent_manifest_digest']=digest(lab.role_manifest(required=True,scope=pair['agent_scope']))
     pair['approved_pair_id']='preview_'+digest({'source':digest(source),'profile':profile_sha256,'request':request})[:48]
     pair['label']='Tulshe private custom comparison · '+str(request['duration_seconds'])+' seconds'
     pair['prompt']=request['prompt'];pair['prompt_digest']=hashlib.sha256(request['prompt'].encode()).hexdigest()
@@ -151,7 +154,8 @@ def validate_pair(row,pair):
     cfg=row['config'];marker=cfg.get('private_video_preview')
     require(type(marker)is dict and set(marker)==MARKER_FIELDS and marker['schema_version']==PARENT_SCHEMA
             and not EXCLUDED&set(cfg)and cfg.get('operation')=='production_evaluation'and row.get('operation')=='production_evaluation'
-            and cfg.get('agents',{}).get('scope')==production.PRIVATE_AGENT_SCOPE,'PARENT_SCOPE')
+            and cfg.get('agents',{}).get('scope')in{production.PRIVATE_AGENT_SCOPE,production.PRIVATE_PREVIEW_AGENT_SCOPE}
+            and cfg['agents']['scope']==pair.get('agent_scope'),'PARENT_SCOPE')
     scope=native.preview_scope(pair['preview_scope'],prompt_digest=pair['prompt_digest'],duration_seconds=pair['parameters']['duration_seconds'])
     require(all(scope[k]==marker[k]for k in ['profile_id','profile_sha256','request_id'])
             and marker['request_id']==row['request_id']and type(marker['source_pair_identity_sha256'])is str

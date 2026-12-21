@@ -150,7 +150,7 @@ def preview_binding():
         'source_pair_identity_sha256':digest(source),'request_id':accepted['request_id']}
     row={'id':'independent-parent','workspace_id':'workspaceA','request_id':accepted['request_id'],'operation':'production_evaluation',
         'config':{'operation':'production_evaluation','production':pair,'private_video_preview':marker,
-            'runtime':deepcopy(runtime),'agents':{'scope':api_production.PRIVATE_AGENT_SCOPE},
+            'runtime':deepcopy(runtime),'agents':api_production.agent_configuration(pair),
             'request':{**accepted,'request_body_digest':digest(accepted)}}}
     return {'source':source,'profile':profile,'accepted':accepted,'pair':pair,'row':row}
 
@@ -164,8 +164,46 @@ def test_fresh_dynamic_pair_does_not_mutate_source_profile_or_borrow_its_fixed_p
     assert first['prompt']==accepted['prompt'] and first['parameters']['duration_seconds']==25
     assert first['adapter_sha256']==source['adapter_sha256'] and first['runtime']==source['runtime']
     assert first['source_adapter_campaign_id']==source['source_adapter_campaign_id']
+    from . import model_lab_production as api_production
+    assert first['agent_scope']==api_production.PRIVATE_PREVIEW_AGENT_SCOPE
+    assert first['agent_scope']!=source['agent_scope']
+    assert x['row']['config']['agents']==api_production.agent_configuration(first)
     assert first['quality_qualified']is False and first['release_qualified']is False
     assert preview.validate_pair(x['row'],first)==first['preview_scope']
+
+
+@pytest.mark.parametrize('damage',['cfg_scope_only','pair_scope_only','pair_manifest_only'])
+def test_a_fresh_preview_cannot_borrow_historical_role_instructions(preview_binding,damage):
+    from . import model_lab_production as api_production
+    from .db import digest
+    from services.model_lab import roles
+    x=preview_binding;cfg=x['row']['config'];pair=x['pair']
+    if damage=='cfg_scope_only':cfg['agents']['scope']=api_production.PRIVATE_AGENT_SCOPE
+    elif damage=='pair_scope_only':pair['agent_scope']=api_production.PRIVATE_AGENT_SCOPE
+    else:
+        pair['agent_manifest_digest']=digest(roles.manifest(api_production.PRIVATE_AGENT_SCOPE))
+        with pytest.raises(ValueError,match='MANIFEST_CHANGED'):api_production.agent_configuration(pair)
+        return
+    with pytest.raises(ValueError):preview.validate_pair(x['row'],pair)
+
+
+def test_a_consistent_historical_scope_remains_readable_without_reinterpreting_its_decision(preview_binding):
+    """This validates metadata only; original068/production rows still bind it.
+
+    No current producer may emit this historical scope and no original blocked
+    status, agent decision or accounting is changed by reading its descriptor.
+    """
+    from . import model_lab_production as api_production
+    from .db import digest
+    from services.model_lab import roles
+    x=preview_binding;pair=x['pair'];row=x['row']
+    pair['agent_scope']=api_production.PRIVATE_AGENT_SCOPE
+    pair['agent_manifest_digest']=digest(roles.manifest(api_production.PRIVATE_AGENT_SCOPE))
+    row['config']['agents']=api_production.agent_configuration(pair)
+    row['status']='blocked';row['config_sha256']=digest(row['config'])
+    saved=deepcopy(row)
+    assert preview.validate_pair(row,pair)==pair['preview_scope']
+    assert row==saved and row['status']=='blocked'
 
 
 @pytest.mark.parametrize('change',[{'request_id':'another-original-request'},
