@@ -21,6 +21,7 @@ def preview_row(preview_binding):
         agents={'scope':roles.PRIVATE_PREVIEW_SCOPE,'manifest':manifest,'digest':digest(manifest)},
         policy={'purpose':'noncommercial_research','production_eligible':False,'quality_qualified':False,
                 'release_qualified':False,'devices':[0],'agent_call_limit':9})
+    value['operator_id']='synthetic-operator'
     value['config_sha256']=digest(cfg)
     return value
 
