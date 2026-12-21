@@ -41,6 +41,17 @@ def preview_fixture(approved,request):
         scan_calls.append((args,kwargs))
         return safety.Decision('allow','synthetic-private-preview','policy-v1','scanner-v1',True)
     env['monkeypatch'].setattr(safety,'scan',synthetic_scan)
+    # Explicit synthetic metadata seam. These descriptors are test-only hashes,
+    # not actual parser/tokenizer qualification or native evidence.
+    from services.model_lab import preview_decisions
+    decision_state={'available':True,'profiles':{'schema_version':preview.DECISION_SCHEMA,'stages':{
+        action:{**{k:preview_decisions.preset(action)[k]for k in ['preset_id','schema_sha256','tokenizer_policy_sha256']},
+                'output_profile_sha256':db.digest({'synthetic_fixture_only':action,'native_qualification':False})}
+        for action in ['execute','complete']}}}
+    def synthetic_decision_metadata():
+        if not decision_state['available']:raise ValueError('SYNTHETIC_DECISION_PROFILE_WITHDRAWN')
+        return deepcopy(decision_state['profiles'])
+    env['monkeypatch'].setattr(preview,'decision_profiles',synthetic_decision_metadata)
     source['id']='synthetic-gpu0-preview-source'
     source['label']='Synthetic GPU0 source for preview admission, no native execution'
     runtime={**approved['document']['runtime'],'physical_device':0,'gpu_uuid':UUID}
@@ -63,7 +74,8 @@ def preview_fixture(approved,request):
     path=private(env['tmp']/'preview-authority.json',document)
     env['monkeypatch'].setenv('TULSHE_MODEL_LAB_PRIVATE_PREVIEW_CONFIG',str(path))
     return {'approved':approved,'env':env,'source':source,'source_rows':source_rows,
-            'document':document,'path':path,'profile':profile,'credits':credits,'scan_calls':scan_calls}
+            'document':document,'path':path,'profile':profile,'credits':credits,'scan_calls':scan_calls,
+            'decision_state':decision_state}
 
 
 def checksum(fixture):
@@ -148,6 +160,7 @@ def test_actual_http_admission_freezes_one_custom_parent_and_exact_both_commands
         assert pair['preview_scope']['source_pair_digest']==f['source']['pair_digest']
         assert cfg['agents']['scope']==production.PRIVATE_PREVIEW_AGENT_SCOPE=='private-preview-v1'
         assert cfg['agent_capability_id']=='text-qwen35-9b'
+        assert cfg[preview.DECISION_FIELD]==f['decision_state']['profiles']
         assert cfg['policy']['max_wall_seconds']==18000 and cfg['policy']['agent_call_limit']==9
         assert cfg['policy']['devices']==[0]
         assert pair['quality_qualified']is pair['release_qualified']is False
@@ -324,3 +337,33 @@ def test_profile_revocation_stops_new_authority_preserving_original_metadata(pre
         assert row_for(conn,ident)['config']==row['config']
         assert conn.execute('SELECT * FROM model_lab_private_video_previews WHERE experiment_id=%s',(ident,)).fetchone()==proof
         no_child_effects(conn)
+
+
+def test_unqualified_closing_stage_denies_schema_and_admission_before_any_spend(preview_fixture):
+    f=preview_fixture;f['decision_state']['available']=False
+    schema=f['env']['client'].get(SCHEMA_URL,headers=f['env']['headers']('operator'))
+    assert schema.status_code==200 and schema.json()['profiles']
+    assert schema.json()['authorization']['can_create']is False
+    assert 'decision formats'in schema.json()['authorization']['reason']
+    response=create_preview(f)
+    assert response.status_code==503 and response.json()['detail']['code']=='model_lab_private_preview_unavailable'
+    assert f['scan_calls']==[]
+    with db.transaction()as conn:unstarted(conn)
+
+
+@pytest.mark.parametrize('change',['withdrawn','new_evidence'])
+def test_decision_profile_revocation_stops_future_native_authority_without_rewriting_recovery(preview_fixture,change):
+    f=preview_fixture;first=create_preview(f);assert first.status_code==201,first.text
+    ident=first.json()['id']
+    with db.transaction()as conn:
+        original=row_for(conn,ident);assert production.authority_readonly(conn,original)is True
+    if change=='withdrawn':f['decision_state']['available']=False
+    else:f['decision_state']['profiles']['stages']['complete']['output_profile_sha256']='0'*64
+    with db.transaction()as conn:
+        assert production.authority_readonly(conn,original)is False
+        assert row_for(conn,ident)==original
+        no_child_effects(conn)
+    replay=create_preview(f);assert replay.status_code==201 and replay.json()['id']==ident
+    recovered=f['env']['client'].get('/v1/model-lab/experiments/by-request/custom-preview-one',headers=f['env']['headers']('operator'))
+    assert recovered.status_code==200 and recovered.json()['config']==first.json()['config']
+    assert recovered.json()['status']==first.json()['status']

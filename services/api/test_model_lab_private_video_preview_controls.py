@@ -5,6 +5,9 @@ normalizer, using the repository's original temporary safetensors/component
 fixtures. These checks do not qualify native long-video execution or quality.
 """
 from copy import deepcopy
+from datetime import timedelta
+import json
+from types import SimpleNamespace
 
 from fastapi import HTTPException
 import pytest
@@ -285,3 +288,177 @@ def test_opaque_pair_commitment_and_execution_description_cannot_be_relabelled(p
         pair['settings']['stage_1_steps']=29
         pair['settings_digest']=digest(pair['settings'])
     with pytest.raises(ValueError):preview.validate_pair(x['row'],pair)
+
+
+@pytest.fixture
+def decision_metadata(tmp_path,monkeypatch):
+    """In-memory qualification-shaped fixtures, never real native evidence.
+
+    Exercise the real registry and native profile validators using disposable
+    synthetic facts. Configuration/status/network hooks cannot contact models.
+    """
+    from services.model_lab import preview_decisions
+    from services.workers import fixed_json, text_registry, json_presets
+    from services.workers.text_parsing import PARSER, PINS
+    cfg={'engine':'vllm','model_id':text_registry.MODEL_ID,'release_id':text_registry.RELEASE_ID,
+        'checkpoint_digest':'a'*64,'tokenizer_digest':'b'*64,'template_digest':'c'*64,
+        'image_digest':'sha256:'+'d'*64,'upstream_revision':'e'*40,
+        'cache_mode':'disabled','chat_template_kwargs':{'enable_thinking':False},
+        'parser_settings':{'grammar_backend':'synthetic-only','reasoning_mode':'disabled'}}
+    definitions={action:preview_decisions.preset(action)for action in ['execute','complete']}
+    pins={key:cfg[key]for key in PINS}
+    parser={'version':1,'profile_id':'synthetic_private_preview_only','parser_id':PARSER,
+        'pins':pins,'runtime_settings':deepcopy(cfg['parser_settings']),'enabled':True,'qualified':True,
+        'evidence_sha256':fixed_json.digest({'synthetic_fixture_only':'parser; no model qualification'}),
+        'json_schema_digests':[d['schema_sha256']for d in definitions.values()],
+        'tool_schema_digests':{},'parallel_tool_calls':False}
+    cfg['parser_profile']=parser
+    cfg['fixed_json_profiles']={d['preset_id']:{'version':1,'enabled':True,'qualified':True,
+        'preset_id':d['preset_id'],'pins':deepcopy(pins),'parser_profile_sha256':fixed_json.digest(parser),
+        'runtime_settings_sha256':fixed_json.digest(fixed_json.runtime_settings(cfg)),
+        'tokenizer_protocol':fixed_json.TOKENIZER_PROTOCOL,
+        'tokenizer_policy_sha256':d['tokenizer_policy_sha256'],'grammar_only_response_format':True,
+        'evidence_sha256':fixed_json.digest({'synthetic_fixture_only':action,'no_native_qualification':True})}
+        for action,d in definitions.items()}
+    document=preview_decisions.registry_document();path=tmp_path/'synthetic-registered-decisions.json'
+    def write_registry():
+        path.write_text(json.dumps(document,ensure_ascii=False));path.chmod(0o600)
+    write_registry();monkeypatch.setenv(json_presets.REGISTRY_ENV,str(path))
+    reads=[]
+    def configuration(profile):
+        assert profile=='interactive';reads.append(profile);return deepcopy(cfg)
+    monkeypatch.setattr(text_registry,'configuration',configuration)
+    def forbidden(*args,**kwargs):raise AssertionError('No model, tokenizer, health or credential access is allowed')
+    monkeypatch.setattr(text_registry,'status',forbidden)
+    monkeypatch.setattr(text_registry,'token',forbidden)
+    import httpx
+    monkeypatch.setattr(httpx,'Client',forbidden);monkeypatch.setattr(httpx,'AsyncClient',forbidden)
+    return {'cfg':cfg,'definitions':definitions,'document':document,'write_registry':write_registry,'reads':reads}
+
+
+def test_both_decision_profiles_use_real_validators_without_contacting_a_cold_runtime(decision_metadata):
+    from services.workers import fixed_json
+    accepted=preview.decision_profiles();assert decision_metadata['reads']==['interactive']
+    assert set(accepted)=={'schema_version','stages'}and accepted['schema_version']==preview.DECISION_SCHEMA
+    assert set(accepted['stages'])=={'execute','complete'}
+    for action,descriptor in accepted['stages'].items():
+        definition=decision_metadata['definitions'][action]
+        assert set(descriptor)=={'preset_id','schema_sha256','tokenizer_policy_sha256','output_profile_sha256'}
+        assert all(descriptor[k]==definition[k]for k in ['preset_id','schema_sha256','tokenizer_policy_sha256'])
+        profile=fixed_json.native_output_profile(decision_metadata['cfg'],preset_id=definition['preset_id'])
+        assert descriptor['output_profile_sha256']==fixed_json.digest(profile)
+    assert preview.assert_decision_profiles(accepted)==accepted
+    accepted['stages']['execute']['output_profile_sha256']='0'*64
+    with pytest.raises(ValueError):preview.assert_decision_profiles(accepted)
+
+
+@pytest.mark.parametrize('damage',['missing_planning_registration','missing_closing_registration',
+    'missing_planning_profile','missing_closing_profile','planning_unqualified','closing_unqualified',
+    'parser_unqualified','closing_schema_unqualified','thinking','cache','model','release','engine',
+    'tokenizer_policy','runtime_settings','parser_pin'])
+def test_no_missing_or_unqualified_decision_stage_can_authorize_a_comparison(decision_metadata,damage):
+    f=decision_metadata;cfg=f['cfg'];closing=f['definitions']['complete'];profile=cfg['fixed_json_profiles'][closing['preset_id']]
+    if damage=='missing_planning_registration':
+        f['document']['formats'].pop(0);f['write_registry']()
+    elif damage=='missing_closing_registration':
+        f['document']['formats'].pop();f['write_registry']()
+    elif damage=='missing_planning_profile':cfg['fixed_json_profiles'].pop(f['definitions']['execute']['preset_id'])
+    elif damage=='missing_closing_profile':cfg['fixed_json_profiles'].pop(closing['preset_id'])
+    elif damage=='planning_unqualified':cfg['fixed_json_profiles'][f['definitions']['execute']['preset_id']]['qualified']=False
+    elif damage=='closing_unqualified':profile['qualified']=False
+    elif damage=='parser_unqualified':cfg['parser_profile']['qualified']=False
+    elif damage=='closing_schema_unqualified':cfg['parser_profile']['json_schema_digests'].remove(closing['schema_sha256'])
+    elif damage=='thinking':cfg['chat_template_kwargs']['enable_thinking']=True
+    elif damage=='cache':cfg['cache_mode']='dedicated_workspace'
+    elif damage=='model':cfg['model_id']='Different/model'
+    elif damage=='release':cfg['release_id']='different-release'
+    elif damage=='engine':cfg['engine']='sglang'
+    elif damage=='tokenizer_policy':profile['tokenizer_policy_sha256']='0'*64
+    elif damage=='runtime_settings':cfg['max_output_tokens']=512
+    elif damage=='parser_pin':cfg['tokenizer_digest']='0'*64
+    with pytest.raises(ValueError):preview.decision_profiles()
+
+
+def test_current_profile_evidence_drift_with_valid_syntax_withdraws_original_authority(decision_metadata):
+    accepted=preview.decision_profiles()
+    closing=decision_metadata['definitions']['complete']['preset_id']
+    decision_metadata['cfg']['fixed_json_profiles'][closing]['evidence_sha256']='0'*64
+    assert preview.decision_profiles()!=accepted
+    with pytest.raises(ValueError,match='DECISION_PROFILES_CHANGED'):preview.assert_decision_profiles(accepted)
+
+
+@pytest.mark.parametrize('damage',['missing_closing_registration','closing_unqualified'])
+def test_schema_and_creation_deny_before_parent_or_child_spend_for_missing_decisions(
+        decision_metadata,preview_binding,monkeypatch,damage):
+    from . import model_lab_production as api_production
+    x=preview_binding;user={'user_id':'operator','token_hash':'synthetic-session'}
+    workspace={'id':'workspaceA'};accepted=x['accepted'];source=x['source']
+    monkeypatch.setattr(preview.lab,'scope',lambda *a,**k:(user,workspace))
+    monkeypatch.setattr(preview.curriculum,'_authorization',lambda *a:{'can_setup':True,'reason':None})
+    monkeypatch.setattr(preview,'_document',lambda:({'profiles':[x['profile']]},accepted['expected_profile_sha256']))
+    monkeypatch.setattr(preview,'_source',lambda *a,**k:(source,{},'a'*64,'b'*64))
+    monkeypatch.setattr(api_production,'planning_preflight',lambda *a:None)
+    def forbidden_admission(*args,**kwargs):raise AssertionError('No parent or child admission is allowed')
+    monkeypatch.setattr(api_production,'admit_pair',forbidden_admission)
+    if damage=='missing_closing_registration':
+        decision_metadata['document']['formats'].pop();decision_metadata['write_registry']()
+    else:
+        closing=decision_metadata['definitions']['complete']['preset_id']
+        decision_metadata['cfg']['fixed_json_profiles'][closing]['qualified']=False
+    statements=[]
+    class Connection:
+        def execute(self,statement,params=None):
+            statements.append(statement)
+            assert not statement.startswith(('INSERT','UPDATE','DELETE'))
+            return self
+        def fetchone(self):return {'expires_at':preview.now()+timedelta(seconds=preview.MAX_SECONDS+60)}
+        def fetchall(self):return []
+    conn=Connection();request=SimpleNamespace(headers={'idempotency-key':accepted['request_id']})
+    schema=preview.schema(conn,request)
+    assert schema['profiles']and schema['authorization']['can_create']is False
+    assert 'decision formats'in schema['authorization']['reason']
+    with pytest.raises(HTTPException)as denied:preview.create(conn,request,accepted)
+    assert denied.value.status_code==503 and denied.value.detail['code']=='model_lab_private_preview_unavailable'
+
+
+def test_new_factory_cannot_skip_decision_profiles_before_any_preflight_or_sql(monkeypatch):
+    from . import model_lab_production as api_production
+    def forbidden(*a,**k):raise AssertionError('No preflight, SQL, wallet or job effect is allowed')
+    monkeypatch.setattr(api_production,'planning_preflight',forbidden)
+    with pytest.raises(HTTPException)as denied:
+        api_production.admit_pair(None,None,None,None,None,None,None,None,None,{},preview_marker={})
+    assert denied.value.status_code==503
+
+
+def test_historical_binding_never_reads_new_decision_qualification(preview_binding,monkeypatch):
+    x=preview_binding;row=x['row'];pair=x['pair'];row['config']['production_authority_sha256']='a'*64
+    expected={'workspace_id':row['workspace_id'],'campaign_id':pair['campaign_id'],'head_epoch':pair['head_epoch'],
+        'approved_pair_id':pair['approved_pair_id'],'pair_digest':pair['pair_digest'],
+        'request_body_digest':row['config']['request']['request_body_digest'],
+        'authority_sha256':row['config']['production_authority_sha256'],'source_adapter_campaign_id':pair['source_adapter_campaign_id']}
+    monkeypatch.setattr(preview,'_ledger',lambda *a:{'synthetic_fixture_only':True})
+    def forbidden():raise AssertionError('Historical records must not acquire new profile requirements')
+    monkeypatch.setattr(preview,'decision_profiles',forbidden)
+    conn=SimpleNamespace(execute=lambda *a:SimpleNamespace(fetchone=lambda:deepcopy(expected)))
+    original=deepcopy(row)
+    assert preview.binding(conn,row,pair)==expected and row==original
+
+
+@pytest.mark.parametrize('change',['withdrawn','new_evidence','malformed'])
+def test_new_binding_rechecks_current_profiles_before_any_further_sql(
+        decision_metadata,preview_binding,monkeypatch,change):
+    x=preview_binding;row=x['row'];row['config'][preview.DECISION_FIELD]=preview.decision_profiles()
+    closing=decision_metadata['cfg']['fixed_json_profiles'][decision_metadata['definitions']['complete']['preset_id']]
+    if change=='withdrawn':closing['qualified']=False
+    elif change=='new_evidence':closing['evidence_sha256']='0'*64
+    else:row['config'][preview.DECISION_FIELD]['stages'].pop('complete')
+    original=deepcopy(row)
+    def forbidden(*a,**k):raise AssertionError('Revoked authority must stop before further SQL')
+    monkeypatch.setattr(preview,'_ledger',forbidden)
+    with pytest.raises(ValueError):preview.binding(None,row,x['pair'])
+    assert row==original
+
+
+def test_future_record_factory_requires_explicit_decision_profiles_before_any_sql(preview_binding):
+    with pytest.raises(ValueError,match='DECISION_PROFILES_REQUIRED'):
+        preview.record(None,preview_binding['row'])

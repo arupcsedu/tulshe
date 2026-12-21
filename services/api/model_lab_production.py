@@ -75,6 +75,7 @@ def source_digest():
  names += ['agents/model_lab_engineering_calibration_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
  names += ['services/api/model_lab_private_video_preview.py','services/api/migrations/068_private_video_previews.sql']
  names += ['agents/model_lab_private_preview_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
+ names += ['services/model_lab/preview_decisions.py']
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -367,8 +368,13 @@ def create(conn,request,body):
  return admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,document)
 
 
-def admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,document,*,preview_marker=None):
+def admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,document,*,preview_marker=None,preview_decision_profiles=None):
  """One atomic original admission; custom requests add their immutable068 grant."""
+ if preview_marker is not None:
+  from . import model_lab_private_video_preview as preview
+  try:preview.assert_decision_profiles(preview_decision_profiles)
+  except(HTTPException,OSError,ValueError,KeyError,TypeError,ImportError):
+   fail(503,'model_lab_private_preview_unavailable','The registered planning or closing decision profile is unavailable or changed before admission.')
  planning_preflight(conn,workspace,document.get('agent_capability_id','text-qwen38-27b-64k-bf16'))
  from .admin import private_workspace_owner
  from . import model_lab_production_jobs
@@ -403,6 +409,7 @@ def admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,lice
  if 'agent_capability_id'in document:value['agent_capability_id']=document['agent_capability_id']
  if preview_marker is not None:
   value['private_video_preview']=deepcopy(preview_marker)
+  value[preview.DECISION_FIELD]=deepcopy(preview_decision_profiles)
   value['policy']['devices']=[0]
  ident=uid('lab')
  conn.execute('INSERT INTO projects(id,workspace_id,name)VALUES(%s,%s,%s)ON CONFLICT(id)DO NOTHING',(value['project_id'],workspace['id'],'Private production evaluation'))

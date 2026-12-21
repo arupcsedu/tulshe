@@ -19,6 +19,8 @@ from services.workers.media.native import conditioned_ltx_profile as base
 
 SCHEMA = 'ltx-private-video-preview-authority-v1'
 PARENT_SCHEMA = 'ltx-private-video-preview-parent-v1'
+DECISION_SCHEMA = 'ltx-private-video-preview-decision-profiles-v1'
+DECISION_FIELD = 'private_video_preview_decision_profiles'
 MAX_SECONDS = 18000
 MAX_STORAGE = 512*1024**2
 CREDITS = 2*spec.PRICE_CREDITS+9*20
@@ -34,6 +36,40 @@ PROMPT_TRIM = ' \t\n\v\f\r\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006
 
 def require(value, code):
     if not value: raise ValueError('PRIVATE_PREVIEW_'+code)
+
+
+def decision_profiles():
+    """Read qualified phase metadata without starting or contacting a model.
+
+    Registered schemas and synthetic examples alone grant no authority. Each
+    stage needs the ordinary independently qualified parser/tokenizer profile
+    for the currently pinned interactive Qwen runtime, even while it is cold.
+    Only opaque descriptors enter the immutable comparison configuration.
+    """
+    from services.model_lab import preview_decisions
+    from services.workers import fixed_json, text_registry
+    configuration=text_registry.configuration('interactive')
+    require(type(configuration)is dict and configuration.get('engine')=='vllm'
+            and configuration.get('model_id')==text_registry.MODEL_ID
+            and configuration.get('release_id')==text_registry.RELEASE_ID,'DECISION_RUNTIME')
+    stages={}
+    for action in ['execute','complete']:
+        definition=preview_decisions.preset(action)
+        preset_id=preview_decisions.registered_preset(definition)
+        profile=fixed_json.native_output_profile(configuration,preset_id=preset_id)
+        require(profile.get('synthetic')is False and profile.get('preset_id')==definition['preset_id']
+                and profile.get('schema_sha256')==definition['schema_sha256']
+                and profile.get('tokenizer_policy_sha256')==definition['tokenizer_policy_sha256'],
+                'DECISION_PROFILE')
+        stages[action]={key:definition[key]for key in ['preset_id','schema_sha256','tokenizer_policy_sha256']}
+        stages[action]['output_profile_sha256']=fixed_json.digest(profile)
+    return {'schema_version':DECISION_SCHEMA,'stages':stages}
+
+
+def assert_decision_profiles(accepted):
+    """Withdraw new authority on any registered format or native profile drift."""
+    require(type(accepted)is dict and accepted==decision_profiles(),'DECISION_PROFILES_CHANGED')
+    return deepcopy(accepted)
 
 
 def source_digest():
@@ -205,7 +241,11 @@ def _ledger(conn,row,pair):
 
 
 def binding(conn,row,pair):
-    validate_pair(row,pair);proof=_ledger(conn,row,pair)
+    validate_pair(row,pair)
+    # Older immutable comparisons predate phase-specific qualification. Keep
+    # their original metadata/status/download recovery readable unchanged.
+    if DECISION_FIELD in row['config']:assert_decision_profiles(row['config'][DECISION_FIELD])
+    proof=_ledger(conn,row,pair)
     original=conn.execute('SELECT * FROM model_lab_production_evaluations WHERE experiment_id=%s',(row['id'],)).fetchone()
     expected={'workspace_id':row['workspace_id'],'campaign_id':pair['campaign_id'],'head_epoch':pair['head_epoch'],
         'approved_pair_id':pair['approved_pair_id'],'pair_digest':pair['pair_digest'],
@@ -254,6 +294,9 @@ def schema(conn,request):
             'profiles':[],'limitations':['Private noncommercial testing. Both models receive the same prompt and controls. Video quality and release remain unqualified.']}
     try:
         document,checksum=_document()
+        decisions_available=True
+        try:decision_profiles()
+        except(HTTPException,OSError,ValueError,KeyError,TypeError,ImportError):decisions_available=False
         for profile in document['profiles']:
             if profile['workspace_id']!=workspace['id']:continue
             try:
@@ -267,8 +310,8 @@ def schema(conn,request):
                 'limits':deepcopy(profile['limits']),'pricing':{'credits_per_video':spec.PRICE_CREDITS,'agent_credits':9*20},'quality_qualified':False})
         session=conn.execute('SELECT expires_at FROM sessions WHERE token_hash=%s AND revoked_at IS NULL',(user['token_hash'],)).fetchone()
         long_session=bool(session and session['expires_at']>now()+timedelta(seconds=MAX_SECONDS))
-        result['authorization']={'can_create':bool(auth['can_setup']and result['profiles']and long_session),
-                                 'reason':auth['reason']or('Sign in again before starting a comparison; your current session expires before its execution limit.'if not long_session else None if result['profiles']else'No current custom video comparison profile is installed.')}
+        result['authorization']={'can_create':bool(auth['can_setup']and result['profiles']and long_session and decisions_available),
+                                 'reason':auth['reason']or('Both planning and closing decision formats need current native parser and tokenizer qualification.'if not decisions_available else'Sign in again before starting a comparison; your current session expires before its execution limit.'if not long_session else None if result['profiles']else'No current custom video comparison profile is installed.')}
     except(HTTPException,OSError,ValueError,KeyError,TypeError,ImportError):
         result['authorization']['reason']=auth['reason']or'The custom comparison profile is not installed or its approval changed.'
     return result
@@ -293,23 +336,27 @@ def create(conn,request,body):
         if body['expected_profile_sha256']!=checksum:fail(409,'model_lab_private_preview_profile_changed','The comparison profile changed. Refresh it and review the new controls before submitting.')
         profiles=[p for p in document['profiles']if p['id']==body['profile_id']and p['workspace_id']==workspace['id']]
         if len(profiles)!=1:fail(404,'model_lab_private_preview_unavailable','This custom comparison profile is unavailable in the current workspace.')
+        decisions=decision_profiles()
         source,serving,authority_sha,license_sha=_source(conn,profiles[0],lock=True)
         if body['expected_head_epoch']!=source['head_epoch']:fail(409,'campaign_head_changed','The campaign epoch changed. Refresh comparison profiles.')
         pair=build_pair(source,profiles[0],checksum,body)
     except HTTPException:raise
-    except(OSError,ValueError,KeyError,TypeError,ImportError):fail(503,'model_lab_private_preview_unavailable','The private adapter, profile, runtime or source approval is unavailable or changed.')
+    except(OSError,ValueError,KeyError,TypeError,ImportError):fail(503,'model_lab_private_preview_unavailable','The private adapter, comparison approval or qualified planning and closing decision profiles are unavailable or changed.')
     marker={'schema_version':PARENT_SCHEMA,'profile_id':profiles[0]['id'],'profile_sha256':checksum,
             'source_pair_identity_sha256':digest(source),'request_id':body['request_id']}
     session=conn.execute('SELECT expires_at FROM sessions WHERE token_hash=%s AND revoked_at IS NULL',(user['token_hash'],)).fetchone()
     if not session or session['expires_at']<=now()+timedelta(seconds=MAX_SECONDS):
         fail(403,'model_lab_private_preview_session_short','Sign in again before starting a comparison; your current session expires before its five-hour execution limit.')
-    return production.admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,serving,preview_marker=marker)
+    return production.admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,serving,
+                                 preview_marker=marker,preview_decision_profiles=decisions)
 
 
 def record(conn,row):
     """Called atomically with admission, before the worker can see the parent."""
     pair=row['config']['production'];marker=row['config']['private_video_preview']
     validate_pair(row,pair)
+    require(DECISION_FIELD in row['config'],'DECISION_PROFILES_REQUIRED')
+    assert_decision_profiles(row['config'][DECISION_FIELD])
     conn.execute('INSERT INTO model_lab_production_pairs(workspace_id,approved_pair_id,identity_sha256,pair_digest,campaign_id,head_epoch,operator_id)VALUES(%s,%s,%s,%s,%s,%s,%s)',
         (row['workspace_id'],pair['approved_pair_id'],digest(pair),pair['pair_digest'],pair['campaign_id'],pair['head_epoch'],row['operator_id']))
     conn.execute('INSERT INTO model_lab_private_video_previews(experiment_id,workspace_id,profile_id,profile_sha256,source_pair_identity_sha256,pair_identity_sha256,request_body_digest)VALUES(%s,%s,%s,%s,%s,%s,%s)',
