@@ -29,6 +29,8 @@ DEVICE = 4
 BASE_IMAGE = 'sha256:10d9a027c8fccebd16b482d96c5507b87fe768fb0721368b87191ef683dc2e05'
 CONFIG_ENV = 'TULSHE_PRIVATE_LTX_RUNTIME_FILE'
 MAX_SECONDS = 1800
+PREVIEW_MAX_SECONDS = 7200
+PREVIEW_SCHEMA = 'ltx-private-video-preview-scope-v1'
 MAX_RESPONSE = story.MAX_BYTES * 4 // 3 + 512 * 1024
 ROOT = Path(__file__).resolve().parents[4]
 ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
@@ -152,10 +154,45 @@ def campaign_scope(value, *, seed=None,variant=None):
     return value
 
 
-def parameters(prompt, value, *, scope=None):
+def preview_scope(value, *, prompt_digest=None, duration_seconds=None):
+    """Validate the distinct host-authorized preview, never a scientific scope.
+
+    request_id is the original browser request; the outer request_id remains
+    the original canonical native attempt. The admitting API binds the former
+    to its durable parent before this exact scope is signed for each variant.
+    """
+    fields={'schema_version','profile_id','profile_sha256','request_id',
+            'prompt_digest','duration_seconds','source_pair_digest'}
+    require(type(value)is dict and set(value)==fields
+            and value.get('schema_version')==PREVIEW_SCHEMA
+            and all(type(value.get(key))is str and ID.fullmatch(value[key])
+                    for key in ['profile_id','request_id'])
+            and all(type(value.get(key))is str and SHA.fullmatch(value[key])
+                    for key in ['profile_sha256','prompt_digest','source_pair_digest'])
+            and type(value.get('duration_seconds'))is int and 20<=value['duration_seconds']<=30,
+            'PRIVATE_LTX_PREVIEW_SCOPE')
+    require(prompt_digest is None or type(prompt_digest)is str
+            and value['prompt_digest']==prompt_digest,'PRIVATE_LTX_PREVIEW_PROMPT')
+    require(duration_seconds is None or type(duration_seconds)is int
+            and value['duration_seconds']==duration_seconds,'PRIVATE_LTX_PREVIEW_DURATION')
+    return value
+
+
+def execution_seconds(preview=None):
+    if preview is None:return MAX_SECONDS
+    preview_scope(preview)
+    return PREVIEW_MAX_SECONDS
+
+
+def parameters(prompt, value, *, scope=None, preview=None):
     story.require_format(value)
     normalized = story.settings('video-ltx25', prompt, value)
-    require(value == normalized and normalized['duration_seconds'] == 5
+    require(scope is None or preview is None,'PRIVATE_LTX_SCOPE_CONFLICT')
+    if preview is not None:
+        preview_scope(preview,prompt_digest=hashlib.sha256(prompt.encode()).hexdigest(),
+                      duration_seconds=normalized['duration_seconds'])
+    require(value == normalized and (normalized['duration_seconds'] == 5 if preview is None
+                                     else 20<=normalized['duration_seconds']<=30)
             and normalized['resolution'] == '480p' and normalized['aspect_ratio'] == '16:9'
             and (scope is not None or normalized['seed'] == 42) and normalized['num_inference_steps'] == 30,
             'PRIVATE_LTX_BOUNDED_PROFILE')
@@ -204,7 +241,8 @@ def validate_envelope(value, profile, key, *, now=None):
               'source_adapter_campaign_id','adapter_sha256','approval_digest','prompt','prompt_digest',
               'reference_digest','settings_digest','command_digest','parameters','conditioning_refs',
               'assets','issued_at','expires_at'}
-    require(set(body) in(fields,fields|{'campaign_scope'}) and body['schema_version'] == SCHEMA, 'PRIVATE_LTX_ENVELOPE')
+    require(set(body) in(fields,fields|{'campaign_scope'},fields|{'preview_scope'})
+            and body['schema_version'] == SCHEMA, 'PRIVATE_LTX_ENVELOPE')
     require(all(type(body[key_]) is str and ID.fullmatch(body[key_]) for key_ in
                 ['request_id','workspace_id','job_id','source_adapter_campaign_id']), 'PRIVATE_LTX_SCOPE')
     context(body['context']); pins(body['pins'])
@@ -214,10 +252,16 @@ def validate_envelope(value, profile, key, *, now=None):
             and all(type(body[key_])is str and SHA.fullmatch(body[key_]) for key_ in
                 ['adapter_sha256','approval_digest','prompt_digest','settings_digest','command_digest'])
             and hashlib.sha256(body['prompt'].encode()).hexdigest() == body['prompt_digest'], 'PRIVATE_LTX_PAIR_CHANGED')
-    parameters(body['prompt'], body['parameters'],scope=body.get('campaign_scope'))
+    if 'preview_scope'in body:
+        preview_scope(body['preview_scope'],prompt_digest=body['prompt_digest'],
+                      duration_seconds=body['parameters'].get('duration_seconds')
+                      if type(body['parameters'])is dict else None)
+    parameters(body['prompt'], body['parameters'],scope=body.get('campaign_scope'),
+               preview=body.get('preview_scope'))
     if 'campaign_scope'in body:campaign_scope(body['campaign_scope'],seed=body['parameters']['seed'],variant=body['context']['variant'])
     from .story_video_runtime import validate_refs
-    validate_refs(body['conditioning_refs'], workspace_id=body['workspace_id'], duration_seconds=5, master_offset_ms=0)
+    validate_refs(body['conditioning_refs'], workspace_id=body['workspace_id'],
+                  duration_seconds=body['parameters']['duration_seconds'], master_offset_ms=0)
     roles = {'reference'} if body['reference_digest'] is not None else set()
     require(set(body['conditioning_refs']) == roles | {'duration_ms','master_offset_ms'}
             and type(body['assets']) is dict and set(body['assets']) == roles
@@ -227,7 +271,8 @@ def validate_envelope(value, profile, key, *, now=None):
         issued = datetime.fromisoformat(body['issued_at']); expires = datetime.fromisoformat(body['expires_at'])
         at = now or datetime.now(timezone.utc)
         require(issued.tzinfo is not None and expires.tzinfo is not None
-                and issued <= at < expires and 0 < (expires-issued).total_seconds() <= MAX_SECONDS + 120,
+                and issued <= at < expires and 0 < (expires-issued).total_seconds()
+                    <= execution_seconds(body.get('preview_scope')) + 120,
                 'PRIVATE_LTX_EXPIRED')
     except (ValueError,TypeError):
         raise MediaError('PRIVATE_LTX_EXPIRED', 'PRIVATE_LTX_EXPIRED') from None

@@ -106,6 +106,7 @@ class PrivateLTXGenerator:
 
     def generate_job(self, envelope, path, *, cancelled):
         body = self.validate(envelope); started = time.monotonic()
+        execution_seconds=profile.execution_seconds(body.get('preview_scope'))
         path = Path(path).absolute()
         profile.require(path.resolve() == path and not path.exists() and path.parent.is_dir(),
                         'PRIVATE_LTX_OUTPUT_SCOPE')
@@ -117,15 +118,19 @@ class PrivateLTXGenerator:
         refs = body['conditioning_refs']; source_ref = refs.get('reference')
         def interrupted():
             if cancelled(): return True
-            profile.require(time.monotonic()-started <= profile.MAX_SECONDS, 'PRIVATE_LTX_TIMEOUT')
+            profile.require(time.monotonic()-started <= execution_seconds, 'PRIVATE_LTX_TIMEOUT')
             return False
         with tempfile.TemporaryDirectory(prefix='conditioned-input-', dir=self.root) as temporary:
             source = None
             if source_ref is not None:
                 source = Path(temporary)/('reference.png' if source_ref['mime_type'] == 'image/png' else 'reference.jpg')
                 decode_asset(body['assets']['reference'], source_ref, source)
-                validate_local_source(source, 'reference', 5, 0)
-            binding = AuditedPrivateAdapterBinding(self.story_profile, store=self.profile['adapter_store'],
+                validate_local_source(source, 'reference', body['parameters']['duration_seconds'], 0)
+            # The installed launch and historical path retain their 1800s bound.
+            # Only this validated, signed preview receives a separate finite copy.
+            binding_profile=dict(self.story_profile)
+            if 'preview_scope'in body:binding_profile['max_execution_seconds']=execution_seconds
+            binding = AuditedPrivateAdapterBinding(binding_profile, store=self.profile['adapter_store'],
                 adapter_sha256=body['adapter_sha256'], workspace_id=body['workspace_id'],
                 campaign_id=body['source_adapter_campaign_id'], output_root=path.parent,
                 variant=body['context']['variant'])
@@ -176,4 +181,5 @@ class PrivateLTXGenerator:
                 'synthetic':False,'original_sources_unchanged':True,
                 'envelope_sha256':profile.digest(envelope)}
             if 'campaign_scope'in body:metadata['campaign_scope']=body['campaign_scope']
+            if 'preview_scope'in body:metadata['preview_scope']=body['preview_scope']
             return profile.signed(metadata, self.receipt_key)

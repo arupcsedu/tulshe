@@ -94,15 +94,45 @@ def _receipt(state, intent):
               'PRIVATE_LTX_ATTEMPT_CHANGED')
 
 
+def _intent_preview(intent):
+    """Use only the scope durably bound to the original signed native request.
+
+    Missing preview authority retains the five-second limit; a top-level flag
+    or a longer duration alone can never extend observation or output bounds.
+    """
+    expected=intent.get('expected_metadata',{})
+    p.require(type(expected)is dict,'PRIVATE_LTX_PREVIEW_INTENT')
+    if 'preview_scope'not in expected:return None
+    preview=expected['preview_scope']
+    p.require('campaign_scope'not in expected and type(intent.get('parameters'))is dict,
+              'PRIVATE_LTX_PREVIEW_INTENT')
+    p.preview_scope(preview,prompt_digest=expected.get('prompt_digest'),
+                    duration_seconds=intent['parameters'].get('duration_seconds'))
+    p.require(type(expected.get('prompt_digest'))is str
+              and p.SHA.fullmatch(expected['prompt_digest'])
+              and type(expected.get('envelope_sha256'))is str
+              and p.SHA.fullmatch(expected['envelope_sha256']), 'PRIVATE_LTX_PREVIEW_INTENT')
+    normalized=p.story.settings('video-ltx25','Frozen private preview.',intent['parameters'])
+    p.require(intent['parameters']==normalized and normalized['seed']==42
+              and normalized['resolution']=='480p' and normalized['aspect_ratio']=='16:9'
+              and normalized['num_inference_steps']==30,'PRIVATE_LTX_PREVIEW_INTENT')
+    return preview
+
+
 def _signed_metadata(value, intent, receipt_key):
     metadata = p.verify(value, receipt_key)
     expected = intent['expected_metadata']
+    preview=_intent_preview(intent)
+    p.require(('preview_scope'in metadata)==('preview_scope'in expected), 'PRIVATE_LTX_RECEIPT_CHANGED')
+    p.require(preview is None or 'campaign_scope'not in metadata,'PRIVATE_LTX_RECEIPT_CHANGED')
+    duration=preview['duration_seconds']if preview is not None else 5
     p.require(all(type(metadata.get(key)) is type(item) and metadata[key] == item for key,item in expected.items()),
               'PRIVATE_LTX_RECEIPT_CHANGED')
     p.require(metadata.get('native_execution_verified') is True and metadata.get('native_process_drained') is True
               and metadata.get('synthetic') is False and metadata.get('quality_qualified') is False
               and metadata.get('release_qualified') is False and metadata.get('codec') == 'h264+aac'
-              and metadata.get('frame_count') == 120 and metadata.get('duration_ms') == 5000
+              and type(metadata.get('frame_count'))is int and metadata['frame_count'] == 24*duration
+              and type(metadata.get('duration_ms'))is int and metadata['duration_ms'] == 1000*duration
               and metadata.get('width') == 854 and metadata.get('height') == 480
               and metadata.get('decode_sandbox',{}).get('full_decode') is True,
               'PRIVATE_LTX_RECEIPT_CHANGED')
@@ -202,6 +232,7 @@ def _host_failure(gpu,directory,intent,state,error):
 
 def _observe(client,intent,*,first_body=None,cancelled=lambda:False,guard=lambda:None):
     """At most one generate POST; all ambiguous observations use GET."""
+    execution_seconds=p.execution_seconds(_intent_preview(intent))
     path='/v1/private-evaluations/'+intent['request_id']; state=None
     if first_body is not None:
         # Revocation/cancellation observed here can never authorize a new POST.
@@ -211,7 +242,7 @@ def _observe(client,intent,*,first_body=None,cancelled=lambda:False,guard=lambda
             code,state=_request(client,'POST','/v1/private-evaluations',first_body)
             if code != 202: state=None
         except (httpx.HTTPError,MediaError): state=None
-    deadline=time.monotonic()+p.MAX_SECONDS+60; cancellation_sent=False
+    deadline=time.monotonic()+execution_seconds+60; cancellation_sent=False
     while True:
         stopping=cancelled()
         try: guard()
@@ -287,7 +318,9 @@ def _run(job,cancelled,*,recover_only):
                   and p.device(pair['runtime'])==device
                   and (device==4 or pair['runtime'].get('gpu_uuid')==launch['physical_uuid']),
                   'PRIVATE_LTX_RUNTIME_CHANGED')
-        parameters=p.story.settings('video-ltx25',pair['prompt'],pair['parameters']); p.parameters(pair['prompt'],parameters,scope=pair.get('campaign_scope'))
+        parameters=p.story.settings('video-ltx25',pair['prompt'],pair['parameters'])
+        if 'preview_scope'in pair:p.preview_scope(pair['preview_scope'])
+        p.parameters(pair['prompt'],parameters,scope=pair.get('campaign_scope'),preview=pair.get('preview_scope'))
         with bridge.local_sources(job) as sources:
             from .story_video_client import _sources
             assets=_sources(job['payload']['conditioning_refs'],job['workspace_id'],parameters,0,sources.get('reference'),None)
@@ -299,10 +332,11 @@ def _run(job,cancelled,*,recover_only):
               'reference_digest':pair.get('reference_digest'),'settings_digest':pair['settings_digest'],
               'command_digest':pair['command_digests'][ctx['variant']],'parameters':parameters,
               'conditioning_refs':job['payload']['conditioning_refs'],'assets':assets,
-              'issued_at':at.isoformat(),'expires_at':(at+timedelta(seconds=p.MAX_SECONDS+60)).isoformat()}
+              'issued_at':at.isoformat(),'expires_at':(at+timedelta(seconds=p.execution_seconds(pair.get('preview_scope'))+60)).isoformat()}
         if 'campaign_scope'in pair:
             p.campaign_scope(pair['campaign_scope'],seed=parameters['seed'],variant=ctx['variant'])
             body['campaign_scope']=pair['campaign_scope']
+        if 'preview_scope'in pair:body['preview_scope']=pair['preview_scope']
         key=serialization.load_pem_private_key(p.private_read(config['signing_private_key_file']),password=None)
         p.require(isinstance(key,Ed25519PrivateKey),'PRIVATE_LTX_SIGNING_KEY')
         first_body=p.signed(body,key)
@@ -314,6 +348,7 @@ def _run(job,cancelled,*,recover_only):
                   'approved_adapter_sha256':pair['adapter_sha256'],'envelope_sha256':p.digest(first_body),
                   'physical_device':device}
         if 'campaign_scope'in body:expected['campaign_scope']=body['campaign_scope']
+        if 'preview_scope'in body:expected['preview_scope']=body['preview_scope']
         intent={'schema_version':p.SCHEMA,'job_id':job['id'],'workspace_id':job['workspace_id'],
                 'request_id':body['request_id'],'context':ctx,'expected_metadata':expected,'parameters':parameters,
                 'runtime_image_digest':launch['runtime_image_digest'],'created_at':at.isoformat()}
@@ -322,6 +357,7 @@ def _run(job,cancelled,*,recover_only):
         intent=p.load(intent_path); recover_only=True
         p.require(intent['context']==ctx and intent['job_id']==job['id']and intent['workspace_id']==job['workspace_id'],
                   'PRIVATE_LTX_RECOVERY_SCOPE')
+    _intent_preview(intent)
     state={}; output=directory/'output.mp4'
     receipt_key=p.public_key(p.private_read(config['receipt_public_key_file']))
     token=p.private_read(config['service_token_file']).decode().strip()
