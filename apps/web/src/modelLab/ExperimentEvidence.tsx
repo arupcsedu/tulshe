@@ -1,5 +1,6 @@
 import type {LabExperiment,LabMetricDefinition,LabSchema} from './types';
 import {activeExperiment,finite,metricValue,metricInterval,metricDelta,metricDirection,pairedMetricBound,readable} from './helpers';
+import {agentWorkflowRoles} from './agentWorkflow';
 
 export function ProductionJobs({experiment}:{experiment:LabExperiment}){
  if(experiment.operation!=='production_evaluation')return null;
@@ -25,10 +26,11 @@ export function Metrics({experiment,definitions}:{experiment:LabExperiment;defin
 
 export function Agents({experiment,schema}:{experiment:LabExperiment;schema:LabSchema}){
  const agents=new Map(experiment.agents.map(agent=>[agent.id,agent]));
- return <section className="panel" aria-label="Agent workflow"><h2>Development, verification and master decisions</h2><p>These are recorded workflow states and concise findings. A waiting lane has not executed work.</p><div className="lab-agent-grid">{schema.roles.map(role=>{
+ const roles=agentWorkflowRoles(experiment,schema);
+ return <section className="panel" aria-label="Agent workflow"><h2>Development, verification and master decisions</h2><p>These are recorded workflow states and concise findings. A waiting lane has not executed work.</p><div className="lab-agent-grid">{roles.map(role=>{
   const agent=agents.get(role.id),status=agent?.status??'not_started';
   return <article key={role.id} className={'lab-agent'+((role.kind??role.role)==='master'?' lab-agent-master':'')} aria-label={role.label}><h3>{role.label}</h3>{role.responsibility&&<p className="lab-muted">{role.responsibility}</p>}<span className={'lab-status'+(status==='running'?' lab-status-running':'')}>{readable(status)}</span><p>{agent?.summary||'No execution or decision is recorded.'}</p>{agent?.native_phase&&<p>Native phase: {readable(agent.native_phase)}</p>}{agent?.feedback?.length?<details><summary>Recorded feedback and decisions ({agent.feedback.length})</summary><ul>{agent.feedback.map((feedback,index)=><li key={index}><pre>{readable(feedback)}</pre></li>)}</ul></details>:null}</article>;
- })}</div>{schema.roles.length!==7&&<p className="lab-muted">The server has not declared all seven workflow lanes.</p>}</section>;
+ })}</div>{roles.length!==7&&<p className="lab-muted">The server has not declared all seven workflow lanes.</p>}</section>;
 }
 
 export function Gates({experiment}:{experiment:LabExperiment}){

@@ -12,7 +12,7 @@ import dependencyFixture from '../dependencyIntakeFixture.json' with {type:'json
 import type {CampaignRun} from '../../src/modelLab/campaignExecution';
 import type {CurriculumCampaign} from '../../src/modelLab/curriculum';
 import type {ProductionSchema} from '../../src/modelLab/productionEvaluation';
-import {privatePreviewSchema as previewSchemaFixture,privatePreviewExperiment} from '../privateVideoPreviewFixture';
+import {privatePreviewSchema as previewSchemaFixture,privatePreviewExperiment,privatePreviewWorkflowFixture} from '../privateVideoPreviewFixture';
 import {createHash} from 'node:crypto';
 test.skip(process.env.TULSHE_MODEL_LAB_UI_REGRESSION!=='1','Use the dedicated CPU-only Model lab configuration.');
 const WEB='http://127.0.0.1:5197';
@@ -130,6 +130,14 @@ test('custom comparison binds one prompt and 20–30 second editable duration to
  await duration.fill('30');await consent.check();await start.click();await expect(page.getByRole('region',{name:'Experiment status'})).toContainText('queued');
  await expect(panel).toContainText('Custom comparison recorded.');await expect(panel.getByRole('button',{name:'Check original custom comparison'})).toHaveCount(0);
  expect(f.previewCounts.create).toBe(1);expect(f.previewBodies[0]).toEqual({request_id:expect.any(String),profile_id:'private_preview_synthetic',expected_head_epoch:1,expected_profile_sha256:'a'.repeat(64),prompt:'A blue glass bird circles an original tower. The camera slowly pans toward the sea.',duration_seconds:30});expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
+});
+test('custom comparison displays accepted inference role labels and preserves original job and task states',async({page})=>{
+ const f=await studio(page),{experiment}=privatePreviewWorkflowFixture();Object.assign(f.experiment,experiment);
+ await page.reload();await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Agent workflow'});
+ await expect(panel.getByRole('article')).toHaveCount(7);const compatibility=panel.getByRole('article',{name:'Adapter compatibility developer',exact:true}),execution=panel.getByRole('article',{name:'Adapter and execution verifier',exact:true});
+ await expect(compatibility).toContainText('Original training_developer state retained.');await expect(compatibility.locator('.lab-status')).toHaveText('completed');await expect(execution).toContainText('Original training_verifier state retained.');await expect(execution.locator('.lab-status')).toHaveText('pending');
+ const jobs=page.getByRole('region',{name:'Canonical video jobs'});await expect(jobs.getByLabel('Baseline video status',{exact:true})).toHaveText('processing');await expect(jobs).toContainText('job_original_preview_baseline');await expect(jobs.getByLabel('Candidate video status',{exact:true})).toContainText('Waiting for baseline completion and restoration');
+ expect(f.counts.create).toBe(0);expect(f.previewCounts.create).toBe(0);expect(f.productionCounts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
 test('custom comparison lost acknowledgement keeps a prompt-free receipt and recovers only its original request',async({page})=>{
  const f=await studio(page,{preview:true,empty:true,lostPreviewACK:true}),panel=page.getByRole('region',{name:'Custom video comparison'});
