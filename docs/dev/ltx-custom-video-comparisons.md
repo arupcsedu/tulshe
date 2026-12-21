@@ -3,33 +3,12 @@
 The implemented **Private video comparison** panel accepts your own scene prompt
 and an integer duration from **20 to 30 seconds**. One request generates the
 scene with the pinned LTX-2.5 baseline and the approved private Tulshe adapter.
-This guide describes the workflow after its matching application, database and
-native runtime are deployed. It does not establish that a deployment or a native
-long-video test has completed; measured results and source pins belong in the
-separate verification report.
-
-## Verification status
-
-The first live 30-second comparison remains **blocked**:
-
-- Parent: `lab_6518b8213a374381a252680d79071a55`.
-- Request: `88df7a9e-521e-467d-a1d1-f839a02861f0`.
-- Terminal observation: December 21, 2026, 18:14:24 UTC;
-  `MODEL_LAB_MASTER_BLOCKED`.
-- Five real agent calls completed: master plan, three developers and the
-  master execution decision. The compatibility developer interpreted the
-  inference request as new training because of its required false scope flags.
-  The coordinator honored that veto.
-- Zero native actions and zero media jobs were created. The run settled
-  100 test credits and left zero holds. It produced no 30-second video.
-
-The correction introduces the inference-specific `private-preview-v1` role
-scope described below. It keeps the required production, quality, release and
-training flags false and preserves all genuine vetoes and execution checks.
-Any subsequent comparison needs a fresh request and parent; the original
-blocked verdict is retained unchanged. **Completed native 30-second paired
-generation and browser verification remain pending.** Source tests do not
-establish those outcomes.
+The matching implementation is deployed for private testing. Completed native
+outputs and a successful parent workflow are different observations: the
+earlier 20-second parent failed after both videos were delivered. Its packet-size
+correction is deployed, and a fresh full 20-second comparison has now completed
+with all nine agent calls, native delivery, browser and cleanup checks verified.
+Measured results and source pins belong in the separate verification report.
 
 ## Open the portal
 
@@ -65,6 +44,126 @@ again, verify the local staff identity and refresh the comparison profiles.
 
 The separate **Fixed five-second verification** panel retains the historical
 approved fixed-prompt operation. It does not submit the custom prompt above.
+
+## Verification status
+
+The first live 30-second comparison remains **blocked**:
+
+- Parent: `lab_6518b8213a374381a252680d79071a55`.
+- Request: `88df7a9e-521e-467d-a1d1-f839a02861f0`.
+- Terminal observation: December 21, 2026, 18:14:24 UTC;
+  `MODEL_LAB_MASTER_BLOCKED`.
+- Five real agent calls completed: master plan, three developers and the
+  master execution decision. The compatibility developer interpreted the
+  inference request as new training because of its required false scope flags.
+  The coordinator honored that veto.
+- Zero native actions and zero media jobs were created. The run settled
+  100 test credits and left zero holds. It produced no 30-second video.
+
+The correction introduces the inference-specific `private-preview-v1` role
+scope described below. It keeps the required production, quality, release and
+training flags false and preserves all genuine vetoes and execution checks.
+Any subsequent comparison needs a fresh request and parent; the original
+blocked verdict is retained unchanged.
+
+A later 30-second parent, `lab_ea3870994caf4b6fbccc8fcfa27a378e`, generated
+both native videos successfully: each has 720 frames over 30 seconds, and the
+retained outputs were decoded and made playable. All nine text-agent jobs
+completed. That parent nevertheless remains **blocked** with
+`MODEL_LAB_PRODUCTION_VERIFICATION_BLOCKED`: the closing verifiers and master
+accepted but returned `next_task:execute` where their phase required `complete`.
+The coordinator retained the original decisions and enforced its gate. Neither
+blocked parent is reinterpreted, reparsed into success or resubmitted.
+
+The prospective correction requires the two phase-specific registered JSON
+formats described below. Actual GPU 0 mechanical verification passed 32 native
+text probes: 24 role/phase/verdict fixtures, two wrong-phase adversarial controls,
+four retained-format probes and two calculator model calls. The corresponding
+30 full JSON and two fixed-tool tokenizer/proxy requests matched the original
+native token vectors/usage, hashes and profile bindings, with no extra generation.
+These are protocol checks, not video-quality or scientific qualification.
+
+The updated application source `8cb9c08` admitted one fresh **20-second** request
+through the portal, with exactly one POST returning 201:
+
+- Parent: `lab_2c23d82c5fb84ac69e8693148d38004a`.
+- Request: `c907b7c6-9c91-4a67-a5e9-9e8705065260`.
+- Profile: `tulshe_rank8_custom_preview_20261221_v3`.
+
+This parent remains **failed** with
+`MODEL_LAB_PRODUCTION_AGENT_PACKET_TOO_LARGE`. Both 20-second native videos
+completed at 480 frames and passed decode and browser-delivery checks. Eight
+agent jobs completed, including all three closing verifiers with their original
+`accept`/`complete` decisions and passing deterministic checks. The master-final
+request exceeded the unchanged 12,000-byte prompt bound and was never admitted.
+The ten jobs settled 610 test credits with zero holds; original lease/outbox
+closures, both native purges and planning-lane drain passed their audit.
+
+Prospective source `25ba397` fixes that projection without changing these
+original records. The exact failed packet reproduced 12,181 bytes; its new
+projection is 11,294 bytes with the same original full-packet digest. The
+source-bounded prospective failure shapes fit within 12,000 bytes, and the
+operator's grouped 441 CPU controls passed, including the authorized original
+metadata regression. These CPU observations do not establish model acceptance.
+
+Native verification of all nine updated real phase packets **passed**: five
+execution and four closing responses accepted with their correct phase actions.
+Exact CPU/native full-request token counts agreed, with zero prefix-cache use.
+These operator probes created no customer jobs or credit charges, preserved all
+original records, and finished with GPU 0 stopped and drained. They qualify the
+tested mechanical phase contract, not an original parent or video quality.
+
+An initial operator verification helper
+stopped before any generation intent when it applied a 1,024-item model-output
+array cap to a genuine 3,273-token tokenizer vector. That zero-generation
+failure is retained. Its successor uses the separate strict tokenizer-response
+contract and supplied the successful nine-stage proof above.
+
+Source `25ba397` is now deployed, with API and portal responding successfully.
+One fresh 20-second browser submission returned 201 from exactly one POST:
+
+- Parent: `lab_b941e2a9e257434d874e0472f8d6daee`.
+- Request: `fb74fae5-e7da-4d49-88ae-af5263005bea`.
+- Profile: `tulshe_rank8_custom_preview_20261221_v4`.
+
+**This fresh parent completed successfully at
+2026-12-21T22:41:31.549755Z.** It was created at
+2026-12-21T21:47:17.602010Z and took 3,253.947745 seconds, approximately
+**54 minutes 14 seconds**, end to end under source `25ba397`.
+
+| Verified result | Baseline | Tulshe candidate |
+| --- | --- | --- |
+| Delivered video | 20 seconds; 480 frames; 24 fps; 854 × 480; H.264 + AAC | Same accepted controls |
+| Native pipeline wall time | 1,501.695476 seconds | 1,498.361415 seconds |
+| Additional private adapter | None | Approved adapter, strength 1.0, observed in both stages |
+| Complete isolated decode | Passed | Passed |
+
+All nine actual canonical structured agent calls passed: five execution and
+four closing decisions accepted with the correct actions, completing all seven
+roles. Their selected profiles, original text/value identity, authoritative
+usage and zero cache reuse were checked. The largest admitted prompt was the
+11,294-byte master-final view. Both preflight events were audited: nine exact
+CPU tokenizer checks before agent spending and four more before media spending.
+
+The eleven jobs had their original outboxes and one-claim leases closed. Both
+native purge acknowledgments and both planning-cycle cleanup/drain checks
+passed. GPU 0 was empty afterward; the original GPU 4 fault and research pause
+were preserved, along with all 94 tracked prior row hashes. Accounting settled
+630 test credits, released zero and left zero held.
+
+Read-only browser verification passed two whole-video end playbacks and two
+authenticated downloads with matching byte counts and hashes. Independent full
+CPU audio/video decode and all 480 video timestamps passed; temporary decode
+scratch was removed. Playback/download verification made no mutations or
+additional generation requests.
+
+The earlier 30-second and 20-second outputs establish their actual rendering
+and delivery observations while their parents retain blocked or failed states.
+The new completed parent establishes the corrected workflow's technical
+acceptance for this tested 20-second profile. It does not rewrite either earlier
+parent, prove improved video quality, complete a T0–T9 family or authorize a
+release. Pipeline wall time includes loading/verification/encoding; it is not
+measured GPU kernel time, USD cost or a guaranteed future completion time.
 
 ## What both models receive
 
@@ -145,6 +244,69 @@ acknowledgment or unclosed custody can still stop execution. Developer
 accept its applicable checks. A master acceptance cannot override them. Agent
 plans, metadata digests and computed temporal layouts do not prove inspection
 of pixels/tensors or individual native windows.
+
+## Mandatory phase-specific decisions
+
+Future custom-preview agent jobs select a server-owned registered output format
+automatically. Execution phases use
+`registered-json-4fefa01b7beb63b96b74af043817fe8b452104ca36a512af729e5c3111fd2d14`;
+closing phases use
+`registered-json-d42bc1ea6dabc7c22d86f041183ca87f35f93bcc9fcf748e02e8ea6efcbe7f17`.
+Both exact schemas and their current Qwen3.5-9B native parser/tokenizer bindings
+have the mechanical probe evidence noted above. Registration alone grants no
+qualification, and changed runtime/profile pins require current proof.
+
+Both formats retain `accept`, `revise` and `block`. For an accept, the execution
+format permits `next_task:execute` and the closing format permits
+`next_task:complete`. A revise still requires `next_task:revise`; a block requires
+`next_task:block`. The local parser checks the exact role and verdict/action
+pair as well. It never converts a genuine veto or a wrong-phase response into
+an accept.
+
+Before a new request can spend credits or dispatch work, the server requires
+both registrations and both current native output profiles. Their preset,
+schema, tokenizer-policy and full output-profile digests are frozen in
+`config.private_video_preview_decision_profiles`. Source/profile changes stop
+new authority rather than silently falling back to plain text. The existing
+seven skill files and historical manifests retain their original bytes.
+
+The client consumes only the original selected preset's published structured
+result. Its accepted native profile must match the public structured profile,
+and `output_text`, `result.text` and the canonical JSON serialization of
+`result.structured_output.value` must agree. Missing, expired, withdrawn or
+mismatched structured output fails; plain text and an `output_json` alias are
+not fallback decisions. No retained decision is rewritten.
+
+The [operator stage-format runbook](../runbooks/ltx-private-preview-stage-formats.md)
+records reproducible definitions, probe limits and activation prerequisites.
+
+## Packet and token limits before rendering
+
+Prospective source `25ba397` retains the 12,000-byte agent-prompt limit. Its
+preview-only projection references original decision text, repeated goal/stage
+prose and post-generation scene text explicitly by digest; it never silently
+slices text. The concrete role action, false scope flags, verdict/action pairs,
+original receipt identities, deterministic pass/fail/count and every failed
+check name remain visible. The coordinator retains full authoritative checks.
+Direct verifier packets retain complete `role_tests`, which the client stores
+with the original task evidence. Historical skill files and legacy projections
+keep their original contracts.
+
+Before planning starts or an agent is admitted, the coordinator checks all nine
+prospective packet shapes, including source-bounded IDs and worst-case
+deterministic failures. After the five real preparation decisions, it checks
+the four closing shapes again with the actual developer receipts, before
+either video can be admitted. These sizing shapes are hypothetical controls,
+not evidence that future jobs completed or future agents accepted.
+
+All 13 checks also use exact CPU tokenization of the complete registered JSON
+request, including its system schema/template. The byte check alone does not
+establish compliance with the 8,000-input/512-output token envelope. A request
+passing both rounds records two `projection_budget_checked` events with the
+sizing proof, measured input/output counts, request and output-profile hashes
+and tokenizer method.
+These checks create no quote, hold or model generation. A failure stops work
+before media rather than increasing a bound or replacing an original attempt.
 
 ## Inspect outputs and recover the original request
 
@@ -228,6 +390,8 @@ Merely choosing an adapter name or adding a model
 catalog label does not grant this authority. Existing settings
 `TULSHE_PRIVATE_LTX_RUNTIME_FILE` and `TULSHE_MODEL_LAB_PRODUCTION_CONFIG` must
 also resolve to their matching current staged runtime and serving authority.
+Both mandatory decision formats must also pass the current qualification check;
+having a usable adapter alone does not enable a new custom request.
 
 The source-defined HTTP contract is:
 
@@ -256,6 +420,9 @@ the original profile, source-pair, new-pair and request digests. New prompts do
 not append to or rewrite the singleton fixed-pair serving authority. Current
 authority is rechecked throughout the original operation; replacing that
 authority during active work can stop it and must not be used as a retry path.
+The new parent also freezes the two current stage-format descriptors before
+the worker can observe it. The historical configurations without these new
+descriptors remain their original records; they gain no new execution authority.
 
 ## Rebuild and activation requirements
 
@@ -271,6 +438,16 @@ must use the explicit `--device 0` profile and actual GPU UUID. Inspect the
 current CLI help for its required inputs. Stage creates a stopped cell; it is
 not evidence of generation or improved quality. Do not simply relabel or edit
 the old image's digests.
+
+After a change to `TULSHE_TEXT_RUNTIME_FILE`, refresh model-preparation inventory
+with the supported operator writer and a fresh inventory filename. The runtime
+path is part of the planner's installed identity. Use
+`TULSHE_MODEL_PREPARATION_OPERATOR=1`, `tools/model-preparation.py
+--write-inventory NEW_PATH --allow-unavailable-optional` under the actual managed
+operator environment. This records installation metadata without starting a
+model; the observed refresh preserved all 12 registered profiles. Full command
+and identity checks are in the
+[stage-format runbook](../runbooks/ltx-private-preview-stage-formats.md#refresh-planner-inventory).
 
 Re-establish the approved adapter/runtime binding from the real retained
 training intent, result and cleanup evidence with the existing
