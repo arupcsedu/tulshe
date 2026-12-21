@@ -11,7 +11,14 @@ retained, decoded, downloaded through authenticated application routes and
 opened in browser players. See the [verification report](../verification/ltx-private-production-20261218.md)
 for measured timings, the preserved first failed attempt and qualification limits.
 
-The current private profile supports the S00 rank-4 `outer_qv` adapter: 32
+A [fresh December 21 comparison](../verification/ltx-native-verification-20261221.md)
+passed on the separately approved **GPU 0 rank-8 profile**, including all nine
+agent calls, both native videos, browser delivery and original cleanup. Its
+runtime pins explicitly select physical GPU 0; the older setup and GPU 4 profile
+described below retain their original scope. Expanded adapter support is
+documented in [expanded private serving](ltx-expanded-private-serving.md).
+
+The original private profile supports the S00 rank-4 `outer_qv` adapter: 32
 factors across 16 targets. Other ranks and target sets need separate serving
 qualification before they can use this path.
 

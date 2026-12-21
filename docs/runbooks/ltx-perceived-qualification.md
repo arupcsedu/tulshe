@@ -2,6 +2,13 @@
 
 This is a separately named annotation-assisted instrument, `perceived_camera_adherence`. It measures apparent cinematic effects in the presented upright view and their requested phase order. It does not estimate physical camera pose, infer an independent static 3D world, or add an automatic camera detector. The physical `camera_compliance` instrument retains its independent static-world requirements. Ordinary LTX output can be assessed with the perceived instrument only after genuine domain qualification and explicit prospective selection of the new primary endpoint.
 
+An existing approved [ordinary private serving pair](../dev/ltx-private-production-evaluation.md)
+can run a bounded native engineering diagnostic without this formal metric
+issuer pipeline. The [December 21 GPU 0 verification](../verification/ltx-native-verification-20261221.md)
+completed that path. Its videos are not a prospectively enrolled qualification
+cohort or control and cannot be relabeled afterward or split into a borrowed
+baseline-only control. Formal qualification still requires the records below.
+
 The taxonomy and uncertainty treatment are informed by the [CameraBench project](https://linzhiqiu.github.io/papers/camerabench/) and its [primary paper](https://arxiv.org/html/2504.15376v2): camera/object motion, reference frames and ambiguous apparent effects require trained observation. This implementation does not reuse their annotations or assert their performance. Its own domain evidence is still required.
 
 ## Required original external records

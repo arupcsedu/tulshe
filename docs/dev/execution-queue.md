@@ -1,7 +1,24 @@
-## LTX campaign queue — December 20, 2026
+## Native GPU 0 verification — December 21, 2026 UTC
+
+The [fresh native web diagnostic](../verification/ltx-native-verification-20261221.md)
+completed on the existing approved GPU 0 private base/adapter pair. Parent
+`lab_abe472a7621b478da4f20b9289706158` completed all seven roles, nine real agent
+calls and both five-second videos. Full decoding, browser playback/downloads,
+eleven original lease/outbox closures, two video purge acknowledgments and both
+planning-lane releases passed. Actual charge: 630 credits; remaining holds: zero.
+GPU 0 drained. The 88 audited original rows and approval pins are preserved;
+the GPU 4 fault and Research64k pause remain unchanged.
+
+This verifies bounded native serving and delivery. It does not qualify scoring,
+reserve a qualification cohort, start T0–T9 or grant quality, scientific, safety,
+cost or release acceptance. The formal dependencies below remain outstanding.
+Current totals are 14 experiments, 98 tasks, 89 agent calls and 1,147 jobs;
+qualification/scientific cohorts, runs and human submissions remain zero.
+
+## LTX dependency checkpoint — December 20, 2026
 
 The [dependency preparation report](../verification/ltx-dependency-resolution-20261220.md)
-is the current checkpoint. Canonical private-pair/baseline-only/protected-safety/
+records the earlier software checkpoint. Canonical private-pair/baseline-only/protected-safety/
 final readers, finite engineering controls, the separate perceived-camera method,
 original pre-generation plan custody and dependency dashboard are implemented and
 deployed. Final checks passed 1,721 CPU, 191 owned PostgreSQL, 1,319 web unit and

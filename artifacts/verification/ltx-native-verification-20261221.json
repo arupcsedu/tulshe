@@ -1,0 +1,220 @@
+{
+  "schema_version": "tulshe-ltx-native-verification-v1",
+  "verified_at": "2026-12-21T04:25:57.022259+00:00",
+  "source_commit": "c0a6ce164ec1976d9f1f8108e3ab8642eb38e11f",
+  "experiment_id": "lab_abe472a7621b478da4f20b9289706158",
+  "request_id": "5731b517-8c7a-456f-bfd3-b400b84f2e41",
+  "status": "completed",
+  "created_at": "2026-12-21T04:04:30.202610+00:00",
+  "finished_at": "2026-12-21T04:24:08.508675+00:00",
+  "admission_to_parent_completion_wall_seconds": 1178.306065,
+  "approved_pair_id": "private_gpu0_rank8_20261220_v7",
+  "authority_sha256": "b6c879b0518baa1a932796ae0966c121def2adeb66a04e7f8835933f7fcb571c",
+  "config_sha256": "27f5310b1067fdc88b77d2ce4c8ac0d297fba3513c6a7b2531a8c52c3bc2b547",
+  "runtime": {
+    "gpu_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+    "source_digest": "80e12c4bc1fa3da5a513b4bca9428f8b8bd864a72ddbbc78bc3dbc3e05400bdf",
+    "executor_digest": "80e12c4bc1fa3da5a513b4bca9428f8b8bd864a72ddbbc78bc3dbc3e05400bdf",
+    "physical_device": 0,
+    "runtime_image_digest": "sha256:2af6229fa290fdd9358c00af4e4130505f7ae53b2579ecb3c8275121121150f9"
+  },
+  "fixed_controls": {
+    "duration_seconds": 5,
+    "resolution": "480p",
+    "aspect_ratio": "16:9",
+    "seed": 42,
+    "num_inference_steps": 30
+  },
+  "authentication": {
+    "auth_posts": 2,
+    "local_development_session": true,
+    "step_up": true,
+    "authentic_external_identity_qualified": false,
+    "can_create": true,
+    "approved_pair_id": "private_gpu0_rank8_20261220_v7",
+    "max_credits": 630
+  },
+  "browser": {
+    "admission_posts": 1,
+    "verification_mutations": 0,
+    "videos_played_to_end": 2,
+    "downloads_checksum_verified": 2,
+    "download_scratch_removed": true
+  },
+  "agents": {
+    "roles_completed": [
+      "data_developer",
+      "data_verifier",
+      "evaluation_developer",
+      "evaluation_verifier",
+      "master",
+      "training_developer",
+      "training_verifier"
+    ],
+    "canonical_calls_completed": 9,
+    "original_job_ids": [
+      "job_eaa251b3ac2d4aeaa088e62fd1c5578c",
+      "job_f76365a7551d41fcb4d282f5c70f4416",
+      "job_2d1814c953e7493a85fc3563dc11b418",
+      "job_7ddae291674c4e8bb1ef2a10aba4c8d8",
+      "job_8c223b147a084405850ef404a026937e",
+      "job_b65e9136f8e24790966a184d4a3da858",
+      "job_ad8045081c10419b9a327c4f02c8c9b6",
+      "job_487400fcec4a44b6b542b5bd5820d3f1",
+      "job_0240994236f242cda74cd1220fa80831"
+    ]
+  },
+  "videos": {
+    "baseline": {
+      "job_id": "job_adc75121c72c4b19919caac5b4de716f",
+      "asset_id": "asset_f4336735b13c461082ebb426124ff854",
+      "output_sha256": "36e60351d2b7ce8a29cd43c536d1b1ebed762e86d27c0fd467a55e680789b3a0",
+      "size_bytes": 285292,
+      "pipeline_wall_seconds": 433.81727012991905,
+      "duration_ms": 5000,
+      "frame_count": 120,
+      "frame_rate": 24,
+      "width": 854,
+      "height": 480,
+      "codec": "h264+aac",
+      "physical_device": 0,
+      "physical_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+      "adapter_sha256": null,
+      "native_execution_verified": true,
+      "native_process_drained": true,
+      "prior_profile_restored": true,
+      "full_audio_video_decode_completed": true,
+      "decoded_rgb_sha256": "612b49bec1d8d6bfc1bb24d4d176a2605de6f616228955cde86618840cb9e44b",
+      "probe_sha256": "3b862864554f9fde0fa6efe8d83379fcbc5b33b5998eeda4ed97047025a587d3",
+      "resampling_performed": false,
+      "crop_or_scale_performed": false
+    },
+    "candidate": {
+      "job_id": "job_fc59e7cbf9894bc78f082751acce6286",
+      "asset_id": "asset_8ac14fb82863474fafe30f39c2580129",
+      "output_sha256": "a9dff6709c31c9615d562c935610e36affd19287994db5e5672f05fc04eaecff",
+      "size_bytes": 283339,
+      "pipeline_wall_seconds": 439.0771494731307,
+      "duration_ms": 5000,
+      "frame_count": 120,
+      "frame_rate": 24,
+      "width": 854,
+      "height": 480,
+      "codec": "h264+aac",
+      "physical_device": 0,
+      "physical_uuid": "GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f",
+      "adapter_sha256": "e61c53f76f6b794ae6bbd4313d3e52a38599c7c73b982a30c7ad7524cd691208",
+      "native_execution_verified": true,
+      "native_process_drained": true,
+      "prior_profile_restored": true,
+      "full_audio_video_decode_completed": true,
+      "decoded_rgb_sha256": "667bd91925fdc63f4db3b48a837ce126ce1508d633c0d3bf7608078a2d19b856",
+      "probe_sha256": "3b862864554f9fde0fa6efe8d83379fcbc5b33b5998eeda4ed97047025a587d3",
+      "resampling_performed": false,
+      "crop_or_scale_performed": false
+    }
+  },
+  "accounting": {
+    "quoted_credits": 630,
+    "charged_credits": 630,
+    "released_credits": 0,
+    "available_credits_before": 47755,
+    "available_credits_after": 47125,
+    "held_credits": 0
+  },
+  "cleanup": {
+    "gpu0_owned_running_cells": [],
+    "gpu0_foreign_allocations": [],
+    "gpu0_compute_contexts_empty": true,
+    "gpu0_fault": false,
+    "gpu4_original_fault_preserved": true,
+    "gpu4_original_fault_sha256": "d632216c4ee01ecb277fe4a97f8dba8e45898b8f70941bf67890d3e9ff469466",
+    "research_stopped": true,
+    "closed_original_execution_leases": 11,
+    "completed_original_outboxes": 11,
+    "acknowledged_video_purges": 2,
+    "planner_cycles": {
+      "prepare": {
+        "acquire_receipt_sha256": "dc837e142f81eaf757bf15befbfe371fbf1757e9e17da912bbf2f92e3e02df33",
+        "release_intent_sha256": "c7687110c26acd83299feda77625ba85496bebafbf39dd33d1e17442df585035",
+        "release_receipt_sha256": "7560b8fb0b86af44ea51b7d9ac2284bcffbca7d6c084707b6b1021d7b909cb25",
+        "physical_drain_confirmed": true,
+        "owned_profile_stopped": true
+      },
+      "verify": {
+        "acquire_receipt_sha256": "43ad7838dccec8fdbc5aedcbe2daaf601eee740308b7c9862950699232c7ac9b",
+        "release_intent_sha256": "712fc8a5d485d8dfcbb5c39b19d75fe66b111e9ed112294197597ca723d3b105",
+        "release_receipt_sha256": "406493bc695864e788d7077b451463c50de35aa900b80339f01c9fdd3b3da131",
+        "physical_drain_confirmed": true,
+        "owned_profile_stopped": true
+      }
+    }
+  },
+  "decoder": {
+    "profile_sha256": "b668a7c9625fd4121d7eb11a89191c3de7e0e2d7be405c16f64d89d4aed3f9a3",
+    "receipt_sha256": "703884379b9b2d008be483940ef59c0f614f5d6e1de0ff194cd4b81fa61c8ab8",
+    "canonical_input_sha256": "2d5993fe6ba6d0084d3f902c0ad0476a4140abaa7ea078e764fa080ee194bdf7",
+    "decoded_variants": [
+      "baseline",
+      "candidate"
+    ],
+    "snapshot_cleanup_completed": true,
+    "retained_bytes_rechecked": true,
+    "decode_recomputed_in_recheck": false,
+    "gpu_operations": 0
+  },
+  "preservation": {
+    "model_lab_scientific_records": {
+      "original_rows": 37,
+      "all_original_hashes_preserved": true
+    },
+    "model_lab_curriculum_receipts": {
+      "original_rows": 38,
+      "all_original_hashes_preserved": true
+    },
+    "model_lab_experiments": {
+      "original_rows": 13,
+      "all_original_hashes_preserved": true
+    }
+  },
+  "preservation_audit": {
+    "postgres_json_representation_matched": true,
+    "initial_python_serialization_mismatch_retained": true,
+    "database_rows_rewritten": false
+  },
+  "counts_after": {
+    "model_lab_experiments": 14,
+    "model_lab_tasks": 98,
+    "model_lab_agent_calls": 89,
+    "jobs": 1147,
+    "model_lab_source_reviews": 0,
+    "model_lab_campaign_assessments": 0,
+    "model_lab_campaign_runs": 0,
+    "model_lab_final_cohorts": 0,
+    "model_lab_heldout_exposures": 0
+  },
+  "read_only_observer": {
+    "sample_count": 73,
+    "physical_devices_observed": [
+      0,
+      4
+    ],
+    "gpu4_activity_observed": true,
+    "gpu4_activity_attributed_to_run": false,
+    "gpu_kernel_seconds_measured": false
+  },
+  "limitations": {
+    "diagnostic_only": true,
+    "new_training_performed": false,
+    "independent_human_reviews_received": 0,
+    "scientific_output_emitted": false,
+    "quality_qualified": false,
+    "camera_scorer_qualified": false,
+    "release_qualified": false,
+    "performance_or_budget_calibrated": false,
+    "operating_cost_validated": false,
+    "T0_T9_experiments_started": false,
+    "heldout_media_accessed": false,
+    "genuine_external_identity_qualified": false
+  }
+}
