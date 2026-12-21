@@ -109,7 +109,12 @@ def preflight(configuration):
  from services.workers.media.native import story_video_spec
  try:
   seed=pair['parameters'].get('seed')if configuration.get('campaign_pair')or pair.get('evaluation_sample')and pair.get('campaign_scope')else 42
-  expected=story_video_spec.settings('video-ltx25',pair['prompt'],{'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':seed})
+  duration=5
+  if 'private_video_preview'in configuration:
+   from services.api import model_lab_private_video_preview as preview
+   duration=preview.validate_pair({'operation':'production_evaluation','config':configuration,'request_id':configuration['request']['request_id'],'workspace_id':pair['workspace_id']},pair)['duration_seconds']
+  elif 'preview_scope'in pair:raise ValueError('PRODUCTION_UNBOUND_PREVIEW')
+  expected=story_video_spec.settings('video-ltx25',pair['prompt'],{'duration_seconds':duration,'resolution':'480p','aspect_ratio':'16:9','seed':seed})
   fixed=story_video_spec.settings('video-ltx25',pair['prompt'],pair['parameters'])==expected
  except(ValueError,KeyError,TypeError):fixed=False
  checks={'explicit_operation':configuration.get('operation')=='production_evaluation',
@@ -118,7 +123,7 @@ def preflight(configuration):
   'both_command_controls':pair.get('command_schema_version')==2 and set(pair.get('command_digests',{}))==
     ({'baseline'}if (configuration.get('campaign_pair')or configuration.get('engineering_qualification'))and pair.get('campaign_scope',{}).get('control_kind')=='base-only'else{'baseline','candidate'}),
   'private_noncommercial_scope':policy.get('purpose')==('noncommercial_engineering_calibration'if explicit else'noncommercial_research')and policy.get('production_eligible')is False,
-  'only_two_physical_devices':policy.get('devices')==([pair.get('runtime',{}).get('physical_device')]if explicit else[0,4])and(not explicit or pair.get('runtime',{}).get('physical_device')in{0,4}),
+  'only_two_physical_devices':policy.get('devices')==([pair.get('runtime',{}).get('physical_device')]if explicit or 'private_video_preview'in configuration else[0,4])and(not explicit or pair.get('runtime',{}).get('physical_device')in{0,4}),
   'fixed_nine_agent_calls':policy.get('agent_call_limit')==9,
   'no_quality_or_release_waiver':pair.get('quality_qualified')is False and pair.get('release_qualified')is False}
  if not all(checks.values()):raise AgentFailure('MODEL_LAB_PRODUCTION_PREFLIGHT_FAILED')

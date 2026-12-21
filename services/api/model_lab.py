@@ -246,6 +246,9 @@ def delegation_valid(value,current_stepup_expiry,*,at=None,max_seconds=3600):
  except (ValueError,TypeError,KeyError,AttributeError):return False
 
 def execution_delegation_valid(conn,row,current_stepup_expiry,*,max_seconds=3600):
+ if 'private_video_preview'in row.get('config',{}):
+  from . import model_lab_private_video_preview as preview
+  return preview.child_delegation(conn,row,current_stepup_expiry)
  # The separately approved engineering service grant never renews step-up.
  if row.get('config',{}).get('engineering_qualification'):
   from . import model_lab_qualification_enrollment as enrollment

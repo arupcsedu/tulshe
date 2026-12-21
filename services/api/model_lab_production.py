@@ -71,6 +71,7 @@ def source_digest():
   'services/api/model_lab_perceived_qualification.py','services/api/model_lab_perceived_reviews.py','services/api/model_lab_endpoint_protocol.py']
  names += ['services/api/model_lab_perceived_plans.py','services/model_lab/campaign_pairs.py']
  names += ['agents/model_lab_engineering_calibration_v1/'+role+'/SKILL.md'for role in sorted(lab.ROLE_IDS)]
+ names += ['services/api/model_lab_private_video_preview.py','services/api/migrations/068_private_video_previews.sql']
  return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -249,6 +250,9 @@ def get_pair(conn,row):
 
 
 def _binding(conn,row,pair):
+ if 'private_video_preview'in row['config']:
+  from . import model_lab_private_video_preview as preview
+  return preview.binding(conn,row,pair)
  binding=conn.execute('SELECT * FROM model_lab_production_evaluations WHERE experiment_id=%s',(row['id'],)).fetchone()
  expected={'workspace_id':row['workspace_id'],'campaign_id':pair['campaign_id'],'head_epoch':pair['head_epoch'],
   'approved_pair_id':pair['approved_pair_id'],'pair_digest':pair['pair_digest'],
@@ -260,6 +264,9 @@ def _binding(conn,row,pair):
 
 
 def _matches(conn,row,*,lock):
+ if 'private_video_preview'in row['config']:
+  from . import model_lab_private_video_preview as preview
+  return preview.authority(conn,row,lock=lock)
  markers={'engineering_critical','engineering_comparison','engineering_qualification'}&set(row['config'])
  if markers:
   if len(markers)!=1 or row.get('operation')!=OPERATION:raise ValueError('PRODUCTION_ENGINEERING_MARKER')
@@ -354,12 +361,23 @@ def create(conn,request,body):
   _registered_pair(conn,pair)
  except HTTPException:raise
  except(OSError,ValueError,KeyError,TypeError,ImportError):fail(503,'model_lab_production_unavailable','The reviewed private serving runtime, source, adapter or approval is unavailable or changed.')
+ return admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,document)
+
+
+def admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,document,*,preview_marker=None):
+ """One atomic original admission; custom requests add their immutable068 grant."""
  planning_preflight(conn,workspace,document.get('agent_capability_id','text-qwen38-27b-64k-bf16'))
  from .admin import private_workspace_owner
  from . import model_lab_production_jobs
  if pair['budgets']['max_credits']<model_lab_production_jobs.estimated_pair_credits(pair)+9*20:
   fail(402,'model_lab_production_budget','The server-approved ceiling must cover both ordinary media prices and all nine bounded agent admissions before execution.')
  _check_affordability(conn,workspace,user,pair)
+ if preview_marker is not None:
+  from . import safety,operations,jobs
+  cap=model_lab_production_jobs._cap({'config':{'parameters':pair['budgets']}},pair,'baseline')
+  operations.assert_route(conn,cap)
+  decision=safety.check_input(conn,workspace['id'],{'input':{'prompt':pair['prompt'],'asset_ids':[]},'parameters':pair['parameters']},cap)
+  if decision.status!='allow':return jobs.SafetyInputDenied(decision).response()
  owner=private_workspace_owner(conn,workspace['id']);agents=agent_configuration(pair)
  settings=pair['settings'];sample={'id':'production-pair-seed-42','source_sample_id':'production-pair','seed':42,'prompt_digest':pair['prompt_digest']}
  if pair.get('evaluation_sample'):sample={'id':pair['evaluation_sample']['sample_id'],'source_sample_id':pair['evaluation_sample']['sample_id'],'seed':pair['parameters']['seed'],'prompt_digest':pair['prompt_digest']}
@@ -380,12 +398,18 @@ def create(conn,request,body):
   'authorization':{'admitted_at':admitted.isoformat(),'admitted_stepup_expires_at':stepup['expires_at'].isoformat(),
    'execution_expires_at':(admitted+timedelta(seconds=budgets['max_execution_seconds'])).isoformat()}}
  if 'agent_capability_id'in document:value['agent_capability_id']=document['agent_capability_id']
+ if preview_marker is not None:
+  value['private_video_preview']=deepcopy(preview_marker)
+  value['policy']['devices']=[0]
  ident=uid('lab')
  conn.execute('INSERT INTO projects(id,workspace_id,name)VALUES(%s,%s,%s)ON CONFLICT(id)DO NOTHING',(value['project_id'],workspace['id'],'Private production evaluation'))
  row=conn.execute('INSERT INTO model_lab_experiments(id,workspace_id,owner_id,operator_id,session_hash,request_id,idempotency_key,request_hash,config,config_sha256,operation)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)RETURNING *',
   (ident,workspace['id'],owner,user['user_id'],user['token_hash'],body['request_id'],key,request_hash,jsonb(value),digest(value),OPERATION)).fetchone()
  conn.execute('INSERT INTO model_lab_production_evaluations(experiment_id,workspace_id,campaign_id,head_epoch,approved_pair_id,pair_digest,request_body_digest,authority_sha256,source_adapter_campaign_id)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
   (ident,workspace['id'],pair['campaign_id'],pair['head_epoch'],pair['approved_pair_id'],pair['pair_digest'],digest(body),authority_sha,pair['source_adapter_campaign_id']))
+ if preview_marker is not None:
+  from . import model_lab_private_video_preview as preview
+  preview.record(conn,row)
  for role in lab.ROLES:conn.execute('INSERT INTO model_lab_tasks(experiment_id,role)VALUES(%s,%s)',(ident,role['id']))
  lab.event(conn,ident,'master','admitted',{'operation':OPERATION,'config_sha256':row['config_sha256'],'pair_digest':pair['pair_digest']})
  audit(conn,workspace['id'],user['user_id'],'model_lab.production_evaluation_created',ident,{'pair_digest':pair['pair_digest'],'head_epoch':pair['head_epoch']})

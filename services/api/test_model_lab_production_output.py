@@ -5,6 +5,17 @@ import pytest
 from . import model_lab_production_jobs as bridge
 
 
+@pytest.mark.parametrize('duration',[20,25,30,True,None])
+def test_long_file_requires_original_preview_scope_before_decoder(tmp_path,monkeypatch,duration):
+    from services.workers.media.native import story_video_runtime
+    path=tmp_path/'not-decoded.mp4';path.write_bytes(b'Untrusted input, not a generated video.')
+    def unexpected(*args,**kwargs):raise AssertionError('Unscoped long video must not enter decoding')
+    monkeypatch.setattr(story_video_runtime,'validate_output',unexpected)
+    job={'payload':{'parameters':{'duration_seconds':duration}}}
+    with pytest.raises(ValueError,match='PRODUCTION_MP4_UNBOUND_DURATION'):
+        bridge.validate_file(job,path,{})
+
+
 def test_returned_mp4_is_fully_decoded_and_changed_bytes_rejected(tmp_path):
     from services.asset_processing.client import configuration,run_ffmpeg,SandboxUnavailable
     try:configuration()

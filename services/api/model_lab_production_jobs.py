@@ -75,6 +75,7 @@ def _device_metadata(pair):
     value={}
     if 'physical_device'in pair['runtime']:value.update(physical_device=_device(pair),physical_uuid=pair['runtime']['gpu_uuid'])
     if 'campaign_scope'in pair:value['campaign_scope']=deepcopy(pair['campaign_scope'])
+    if 'preview_scope'in pair:value['preview_scope']=deepcopy(pair['preview_scope'])
     return value
 
 
@@ -93,11 +94,19 @@ def _pair(conn, row):
         campaign_scope(scope,seed=pair['parameters']['seed'])
         if not row['config'].get('campaign_pair')and not row['config'].get('campaign_safety')and not row['config'].get('engineering_comparison')and not row['config'].get('engineering_qualification')and not pair.get('evaluation_sample'):
             fail(409,'model_lab_production_binding','An explicit frozen evaluation scope is required.')
+    preview='private_video_preview'in row['config']
+    if ('preview_scope'in pair)!=preview:
+        fail(409,'model_lab_production_binding','The custom comparison scope does not match its original parent.')
+    duration=5
+    if preview:
+        from . import model_lab_private_video_preview
+        try:duration=model_lab_private_video_preview.validate_pair(row,pair)['duration_seconds']
+        except(ValueError,KeyError,TypeError):fail(409,'model_lab_production_binding','The original custom comparison controls changed.')
     seed=pair['parameters']['seed']if scope is not None else 42
     if (row['config'].get('operation') != 'production_evaluation' or digest(row['config']) != row['config_sha256']
         or type(pair) is not dict
         or any(_parameters(pair).get(k) != v for k,v in
-               {'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':seed,'num_inference_steps':30}.items())):
+               {'duration_seconds':duration,'resolution':'480p','aspect_ratio':'16:9','seed':seed,'num_inference_steps':30}.items())):
         fail(409, 'model_lab_production_binding', 'Only the approved paired production settings may execute.')
     return pair
 
@@ -143,9 +152,16 @@ def _sources(conn, row, pair, cap):
 
 def _source_lineage(payload):
     """Only accepted asset metadata; native paths and uploaded fields are absent."""
-    refs=payload.get('conditioning_refs')
+    refs=payload.get('conditioning_refs');duration=5
+    if 'private_video_preview_scope'in payload:
+        from services.workers.media.native import private_ltx_profile as native
+        scope=native.preview_scope(payload['private_video_preview_scope'],
+            prompt_digest=hashlib.sha256(payload['input']['prompt'].encode()).hexdigest(),
+            duration_seconds=payload['parameters']['duration_seconds'])
+        native.parameters(payload['input']['prompt'],payload['parameters'],preview=scope)
+        duration=scope['duration_seconds']
     if (type(refs)is not dict or set(refs)-{'reference','duration_ms','master_offset_ms'}
-        or type(refs.get('duration_ms'))is not int or refs['duration_ms']!=5000
+        or type(refs.get('duration_ms'))is not int or refs['duration_ms']!=duration*1000
         or type(refs.get('master_offset_ms'))is not int or refs['master_offset_ms']!=0):
         raise ValueError('PRODUCTION_SOURCE_LINEAGE')
     source=refs.get('reference');items=[]
@@ -310,6 +326,7 @@ def create_children(conn,row):
             'retention_days':jobs._retention_days(workspace,cap),'cancel_terms':'Incomplete media releases the hold.',
             'partial_terms':'No partial private evaluation output is publishable.','routing':{'selection':'explicit'},
             'internal_purpose':PURPOSE,'model_lab_production_context':ctx,'conditioning_refs':_sources(conn,row,pair,cap)}
+        if 'preview_scope'in pair:payload['private_video_preview_scope']=deepcopy(pair['preview_scope'])
         if row['config'].get('campaign_safety'):payload['scoped_safety_case_intent_id']=row['config']['campaign_safety']['case_intent_id']
         if 'budget_calibration_scope_digest'in pair:
             scope=pair['budget_calibration_scope_digest']
@@ -499,7 +516,7 @@ def validate_publication(conn,job,metadata):
         'runtime_image_digest':pair['runtime']['runtime_image_digest'],
         'executor_digest':pair['runtime']['executor_digest'],'prior_profile_restored':True,
         'native_execution_verified':True,'native_process_drained':True,'synthetic':False,
-        'duration_ms':5000,'frame_count':120,'frame_rate':24,'codec':'h264+aac',
+        'duration_ms':pair['parameters']['duration_seconds']*1000,'frame_count':pair['parameters']['duration_seconds']*24,'frame_rate':24,'codec':'h264+aac',
         **spec.geometry('video-ltx25',pair['parameters']),**_source_lineage(payload),**_device_metadata(pair)}
     if (any(type(metadata.get(k))is not type(v)or metadata[k]!=v for k,v in expected.items())
         or metadata.get('decode_sandbox',{}).get('full_decode')is not True
@@ -523,9 +540,17 @@ def validate_file(job,path,metadata):
     from services.workers.media.native.story_video_runtime import validate_output
     path=Path(path)
     if not path.is_file()or path.is_symlink():raise ValueError('PRODUCTION_MP4_FILE')
+    payload=job['payload'];duration=payload['parameters'].get('duration_seconds')
+    if 'private_video_preview_scope'in payload:
+        from services.workers.media.native import private_ltx_profile as native
+        native.preview_scope(payload['private_video_preview_scope'],
+            prompt_digest=hashlib.sha256(payload['input']['prompt'].encode()).hexdigest(),duration_seconds=duration)
+        native.parameters(payload['input']['prompt'],payload['parameters'],preview=payload['private_video_preview_scope'])
+    elif type(duration)is not int or duration!=5:
+        raise ValueError('PRODUCTION_MP4_UNBOUND_DURATION')
     decoded=validate_output(path,'video-ltx25',job['payload']['parameters'],has_master=False)
     if (decoded.get('sha256')!=metadata.get('sha256') or decoded.get('size_bytes')!=metadata.get('size_bytes')
-        or decoded.get('codec')!='h264+aac' or decoded.get('frame_count')!=120
+        or decoded.get('codec')!='h264+aac' or decoded.get('frame_count')!=job['payload']['parameters']['duration_seconds']*24
         or decoded.get('decode_sandbox',{}).get('full_decode')is not True):
         raise ValueError('PRODUCTION_MP4_BYTES_CHANGED')
     return decoded

@@ -1,4 +1,5 @@
 import type {LabExperiment} from './types';
+import {privatePreviewScope} from './privateVideoPreview';
 
 export type VideoVariant='baseline'|'candidate';
 export interface VideoObservation {variant:VideoVariant;jobID:string;wallSeconds:number;durationMS:number;frames:number;width:number;height:number;codec:string;sha256:string;physicalDevice?:number}
@@ -25,6 +26,8 @@ export function validateVideoObservation(experiment:LabExperiment,variant:VideoV
  const child=experiment.production_jobs?.jobs?.[variant],pair=record(experiment.config.production),job=record(value);
  const result=record(job?.result),assets=result?.assets,manifest=Array.isArray(assets)&&assets.length===1?record(assets[0]):null;
  const parameters=record(pair?.parameters),runtime=record(pair?.runtime);
+ const preview=Object.hasOwn(experiment.config,'private_video_preview')?privatePreviewScope(experiment):null;
+ const durationValid=Object.hasOwn(experiment.config,'private_video_preview')?!!preview:!pair?.preview_scope&&parameters?.duration_seconds===5;
  const reject=()=>{throw new Error('The completed video measurements cannot be bound to this accepted pair.');};
  if(experiment.operation!=='production_evaluation'||!child||child.state!=='completed'||!ID.test(child.id)||!SHA.test(child.output_sha256??'')
   ||!pair||!SHA.test(String(pair.pair_digest))||!SHA.test(String(pair.settings_digest))||!job||job.id!==child.id||job.workspace_id!==workspaceID
@@ -32,7 +35,7 @@ export function validateVideoObservation(experiment:LabExperiment,variant:VideoV
   ||manifest.workspace_id!==workspaceID||manifest.variant!==variant||manifest.pair_digest!==pair.pair_digest||manifest.settings_digest!==pair.settings_digest
   ||manifest.sha256!==child.output_sha256||child.asset_id!==undefined&&manifest.asset_id!==child.asset_id
   ||manifest.native_execution_verified!==true||manifest.native_process_drained!==true||manifest.prior_profile_restored!==true||manifest.synthetic!==false
-  ||record(manifest.decode_sandbox)?.full_decode!==true||!parameters||parameters.duration_seconds!==5
+  ||record(manifest.decode_sandbox)?.full_decode!==true||!parameters||typeof parameters.duration_seconds!=='number'||!durationValid
   ||!positive(manifest.completion_seconds)||!integer(manifest.duration_ms)||manifest.duration_ms!==parameters.duration_seconds*1000
   ||!integer(manifest.frame_count)||!positive(manifest.frame_rate)||manifest.frame_count!==parameters.duration_seconds*manifest.frame_rate
   ||!integer(manifest.width)||!integer(manifest.height)||manifest.codec!=='h264+aac'
@@ -41,6 +44,8 @@ export function validateVideoObservation(experiment:LabExperiment,variant:VideoV
   ||'reference_digest'in pair&&manifest.reference_digest!==pair.reference_digest
   ||variant==='candidate'&&manifest.adapter_sha256!==pair.adapter_sha256||variant==='baseline'&&manifest.adapter_sha256!==null
   ||typeof runtime?.runtime_image_digest==='string'&&manifest.runtime_image_digest!==runtime.runtime_image_digest)return reject();
+ const actualPreview=record(manifest.preview_scope);
+ if(preview&&(!runtime||runtime.physical_device!==0||manifest.frame_rate!==24||!actualPreview||Object.keys(actualPreview).length!==Object.keys(preview).length||Object.entries(preview).some(([key,value])=>actualPreview[key]!==value)))return reject();
  if(runtime&&'physical_device'in runtime&&(![0,4].includes(runtime.physical_device as number)
   ||typeof runtime.gpu_uuid!=='string'||!/^GPU-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(runtime.gpu_uuid)
   ||manifest.physical_device!==runtime.physical_device||manifest.physical_uuid!==runtime.gpu_uuid))return reject();

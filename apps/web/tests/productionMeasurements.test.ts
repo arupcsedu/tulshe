@@ -1,6 +1,7 @@
 import {expect,it} from 'vitest';
 import {completedVideoChildren,validateVideoObservation,videoObservationIdentity} from '../src/modelLab/productionMeasurements';
 import {labExperiment} from './modelLabFixture';
+import {privatePreviewExperiment} from './privateVideoPreviewFixture';
 
 function fixture(){
  const pair={pair_digest:'a'.repeat(64),settings_digest:'b'.repeat(64),prompt_digest:'c'.repeat(64),reference_digest:null,
@@ -48,4 +49,24 @@ it('shows GPU0 only when the accepted runtime and actual result bind its exact U
  for(const change of [{physical_device:4},{physical_uuid:'GPU-65be4c86-ba09-d1e9-808c-982249492645'}]){
   Object.assign(manifest,change);expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',job)).toThrow();Object.assign(manifest,{physical_device:0,physical_uuid:uuid});
  }
+});
+function customFixture(duration=30){
+ const existing=fixture(),experiment=privatePreviewExperiment('custom_measurement_original',duration);experiment.production_jobs=existing.experiment.production_jobs;
+ const pair=experiment.config.production as Record<string,unknown>,runtime=pair.runtime as Record<string,unknown>;
+ Object.assign(existing.manifest,{pair_digest:pair.pair_digest,settings_digest:pair.settings_digest,prompt_digest:pair.prompt_digest,runtime_image_digest:runtime.runtime_image_digest,
+  duration_ms:duration*1000,frame_count:duration*24,physical_device:0,physical_uuid:runtime.gpu_uuid,preview_scope:pair.preview_scope});
+ return {...existing,experiment};
+}
+it.each([20,25,30])('binds actual %i-second private preview observations without loosening fixed comparisons',duration=>{
+ const {experiment,job}=customFixture(duration),value=validateVideoObservation(experiment,'baseline','workspace_alpha',job);
+ expect(value.durationMS).toBe(duration*1000);expect(value.frames).toBe(duration*24);expect(value.physicalDevice).toBe(0);
+ delete experiment.config.private_video_preview;expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',job)).toThrow();
+});
+it('requires the exact long-preview scope on the original retained native manifest',()=>{
+ for(const change of [{preview_scope:undefined},{preview_scope:{schema_version:'ltx-private-video-preview-scope-v1'}},{duration_ms:5000},{frame_count:120},{physical_device:4}]){
+  const {experiment,job,manifest}=customFixture();Object.assign(manifest,change);expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',job)).toThrow();
+ }
+ const {experiment,job,manifest}=customFixture(),scope=(manifest as unknown as Record<string,unknown>).preview_scope as Record<string,unknown>;
+ Object.assign(manifest,{preview_scope:Object.fromEntries(Object.entries(scope).reverse())});expect(validateVideoObservation(experiment,'baseline','workspace_alpha',job).durationMS).toBe(30000);
+ experiment.config.campaign_pair={};expect(()=>validateVideoObservation(experiment,'baseline','workspace_alpha',job)).toThrow();
 });

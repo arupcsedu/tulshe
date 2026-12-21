@@ -6,6 +6,18 @@ from . import model_lab,model_lab_curriculum
 
 router=APIRouter(prefix='/v1/model-lab',tags=['Model lab'])
 
+@router.get('/private-video-preview/schema')
+def private_video_preview_schema(request:Request):
+ from . import model_lab_private_video_preview as preview
+ with transaction()as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  return preview.schema(conn,request)
+
+@router.post('/private-video-previews',status_code=201)
+def create_private_video_preview(request:Request,body:dict[str,Any]=Body(...)):
+ from . import model_lab_private_video_preview as preview
+ with transaction()as conn:return preview.create(conn,request,body)
+
 @router.get('/engineering-bootstrap/schema')
 def engineering_bootstrap_schema(request:Request):
  from . import model_lab_bootstrap_api as api
