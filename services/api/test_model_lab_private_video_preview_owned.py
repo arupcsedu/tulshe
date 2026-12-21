@@ -146,7 +146,8 @@ def test_actual_http_admission_freezes_one_custom_parent_and_exact_both_commands
         assert pair['settings_digest']==db.digest(pair['settings'])
         assert pair['preview_scope']['request_id']==body['request_id']
         assert pair['preview_scope']['source_pair_digest']==f['source']['pair_digest']
-        assert cfg['agents']['scope']=='private-serving-v1' and cfg['agent_capability_id']=='text-qwen35-9b'
+        assert cfg['agents']['scope']==production.PRIVATE_PREVIEW_AGENT_SCOPE=='private-preview-v1'
+        assert cfg['agent_capability_id']=='text-qwen35-9b'
         assert cfg['policy']['max_wall_seconds']==18000 and cfg['policy']['agent_call_limit']==9
         assert cfg['policy']['devices']==[0]
         assert pair['quality_qualified']is pair['release_qualified']is False

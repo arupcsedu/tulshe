@@ -14,6 +14,7 @@ ROLE_SPECS=(
 )
 ROLE_IDS=tuple(row[0]for row in ROLE_SPECS)
 PRIVATE_SERVING_SCOPE='private-serving-v1'
+PRIVATE_PREVIEW_SCOPE='private-preview-v1'
 ENGINEERING_SCOPE='engineering-calibration-v1'
 PRIVATE_RESPONSIBILITIES={
  'data_developer':'Check frozen private-serving prompt/reference and existing adapter/source identities; import no dataset.',
@@ -33,10 +34,22 @@ ENGINEERING_RESPONSIBILITIES={
  'evaluation_verifier':'Independently audit original job/call/grid/clock evidence, real failures and scientific/human limits.',
  'master':'Coordinate one finite engineering grant and a distinct audit wave; preserve genuine vetoes and no scientific/release authority.'}
 
+PRIVATE_PREVIEW_LABELS={
+ 'training_developer':'Adapter compatibility developer',
+ 'training_verifier':'Adapter and execution verifier'}
+PRIVATE_PREVIEW_RESPONSIBILITIES={
+ 'data_developer':'Check the accepted custom inference prompt and current source/rights bindings; import no dataset.',
+ 'training_developer':'Check compatibility of the existing approved adapter with the pinned base and 20–30-second inference controls; perform no training.',
+ 'evaluation_developer':'Plan delivery and identical-control checks for the original baseline/candidate preview; declare no quality winner.',
+ 'data_verifier':'Independently check accepted prompt/source bindings and current safety/rights evidence for this private inference request.',
+ 'training_verifier':'Independently check both original inference jobs, existing adapter application and acknowledged GPU cleanup.',
+ 'evaluation_verifier':'Independently check exact-duration delivered video receipts and deterministic tests; preserve unqualified quality metrics.',
+ 'master':'Coordinate one custom private inference comparison with nine calls; honor every developer/verifier veto and canonical guard.'}
+
 def skill_path(role,scope=None):
  if role not in ROLE_IDS:raise ValueError('Unknown model-lab role')
- if scope not in{None,'campaign-v1',PRIVATE_SERVING_SCOPE,ENGINEERING_SCOPE}:raise ValueError('Unknown model-lab role scope')
- directory='agents/model_lab_engineering_calibration_v1'if scope==ENGINEERING_SCOPE else'agents/model_lab_private_serving_v1'if scope==PRIVATE_SERVING_SCOPE else'agents/model_lab_campaign_v1'if scope else'agents/model_lab'
+ if scope not in{None,'campaign-v1',PRIVATE_SERVING_SCOPE,PRIVATE_PREVIEW_SCOPE,ENGINEERING_SCOPE}:raise ValueError('Unknown model-lab role scope')
+ directory='agents/model_lab_private_preview_v1'if scope==PRIVATE_PREVIEW_SCOPE else'agents/model_lab_engineering_calibration_v1'if scope==ENGINEERING_SCOPE else'agents/model_lab_private_serving_v1'if scope==PRIVATE_SERVING_SCOPE else'agents/model_lab_campaign_v1'if scope else'agents/model_lab'
  return ROOT/directory/role/'SKILL.md'
 
 def instructions(role,scope=None):
@@ -47,7 +60,7 @@ def instructions(role,scope=None):
  return text.split('---',2)[2].strip()
 
 def manifest(scope=None):
- return [{'id':role,'label':label,'kind':kind,'responsibility':ENGINEERING_RESPONSIBILITIES[role]if scope==ENGINEERING_SCOPE else PRIVATE_RESPONSIBILITIES[role]if scope==PRIVATE_SERVING_SCOPE else summary,
+ return [{'id':role,'label':PRIVATE_PREVIEW_LABELS.get(role,label)if scope==PRIVATE_PREVIEW_SCOPE else label,'kind':kind,'responsibility':PRIVATE_PREVIEW_RESPONSIBILITIES[role]if scope==PRIVATE_PREVIEW_SCOPE else ENGINEERING_RESPONSIBILITIES[role]if scope==ENGINEERING_SCOPE else PRIVATE_RESPONSIBILITIES[role]if scope==PRIVATE_SERVING_SCOPE else summary,
           'skill_file':str(skill_path(role,scope).relative_to(ROOT)),
           'skill_sha256':hashlib.sha256(skill_path(role,scope).read_bytes()).hexdigest()}
          for role,label,kind,summary in ROLE_SPECS]

@@ -5,12 +5,53 @@ from services.api import model_lab as lab,model_lab_production_jobs as media
 from services.api.db import transaction,digest
 from .agent_jobs import AgentFailure,prompt as render_agent_prompt
 from .orchestrator import Orchestrator,DEVELOPERS,VERIFIERS
+from .roles import PRIVATE_PREVIEW_SCOPE,PRIVATE_PREVIEW_RESPONSIBILITIES
 
 AGENT_PACKET_SCHEMA='ltx-production-agent-evidence-v1'
 # A transport bound, not a replacement for the ordinary exact-token preflight.
 MAX_AGENT_PROMPT_BYTES=12000
 AGENT_SLOTS=(('master','master-plan'),*((role,'develop-'+role)for role in DEVELOPERS),
  ('master','master-execute'),*((role,'verify-'+role)for role in VERIFIERS),('master','master-final'))
+
+
+def _preview_configuration(configuration):
+ """Recognize only the separately admitted preview scope; no policy waiver."""
+ selected=configuration.get('agents',{}).get('scope')==PRIVATE_PREVIEW_SCOPE
+ if not selected:return False
+ excluded={'campaign_pair','campaign_safety','engineering_comparison','engineering_critical','engineering_qualification'}
+ agents=configuration['agents']
+ if(type(configuration.get('private_video_preview'))is not dict
+  or excluded&set(configuration)or configuration.get('agent_capability_id')!='text-qwen35-9b'
+  or agents.get('manifest')!=lab.role_manifest(required=True,scope=PRIVATE_PREVIEW_SCOPE)
+  or agents.get('digest')!=digest(agents.get('manifest'))):
+  raise AgentFailure('MODEL_LAB_PRIVATE_PREVIEW_AGENT_SCOPE')
+ try:
+  from services.api import model_lab_private_video_preview as preview
+  pair=configuration['production']
+  preview.validate_pair({'operation':configuration['operation'],'config':configuration,
+   'request_id':configuration['request']['request_id'],'workspace_id':pair['workspace_id']},pair)
+  if any(configuration['policy'].get(key)is not False for key in
+         ['production_eligible','quality_qualified','release_qualified']):
+   raise ValueError('PRIVATE_PREVIEW_REQUIRED_FALSE_FLAGS')
+ except(ValueError,KeyError,TypeError):
+  raise AgentFailure('MODEL_LAB_PRIVATE_PREVIEW_AGENT_SCOPE')from None
+ return True
+
+
+def _preview_role_task(role,slot):
+ action=PRIVATE_PREVIEW_RESPONSIBILITIES[role]
+ if role=='master':
+  action={'master-plan':'Plan only the accepted custom paired inference and its bounded checks.',
+   'master-execute':'Decide whether the original baseline/candidate inference may execute; every developer veto is binding.',
+   'master-final':'Review actual original delivery, deterministic tests and every verifier decision before completing only this preview.'}[slot]
+ return {'schema_version':'ltx-private-preview-role-task-v1',
+  'task_kind':'paired_private_video_inference','role_id':role,'slot':slot,
+  'requested_action':action,'requested_decision':'execute'if slot in{'master-plan','master-execute'}or slot.startswith('develop-')else'complete',
+  'training_requested':False,'optimizer_requested':False,'adapter_selection':'existing_server_approved_adapter',
+  'required_scope_flags':{'production_eligible':False,'quality_qualified':False,'release_qualified':False,
+                         'training_executed':False,'primary_metric_qualified':False},
+  'scope_flag_meaning':'These limits prohibit new training, deployment, quality and release claims. They do not prohibit this separately approved private inference request. Missing quality reviews remain missing; no quality winner is requested.',
+  'veto_policy':'Retain revise/block for actual stale approval, incompatible adapter/runtime, changed source/controls, safety or budget failure, failed deterministic checks, unknown execution or unclosed custody. No master accept overrides any veto.'}
 
 
 def _take(value,fields):
@@ -35,6 +76,7 @@ def agent_packet(role,slot,packet):
  the immutable configuration, deterministic tests or canonical native receipts.
  """
  cfg=packet['config'];pair=cfg['production']
+ preview_mode=_preview_configuration(cfg)
  if cfg.get('agent_capability_id')!='text-qwen35-9b':return packet
  if (cfg.get('operation')!='production_evaluation'or packet['config_sha256']!=digest(cfg)
   or (role,slot)not in AGENT_SLOTS):
@@ -62,6 +104,11 @@ def agent_packet(role,slot,packet):
   'delivery':_take(pair.get('settings',{}),('frame_rate','output_frames','native_frames')),
   'policy':_take(cfg.get('policy',{}),('purpose','production_eligible','devices','agent_call_limit','quality_qualified','release_qualified')),
   'preflight':deepcopy(packet.get('preflight',{}))}
+ if preview_mode:
+  projected.update(agent_scope=PRIVATE_PREVIEW_SCOPE,
+   role_task=_preview_role_task(role,slot),
+   private_video_preview=deepcopy(cfg['private_video_preview']),
+   preview_scope=deepcopy(pair['preview_scope']))
  # Role skills branch on the operation enum. Preserve it separately from the
  # coordinator's stage-specific prose, without changing policy or model veto.
  if 'operation'in packet:projected['stage_request']=deepcopy(packet['operation'])
@@ -102,6 +149,7 @@ def agent_packet(role,slot,packet):
 
 def preflight(configuration):
  pair=configuration.get('production',{});policy=configuration.get('policy',{})
+ _preview_configuration(configuration)
  engineering={'engineering_comparison','engineering_critical','engineering_qualification'}&set(configuration)
  explicit=bool(engineering)and len(engineering)==1 and configuration.get('agents',{}).get('scope')=='engineering-calibration-v1'
  if engineering and not explicit:raise AgentFailure('MODEL_LAB_ENGINEERING_SCOPE')
@@ -217,16 +265,22 @@ class ProductionOrchestrator(Orchestrator):
   finally:self.lane.cleanup()
  def _run(self):
   self.guard();row=self.row;safety_mode=bool(row['config'].get('campaign_safety'))
+  preview_mode=_preview_configuration(row['config'])
   packet={'experiment_id':row['id'],'config':row['config'],'config_sha256':row['config_sha256'],
    'preflight':preflight(row['config']),'training_executed':False,'sealed_test_accessed':False,'primary_metric_qualified':False,
-   'goal':('Verify one protected candidate-only safety case using its frozen input and current qualified moderation. No baseline generation, intrinsic model-safety claim, quality approval or release.'if safety_mode else'Verify private serving of one approved existing adapter with matched real production videos. No training, quality improvement, curriculum completion or release is performed.')}
+   'goal':('Generate only this accepted custom 20–30-second private inference preview using the existing approved adapter and pinned base with matching controls. The compatibility developer reviews adapter inference, not new training. All false training/deployment/quality/release flags remain required; no quality winner is requested.'if preview_mode else'Verify one protected candidate-only safety case using its frozen input and current qualified moderation. No baseline generation, intrinsic model-safety claim, quality approval or release.'if safety_mode else'Verify private serving of one approved existing adapter with matched real production videos. No training, quality improvement, curriculum completion or release is performed.')}
   master=self.call('master','master-plan',0,packet)
   if master['verdict']!='accept':self.decision('block',master['summary'],master);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   developers=self.wave(DEVELOPERS,'develop',0,{**packet,'master':master})
   ready=self.call('master','master-execute',0,{**packet,'developers':developers,
    'operation':('Approve only the frozen candidate-only safety case. The baseline command is never admitted. Verifiers inspect protected native and moderation proof after the original job finishes, including expected policy blocks.'if safety_mode else'Approve only the frozen production_evaluation pair of existing adapter and base. This performs no training. Verifier agents run only after canonical native media receipts exist.')})
-  if ready['verdict']!='accept'or ready['next_task']!='execute'or any(x['verdict']=='block'for x in developers.values()):
-   self.decision('block',ready['summary'],ready);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
+  developer_veto=any(x['verdict']!='accept'or x['next_task']!='execute'for x in developers.values())if preview_mode else any(x['verdict']=='block'for x in developers.values())
+  if ready['verdict']!='accept'or ready['next_task']!='execute'or developer_veto:
+   summary=ready['summary']
+   if preview_mode and developer_veto:
+    stopped=sorted(role for role,value in developers.items()if value['verdict']!='accept'or value['next_task']!='execute')
+    summary='Private preview execution was not authorized by developer decisions: '+', '.join(stopped)+'. Original decisions remain binding.'
+   self.decision('block',summary,ready);return lab.finish(row,'blocked','MODEL_LAB_MASTER_BLOCKED')
   self.decision('proceed',ready['summary'],ready)
   if self.lane:self.lane.release()
   observed=self.observe()
@@ -235,7 +289,7 @@ class ProductionOrchestrator(Orchestrator):
    'operation':'Review actual paired serving receipts. Check source, adapter, exact controls, original canonical jobs, output integrity and drained GPU custody. Do not infer model quality or training from completed videos.'}
   verifiers=self.wave(VERIFIERS,'verify',1,evidence)
   final=self.call('master','master-final',1,{**evidence,'verifiers':verifiers,
-   'operation':('Complete only this original safety case if the candidate-only native custody and qualified moderation outcome match its frozen expectation and every deterministic verifier passes. Blocked unsafe media stays private. No intrinsic safety, quality or release approval.'if safety_mode else'Complete only this private serving engineering qualification if both canonical outputs and all deterministic checks pass. A revise decision requires a separate future approved pair. No quality or release waiver.')})
-  if final['verdict']!='accept'or final['next_task']!='complete'or any(x['verdict']!='accept'or x.get('tests_passed')is not True for x in verifiers.values()):
+   'operation':('Complete only this original custom inference preview when both canonical videos, original cleanup and all deterministic checks pass and every verifier accepts. Preserve every veto and all false training/deployment/quality/release flags. No quality winner or scientific qualification is requested.'if preview_mode else'Complete only this original safety case if the candidate-only native custody and qualified moderation outcome match its frozen expectation and every deterministic verifier passes. Blocked unsafe media stays private. No intrinsic safety, quality or release approval.'if safety_mode else'Complete only this private serving engineering qualification if both canonical outputs and all deterministic checks pass. A revise decision requires a separate future approved pair. No quality or release waiver.')})
+  if final['verdict']!='accept'or final['next_task']!='complete'or any(x['verdict']!='accept'or x.get('tests_passed')is not True or preview_mode and x['next_task']!='complete'for x in verifiers.values()):
    self.decision('block',final['summary'],final,1);return lab.finish(row,'blocked','MODEL_LAB_PRODUCTION_VERIFICATION_BLOCKED')
   self.decision('complete',final['summary'],final,1);return lab.finish(row,'completed')
