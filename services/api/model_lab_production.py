@@ -410,7 +410,7 @@ def admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,lice
  if preview_marker is not None:
   value['private_video_preview']=deepcopy(preview_marker)
   value[preview.DECISION_FIELD]=deepcopy(preview_decision_profiles)
-  value['policy']['devices']=[0]
+  value['policy']['devices']=[runtime_device(pair['runtime'])]
  ident=uid('lab')
  conn.execute('INSERT INTO projects(id,workspace_id,name)VALUES(%s,%s,%s)ON CONFLICT(id)DO NOTHING',(value['project_id'],workspace['id'],'Private production evaluation'))
  row=conn.execute('INSERT INTO model_lab_experiments(id,workspace_id,owner_id,operator_id,session_hash,request_id,idempotency_key,request_hash,config,config_sha256,operation)VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)RETURNING *',

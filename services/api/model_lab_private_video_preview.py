@@ -39,6 +39,18 @@ def require(value, code):
     if not value: raise ValueError('PRIVATE_PREVIEW_'+code)
 
 
+def _preview_device(runtime):
+    """Only the complete server-approved identity selects a preview device.
+
+    Legacy three-field GPU4 defaults are intentionally insufficient here. No
+    browser field or environment override can move a registered source pair.
+    """
+    from . import model_lab_production as production
+    require(type(runtime)is dict and set(runtime)==production.RUNTIME_FIELDS|{'physical_device','gpu_uuid'}
+            and type(runtime.get('gpu_uuid'))is str,'EXPLICIT_RUNTIME')
+    return production.runtime_device(runtime)
+
+
 def decision_profiles():
     """Read qualified phase metadata without starting or contacting a model.
 
@@ -119,11 +131,10 @@ def _source(conn,profile,*,lock):
     require(len(matches)==1,'SOURCE_PROFILE')
     source=production._resolved_pair(conn,matches[0],document,lock=lock)
     production._registered_pair(conn,source)
+    _preview_device(source['runtime'])
     require(source.get('agent_scope')==production.PRIVATE_AGENT_SCOPE
             and source['reference_asset_id']is None and source['reference_digest']is None
             and not {'campaign_scope','evaluation_sample','preview_scope'}&set(source)
-            and set(source['runtime'])==production.RUNTIME_FIELDS|{'physical_device','gpu_uuid'}
-            and production.runtime_device(source['runtime'])==0
             and document.get('agent_capability_id')=='text-qwen35-9b','SOURCE_SCOPE')
     return source,document,authority_sha,license_sha
 
@@ -165,6 +176,7 @@ def command_digests(prompt,parameters,adapter_sha256,*,timeline_plan=None):
 def build_pair(source,profile,profile_sha256,request,*,timeline_enabled=True):
     request=normalize_request(request)
     plan=timeline.compile_timeline(request['prompt'],request['duration_seconds'])if timeline_enabled else None
+    _preview_device(source['runtime'])
     require(request['profile_id']==profile['id']and source['workspace_id']==profile['workspace_id']
             and request['expected_head_epoch']==source['head_epoch']and lab.SHA.fullmatch(profile_sha256)
             and request['expected_profile_sha256']==profile_sha256,'PAIR_PROFILE')
@@ -204,11 +216,11 @@ def validate_pair(row,pair):
             and cfg.get('agents',{}).get('scope')in{production.PRIVATE_AGENT_SCOPE,production.PRIVATE_PREVIEW_AGENT_SCOPE}
             and cfg['agents']['scope']==pair.get('agent_scope'),'PARENT_SCOPE')
     scope=native.preview_scope(pair['preview_scope'],prompt_digest=pair['prompt_digest'],duration_seconds=pair['parameters']['duration_seconds'])
+    _preview_device(pair['runtime'])
     require(all(scope[k]==marker[k]for k in ['profile_id','profile_sha256','request_id'])
             and marker['request_id']==row['request_id']and type(marker['source_pair_identity_sha256'])is str
             and lab.SHA.fullmatch(marker['source_pair_identity_sha256'])
-            and pair['workspace_id']==row['workspace_id']and production.runtime_device(pair['runtime'])==0
-            and set(pair['runtime'])==production.RUNTIME_FIELDS|{'physical_device','gpu_uuid'}
+            and pair['workspace_id']==row['workspace_id']
             and pair.get('reference_asset_id')is None and pair.get('reference_digest')is None
             and not {'campaign_scope','evaluation_sample'}&set(pair),'PAIR_SCOPE')
     accepted=normalize_request({k:v for k,v in cfg['request'].items()if k!='request_body_digest'})

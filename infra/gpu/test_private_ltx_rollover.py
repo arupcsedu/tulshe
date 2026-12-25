@@ -12,21 +12,23 @@ from infra.gpu.test_two_a100 import world
 GPU = 'GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
 
 
-@pytest.fixture
-def cell(world, monkeypatch):
+def make_cell(world, monkeypatch, device=0):
     w = world
+    key = tool.selected_key(device)
     ctl.apply(w['docker'])
-    body = ctl.creation_body(tool.KEY, w['rows']['wan'])
-    ident = w['docker'].create(ctl.CELLS[tool.KEY].name, body)
+    body = ctl.creation_body(key, w['rows']['wan'])
+    ident = w['docker'].create(ctl.CELLS[key].name, body)
     record = {'id': ident, 'image': body['Image'], 'original_id': w['rows']['wan']['Id'],
-              'original_name': ctl.CELLS['wan'].name, 'assigned_device': 0,
+              'original_name': ctl.CELLS['wan'].name, 'assigned_device': device,
               'fingerprint': ctl.fingerprint(w['docker'].inspect(ident))}
     applied = json.loads((ctl.STATE / 'applied.json').read_bytes())
-    applied['cells'][tool.KEY] = record
+    applied['cells'][key] = record
     ctl.private(ctl.STATE / 'applied.json', applied)
     # Base fixture intentionally uses open shared parents, like the real app.
-    # Only the controller's private GPU0 lock directory must be private.
-    (ctl.STATE / 'devices/0').chmod(0o700)
+    # Only the controller's selected device lock directory must be private.
+    (ctl.STATE / 'devices' / str(device)).chmod(0o700)
+    w['device'] = device
+    w['key'] = key
     w['record'] = record
     w['expected'] = tool.digest(tool.packed(record))
     w['original'] = (ctl.STATE / 'applied.json').read_bytes()
@@ -39,12 +41,12 @@ def cell(world, monkeypatch):
     monkeypatch.setattr(probe, 'verify_physical_uuid', lambda device, uuid: w['events'].append(('uuid', device, uuid)))
 
     @contextmanager
-    def maintenance(device):
-        assert device == 0
+    def maintenance(selected):
+        assert selected == device
         parent = ctl.STATE / 'maintenance'
         parent.mkdir(exist_ok=True, mode=0o700)
-        path = parent / '0.json'
-        raw = tool.packed({'owner': 'a' * 32, 'device': 0, 'profile': ctl.DEFAULT_PROFILE})
+        path = parent / (str(device) + '.json')
+        raw = tool.packed({'owner': 'a' * 32, 'device': device, 'profile': ctl.DEFAULT_PROFILE})
         tool.write(path, raw)
         try:
             yield
@@ -56,7 +58,19 @@ def cell(world, monkeypatch):
     return w
 
 
+@pytest.fixture
+def cell(world, monkeypatch):
+    return make_cell(world, monkeypatch)
+
+
+@pytest.fixture
+def cell4(world, monkeypatch):
+    return make_cell(world, monkeypatch, 4)
+
+
 def run(w, **kwargs):
+    if w.get('device', 0) != 0:
+        kwargs.setdefault('device', w['device'])
     return tool.retire(w['docker'], expected_record_sha256=w['expected'], gpu_uuid=GPU, **kwargs)
 
 
@@ -65,8 +79,9 @@ def journal(w):
 
 
 def retained(w):
-    assert (ctl.STATE / 'maintenance/0.json').is_file()
-    assert (ctl.STATE / 'devices/0/controller.poison').is_file()
+    device = w.get('device', 0)
+    assert (ctl.STATE / 'maintenance' / (str(device) + '.json')).is_file()
+    assert (ctl.STATE / 'devices' / str(device) / 'controller.poison').is_file()
     assert not any(op[0] in {'start', 'stop', 'remove', 'create'} for op in w['docker'].operations)
 
 
@@ -311,3 +326,186 @@ def test_gpu_mutex_owned_elsewhere_blocks_before_admission_or_journal(cell):
 def test_expected_record_sha_is_strict(expected):
     with pytest.raises(ValueError, match='EXPECTED_RECORD_SHA256'):
         tool.operation_directory(expected)
+
+
+def test_explicit_gpu4_retires_only_exact_cold_cell_and_preserves_gpu0_custody(cell4, monkeypatch):
+    import fcntl
+    w = cell4
+    opposite = ctl.STATE / 'devices/0'
+    ctl.fence_controller(0, {'reason': 'another original action'})
+    fault = (opposite / 'controller.poison').read_bytes()
+    maintenance = ctl.STATE / 'maintenance'
+    maintenance.mkdir(mode=0o700)
+    other_marker = maintenance / '0.json'
+    tool.write(other_marker, b'{"owner":"unrelated-original-custody"}')
+    applied = json.loads(w['original'])
+    ids = {record['id'] for key, record in applied['cells'].items() if ctl.CELLS[key].device == 0}
+    names = {ctl.CELLS[key].name for key in applied['cells'] if ctl.CELLS[key].device == 0}
+    for ident in ids:
+        w['docker'].rows[ident]['State']['Running'] = True
+    before = deepcopy(w['docker'].rows)
+    inspect = w['docker'].inspect
+    def selected_only(ident):
+        assert ident not in ids | names, 'GPU4 rollover inspected unrelated GPU0 custody'
+        return inspect(ident)
+    monkeypatch.setattr(w['docker'], 'inspect', selected_only)
+    descriptor = os.open(opposite / 'gpu0.lock', os.O_RDWR)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        result = run(w)
+    finally:
+        os.close(descriptor)
+    assert result['device'] == 4 and result['profile'] == 'private-ltx-eval'
+    assert result['removed_keys'] == ['private-ltx-eval']
+    assert result['gpu0_mutations'] == 0 and 'gpu4_mutations' not in result
+    assert result['model_starts'] == result['model_stops'] == result['container_removals'] == 0
+    assert (opposite / 'controller.poison').read_bytes() == fault
+    assert other_marker.read_bytes() == b'{"owner":"unrelated-original-custody"}'
+    assert not (maintenance / '4.json').exists()
+    assert not (ctl.STATE / 'devices/4/controller.poison').exists()
+    expected = deepcopy(applied); del expected['cells']['private-ltx-eval']
+    assert json.loads(tool.read(ctl.STATE / 'applied.json')) == expected
+    assert w['docker'].operations == [('rename', w['record']['id'], result['retired_name'])]
+    for ident, row in before.items():
+        assert w['docker'].rows[ident] == ({**row, 'Name': '/' + result['retired_name']}
+                                         if ident == w['record']['id'] else row)
+    intent = json.loads(tool.read(journal(w) / 'intent.json'))
+    assert intent['device'] == 4 and intent['profile'] == 'private-ltx-eval'
+    assert intent['record'] == w['record'] and intent['expected_record_sha256'] == w['expected']
+    assert all(event[1] == 4 for event in w['events'])
+
+
+@pytest.mark.parametrize('failure', ['fault', 'mutex', 'running', 'unregistered', 'uuid', 'drain', 'record-device'])
+def test_gpu4_preflight_failures_never_claim_or_touch_opposite_device(cell4, monkeypatch, failure):
+    import fcntl
+    w = cell4
+    descriptor = None
+    if failure == 'fault':
+        ctl.fence_controller(4, {'reason': 'original GPU4 action must be reconciled'})
+    elif failure == 'mutex':
+        descriptor = os.open(ctl.STATE / 'devices/4/gpu4.lock', os.O_RDWR)
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    elif failure == 'running':
+        w['docker'].rows[w['record']['id']]['State']['Running'] = True
+    elif failure == 'unregistered':
+        row = deepcopy(w['docker'].rows[w['record']['id']]); row['Id'] = 'e' * 64
+        row['Name'] = '/' + ctl.CELLS['story-ltx'].name; w['docker'].rows[row['Id']] = row
+    elif failure == 'uuid':
+        from infra.gpu import ltx_campaign_probe
+        monkeypatch.setattr(ltx_campaign_probe, 'verify_physical_uuid',
+                            lambda *_: (_ for _ in ()).throw(ValueError('wrong actual device UUID')))
+    elif failure == 'drain':
+        monkeypatch.setattr(ctl, 'drained', lambda *_: (_ for _ in ()).throw(RuntimeError('foreign compute')))
+    else:
+        value = json.loads(w['original']); value['cells'][w['key']]['assigned_device'] = 0
+        ctl.private(ctl.STATE / 'applied.json', value)
+        w['expected'] = tool.digest(tool.packed(value['cells'][w['key']]))
+    original = tool.read(ctl.STATE / 'applied.json')
+    try:
+        with pytest.raises((ValueError, RuntimeError, BlockingIOError)):
+            run(w)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+    assert w['docker'].operations == [] and tool.read(ctl.STATE / 'applied.json') == original
+    assert not journal(w).exists()
+    assert not (ctl.STATE / 'maintenance/4.json').exists()
+    assert not (ctl.STATE / 'devices/0/controller.poison').exists()
+
+
+@pytest.mark.parametrize('where', ['before', 'after'])
+def test_gpu4_lost_rename_ack_retains_only_gpu4_fences_and_cannot_replay(cell4, where):
+    w = cell4
+    w['docker'].fail_rename = (1, where)
+    with pytest.raises(tool.StatusOnly):
+        run(w)
+    retained(w)
+    assert tool.read(ctl.STATE / 'applied.json') == w['original']
+    assert not (ctl.STATE / 'maintenance/0.json').exists()
+    assert not (ctl.STATE / 'devices/0/controller.poison').exists()
+    assert (journal(w) / 'rename-sent.json').is_file()
+    assert not (journal(w) / 'receipt.json').exists()
+    with pytest.raises(tool.StatusOnly, match='ORIGINAL_NAMESPACE_EXISTS'):
+        run(w)
+    assert len(w['docker'].operations) == 1
+
+
+def test_gpu4_changed_maintenance_owner_is_preserved_and_fault_stays_on_selected_device(cell4, monkeypatch):
+    w = cell4
+    original = tool.replace_applied
+    replacement = tool.packed({'owner': 'b' * 32, 'device': 4, 'profile': ctl.DEFAULT_PROFILE})
+    def publish(*args):
+        original(*args)
+        marker = ctl.STATE / 'maintenance/4.json'
+        marker.unlink(); tool.write(marker, replacement)
+    monkeypatch.setattr(tool, 'replace_applied', publish)
+    with pytest.raises(tool.StatusOnly):
+        run(w)
+    assert tool.read(ctl.STATE / 'maintenance/4.json') == replacement
+    retained(w)
+    assert not (ctl.STATE / 'maintenance/0.json').exists()
+    assert not (ctl.STATE / 'devices/0/controller.poison').exists()
+
+
+@pytest.mark.parametrize('kind', ['empty', 'partial', 'success'])
+def test_gpu4_original_record_namespace_cannot_be_bypassed_with_a_new_selection(cell4, kind):
+    w = cell4
+    if kind == 'success':
+        run(w); w['docker'].operations.clear()
+    else:
+        journal(w).parent.mkdir(mode=0o700); journal(w).mkdir(mode=0o700)
+        if kind == 'partial':
+            tool.write(journal(w) / 'intent.json', b'{')
+    for device in (0, 4):
+        with pytest.raises(tool.StatusOnly, match='ORIGINAL_NAMESPACE_EXISTS'):
+            tool.retire(w['docker'], expected_record_sha256=w['expected'], gpu_uuid=GPU, device=device)
+    assert w['docker'].operations == []
+
+
+@pytest.mark.parametrize('device', [None, True, False, '4', 1, 2, -1, 4.0])
+def test_device_selection_rejects_implicit_or_other_devices_before_any_effect(cell4, device):
+    w = cell4
+    with pytest.raises(ValueError, match='ROLLOVER_DEVICE'):
+        tool.retire(w['docker'], expected_record_sha256=w['expected'], gpu_uuid=GPU, device=device)
+    assert w['docker'].operations == [] and tool.read(ctl.STATE / 'applied.json') == w['original']
+    assert not journal(w).exists()
+
+
+def test_default_gpu0_receipt_and_intent_keep_original_closed_fields(cell):
+    result = run(cell)
+    receipt = json.loads(tool.read(journal(cell) / 'receipt.json'))
+    assert set(receipt) == {'schema_version', 'status', 'device', 'gpu_uuid', 'profile',
+        'expected_record_sha256', 'original_applied_sha256', 'applied_sha256', 'intent_sha256',
+        'container_id', 'retired_name', 'removed_keys', 'other_records_unchanged',
+        'original_container_retained', 'original_profiles_retained', 'physical_drain_verified',
+        'model_starts', 'model_stops', 'container_removals', 'gpu4_mutations', 'sources'}
+    assert receipt['device'] == tool.DEVICE == 0 and receipt['profile'] == tool.KEY == 'private-ltx-eval-gpu0'
+    assert set(result) == set(receipt) | {'receipt_path', 'receipt_sha256', 'status_only'}
+    intent = json.loads(tool.read(journal(cell) / 'intent.json'))
+    assert set(intent) == {'schema_version', 'device', 'gpu_uuid', 'profile', 'record',
+        'expected_record_sha256', 'original_applied_sha256', 'container_id', 'container_fingerprint',
+        'container_state', 'canonical_name', 'retired_name', 'sources', 'model_starts', 'model_stops'}
+
+
+@pytest.mark.parametrize('device', [None, 0, 4])
+def test_cli_device_defaults_to_original_gpu0_and_requires_explicit_gpu4(cell, monkeypatch, capsys, device):
+    import sys
+    calls = []
+    args = ['private-ltx-rollover', '--deployment-root', '/approved/project',
+            '--expected-record-sha256', cell['expected'], '--gpu-uuid', GPU]
+    if device is not None:
+        args.extend(['--device', str(device)])
+    monkeypatch.setattr(sys, 'argv', args)
+    monkeypatch.setattr(tool, 'deployment', lambda root: calls.append(('deployment', str(root))))
+    class Docker:
+        def __init__(self): self.client = self
+        def close(self): calls.append(('close',))
+    monkeypatch.setattr(ctl, 'Docker', Docker)
+    def retire(docker, **kwargs):
+        calls.append(('retire', kwargs)); return {'status': 'cpu-fixture-only'}
+    monkeypatch.setattr(tool, 'retire', retire)
+    tool.main()
+    assert calls[1] == ('retire', {'expected_record_sha256': cell['expected'], 'gpu_uuid': GPU,
+                                 'device': 0 if device is None else device})
+    assert calls[-1] == ('close',)
+    assert json.loads(capsys.readouterr().out) == {'status': 'cpu-fixture-only'}

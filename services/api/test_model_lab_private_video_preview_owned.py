@@ -26,6 +26,7 @@ pytestmark=pytest.mark.parametrize('approved',[{
 }],indirect=True)
 
 UUID='GPU-1de0ed93-2068-9ecc-ab8f-a040f14e6a9f'
+GPU4_UUID='GPU-12345678-1234-1234-1234-123456789abc'
 SCHEMA_URL='/v1/model-lab/private-video-preview/schema'
 CREATE_URL='/v1/model-lab/private-video-previews'
 
@@ -52,18 +53,24 @@ def preview_fixture(approved,request):
         if not decision_state['available']:raise ValueError('SYNTHETIC_DECISION_PROFILE_WITHDRAWN')
         return deepcopy(decision_state['profiles'])
     env['monkeypatch'].setattr(preview,'decision_profiles',synthetic_decision_metadata)
-    source['id']='synthetic-gpu0-preview-source'
-    source['label']='Synthetic GPU0 source for preview admission, no native execution'
-    runtime={**approved['document']['runtime'],'physical_device':0,'gpu_uuid':UUID}
+    option=getattr(request,'param',630)
+    if type(option)is dict:
+        assert set(option)=={'device','credits'}
+        device=option['device'];credits=option['credits']
+    else:device=0;credits=option
+    assert type(device)is int and device in{0,4}
+    uuid=UUID if device==0 else GPU4_UUID
+    source['id']='synthetic-gpu'+str(device)+'-preview-source'
+    source['label']='Synthetic GPU'+str(device)+' source for preview admission, no native execution'
+    runtime={**approved['document']['runtime'],'physical_device':device,'gpu_uuid':uuid}
     approved['document']['runtime']=runtime
     approved['document']['approved_pairs']=[source]
     private(approved['path'],approved['document'])
     env['monkeypatch'].setattr(production,'native_readiness',lambda:{
-        'available':True,**runtime,'physical_uuid':UUID})
+        'available':True,**runtime,'physical_uuid':uuid})
     with db.transaction()as conn:
         production.register_approved_pair(conn,source['id'],workspace_id='workspaceA',operator_id='operator')
         source_rows=conn.execute('SELECT * FROM model_lab_production_pairs ORDER BY approved_pair_id').fetchall()
-        credits=getattr(request,'param',630)
         assert type(credits)is int and credits>0
         billing.grant(conn,'workspaceA','allowance',credits,'owned-private-preview-canonical-funding')
     profile={'id':'synthetic-preview-profile','label':'Tulshe private preview (synthetic control)',
@@ -75,7 +82,7 @@ def preview_fixture(approved,request):
     env['monkeypatch'].setenv('TULSHE_MODEL_LAB_PRIVATE_PREVIEW_CONFIG',str(path))
     return {'approved':approved,'env':env,'source':source,'source_rows':source_rows,
             'document':document,'path':path,'profile':profile,'credits':credits,'scan_calls':scan_calls,
-            'decision_state':decision_state}
+            'decision_state':decision_state,'device':device,'gpu_uuid':uuid}
 
 
 def checksum(fixture):
@@ -231,6 +238,57 @@ def test_timeline_preview_rejects_duration_conflict_and_freezes_the_same_plan_on
                 'primary_metric_qualified':False}
         assert len(preview_packet_budget(packet)['views'])==9
         no_child_effects(conn)
+
+
+@pytest.mark.parametrize('preview_fixture',[{'device':4,'credits':630}],indirect=True)
+def test_explicit_gpu4_timed_http_admission_persists_original_uuid_scope_and_selected_policy(preview_fixture):
+    """Real disposable PostgreSQL/HTTP producer, synthetic external native seams.
+
+    This creates no child, native action, generation, GPU reservation or quality
+    evidence. The ordinary GPU0 fixture/default tests above remain unchanged.
+    """
+    from services.model_lab.production_orchestrator import preflight
+    from . import model_lab_production_jobs as media
+    f=preview_fixture;env=f['env'];key='explicit-gpu4-timed-original'
+    prompt=('A continuous 30-second original rover tracking shot.\n'
+            '- [0:00–0:08] The red rover waits at the arch.\n'
+            '2. [0:08–0:17] It crosses under the arch.\n'
+            '[0:17–0:30] Hold on the parked rover beyond the arch.')
+    plan_response=env['client'].post('/v1/model-lab/private-video-preview/timeline',
+        headers=env['headers']('operator'),json={'prompt':prompt,'duration_seconds':30})
+    assert plan_response.status_code==200,plan_response.text
+    proposal=plan_response.json()
+    body=request_body(f,key,duration=30,prompt=prompt)
+    response=create_preview(f,key=key,duration=30,body=body)
+    assert response.status_code==201,response.text
+    result=response.json();assert result['status']=='queued'and result['production_jobs']['jobs']=={}
+    assert result['credit_usage']['ceiling']==630 and result['credit_usage']['held']==0
+    with db.transaction()as conn:
+        row=row_for(conn,result['id']);cfg=row['config'];pair=cfg['production']
+        assert row['config_sha256']==db.digest(cfg)
+        assert cfg['policy']['devices']==[4]and cfg['policy']['agent_call_limit']==9
+        assert cfg['runtime']==pair['runtime']
+        assert pair['runtime']['physical_device']==4 and pair['runtime']['gpu_uuid']==GPU4_UUID
+        assert pair['preview_scope']['schema_version']=='ltx-private-video-preview-scope-v2'
+        assert pair['preview_scope']['timeline_sha256']==proposal['timeline_sha256']
+        assert pair['settings']['timeline']==proposal['timeline']
+        assert pair['command_digests']==preview.command_digests(prompt,pair['parameters'],pair['adapter_sha256'],timeline_plan=proposal['timeline'])
+        assert pair['settings_digest']==db.digest(pair['settings'])
+        assert cfg['agents']['scope']==production.PRIVATE_PREVIEW_AGENT_SCOPE
+        assert cfg['agent_capability_id']=='text-qwen35-9b'
+        assert all(preflight(cfg)['executed_checks'].values())
+        assert all(media._cap(row,pair,variant)['resource_pool_id']=='gpu-media'for variant in ['baseline','candidate'])
+        assert media._device_metadata(pair)['physical_uuid']==GPU4_UUID
+        assert preview.binding(conn,row,pair)['experiment_id']==row['id']
+        assert production.authority_readonly(conn,row)is True
+        proof=conn.execute('SELECT * FROM model_lab_private_video_previews WHERE experiment_id=%s',(row['id'],)).fetchone()
+        assert proof['pair_identity_sha256']==db.digest(pair)and proof['request_body_digest']==db.digest(body)
+        prior=conn.execute('SELECT * FROM model_lab_production_pairs WHERE approved_pair_id<>%s ORDER BY approved_pair_id',(pair['approved_pair_id'],)).fetchall()
+        assert prior==f['source_rows']
+        assert conn.execute('SELECT count(*)AS n FROM model_lab_tasks WHERE experiment_id=%s',(row['id'],)).fetchone()['n']==7
+        no_child_effects(conn)
+    replay=create_preview(f,key=key,duration=30,body=body)
+    assert replay.status_code==201 and replay.json()['id']==result['id']
 
 
 def test_exact_replay_is_original_even_after_profile_disabled(preview_fixture):

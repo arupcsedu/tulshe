@@ -1,8 +1,9 @@
-"""Once-only retirement of the exact stopped optional private LTX GPU0 cell.
+"""Once-only retirement of an exact stopped optional private LTX cell.
 
 This operator tool never starts, stops, deletes or signals a container. It keeps
 the old container and all profile files. A new installer may subsequently stage
-a separately reviewed revision. Importing the module has no runtime effects.
+a separately reviewed revision. GPU0 remains the default; GPU4 requires an
+explicit device selection. Importing the module has no runtime effects.
 """
 from __future__ import annotations
 
@@ -34,6 +35,11 @@ class StatusOnly(RuntimeError):
 def require(value, code):
     if not value:
         raise ValueError(code)
+
+
+def selected_key(device=DEVICE):
+    require(type(device) is int and device in {0, 4}, 'ROLLOVER_DEVICE')
+    return KEY if device == 0 else 'private-ltx-eval'
 
 
 def packed(value):
@@ -137,51 +143,55 @@ def operation_directory(expected):
     return ctl.STATE / 'private-ltx-rollovers' / expected
 
 
-def snapshot(docker, expected):
+def snapshot(docker, expected, *, device=DEVICE):
+    key = selected_key(device)
     operation_directory(expected)
     original = read(ctl.STATE / 'applied.json')
     value = json.loads(original)
     require(value.get('profile') == ctl.DEFAULT_PROFILE and type(value.get('cells')) is dict
             and set(ctl.BASE_CELLS) <= set(value['cells']) <= set(ctl.CELLS), 'ROLLOVER_APPLIED')
-    record = value['cells'].get(KEY)
+    record = value['cells'].get(key)
     require(type(record) is dict and digest(packed(record)) == expected
-            and type(record.get('assigned_device')) is int and record['assigned_device'] == DEVICE,
+            and type(record.get('assigned_device')) is int and record['assigned_device'] == device,
             'ROLLOVER_RECORD_CHANGED')
     require(type(record.get('id')) is str and SHA.fullmatch(record['id']), 'ROLLOVER_CONTAINER_ID')
-    require(KEY in ctl.OPTIONAL_CELLS and ctl.CELLS[KEY].device == DEVICE, 'ROLLOVER_OPTIONAL_PROFILE')
-    row = docker.inspect(ctl.CELLS[KEY].name)
-    ctl.attest_clone(KEY, row, record)
-    require(row['Name'] == '/' + ctl.CELLS[KEY].name, 'ROLLOVER_CANONICAL_NAME')
-    cold(row)
-    retired = ctl.CELLS[KEY].name + '-retired-' + expected[:16]
+    require(key in ctl.OPTIONAL_CELLS and ctl.CELLS[key].device == device, 'ROLLOVER_OPTIONAL_PROFILE')
+    row = docker.inspect(ctl.CELLS[key].name)
+    ctl.attest_clone(key, row, record)
+    require(row['Name'] == '/' + ctl.CELLS[key].name, 'ROLLOVER_CANONICAL_NAME')
+    cold(row, device=device)
+    retired = ctl.CELLS[key].name + '-retired-' + expected[:16]
     require(docker.inspect(retired) is None, 'ROLLOVER_RETIRED_NAME_OCCUPIED')
     return original, value, record, row, retired
 
 
-def cold(row):
+def cold(row, *, device=DEVICE):
+    selected_key(device)
     state = row.get('State', {})
     require(state.get('Running') is False and state.get('Paused', False) is False
             and state.get('Restarting', False) is False and state.get('Dead', False) is False
             and type(state.get('Pid', 0)) is int and state.get('Pid', 0) == 0,
-            'ROLLOVER_OWNED_GPU0_NOT_COLD')
+            'ROLLOVER_OWNED_GPU' + str(device) + '_NOT_COLD')
 
 
-def all_cold(docker, value):
-    # Inspect only GPU0 canonical cells. An unregistered owned name also blocks.
+def all_cold(docker, value, *, device=DEVICE):
+    selected_key(device)
+    # Inspect only the selected device. An unregistered owned name also blocks.
     for key, cell in ctl.CELLS.items():
-        if cell.device != DEVICE:
+        if cell.device != device:
             continue
         row = docker.inspect(cell.name)
         record = value['cells'].get(key)
-        require((row is None) == (record is None), 'ROLLOVER_UNREGISTERED_GPU0_CELL')
+        require((row is None) == (record is None), 'ROLLOVER_UNREGISTERED_GPU' + str(device) + '_CELL')
         if row is not None:
             ctl.attest_clone(key, row, record)
-            cold(row)
+            cold(row, device=device)
 
 
 @contextmanager
-def device_lock():
-    value = ctl.STATE / 'devices/0/gpu0.lock'
+def device_lock(*, device=DEVICE):
+    selected_key(device)
+    value = ctl.STATE / 'devices' / str(device) / ('gpu' + str(device) + '.lock')
     private_directory(value.parent)
     descriptor = os.open(value, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
@@ -195,23 +205,25 @@ def device_lock():
         os.close(descriptor)
 
 
-def live_checks(docker, value, uuid):
+def live_checks(docker, value, uuid, *, device=DEVICE):
+    selected_key(device)
     from infra.gpu.ltx_campaign_probe import verify_physical_uuid
-    ctl.assert_fault_controls_clear(ctl.STATE / 'devices/0')
-    ctl.idle(DEVICE)
-    all_cold(docker, value)
-    verify_physical_uuid(DEVICE, uuid)
-    ctl.drained(DEVICE)
+    ctl.assert_fault_controls_clear(ctl.STATE / 'devices' / str(device))
+    ctl.idle(device)
+    all_cold(docker, value, device=device)
+    verify_physical_uuid(device, uuid)
+    ctl.drained(device)
 
 
 class Marker:
     """Retain admission through all effects, even if fault persistence fails."""
-    def __init__(self):
-        self.path = ctl.STATE / 'maintenance/0.json'
+    def __init__(self, *, device=DEVICE):
+        selected_key(device)
+        self.path = ctl.STATE / 'maintenance' / (str(device) + '.json')
         self.raw = read(self.path)
         value = json.loads(self.raw)
         require(type(value) is dict and type(value.get('owner')) is str
-                and re.fullmatch(r'[0-9a-f]{32}', value['owner']) and value.get('device') == 0
+                and re.fullmatch(r'[0-9a-f]{32}', value['owner']) and value.get('device') == device
                 and type(value.get('device')) is int and value.get('profile') == ctl.DEFAULT_PROFILE,
                 'ROLLOVER_MAINTENANCE_OWNER')
         self.before = identity(self.path.lstat())
@@ -260,8 +272,9 @@ def replace_applied(original, replacement, directory):
     require(read(target) == replacement, 'ROLLOVER_PUBLICATION_UNCONFIRMED')
 
 
-def retire(docker, *, expected_record_sha256, gpu_uuid):
+def retire(docker, *, expected_record_sha256, gpu_uuid, device=DEVICE):
     """Retire once; any existing namespace requires operator status inspection."""
+    key = selected_key(device)
     require(type(gpu_uuid) is str and UUID.fullmatch(gpu_uuid), 'ROLLOVER_GPU_UUID')
     directory = operation_directory(expected_record_sha256)
     if directory.exists() or directory.is_symlink():
@@ -269,16 +282,16 @@ def retire(docker, *, expected_record_sha256, gpu_uuid):
     marker = None
     claimed = False
     receipt = None
-    with ctl.exclusive(), device_lock():
-        original, value, record, row, retired = snapshot(docker, expected_record_sha256)
+    with ctl.exclusive(), device_lock(device=device):
+        original, value, record, row, retired = snapshot(docker, expected_record_sha256, device=device)
         pins = sources()
         failure = None
         try:
             try:
-                with ctl.admission_maintenance(DEVICE):
-                    marker = Marker()
+                with ctl.admission_maintenance(device):
+                    marker = Marker(device=device)
                     try:
-                        live_checks(docker, value, gpu_uuid)
+                        live_checks(docker, value, gpu_uuid, device=device)
                         marker.arm()
                         if not directory.parent.exists():
                             directory.parent.mkdir(mode=0o700)
@@ -288,20 +301,20 @@ def retire(docker, *, expected_record_sha256, gpu_uuid):
                         claimed = True
                         fsync_directory(directory.parent)
                         write(directory / 'original-applied.json', original)
-                        intent = {'schema_version': SCHEMA + '-intent', 'device': DEVICE,
-                            'gpu_uuid': gpu_uuid, 'profile': KEY, 'record': record,
+                        intent = {'schema_version': SCHEMA + '-intent', 'device': device,
+                            'gpu_uuid': gpu_uuid, 'profile': key, 'record': record,
                             'expected_record_sha256': expected_record_sha256,
                             'original_applied_sha256': digest(original), 'container_id': row['Id'],
                             'container_fingerprint': ctl.fingerprint(row), 'container_state': row['State'],
-                            'canonical_name': ctl.CELLS[KEY].name, 'retired_name': retired,
+                            'canonical_name': ctl.CELLS[key].name, 'retired_name': retired,
                             'sources': pins, 'model_starts': 0, 'model_stops': 0}
                         write(directory / 'intent.json', packed(intent))
                         # Last checks precede the durable rename-sent record.
                         require(sources() == pins, 'ROLLOVER_SOURCE_CHANGED')
-                        current = snapshot(docker, expected_record_sha256)
+                        current = snapshot(docker, expected_record_sha256, device=device)
                         require(current[0] == original and inspect_identity(current[3]) == inspect_identity(row),
                                 'ROLLOVER_SNAPSHOT_CHANGED')
-                        live_checks(docker, value, gpu_uuid)
+                        live_checks(docker, value, gpu_uuid, device=device)
                         marker.check()
                         write(directory / 'rename-sent.json', packed({'container_id': row['Id'],
                               'retired_name': retired, 'intent_sha256': digest(packed(intent))}))
@@ -310,27 +323,28 @@ def retire(docker, *, expected_record_sha256, gpu_uuid):
                         require(observed and observed['Name'] == '/' + retired
                                 and ctl.fingerprint(observed) == ctl.fingerprint(row)
                                 and observed['State'] == row['State']
-                                and docker.inspect(ctl.CELLS[KEY].name) is None,
+                                and docker.inspect(ctl.CELLS[key].name) is None,
                                 'ROLLOVER_RENAME_UNCONFIRMED')
                         write(directory / 'renamed.json', packed({'container_id': row['Id'], 'retired_name': retired}))
                         updated = deepcopy(value)
-                        del updated['cells'][KEY]
+                        del updated['cells'][key]
                         replacement = packed(updated) + b'\n'
                         require(sources() == pins, 'ROLLOVER_SOURCE_CHANGED')
                         replace_applied(original, replacement, directory)
-                        ctl.idle(DEVICE)
-                        all_cold(docker, updated)
-                        ctl.drained(DEVICE)
+                        ctl.idle(device)
+                        all_cold(docker, updated, device=device)
+                        ctl.drained(device)
                         marker.check()
                         receipt = {'schema_version': SCHEMA + '-receipt', 'status': 'completed',
-                            'device': DEVICE, 'gpu_uuid': gpu_uuid, 'profile': KEY,
+                            'device': device, 'gpu_uuid': gpu_uuid, 'profile': key,
                             'expected_record_sha256': expected_record_sha256,
                             'original_applied_sha256': digest(original), 'applied_sha256': digest(replacement),
                             'intent_sha256': digest(packed(intent)), 'container_id': row['Id'],
-                            'retired_name': retired, 'removed_keys': [KEY], 'other_records_unchanged': True,
+                            'retired_name': retired, 'removed_keys': [key], 'other_records_unchanged': True,
                             'original_container_retained': True, 'original_profiles_retained': True,
                             'physical_drain_verified': True, 'model_starts': 0, 'model_stops': 0,
-                            'container_removals': 0, 'gpu4_mutations': 0, 'sources': pins}
+                            'container_removals': 0, 'gpu' + str(4 if device == 0 else 0) + '_mutations': 0,
+                            'sources': pins}
                         write(directory / 'receipt.json', packed(receipt))
                     except BaseException as error:
                         failure = error
@@ -351,7 +365,7 @@ def retire(docker, *, expected_record_sha256, gpu_uuid):
             require(observed and observed['Name'] == '/' + retired
                     and ctl.fingerprint(observed) == ctl.fingerprint(row)
                     and observed['State'] == row['State'], 'ROLLOVER_FINAL_CONTAINER_CHANGED')
-            live_checks(docker, updated, gpu_uuid)
+            live_checks(docker, updated, gpu_uuid, device=device)
             marker.release()
             return {**receipt, 'receipt_path': str(directory / 'receipt.json'),
                     'receipt_sha256': digest(packed(receipt)), 'status_only': False}
@@ -361,8 +375,8 @@ def retire(docker, *, expected_record_sha256, gpu_uuid):
                 # even if this write fails; after a failed release recreate only
                 # an absent marker, never replace a different owner.
                 try:
-                    ctl.fence_controller(DEVICE, {'reason': 'private_ltx_rollover_uncertain',
-                        'device': DEVICE, 'expected_record_sha256': expected_record_sha256,
+                    ctl.fence_controller(device, {'reason': 'private_ltx_rollover_uncertain',
+                        'device': device, 'expected_record_sha256': expected_record_sha256,
                         'journal': str(directory), 'status_only': True})
                 except BaseException:
                     pass
@@ -379,12 +393,13 @@ def main():
     parser.add_argument('--deployment-root', type=Path, required=True)
     parser.add_argument('--expected-record-sha256', required=True)
     parser.add_argument('--gpu-uuid', required=True)
+    parser.add_argument('--device', type=int, choices=[0, 4], default=DEVICE)
     args = parser.parse_args()
     deployment(args.deployment_root)
     docker = ctl.Docker()
     try:
         print(json.dumps(retire(docker, expected_record_sha256=args.expected_record_sha256,
-                                gpu_uuid=args.gpu_uuid), sort_keys=True))
+                                gpu_uuid=args.gpu_uuid, device=args.device), sort_keys=True))
     finally:
         docker.client.close()
 

@@ -217,6 +217,11 @@ def prepare(args,*,reader=read_connection):
     from services.api.db import digest
     agent_scope=getattr(args,'agent_scope',None)
     require(agent_scope in{None,authority.PRIVATE_AGENT_SCOPE},'APPROVAL_AGENT_SCOPE')
+    explicit_device=getattr(args,'explicit_runtime_device',None)
+    require(explicit_device is None or type(explicit_device)is int and explicit_device in{0,4},'APPROVAL_EXPLICIT_RUNTIME_DEVICE')
+    if explicit_device==4:
+        require(agent_scope==authority.PRIVATE_AGENT_SCOPE,'APPROVAL_EXPLICIT_PREVIEW_SCOPE')
+        require(getattr(args,'agent_capability_id',None)in{None,'text-qwen35-9b'},'APPROVAL_EXPLICIT_PREVIEW_AGENT_CAPABILITY')
     for value in [args.workspace_id,args.campaign_id,args.source_adapter_campaign_id,args.approved_pair_id]:
         require(type(value)is str and production.IDENT.fullmatch(value),'APPROVAL_IDENTIFIER')
     require(type(args.max_credits)is int and 630<=args.max_credits<=100000
@@ -224,6 +229,12 @@ def prepare(args,*,reader=read_connection):
             and type(args.max_storage_bytes)is int and 128*1024**2<=args.max_storage_bytes<=2*1024**3,'APPROVAL_BUDGET')
     before_source=native.source_digest();before_authority=authority.source_digest()
     runtime=runtime_metadata(args.runtime_client_file);store=directory(args.adapter_store)
+    if explicit_device is not None:
+        selected=native.device(runtime['launch']);physical_uuid=runtime['launch'].get('physical_uuid')
+        require(selected==explicit_device and type(physical_uuid)is str and native.UUID.fullmatch(physical_uuid)
+                and type(runtime['readiness'].get('physical_device'))is int
+                and runtime['readiness']['physical_device']==selected
+                and runtime['readiness'].get('physical_uuid')==physical_uuid,'APPROVAL_EXPLICIT_RUNTIME_IDENTITY')
     require(str(store)==runtime['adapter_store'],'APPROVAL_STAGED_ADAPTER_STORE_CHANGED')
     weights=directory(args.weights,private=False);source=directory(args.source,private=False)
     prompt_raw=native.private_read(args.prompt_file,8000);prompt=prompt_raw.decode('utf-8')
@@ -255,6 +266,8 @@ def prepare(args,*,reader=read_connection):
             runtime_image_digest=runtime['readiness']['runtime_image_digest'])
         output=area/'pairs';output.mkdir(mode=0o700)
         host_profile={**runtime['launch']['story_profile'],'model_path':str(weights),'source_path':str(source)}
+        if explicit_device is not None:
+            host_profile.update(private_physical_device=explicit_device,private_gpu_uuid=runtime['launch']['physical_uuid'])
         pair=production.build_pair(store,trained['adapter_sha256'],workspace_id=args.workspace_id,
             campaign_id=args.campaign_id,source_adapter_campaign_id=args.source_adapter_campaign_id,
             profile=host_profile,prompt=prompt,parameters={'duration_seconds':5,'resolution':'480p','aspect_ratio':'16:9','seed':42},
@@ -275,16 +288,18 @@ def prepare(args,*,reader=read_connection):
                 agent_manifest_digest=digest(authority.lab.role_manifest(required=True,scope=agent_scope)))
         authority._pair_shape(approved)
         pins={key:runtime['readiness'][key]for key in authority.RUNTIME_FIELDS}
-        if native.device(runtime['launch'])==0:pins.update(physical_device=0,gpu_uuid=runtime['launch']['physical_uuid'])
+        if native.device(runtime['launch'])==0 or explicit_device is not None:
+            pins.update(physical_device=native.device(runtime['launch']),gpu_uuid=runtime['launch']['physical_uuid'])
         document={'schema_version':authority.SCHEMA,'enabled':True,'adapter_store':str(store),
             'license_attestation':str(license_path),'runtime':pins,'approved_pairs':[approved],
             'authority_source_digest':before_authority}
         agent_capability=getattr(args,'agent_capability_id',None)
-        if agent_capability is None and native.device(runtime['launch'])==0:agent_capability='text-qwen35-9b'
+        if agent_capability is None and(native.device(runtime['launch'])==0 or explicit_device==4):agent_capability='text-qwen35-9b'
         if agent_capability is not None:
             require(agent_capability in{'text-qwen35-9b','text-qwen38-27b-64k-bf16'},'APPROVAL_AGENT_CAPABILITY')
             require(native.device(runtime['launch'])!=0 or agent_capability=='text-qwen35-9b',
                     'APPROVAL_GPU0_AGENT_CAPABILITY')
+            require(explicit_device!=4 or agent_capability=='text-qwen35-9b','APPROVAL_EXPLICIT_PREVIEW_AGENT_CAPABILITY')
             document['agent_capability_id']=agent_capability
         # A fresh read-only snapshot detects revisions during the full snapshot
         # hash gate. Obsolete files never become an enabled application config.
@@ -339,6 +354,8 @@ def parser():
     result.add_argument('--max-storage-bytes',type=int,default=268435456)
     result.add_argument('--agent-capability-id',choices=['text-qwen35-9b','text-qwen38-27b-64k-bf16'])
     result.add_argument('--agent-scope',choices=['private-serving-v1'])
+    result.add_argument('--explicit-runtime-device',type=int,choices=[0,4],
+        help='Opt in to an exact staged device/UUID identity; GPU4 preview sources require private-serving-v1 and Qwen9B. Existing defaults are unchanged.')
     return result
 
 
