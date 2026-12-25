@@ -425,6 +425,8 @@ def analyze_review(plan, expectations, review, *, resolve_authenticated_review=N
                 and not any(r['kind'] == 'identity_drift' and r['status'] == 'uncertain' for r in defects) else None)
     return {'schema_version': SCHEMA+'-result', 'timeline_sha256': native.timeline_digest(plan),
         'expectations_sha256': digest(expected), 'review_sha256': digest(review), 'reviewer_id': review['reviewer_id'],
+        'requires_motion': expected['requires_motion'],
+        'requires_motion_scope': 'planned intent only; no automatic motion detector or inferred freeze',
         'binding': {k: deepcopy(v) for k, v in review['binding'].items() if k not in {'frame_pts_seconds', 'frame_sha256'}},
         'frame_grid_sha256': digest({'pts': review['binding']['frame_pts_seconds'], 'hashes': review['binding']['frame_sha256']}),
         'review_protocol_sha256': review['review_protocol_sha256'], 'coverage': coverage,
