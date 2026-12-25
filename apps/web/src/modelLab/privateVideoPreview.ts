@@ -38,6 +38,9 @@ export function privatePreviewDraftError(profile:PrivateVideoPreviewProfile|unde
  try{encodeURIComponent(prompt);}catch{return 'Use valid text in your scene prompt.';}
  if(prompt.includes('\0')||prompt.length>profile.limits.max_prompt_characters)return `Use a prompt within ${profile.limits.max_prompt_characters} characters, without null characters.`;
  if(!durationValid||!Number.isSafeInteger(duration)||duration<profile.limits.min_duration_seconds||duration>profile.limits.max_duration_seconds)return 'Choose a whole duration from 20 to 30 seconds.';
+ const opening=prompt.trim().split(/\r?\n/,1)[0];
+ const seconds=/\b(\d{1,3}(?:\.\d+)?)(?:[-‑]|\s+)seconds?\s+(?:(?:continuous|cinematic|documentary|tracking|uninterrupted|single|epic)\s+){0,6}(?:video|clip|film|animation|shot|take)\b/i.exec(opening);
+ if(seconds&&Number(seconds[1])!==duration)return `Your prompt requests ${seconds[1]} seconds. Set the comparison duration to match or edit the prompt.`;
  return null;
 }
 

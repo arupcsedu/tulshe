@@ -35,6 +35,13 @@ it('requires a nonempty bounded valid prompt and the current valid integer durat
  for(const duration of [19,20.5,31,NaN])expect(privatePreviewDraftError(profile,'Scene',duration)).not.toBeNull();
  expect(privatePreviewDraftError(profile,'Scene',20,false)).not.toBeNull();
 });
+it('catches a 30-second shot requested with a 25-second comparison duration',()=>{
+ const profile=privatePreviewSchema().profiles[0];
+ const prompt='A continuous, epic 30-second cinematic documentary tracking shot.\n[0:00–0:25] Track the landscape.';
+ expect(privatePreviewDraftError(profile,prompt,25)).toMatch(/requests 30 seconds/);
+ expect(privatePreviewDraftError(profile,prompt,30)).toBeNull();
+ expect(privatePreviewDraftError(profile,'The camera pauses for 5 seconds.',25)).toBeNull();
+});
 it('binds long previews to original request, source, settings and exact private scope while excluding scientific controls',()=>{
  const original=privatePreviewExperiment();expect(privatePreviewScope(original)).not.toBeNull();
  for(const name of ['campaign_pair','campaign_safety','engineering_comparison','engineering_critical','engineering_qualification']){
