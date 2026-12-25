@@ -31,6 +31,7 @@ CONFIG_ENV = 'TULSHE_PRIVATE_LTX_RUNTIME_FILE'
 MAX_SECONDS = 1800
 PREVIEW_MAX_SECONDS = 7200
 PREVIEW_SCHEMA = 'ltx-private-video-preview-scope-v1'
+TIMED_PREVIEW_SCHEMA = 'ltx-private-video-preview-scope-v2'
 MAX_RESPONSE = story.MAX_BYTES * 4 // 3 + 512 * 1024
 ROOT = Path(__file__).resolve().parents[4]
 ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$')
@@ -163,12 +164,16 @@ def preview_scope(value, *, prompt_digest=None, duration_seconds=None):
     """
     fields={'schema_version','profile_id','profile_sha256','request_id',
             'prompt_digest','duration_seconds','source_pair_digest'}
-    require(type(value)is dict and set(value)==fields
-            and value.get('schema_version')==PREVIEW_SCHEMA
+    require(type(value) is dict, 'PRIVATE_LTX_PREVIEW_SCOPE')
+    version = value.get('schema_version')
+    timed = version == TIMED_PREVIEW_SCHEMA
+    if timed:
+        fields.add('timeline_sha256')
+    require(set(value) == fields and type(version) is str and version in {PREVIEW_SCHEMA, TIMED_PREVIEW_SCHEMA}
             and all(type(value.get(key))is str and ID.fullmatch(value[key])
                     for key in ['profile_id','request_id'])
             and all(type(value.get(key))is str and SHA.fullmatch(value[key])
-                    for key in ['profile_sha256','prompt_digest','source_pair_digest'])
+                    for key in fields - {'schema_version', 'profile_id', 'request_id', 'duration_seconds'})
             and type(value.get('duration_seconds'))is int and 20<=value['duration_seconds']<=30,
             'PRIVATE_LTX_PREVIEW_SCOPE')
     require(prompt_digest is None or type(prompt_digest)is str
@@ -176,6 +181,41 @@ def preview_scope(value, *, prompt_digest=None, duration_seconds=None):
     require(duration_seconds is None or type(duration_seconds)is int
             and value['duration_seconds']==duration_seconds,'PRIVATE_LTX_PREVIEW_DURATION')
     return value
+
+
+def accepted_timeline(prompt, duration_seconds, preview):
+    """Recompile the accepted timed input at the exact native dispatch boundary."""
+    if preview is None:
+        return None
+    preview_scope(preview, prompt_digest=hashlib.sha256(prompt.encode()).hexdigest(),
+                  duration_seconds=duration_seconds)
+    if preview['schema_version'] == PREVIEW_SCHEMA:
+        return None
+    from .ltx_timeline import compile_timeline, timeline_digest
+    plan = compile_timeline(prompt, duration_seconds)
+    require(plan is not None and timeline_digest(plan) == preview['timeline_sha256'],
+            'PRIVATE_LTX_TIMELINE_CHANGED')
+    return plan
+
+
+def timeline_evidence(metadata, preview, *, prompts=None):
+    """Check timed-stage evidence at receipt consumption and publication."""
+    timeline_sha256 = preview.get('timeline_sha256') if preview is not None else None
+    if timeline_sha256 is None:
+        require('timeline_conditioning' not in metadata, 'PRIVATE_LTX_TIMELINE_RECEIPT')
+        return None
+    from .ltx_timeline_conditioning import validate_receipt
+    from .story_ltx_binding import chunk_layout
+    evidence = metadata.get('timeline_conditioning')
+    require(type(evidence) is dict and set(evidence) == {'timeline_sha256', 'receipt'}
+            and evidence['timeline_sha256'] == timeline_sha256
+            and metadata.get('scene_plan_prompts_applied') is True,
+            'PRIVATE_LTX_TIMELINE_RECEIPT')
+    validate_receipt(evidence['receipt'], prompts=prompts, windows=chunk_layout(preview['duration_seconds']))
+    require(evidence['receipt']['source_prompt_sha256'] == preview['prompt_digest']
+            and metadata.get('scene_plan_sha256') == timeline_sha256,
+            'PRIVATE_LTX_TIMELINE_RECEIPT')
+    return evidence
 
 
 def execution_seconds(preview=None):

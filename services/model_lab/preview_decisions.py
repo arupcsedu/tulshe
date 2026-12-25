@@ -72,7 +72,6 @@ def packet_contract(role,packet):
     except ValueError:raise DecisionContractError('MODEL_LAB_PREVIEW_DECISION_CONTRACT')from None
     require(type(marker)is dict and type(scope)is dict
             and marker.get('schema_version')=='ltx-private-video-preview-parent-v1'
-            and scope.get('schema_version')=='ltx-private-video-preview-scope-v1'
             and all(marker.get(key)==scope.get(key)for key in ['profile_id','profile_sha256','request_id'])
             and all(type(packet.get(key))is str and re.fullmatch('[a-f0-9]{64}',packet[key])
                     for key in ['config_sha256','full_packet_digest']))

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 from . import private_ltx_profile as profile
 from .private_ltx_adapter import FusionAudit, inspect_binding, validate_application
@@ -18,6 +19,11 @@ def argument(argv,flag):
 
 def run():
     argv=list(sys.argv)
+    timeline=None
+    if any(item=='--tulshe-window-prompts'or item.startswith('--tulshe-window-prompts=')for item in argv):
+        from . import ltx_timeline_conditioning
+        argv,timeline=ltx_timeline_conditioning.parse_argv(argv)
+        sys.argv[:]=argv
     profile.require(len(argv)>2 and argv[1]=='ti2vid'and argv.count('--lora')in{0,1},'PRIVATE_LTX_NATIVE_ARGUMENT')
     output=Path(argument(argv,'--output-path')).absolute()
     audit_path=Path(str(output)+'.adapter-audit.json')
@@ -33,7 +39,17 @@ def run():
         structural=inspect_binding(adapter,argument(argv,'--transformer-path'),
             expected_adapter_sha256=profile.file_sha(adapter),upstream_root='/opt/ltx-src',verify_upstream=True,manifest=manifest)
         audit=FusionAudit(adapter,argument(argv,'--distilled-lora'),structural).install()
+    original_runpy=story.runpy
     try:
+        if timeline is not None:
+            def run_timed_module(module, **kwargs):
+                profile.require(module=='ltx_pipelines.ti2vid_two_stages'
+                                and kwargs=={'run_name':'__main__'},'PRIVATE_LTX_TIMELINE_ENTRYPOINT')
+                with ltx_timeline_conditioning.condition_windows(timeline,argv=list(sys.argv)):
+                    return original_runpy.run_module(module,**kwargs)
+            # Replace only this worker module's reference, never stdlib runpy.
+            # story.main still owns placement, CUDA checks, diagnostics and drain.
+            story.runpy=SimpleNamespace(run_module=run_timed_module)
         result=story.main()
         if result!=0:return result
         if audit is None:
@@ -48,6 +64,7 @@ def run():
         profile.atomic(audit_path,value,exclusive=True)
         return 0
     finally:
+        if timeline is not None:story.runpy=original_runpy
         if audit is not None:audit.restore()
 
 

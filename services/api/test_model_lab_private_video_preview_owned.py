@@ -199,6 +199,40 @@ def test_original_068_and_pair_identity_cannot_be_rewritten_or_deleted(preview_f
         no_child_effects(conn)
 
 
+def test_timeline_preview_rejects_duration_conflict_and_freezes_the_same_plan_on_admission(preview_fixture):
+    from services.model_lab.production_orchestrator import preflight, preview_packet_budget
+    f=preview_fixture;client=f['env']['client'];headers=f['env']['headers']('operator')
+    prompt=('A continuous 30-second cinematic documentary tracking shot.\n'
+            '- [0:00–0:08] The rover waits beside the arch.\n'
+            '2. [0:08–0:17] It drives under that arch.\n'
+            '[0:17–0:30] Hold on the parked rover beyond the arch.')
+    endpoint='/v1/model-lab/private-video-preview/timeline'
+    response=client.post(endpoint,headers=headers,json={'prompt':prompt,'duration_seconds':25})
+    assert response.status_code==422
+    assert response.json()['detail']['details']['timeline_error']=='TIMELINE_DURATION_MISMATCH'
+    wrong=create_preview(f,duration=25,prompt=prompt)
+    assert wrong.status_code==422
+    assert f['scan_calls']==[]
+    response=client.post(endpoint,headers=headers,json={'prompt':prompt,'duration_seconds':30})
+    assert response.status_code==200,response.text
+    proposed=response.json()
+    assert proposed['timed'] is True and len(proposed['timeline']['beats'])==3
+    with db.transaction() as conn:
+        unstarted(conn)
+    accepted=create_preview(f,duration=30,prompt=prompt)
+    assert accepted.status_code==201,accepted.text
+    with db.transaction() as conn:
+        row=row_for(conn,accepted.json()['id']);config=row['config'];pair=config['production']
+        assert pair['settings']['timeline']==proposed['timeline']
+        assert pair['preview_scope']['timeline_sha256']==proposed['timeline_sha256']
+        assert production.authority_readonly(conn,row) is True
+        packet={'experiment_id':row['id'],'config':config,'config_sha256':row['config_sha256'],
+                'preflight':preflight(config),'training_executed':False,'sealed_test_accessed':False,
+                'primary_metric_qualified':False}
+        assert len(preview_packet_budget(packet)['views'])==9
+        no_child_effects(conn)
+
+
 def test_exact_replay_is_original_even_after_profile_disabled(preview_fixture):
     f=preview_fixture;body=request_body(f)
     first=create_preview(f,body=body);assert first.status_code==201,first.text

@@ -131,6 +131,57 @@ test('custom comparison binds one prompt and 20–30 second editable duration to
  await expect(panel).toContainText('Custom comparison recorded.');await expect(panel.getByRole('button',{name:'Check original custom comparison'})).toHaveCount(0);
  expect(f.previewCounts.create).toBe(1);expect(f.previewBodies[0]).toEqual({request_id:expect.any(String),profile_id:'private_preview_synthetic',expected_head_epoch:1,expected_profile_sha256:'a'.repeat(64),prompt:'A blue glass bird circles an original tower. The camera slowly pans toward the sea.',duration_seconds:30});expect(f.productionCounts.create).toBe(0);expect(f.counts.create).toBe(0);expect(f.unexpected).toEqual([]);
 });
+test('timed comparison requires one current shared timeline before generating',async({page})=>{
+ const fixture=await studio(page,{preview:true});
+ const panel=page.getByRole('region',{name:'Custom video comparison'});
+ fixture.previewSchema.timeline_preview_supported=true;
+ const prompt='One uninterrupted take.\n[0:00–0:08] Watch the rover wait.\n[0:08–0:30] The rover drives away.';
+ const timelineSha256='1'.repeat(64);
+ const timeline={schema_version:'ltx-timeline-v1',duration_seconds:30,frame_rate:24,global_description:'One uninterrupted take.',beats:[
+  {id:'beat-001',start_frame:0,end_frame:192,text:'Watch the rover wait.',hold:false},
+  {id:'beat-002',start_frame:192,end_frame:720,text:'The rover drives away.',hold:false},
+ ]};
+ let creates=0;
+ await page.route('**/v1/model-lab/private-video-preview/timeline',async route=>{
+  const body=route.request().postDataJSON();
+  if(body.prompt!==prompt||body.duration_seconds!==30){
+   return route.fulfill({status:422,json:{detail:{code:'model_lab_private_preview_timeline_invalid',message:'The final beat must end at the selected duration.'}}});
+  }
+  return route.fulfill({json:{schema_version:'ltx-timeline-preview-v1',quality_qualified:false,timed:true,timeline,timeline_sha256:timelineSha256}});
+ });
+ await page.route('**/v1/model-lab/private-video-previews',async route=>{
+  creates++;
+  const body=route.request().postDataJSON();
+  expect(body.prompt).toBe(prompt);expect(body.duration_seconds).toBe(30);
+  const experiment=privatePreviewExperiment(body.request_id,30,prompt);
+  const production=experiment.config.production as {preview_scope:object;settings?:object};
+  Object.assign(production.preview_scope,{schema_version:'ltx-private-video-preview-scope-v2',timeline_sha256:timelineSha256});
+  production.settings={timeline};
+  return route.fulfill({status:201,json:experiment});
+ });
+ await panel.getByRole('button',{name:'Refresh comparison profiles'}).click();
+ await panel.getByLabel('Private candidate',{exact:true}).selectOption('private_preview_synthetic');
+ const draft=panel.getByLabel('Comparison scene prompt',{exact:true});
+ const generate=panel.getByRole('button',{name:'Generate baseline and candidate'});
+ await draft.fill(prompt);
+ await expect(panel.getByText('The final beat must end at the selected duration.')).toBeVisible();
+ await expect(generate).toBeDisabled();
+ const duration=panel.getByRole('textbox',{name:'Comparison duration (seconds)'});
+ await duration.fill('30');await duration.blur();
+ const storyboard=panel.getByRole('region',{name:'Shared video timeline'});
+ await expect(storyboard.getByRole('listitem')).toHaveCount(2);
+ await panel.getByRole('checkbox').check();await expect(generate).toBeEnabled();
+ await draft.fill(prompt+' Hold.');
+ await expect(generate).toBeDisabled();
+ await expect(storyboard).toHaveCount(0);
+ await draft.fill(prompt);
+ await expect(storyboard.getByRole('listitem')).toHaveCount(2);
+ await expect(generate).toBeDisabled();
+ await panel.getByRole('checkbox').check();await generate.click();
+ await expect(panel).toContainText('Custom comparison recorded.');
+ expect(creates).toBe(1);expect(fixture.unexpected).toEqual([]);
+});
+
 test('custom comparison displays accepted inference role labels and preserves original job and task states',async({page})=>{
  const f=await studio(page),{experiment}=privatePreviewWorkflowFixture();Object.assign(f.experiment,experiment);
  await page.reload();await page.getByRole('button',{name:/lab_synthetic.*private video comparison/}).click();const panel=page.getByRole('region',{name:'Agent workflow'});

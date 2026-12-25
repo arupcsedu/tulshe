@@ -23,7 +23,20 @@ from services.workers.gpu_device import serial, fenced, synchronize_loaded_cuda
 
 
 class AuditedPrivateAdapterBinding(production.PrivateAdapterBinding):
-    """Read actual native fuser proof before the inherited temporary cleanup."""
+    """Read the native fuser and timeline proofs before temporary cleanup."""
+
+    def __init__(self, *args, timeline=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.timeline = timeline
+        self.timeline_receipt = None
+
+    def command(self, *args, **kwargs):
+        argv = super().command(*args, **kwargs)
+        if self.timeline is not None:
+            from .ltx_timeline import window_prompt_argument
+            argv.insert(argv.index('--output-path'), window_prompt_argument(self.timeline))
+        return argv
+
     def _run(self,command,*,cancelled):
         from .private_ltx_adapter import validate_application
         profile.require(command[:3]==['/opt/ltx/bin/python','-m',profile.WORKER_MODULE],
@@ -31,9 +44,21 @@ class AuditedPrivateAdapterBinding(production.PrivateAdapterBinding):
         output=Path(command[command.index('--output-path')+1])
         audit=Path(str(output)+'.adapter-audit.json')
         profile.require(not audit.exists()and not audit.is_symlink(),'PRIVATE_LTX_ADAPTER_AUDIT_CONFLICT')
+        timeline_audit = output.with_name(output.name + '.timeline-conditioning.json')
+        profile.require(not timeline_audit.exists() and not timeline_audit.is_symlink(),
+                        'PRIVATE_LTX_TIMELINE_RECEIPT_CONFLICT')
         super()._run(command,cancelled=cancelled)
         self.application=validate_application(profile.load(audit),variant=self.variant,
                                               adapter_sha256=self.adapter_sha256)
+        if self.timeline is not None:
+            from .ltx_timeline import window_prompts
+            from .ltx_timeline_conditioning import validate_receipt
+            from .story_ltx_binding import chunk_layout
+            self.timeline_receipt = validate_receipt(
+                profile.load(timeline_audit, maximum=16384),
+                prompts=window_prompts(self.timeline),
+                windows=chunk_layout(self.timeline['duration_seconds']),
+            )
 
 
 class PrivateLTXGenerator:
@@ -106,7 +131,9 @@ class PrivateLTXGenerator:
 
     def generate_job(self, envelope, path, *, cancelled):
         body = self.validate(envelope); started = time.monotonic()
-        execution_seconds=profile.execution_seconds(body.get('preview_scope'))
+        preview = body.get('preview_scope')
+        execution_seconds = profile.execution_seconds(preview)
+        timeline = profile.accepted_timeline(body['prompt'], body['parameters']['duration_seconds'], preview)
         path = Path(path).absolute()
         profile.require(path.resolve() == path and not path.exists() and path.parent.is_dir(),
                         'PRIVATE_LTX_OUTPUT_SCOPE')
@@ -133,7 +160,7 @@ class PrivateLTXGenerator:
             binding = AuditedPrivateAdapterBinding(binding_profile, store=self.profile['adapter_store'],
                 adapter_sha256=body['adapter_sha256'], workspace_id=body['workspace_id'],
                 campaign_id=body['source_adapter_campaign_id'], output_root=path.parent,
-                variant=body['context']['variant'])
+                variant=body['context']['variant'], timeline=timeline)
             self.active_binding = binding
             # Actual generated temporary output is normalized by an exact known
             # flag policy; the bytes, prompt, settings and component pins remain bound.
@@ -148,7 +175,8 @@ class PrivateLTXGenerator:
                 with serial(self.lock, cancelled=interrupted, synchronize=self._drain):
                     verify_snapshot(self.story_profile)
                     native = binding.generate(body['prompt'], body['parameters'], path,
-                        reference_path=source, scene_plan=story.scene_plan(body['prompt'],body['parameters']),
+                        reference_path=source,
+                        scene_plan=story.scene_plan(body['prompt'], body['parameters']) if timeline is None else None,
                         cancelled=interrupted)
                     self.cleanup_failed = binding.cleanup_failed
             finally:
@@ -182,4 +210,11 @@ class PrivateLTXGenerator:
                 'envelope_sha256':profile.digest(envelope)}
             if 'campaign_scope'in body:metadata['campaign_scope']=body['campaign_scope']
             if 'preview_scope'in body:metadata['preview_scope']=body['preview_scope']
+            if timeline is not None:
+                metadata.update(scene_plan_prompts_applied=True,
+                                scene_plan_sha256=preview['timeline_sha256'],
+                                native_prompt_policy='Each carried native window uses the accepted time-specific description',
+                                timeline_conditioning={'timeline_sha256': preview['timeline_sha256'],
+                                                       'receipt': binding.timeline_receipt})
+                profile.timeline_evidence(metadata, preview)
             return profile.signed(metadata, self.receipt_key)

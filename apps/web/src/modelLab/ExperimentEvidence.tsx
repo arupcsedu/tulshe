@@ -1,15 +1,19 @@
 import type {LabExperiment,LabMetricDefinition,LabSchema} from './types';
 import {activeExperiment,finite,metricValue,metricInterval,metricDelta,metricDirection,pairedMetricBound,readable} from './helpers';
 import {agentWorkflowRoles} from './agentWorkflow';
+import {privatePreviewScope,readPrivatePreviewTimeline} from './privateVideoPreview';
 
 export function ProductionJobs({experiment}:{experiment:LabExperiment}){
  if(experiment.operation!=='production_evaluation')return null;
  const jobs=experiment.production_jobs?.jobs??{},active=activeExperiment(experiment.status);
+ const scope=privatePreviewScope(experiment);
+ const settings=(experiment.config.production as {settings?:{timeline?:unknown}}|undefined)?.settings;
+ const timeline=scope?.timeline_sha256?readPrivatePreviewTimeline(settings?.timeline,Number(scope.duration_seconds)):null;
  return <section className="panel lab-video-jobs" aria-label="Canonical video jobs"><h2>Video generation status</h2><p>Each video shows its recorded job state.</p><div className="lab-agent-grid">{(['baseline','candidate']as const).map(variant=>{
   const job=jobs[variant],label=variant==='baseline'?'Baseline':'Candidate',busy=!!job&&['processing','validating'].includes(job.state);
   const state=job?readable(job.state):variant==='candidate'&&active?'Waiting for baseline completion and restoration':'Not admitted';
-  return <article className="lab-agent" key={variant} aria-label={label+' video job'} aria-busy={busy}><h3>{label} video</h3><p className="lab-video-state" role="status" aria-live="polite" aria-label={label+' video status'}>{busy&&<span className="processing-orbit" aria-hidden="true"/>}<span>{state}</span></p>{job&&<p>Job <code>{job.id}</code></p>}</article>;
- })}</div></section>;
+  return <article className="lab-agent" key={variant} aria-label={label+' video job'} aria-busy={busy}><h3>{label} video</h3><p className="lab-video-state" role="status" aria-live="polite" aria-label={label+' video status'}>{busy&&<span className="processing-orbit" aria-hidden="true"/>}<span>{state}</span></p>{job&&<p>Job <code>{job.id}</code></p>}{job?.timeline_windows_applied&&<p>Timeline instructions applied to {job.timeline_windows_applied} generation windows.</p>}</article>;
+ })}</div>{timeline&&<details><summary>Approved timeline</summary><ol>{timeline.beats.map(beat=><li key={beat.id}><strong>{Number((beat.start_frame/24).toFixed(3))}–{Number((beat.end_frame/24).toFixed(3))} s</strong> {beat.text}</li>)}</ol></details>}</section>;
 }
 
 export function Metrics({experiment,definitions}:{experiment:LabExperiment;definitions:LabMetricDefinition[]}){

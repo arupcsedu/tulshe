@@ -18,6 +18,14 @@ def create_private_video_preview(request:Request,body:dict[str,Any]=Body(...)):
  from . import model_lab_private_video_preview as preview
  with transaction()as conn:return preview.create(conn,request,body)
 
+@router.post('/private-video-preview/timeline')
+def private_video_preview_timeline(request: Request, body: dict[str, Any] = Body(...)):
+ from . import model_lab_private_video_preview as preview
+ with transaction() as conn:
+  conn.execute('SET TRANSACTION READ ONLY')
+  model_lab.scope(conn, request)
+  return preview.timeline_preview(body)
+
 @router.get('/engineering-bootstrap/schema')
 def engineering_bootstrap_schema(request:Request):
  from . import model_lab_bootstrap_api as api

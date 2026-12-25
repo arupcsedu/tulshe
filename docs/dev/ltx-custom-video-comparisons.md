@@ -45,6 +45,37 @@ again, verify the local staff identity and refresh the comparison profiles.
 The separate **Fixed five-second verification** panel retains the historical
 approved fixed-prompt operation. It does not submit the custom prompt above.
 
+### Timed comparisons
+
+With the timeline-capable private runtime installed, write the setting and
+details that apply throughout the video above the first beat. Use consecutive
+time ranges that cover the entire selected duration. For example, select 30
+seconds and enter:
+
+```text
+One continuous tracking shot of a blue toy rover in a white studio.
+The same green arch and three red cubes stay fixed on the floor.
+[0:00–0:08] The rover waits beside the arch. The camera moves alongside it.
+[0:08–0:17] The rover drives slowly under the arch.
+[0:17–0:25] The rover continues past the arch and slows to a stop.
+[0:25–0:30] Hold on the parked rover as the camera comes to rest.
+```
+
+Review the shared timeline and confirm it before generating. For an explicit
+duration conflict, gap, or overlap, the form shows the affected control. The
+server then validates and freezes the same timeline digest and window prompts
+for both jobs. The worker preserves each window's overlap with its predecessor
+and records which text context it used in both native stages. Model Lab shows
+the approved timeline and the number of generation windows that used it.
+
+To assess the rendered story, review each full video in the order assigned by
+the comparison and record what happened and when. The
+[timeline review module](../../services/model_lab/ltx_timeline_review.py)
+compares those observations with the expected events, including order, timing,
+unwanted cuts, and continuity across windows. It supports paired review with
+model labels hidden. Use those results to decide whether to test a temporal
+continuation adapter.
+
 ## Verification status
 
 The first live 30-second comparison remains **blocked**:

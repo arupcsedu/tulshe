@@ -203,6 +203,79 @@ def test_existing_native_command_retains_one_temporal_stream_and_exact_adapter(n
     assert len(layout)==(5 if duration==20 else 8)
 
 
+TIMED_PROMPT = ('One continuous shot of a toy rover in the same studio.\n'
+                '[0:00–0:08] The rover waits beside a green arch.\n'
+                '[0:08–0:17] The rover drives under the arch.\n'
+                '[0:17–0:30] The rover stops beyond the arch.')
+
+
+def test_timed_native_argv_matches_both_api_command_commitments(native, tmp_path, monkeypatch):
+    from services.api import model_lab_private_video_preview as api
+    from services.model_lab import production
+    from . import conditioned_ltx_profile as pins, ltx_timeline
+    from .private_ltx_runtime import AuditedPrivateAdapterBinding
+    adapter = tmp_path/'adapter.safetensors'
+    adapter.write_bytes(b'INERT NOT A MODEL')
+    adapter.chmod(0o600)
+    adapter_digest = p.file_sha(adapter)
+    runtime_image = 'sha256:'+'a'*64
+    monkeypatch.setattr(production, 'resolve_private_adapter',
+                        lambda *a, **k: (adapter, {'runtime_image_digest': runtime_image}))
+    profile = {'model_path':str(native.model_path), 'source_path':str(native.source_path),
+               'checkpoint_digest':pins.CHECKPOINT_DIGEST, 'component_files':deepcopy(pins.COMPONENT_FILES),
+               'max_execution_seconds':7200, 'capability_id':'video-ltx25',
+               'runtime_image_digest':runtime_image, 'private_evaluation_worker':p.WORKER_MODULE}
+    parameters = p.story.settings('video-ltx25', TIMED_PROMPT,
+                                  {'duration_seconds':30, 'resolution':'480p', 'aspect_ratio':'16:9', 'seed':42})
+    timeline = ltx_timeline.compile_timeline(TIMED_PROMPT, 30)
+    commitments = api.command_digests(TIMED_PROMPT, parameters, adapter_digest, timeline_plan=timeline)
+    commands = {}
+    for variant in ('baseline', 'candidate'):
+        binding = AuditedPrivateAdapterBinding(profile, store=tmp_path, adapter_sha256=adapter_digest,
+            workspace_id='workspaceA', campaign_id='campaignA', output_root=tmp_path, variant=variant, timeline=timeline)
+        command = binding.command(TIMED_PROMPT, parameters, tmp_path/'native.mp4')
+        commands[variant] = command
+        assert command[command.index('--output-path')-1] == ltx_timeline.window_prompt_argument(timeline)
+        assert production.normalized_command_digest_v2(command, variant=variant, model_path=native.model_path,
+            approved_adapter_path=adapter, adapter_sha256=adapter_digest) == commitments[variant]
+    assert commands['candidate'] == commands['baseline'] + ['--lora', str(adapter), '1.0']
+
+
+def test_timed_signed_receipt_requires_exact_window_proof_at_publication(protocol):
+    from services.api import model_lab_production_jobs as media
+    from . import ltx_timeline, ltx_timeline_conditioning as conditioning, story_ltx_binding
+    intent, metadata = preview_receipt(protocol, 30)
+    timeline = ltx_timeline.compile_timeline(TIMED_PROMPT, 30)
+    prompts = ltx_timeline.window_prompts(timeline)
+    timeline_sha = ltx_timeline.timeline_digest(timeline)
+    scope = {**metadata['preview_scope'], 'schema_version':p.TIMED_PREVIEW_SCHEMA, 'timeline_sha256':timeline_sha,
+             'prompt_digest':timeline['prompt_sha256']}
+    metadata.update(preview_scope=scope, prompt_digest=timeline['prompt_sha256'],
+                    scene_plan_prompts_applied=True, scene_plan_sha256=timeline_sha)
+    intent['expected_metadata'].update(preview_scope=scope, prompt_digest=timeline['prompt_sha256'])
+    assert p.accepted_timeline(TIMED_PROMPT, 30, scope) == timeline
+    with pytest.raises(MediaError, match='TIMELINE_CHANGED'):
+        p.accepted_timeline(TIMED_PROMPT, 30, {**scope, 'timeline_sha256':'0'*64})
+    with pytest.raises(MediaError, match='TIMELINE_RECEIPT'):
+        client._signed_metadata(p.signed(metadata, protocol.key), intent, protocol.key.public_key())
+    rows = [{**window, 'prompt_sha256':conditioning.text_sha(prompt), 'prompt_tokens':8,
+             'prompt_token_ids_sha256':'a'*64, 'stage1_context_consumptions':1, 'stage2_context_consumptions':1}
+            for window, prompt in zip(story_ltx_binding.chunk_layout(30), prompts)]
+    receipt = {'schema_version':conditioning.SCHEMA, 'source_prompt_sha256':timeline['prompt_sha256'],
+               'window_prompts_sha256':conditioning.prompts_digest(prompts), 'negative_prompt_sha256':'b'*64,
+               'negative_token_count':4, 'negative_token_ids_sha256':'c'*64, 'tokenizer_max_length':1024,
+               'encoding_method':conditioning.METHOD, 'prompt_encoder_calls':1, 'text_encoder_forward_batches':9,
+               'unique_positive_prompts':8, 'context_application':conditioning.APPLICATION,
+               'stage2_audio_frozen':True, 'completed':True, 'windows':rows}
+    metadata['timeline_conditioning'] = {'timeline_sha256':timeline_sha, 'receipt':receipt}
+    assert client._signed_metadata(p.signed(metadata, protocol.key), intent, protocol.key.public_key()) == metadata
+    pair = {'preview_scope':scope, 'settings':{'timeline':timeline}}
+    media._validate_timeline_output(pair, metadata)
+    receipt['windows'][0]['prompt_sha256'] = 'd'*64
+    with pytest.raises(ValueError, match='WINDOW_RECEIPT_PROMPTS'):
+        media._validate_timeline_output(pair, metadata)
+
+
 @pytest.mark.parametrize('duration',[5,20,30])
 def test_generator_copies_preview_budget_only_and_signs_exact_scope(protocol,tmp_path,monkeypatch,duration):
     """Actual executor control flow with all native/media seams explicitly inert."""

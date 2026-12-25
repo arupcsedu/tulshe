@@ -348,7 +348,12 @@ def public_children(conn,row):
         if variant not in VARIANTS:continue
         assets=(job.get('result')or{}).get('assets',[])
         item={k:job[k]for k in ('id','state','charge_state','charged_credits','released_credits')}
-        if job['state']=='completed' and len(assets)==1:item.update(asset_id=assets[0]['asset_id'],output_sha256=assets[0]['sha256'])
+        if job['state']=='completed' and len(assets)==1:
+            manifest=assets[0]
+            item.update(asset_id=manifest['asset_id'],output_sha256=manifest['sha256'])
+            timeline_receipt=manifest.get('timeline_conditioning', {}).get('receipt', {})
+            if timeline_receipt.get('completed') is True:
+                item['timeline_windows_applied']=len(timeline_receipt['windows'])
         items[variant]=item
     expected=expected_variants(_pair(conn,row))
     return {'jobs':items,'engineering_completed':set(items)==set(expected)and all(j['state']=='completed'for j in items.values()),
@@ -365,10 +370,20 @@ def observe(conn,row):
     for child in _children(conn,row):
         if child['state']=='completed':validate_result(conn,child,child['result'])
     state='completed' if result['engineering_completed'] else 'failed' if any(s in {'failed','partial'}for s in states) else 'cancelled' if states and all(s=='cancelled'for s in states) else 'pending'
+    pair = _pair(conn, row)
+    variants = expected_variants(pair)
+    timeline = pair.get('settings', {}).get('timeline')
+    timeline_proof = {}
+    if timeline is not None:
+        from services.workers.media.native.ltx_timeline import window_prompts
+        windows = len(window_prompts(timeline))
+        timeline_proof['timeline_applied'] = result['engineering_completed'] and all(
+            child.get('timeline_windows_applied') == windows for child in result['jobs'].values())
     return {**result,'state':state,'evidence':{'canonical_job_ids':{v:j['id']for v,j in result['jobs'].items()},
         'variant_assets':{v:{k:j[k]for k in ('asset_id','output_sha256')if k in j}for v,j in result['jobs'].items()},
-        'paired_native_completed':result['engineering_completed']and len(expected_variants(_pair(conn,row)))==2,
-        'baseline_control_completed':result['engineering_completed']and len(expected_variants(_pair(conn,row)))==1,'quality_qualified':False,'release_qualified':False}}
+        'paired_native_completed':result['engineering_completed']and len(variants)==2,
+        'baseline_control_completed':result['engineering_completed']and len(variants)==1,
+        'quality_qualified':False,'release_qualified':False,**timeline_proof}}
 
 
 def cancel(conn,row):
@@ -524,6 +539,10 @@ def validate_publication(conn,job,metadata):
         or type(metadata.get('size_bytes'))is not int or not 1024<=metadata['size_bytes']<=payload['limits']['max_output_bytes']
         or not SHA.fullmatch(str(metadata.get('sha256')))):
         fail(409,'model_lab_production_output_invalid','The native paired video lacks its exact execution and decoded MP4 proof.')
+    try:
+        _validate_timeline_output(pair, metadata)
+    except (ValueError, TypeError, KeyError):
+        fail(409,'model_lab_production_output_invalid','The native video lacks its accepted timeline execution proof.')
     action=conn.execute('SELECT execution_state,evidence FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()
     if (not action or action['execution_state']!='done' or action['evidence'].get('native_process_drained')is not True
         or action['evidence'].get('prior_profile_restored')is not True
@@ -532,6 +551,17 @@ def validate_publication(conn,job,metadata):
         or metadata.get('native_receipt_sha256')!=action['evidence']['native_receipt_sha256']):
         fail(409,'model_lab_production_output_invalid','The native action has not restored and verified the original profile.')
     return metadata
+
+
+def _validate_timeline_output(pair, metadata):
+    from services.workers.media.native import private_ltx_profile as native
+    timeline = pair.get('settings', {}).get('timeline')
+    prompts = None
+    if timeline is not None:
+        from services.workers.media.native.ltx_timeline import window_prompts
+        prompts = window_prompts(timeline)
+    native.timeline_evidence(metadata, pair.get('preview_scope'),
+                             prompts=prompts)
 
 
 def validate_file(job,path,metadata):
@@ -621,6 +651,7 @@ def canonical_child_receipt(conn,job_id,workspace_id):
     lineage=_retained_sources_live(conn,job,pair)
     if len(artifacts)!=1:raise ValueError('PRODUCTION_CANONICAL_RECEIPT')
     manifest=artifacts[0]
+    _validate_timeline_output(pair, manifest)
     asset=conn.execute("SELECT * FROM assets WHERE id=%s AND workspace_id=%s AND status='ready'AND expires_at>clock_timestamp()",(manifest.get('asset_id'),workspace_id)).fetchone()
     attempt=conn.execute('SELECT * FROM inference_attempts WHERE job_id=%s',(job_id,)).fetchone()
     action=conn.execute('SELECT * FROM model_lab_native_actions WHERE action_id=%s',(ctx['native_action_id'],)).fetchone()

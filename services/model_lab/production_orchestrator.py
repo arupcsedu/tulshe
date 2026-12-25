@@ -184,7 +184,7 @@ def agent_packet(role,slot,packet):
  if 'production_receipt'in packet:
   evidence=packet['production_receipt']
   projected['production_receipt']={**_take(evidence,('paired_native_completed','baseline_control_completed',
-   'quality_qualified','release_qualified','protected_case_outcome')),'full_receipt_digest':digest(evidence)}
+   'quality_qualified','release_qualified','protected_case_outcome','timeline_applied')),'full_receipt_digest':digest(evidence)}
  # Include the complete scene text only if the resulting request fits. When it
  # does not, an explicit digest reference preserves the frozen generation text.
  if type(pair.get('prompt'))is str:
@@ -257,6 +257,8 @@ def verifier(role,packet):
    'two_original_variant_receipts':set(jobs)==variants and done,
    'both_mp4_assets_exist':bool(jobs)and all(j.get('asset_id')and j.get('output_sha256')for j in jobs.values()),
    'no_primary_metric_qualification':packet.get('primary_metric_qualified')is False}
+  if 'timeline_sha256' in pair.get('preview_scope', {}):
+   checks['timeline_applied'] = evidence.get('timeline_applied') is True
  else:raise AgentFailure('MODEL_LAB_PRODUCTION_VERIFIER_ROLE')
  receipt={'method':'ltx-production-'+role+'-executed-cpu-v1','checks':checks,'passed':all(checks.values())}
  return {**receipt,'digest':digest(receipt)}
@@ -286,6 +288,8 @@ def preview_packet_budget(packet,*,developers=None,closing_only=False):
  future={**packet,'developers':devs,'production_jobs':jobs,
   'production_receipt':{'paired_native_completed':False,'baseline_control_completed':False,
                         'quality_qualified':False,'release_qualified':False},'operation':REVIEW_OPERATION}
+ if 'timeline_sha256' in packet['config']['production'].get('preview_scope', {}):
+  future['production_receipt']['timeline_applied'] = False
  checks={}
  for role in VERIFIERS:
   # Fixed source-owned check names/methods; all false is the larger serialized

@@ -330,8 +330,16 @@ def normalized_command_digest_v2(command, *, variant, model_path, approved_adapt
     binds its named files without hashing the entire snapshot again per digest.
     """
     _require(type(command) is list and 1 <= len(command) <= 128
-             and all(type(item) is str and 0 < len(item) <= 16000 and '\0' not in item for item in command)
+             and all(type(item) is str and item and '\0' not in item for item in command)
              and variant in {'baseline','candidate'}, 'PRODUCTION_COMMAND')
+    from services.workers.media.native.ltx_timeline import FLAG
+    _require(all(len(item) <= 16000 or item.startswith(FLAG) for item in command), 'PRODUCTION_COMMAND')
+    if any(item.startswith(FLAG) for item in command):
+        from services.workers.media.native.ltx_timeline_conditioning import parse_argv
+        cleaned, prompts = parse_argv(command)
+        _require(prompts is not None and len(cleaned) == len(command)-1
+                 and cleaned[:3] == ['/opt/ltx/bin/python','-m','services.workers.media.native.private_ltx_worker'],
+                 'PRODUCTION_TIMELINE_COMMAND')
     value = list(command); root = Path(model_path).absolute()
     _require(root.resolve() == root and root.is_dir(), 'PRODUCTION_COMMAND_MODEL_SCOPE')
     adapter, observed, _ = _file(approved_adapter_path, limit=MAX_ADAPTER_BYTES)

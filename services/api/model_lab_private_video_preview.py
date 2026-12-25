@@ -16,6 +16,7 @@ from .db import audit, digest, jsonb, now, uid
 from .errors import fail
 from services.workers.media.native import story_video_spec as spec
 from services.workers.media.native import conditioned_ltx_profile as base
+from services.workers.media.native import ltx_timeline as timeline
 
 SCHEMA = 'ltx-private-video-preview-authority-v1'
 PARENT_SCHEMA = 'ltx-private-video-preview-parent-v1'
@@ -74,7 +75,8 @@ def assert_decision_profiles(accepted):
 
 def source_digest():
     root=Path(__file__).resolve().parents[2]
-    names=['services/api/model_lab_private_video_preview.py','services/api/migrations/068_private_video_previews.sql']
+    names=['services/api/model_lab_private_video_preview.py','services/api/migrations/068_private_video_previews.sql',
+           'services/workers/media/native/ltx_timeline.py']
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest()for name in names})
 
 
@@ -126,7 +128,7 @@ def _source(conn,profile,*,lock):
     return source,document,authority_sha,license_sha
 
 
-def command_digests(prompt,parameters,adapter_sha256):
+def command_digests(prompt,parameters,adapter_sha256,*,timeline_plan=None):
     """Build exact normalized argv; the native worker rechecks the real argv.
 
     This has no local paths, model imports, filesystem creation or dispatch.
@@ -147,8 +149,11 @@ def command_digests(prompt,parameters,adapter_sha256):
         '--width',str(geometry['native_width']),'--height',str(geometry['native_height']),
         '--frame-rate','24','--num-inference-steps','30','--seed','42','--offload','cpu',
         '--max-batch-size','1','--diffvae-optimization','chunked_eager',
-        '--chunk-pixel-frames','121','--chunk-carry-frames','25','--chunk-blend-frames','25',
-        '--output-path','<native-output.mp4>'])
+        '--chunk-pixel-frames','121','--chunk-carry-frames','25','--chunk-blend-frames','25'])
+    if timeline_plan is not None:
+        timeline.validate_timeline(timeline_plan,prompt,values['duration_seconds'])
+        argv.append(timeline.window_prompt_argument(timeline_plan))
+    argv.extend(['--output-path','<native-output.mp4>'])
     result={}
     for variant in ['baseline','candidate']:
         command=argv+(['--lora','<private-adapter:'+adapter_sha256+'>','1.0']if variant=='candidate'else[])
@@ -157,8 +162,9 @@ def command_digests(prompt,parameters,adapter_sha256):
     return result
 
 
-def build_pair(source,profile,profile_sha256,request):
+def build_pair(source,profile,profile_sha256,request,*,timeline_enabled=True):
     request=normalize_request(request)
+    plan=timeline.compile_timeline(request['prompt'],request['duration_seconds'])if timeline_enabled else None
     require(request['profile_id']==profile['id']and source['workspace_id']==profile['workspace_id']
             and request['expected_head_epoch']==source['head_epoch']and lab.SHA.fullmatch(profile_sha256)
             and request['expected_profile_sha256']==profile_sha256,'PAIR_PROFILE')
@@ -173,12 +179,17 @@ def build_pair(source,profile,profile_sha256,request):
     pair['settings']=deepcopy(source['settings'])
     pair['settings'].update(parameters=deepcopy(pair['parameters']),native_frames=24*request['duration_seconds']+1,output_frames=24*request['duration_seconds'],
         refine_audio=False,frame_rate=24,chunk_pixel_frames=121,chunk_carry_frames=25,chunk_blend_frames=25)
+    # A source approval cannot smuggle another request's timed instructions.
+    pair['settings'].pop('timeline',None)
+    if plan is not None:pair['settings']['timeline']=plan
     pair['settings_digest']=digest(pair['settings'])
     pair['budgets']={'max_credits':CREDITS,'max_execution_seconds':MAX_SECONDS,'max_storage_bytes':MAX_STORAGE}
-    pair['command_digests']=command_digests(pair['prompt'],pair['parameters'],pair['adapter_sha256'])
+    pair['command_digests']=command_digests(pair['prompt'],pair['parameters'],pair['adapter_sha256'],timeline_plan=plan)
     pair['preview_scope']={'schema_version':'ltx-private-video-preview-scope-v1','profile_id':profile['id'],
         'profile_sha256':profile_sha256,'request_id':request['request_id'],'prompt_digest':pair['prompt_digest'],
         'duration_seconds':request['duration_seconds'],'source_pair_digest':source['pair_digest']}
+    if plan is not None:
+        pair['preview_scope'].update(schema_version='ltx-private-video-preview-scope-v2',timeline_sha256=timeline.timeline_digest(plan))
     pair['pair_digest']=digest({'schema_version':'ltx-private-video-preview-pair-v1','source_identity':digest(source),
         'scope':pair['preview_scope'],'parameters':pair['parameters'],'settings_digest':pair['settings_digest'],'command_digests':pair['command_digests']})
     return pair
@@ -208,8 +219,14 @@ def validate_pair(row,pair):
             and accepted['prompt']==pair['prompt']and accepted['duration_seconds']==scope['duration_seconds']
             and cfg['runtime']==pair['runtime'],'ORIGINAL_REQUEST_CONTROLS')
     native.parameters(pair['prompt'],pair['parameters'],preview=scope)
+    plan=pair['settings'].get('timeline')
+    if plan is not None:
+        timeline.validate_timeline(plan,pair['prompt'],pair['parameters']['duration_seconds'])
+        require(scope['schema_version']=='ltx-private-video-preview-scope-v2'
+                and scope.get('timeline_sha256')==timeline.timeline_digest(plan),'TIMELINE_BINDING')
+    else:require(scope['schema_version']=='ltx-private-video-preview-scope-v1','TIMELINE_BINDING')
     require(pair['prompt_digest']==hashlib.sha256(pair['prompt'].encode()).hexdigest()
-            and pair['command_digests']==command_digests(pair['prompt'],pair['parameters'],pair['adapter_sha256'])
+            and pair['command_digests']==command_digests(pair['prompt'],pair['parameters'],pair['adapter_sha256'],timeline_plan=plan)
             and pair['settings_digest']==digest(pair['settings'])
             and pair['settings']['parameters']==pair['parameters']
             and pair.get('command_schema_version')==2 and type(pair['command_schema_version'])is int
@@ -268,7 +285,7 @@ def authority(conn,row,*,lock):
             and row['config']['production_authority_sha256']==authority_sha
             and row['config']['license_attestation_digest']==license_sha,'SOURCE_CHANGED')
     request=normalize_request({k:row['config']['request'][k]for k in ['request_id','profile_id','expected_head_epoch','expected_profile_sha256','prompt','duration_seconds']})
-    require(build_pair(source,matches[0],checksum,request)==pair,'ORIGINAL_PAIR_CHANGED')
+    require(build_pair(source,matches[0],checksum,request,timeline_enabled='timeline'in pair['settings'])==pair,'ORIGINAL_PAIR_CHANGED')
     require(row['config']['agents']==production.agent_configuration(pair),'AGENTS_CHANGED')
     production._registered_pair(conn,pair)
     return row
@@ -291,7 +308,8 @@ def schema(conn,request):
     user,workspace=lab.scope(conn,request)
     auth=curriculum._authorization(conn,user,workspace)
     result={'schema_version':'ltx-private-video-preview-ui-v1','authorization':{'can_create':False,'reason':auth['reason']},
-            'profiles':[],'limitations':['Private noncommercial testing. Both models receive the same prompt and controls. Video quality and release remain unqualified.']}
+            'profiles':[],'timeline_preview_supported':True,
+            'limitations':['Private noncommercial testing. Both models receive the same prompt and controls. Video quality and release remain unqualified.']}
     try:
         document,checksum=_document()
         decisions_available=True
@@ -331,6 +349,9 @@ def create(conn,request,body):
         if len(prior)!=1 or prior[0]['request_hash']!=request_hash or prior[0]['operator_id']!=user['user_id']or prior[0]['idempotency_key']!=key:
             fail(409,'idempotency_conflict','This request belongs to a different immutable model-lab operation.')
         return lab.public(conn,prior[0])
+    # Only new requests get the prospective timing rule. Immutable v1 replays
+    # above retain their original controls even if their old prose conflicted.
+    _compile_timeline_or_fail(body['prompt'],body['duration_seconds'])
     try:
         document,checksum=_document()
         if body['expected_profile_sha256']!=checksum:fail(409,'model_lab_private_preview_profile_changed','The comparison profile changed. Refresh it and review the new controls before submitting.')
@@ -349,6 +370,30 @@ def create(conn,request,body):
         fail(403,'model_lab_private_preview_session_short','Sign in again before starting a comparison; your current session expires before its five-hour execution limit.')
     return production.admit_pair(conn,user,workspace,body,key,request_hash,pair,authority_sha,license_sha,serving,
                                  preview_marker=marker,preview_decision_profiles=decisions)
+
+
+def _compile_timeline_or_fail(prompt,duration_seconds):
+    try:return timeline.compile_timeline(prompt,duration_seconds)
+    except timeline.TimelineError as exc:
+        fail(422,'model_lab_private_preview_timeline_invalid',exc.message,
+             timeline_error=exc.code,**exc.details)
+
+
+def timeline_preview(body):
+    """Pure edit/approve preview: no identity, profile, jobs, writes or models."""
+    if type(body)is not dict or set(body)!={'prompt','duration_seconds'}:
+        fail(422,'model_lab_private_preview_request_invalid','Supply only a prompt and selected duration.')
+    prompt=body['prompt'];duration=body['duration_seconds']
+    try:
+        require(type(prompt)is str and prompt.strip(PROMPT_TRIM)and len(prompt)<=2000
+                and '\x00'not in prompt and len(prompt.encode('utf-8',errors='strict'))<=8000,'REQUEST_PROMPT')
+        require(type(duration)is int and 20<=duration<=30,'REQUEST_DURATION')
+    except(ValueError,UnicodeError):
+        fail(422,'model_lab_private_preview_request_invalid','Enter a nonempty prompt of at most 2000 characters and an integer duration from 20 to 30 seconds.')
+    plan=_compile_timeline_or_fail(prompt.strip(PROMPT_TRIM),duration)
+    return {'schema_version':'ltx-timeline-preview-v1','timed':plan is not None,'timeline':plan,
+            'timeline_sha256':timeline.timeline_digest(plan)if plan is not None else None,
+            'quality_qualified':False}
 
 
 def record(conn,row):

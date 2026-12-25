@@ -136,6 +136,7 @@ def _signed_metadata(value, intent, receipt_key):
               and metadata.get('width') == 854 and metadata.get('height') == 480
               and metadata.get('decode_sandbox',{}).get('full_decode') is True,
               'PRIVATE_LTX_RECEIPT_CHANGED')
+    p.timeline_evidence(metadata, preview)
     from .private_ltx_adapter import validate_application
     validate_application(metadata.get('adapter_application'),variant=intent['context']['variant'],
                          adapter_sha256=metadata['approved_adapter_sha256'])
